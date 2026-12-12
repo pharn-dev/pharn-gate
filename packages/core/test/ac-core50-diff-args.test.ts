@@ -6,14 +6,14 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES } from "./helpers.js";
 import { expectValidReport } from "./schema.js";
 
-// CORE-50 (binary-diff-not-blind). gitDiffArgs() and check() are loaded inside the test body. pharn-ci keeps git's binary
+// CORE-50 (binary-diff-not-blind). gitDiffArgs() and check() are loaded inside the test body. pharn-gate keeps git's binary
 // output (no `--text`, no `-a`), which held at the base commit too; the control, in the same test, is new behaviour: the
 // diff those arguments give for a test file deleted under `*.test.ts -diff`, in a real temporary git repository, is read
 // by check() as a TI01 block.
 
 const TEST_PATH = "src/cart.test.ts";
 
-describe("CORE-50: pharn-ci does not add --text to its git diff arguments", () => {
+describe("CORE-50: pharn-gate does not add --text to its git diff arguments", () => {
   it("AC-20: gitDiffArgs('abc123') holds neither --text nor -a, and the binary diff those arguments give for a deleted -diff test file is a TI01 block", async () => {
     const { gitDiffArgs } = await import("../src/inputs.js");
     const args = gitDiffArgs("abc123");
@@ -21,7 +21,7 @@ describe("CORE-50: pharn-ci does not add --text to its git diff arguments", () =
     expect(args, "no -a").not.toContain("-a");
 
     // Control: the arguments keep git's binary line, and check() reads that entry as a deleted test file.
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core50-args-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core50-args-")));
     try {
       const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, encoding: "utf8" });
       git("init", "-q", "-b", "main");

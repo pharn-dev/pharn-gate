@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pharn.dev/schemas/ci/report.v2.json",
-  "title": "pharn-ci Report v2",
-  "description": "Machine-readable output of pharn-ci since 0.2.0. This schema is the source of truth: markdown and CLI text are renderings of this object. v2 is Report v1 (schema/report.v1.json) plus optional top-level objects: every v1 field keeps its name, type and meaning, and schemaVersion is the number 2. A missing optional object means that part did not run. Within schemaVersion 2 fields are never removed or retyped; new optional fields may only be added by updating this file. Format keywords are annotations.",
+  "title": "pharn-gate Report v2",
+  "description": "Machine-readable output of pharn-gate since 0.2.0. This schema is the source of truth: markdown and CLI text are renderings of this object. v2 is Report v1 (schema/report.v1.json) plus optional top-level objects: every v1 field keeps its name, type and meaning, and schemaVersion is the number 2. A missing optional object means that part did not run. Within schemaVersion 2 fields are never removed or retyped; new optional fields may only be added by updating this file. Format keywords are annotations.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "tool", "verdict", "diffCoverage", "agentSetup", "messages"],
@@ -15,7 +15,7 @@
       "properties": {
         "level": { "enum": ["info", "warn", "error"] },
         "code": {
-          "description": "Stable identifier; branch on this, never on text: the codes and their levels are listed in the code table at https://github.com/pharn-dev/pharn-ci/blob/main/docs/output.md#report-v2, new codes may be added within v2 (a consumer must tolerate one it does not know), and no code is removed or renamed before 1.0.",
+          "description": "Stable identifier; branch on this, never on text: the codes and their levels are listed in the code table at https://github.com/pharn-dev/pharn-gate/blob/main/docs/output.md#report-v2, new codes may be added within v2 (a consumer must tolerate one it does not know), and no code is removed or renamed before 1.0.",
           "type": "string",
           "pattern": "^[A-Z][A-Z0-9_]*$"
         },
@@ -117,7 +117,15 @@
   },
   "properties": {
     "schemaVersion": { "const": 2 },
-    "tool": { "$ref": "report.v1.json#/properties/tool" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "enum": ["pharn-ci", "pharn-gate"] },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" }
+      }
+    },
     "verdict": { "enum": ["pass", "warn", "fail"] },
     "diffCoverage": { "$ref": "report.v1.json#/properties/diffCoverage" },
     "agentSetup": { "$ref": "report.v1.json#/properties/agentSetup" },
@@ -494,7 +502,7 @@
       }
     },
     "flaky": {
-      "description": "The run's JUnit results (since 0.8.0), from the files the junit-paths input or the CLI's --junit flag names. Present only when at least one JUnit XML file was parsed. A test id is <classname>::<name>, where classname falls back to the file attribute and then to the name of the enclosing testsuite (the name alone when all three are empty); whitespace and control characters are collapsed to one space; an id over 500 UTF-16 code units is cut to 491 and ends in ~ and the 8 hex digits of its 32-bit FNV-1a hash. testCount counts every testcase, failed the failures and errors; a failed test whose id is on the org's quarantine list (applied unless the org policy sets flaky.quarantine to false) counts in quarantinedFailures, any other in unquarantinedFailures, and quarantined lists the distinct quarantined ids that failed, sorted, at most 200. unquarantined lists the distinct ids of the other failed tests, sorted, at most 200, and is absent when every failed test is quarantined or none failed. uploaded is true only when the normalised results were stored on pharn.dev. pharn-ci never changes its verdict because a test failed.",
+      "description": "The run's JUnit results (since 0.8.0), from the files the junit-paths input or the CLI's --junit flag names. Present only when at least one JUnit XML file was parsed. A test id is <classname>::<name>, where classname falls back to the file attribute and then to the name of the enclosing testsuite (the name alone when all three are empty); whitespace and control characters are collapsed to one space; an id over 500 UTF-16 code units is cut to 491 and ends in ~ and the 8 hex digits of its 32-bit FNV-1a hash. testCount counts every testcase, failed the failures and errors; a failed test whose id is on the org's quarantine list (applied unless the org policy sets flaky.quarantine to false) counts in quarantinedFailures, any other in unquarantinedFailures, and quarantined lists the distinct quarantined ids that failed, sorted, at most 200. unquarantined lists the distinct ids of the other failed tests, sorted, at most 200, and is absent when every failed test is quarantined or none failed. uploaded is true only when the normalised results were stored on pharn.dev. pharn-gate never changes its verdict because a test failed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["uploaded", "testCount", "failed", "quarantined", "quarantinedFailures", "unquarantinedFailures"],

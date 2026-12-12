@@ -1,13 +1,13 @@
 import { execFile, spawn } from "node:child_process";
 import { open, readdir, readFile as readFileText } from "node:fs/promises";
-import type { DirEntry } from "@pharn-ci/core";
+import type { DirEntry } from "@pharn-gate/core";
 
 /** A git call is killed after this long, so a hung git cannot hang the CLI or stall the job until its own timeout. */
 export const GIT_TIMEOUT_MS = 120_000;
 
 /**
  * The only git subcommands the shared runners run. All are local and read-only: none contacts a remote, so none
- * takes `--upload-pack` or `--receive-pack`. pharn-ci runs `cat-file` (without `--textconv` or `--filters`, which can
+ * takes `--upload-pack` or `--receive-pack`. pharn-gate runs `cat-file` (without `--textconv` or `--filters`, which can
  * run a configured program), `diff`, `ls-files`, `ls-tree`, `merge-base` and `rev-parse`; `log` and `hash-object`
  * (without `-w`, it writes nothing) are what the tests of these runners use.
  */
@@ -34,7 +34,7 @@ export function localGitArgs(args: readonly string[]): string[] {
   const subcommand = LOCAL_GIT_SUBCOMMANDS.find((name) => name === args[0]);
   if (subcommand === undefined) {
     throw new Error(
-      `git ${args[0] ?? ""} is not allowed: pharn-ci runs only these git subcommands: ${LOCAL_GIT_SUBCOMMANDS.join(", ")}`,
+      `git ${args[0] ?? ""} is not allowed: pharn-gate runs only these git subcommands: ${LOCAL_GIT_SUBCOMMANDS.join(", ")}`,
     );
   }
   const safe: string[] = [subcommand];

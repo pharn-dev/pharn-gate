@@ -5,9 +5,9 @@ import { coverage, fakeDeps } from "./fake-deps.js";
 // so nothing the build changes may run while the file loads.
 
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
-const PASS_HEADING = "## \u{1F6E1}\u{FE0F} pharn-ci · ✅ Pass";
+const PASS_HEADING = "## \u{1F6E1}\u{FE0F} pharn-gate · ✅ Pass";
 
-describe("pharn-ci check: markdown output shows the verdict callout", () => {
+describe("pharn-gate check: markdown output shows the verdict callout", () => {
   it("AC-8: a passing check exits 0 and prints the Pass heading, an empty line and the TIP callout", async () => {
     const { main, EXIT_OK } = await import("../src/main.js");
     const deps = fakeDeps(coverage);

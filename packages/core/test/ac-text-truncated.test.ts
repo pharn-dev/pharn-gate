@@ -73,7 +73,7 @@ describe("TEST_INTEGRITY_TEXT_TRUNCATED", () => {
   });
 
   it.each([
-    ["the pharn-ci config", ".pharn/ci.yml", (i: number) => `# ${i}`],
+    ["the pharn-gate config", ".pharn/ci.yml", (i: number) => `# ${i}`],
     ["a workflow", ".github/workflows/ci.yml", (i: number) => `# ${i}`],
     ["a package.json", "package.json", (i: number) => `    "k${i}": "v",`],
     ["a source file", "src/app.ts", (i: number) => `export const v${i} = ${i};`],

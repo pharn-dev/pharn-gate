@@ -33,7 +33,7 @@ function write(path: string, text: string): void {
 const PACKAGE = (scripts: Record<string, string>) => `${JSON.stringify({ name: "x", scripts }, null, 2)}\n`;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-stale-reader-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-stale-reader-")));
   sh(["init", "-q", "-b", "main"]);
   sh(["config", "user.email", "test@example.com"]);
   sh(["config", "user.name", "test"]);

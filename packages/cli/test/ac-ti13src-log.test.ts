@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -21,7 +21,7 @@ let baseSha: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ti13src-log-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ti13src-log-")));
   const sh = (...args: string[]) =>
     execFileSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1" } });
   sh("init", "-q", "-b", "main");
@@ -46,7 +46,7 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("pharn-ci check: a failed git read of the source copies", () => {
+describe("pharn-gate check: a failed git read of the source copies", () => {
   it("AC-14: logs one TI13 line naming git cat-file and the error, and TI13 falls back to the diff lines", async () => {
     const { main } = await import("../src/main.js");
     const { nodeDeps } = await import("../src/nodeDeps.js");
@@ -68,7 +68,9 @@ describe("pharn-ci check: a failed git read of the source copies", () => {
     const lines = err.split("\n").filter((line) => line.includes("TI13"));
     expect(lines, `exactly one stderr line names TI13; stderr was:\n${err}`).toHaveLength(1);
     const line = lines[0] as string;
-    expect(line.startsWith("pharn-ci: could not read"), `starts with "pharn-ci: could not read": ${line}`).toBe(true);
+    expect(line.startsWith("pharn-gate: could not read"), `starts with "pharn-gate: could not read": ${line}`).toBe(
+      true,
+    );
     expect(line).toContain("git cat-file");
     expect(line).toContain("boom");
 

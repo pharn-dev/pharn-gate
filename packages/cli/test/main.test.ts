@@ -21,7 +21,7 @@ describe("cli main", () => {
   it("exits 0 when the threshold is met, and diffs against origin/main by default", async () => {
     const deps = fakeDeps(coverage);
     expect(await main(["check", "--coverage", "lcov.info", "--threshold", "71.42"], deps)).toBe(EXIT_OK);
-    expect(deps.out).toContain("## 🛡️ pharn-ci · ✅ Pass");
+    expect(deps.out).toContain("## 🛡️ pharn-gate · ✅ Pass");
     const diff = deps.gitCalls.find((a) => a[0] === "diff");
     expect(diff).toContain("--unified=0");
     expect(diff?.at(-1)).toBe("origin/main...HEAD");
@@ -160,7 +160,7 @@ describe("cli main", () => {
   it("prints help and version", async () => {
     const help = fakeDeps({});
     expect(await main(["--help"], help)).toBe(EXIT_OK);
-    expect(help.out).toContain("pharn-ci check");
+    expect(help.out).toContain("pharn-gate check");
     const version = fakeDeps({});
     expect(await main(["-v"], version)).toBe(EXIT_OK);
     expect(version.out).toMatch(/^\d+\.\d+\.\d+\n$/);
@@ -173,7 +173,7 @@ describe("cli end to end against a real git repo", () => {
 
   beforeAll(() => {
     // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-    dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-e2e-")));
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-e2e-")));
     sh("init", "-q", "-b", "main");
     sh("config", "user.email", "test@example.com");
     sh("config", "user.name", "test");

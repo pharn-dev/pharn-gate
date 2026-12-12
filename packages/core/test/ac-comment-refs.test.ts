@@ -47,7 +47,7 @@ describe("message text cannot link an issue (CORE-124)", () => {
   it("breaks every issue reference with a zero-width space before the number", () => {
     const rendered = lines.map((l) => messageLine(l).slice(PREFIX.length));
     expect(rendered).toEqual([
-      `issue in another repository: org/repo\\#${ZWSP}1 and pharn-dev/pharn-ci\\#${ZWSP}12`,
+      `issue in another repository: org/repo\\#${ZWSP}1 and pharn-dev/pharn-gate\\#${ZWSP}12`,
       `issue in this repository: \\#${ZWSP}1, (\\#${ZWSP}2) and \\#${ZWSP}345`,
       `GitHub's own prefix: GH-${ZWSP}1, gh-${ZWSP}2 and Gh-${ZWSP}3`,
       `issue paths: org/repo/issues/${ZWSP}1, github.com/org/repo/pull/${ZWSP}2, ` +

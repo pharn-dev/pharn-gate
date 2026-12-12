@@ -1,12 +1,12 @@
 # Coverage
 
-How to get a coverage report pharn-ci can read from your test run, and how to make untested files count.
+How to get a coverage report pharn-gate can read from your test run, and how to make untested files count.
 
 ## Make untested files count
 
 Diff coverage counts only the files your coverage report lists. With the default settings of vitest, jest and
 pytest-cov, a new source file that no test imports is not in the report, so it does not lower diff coverage, even at
-`threshold: 100`; pharn-ci only warns about it (`TESTS_NOT_EXERCISING_CHANGES`, for JavaScript, TypeScript and Python; Python files are skipped when the runner has
+`threshold: 100`; pharn-gate only warns about it (`TESTS_NOT_EXERCISING_CHANGES`, for JavaScript, TypeScript and Python; Python files are skipped when the runner has
 no usable `python3` for the Python test files the change touches; see [Test integrity](checks/test-integrity.md)). Tell
 the runner which files are your source, and an untested file is listed at 0%:
 
@@ -41,7 +41,7 @@ setting: every file compiled into the crate, or into an assembly the test projec
 
 ## Coverage per ecosystem
 
-Point `coverage-file` at what your test run writes. Each of these tools produces a format pharn-ci
+Point `coverage-file` at what your test run writes. Each of these tools produces a format pharn-gate
 reads (`coverage-format: auto` detects lcov or Cobertura XML per file):
 
 | Ecosystem       | Produce the report                                                         | `coverage-file`                                  |
@@ -58,7 +58,7 @@ reads (`coverage-format: auto` detects lcov or Cobertura XML per file):
 files are merged, and a line's hits are summed across them. A monorepo with a report per package:
 
 ```yaml
-# the `with:` of the pharn-ci step
+# the `with:` of the pharn-gate step
 with:
   coverage-file: |
     packages/*/coverage/lcov.info
@@ -68,5 +68,5 @@ with:
 
 `coverage-root` applies to every file. If each package's report writes paths relative to that
 package (`SF:src/index.ts`), have the test runner write absolute paths or paths from the repository
-root instead; otherwise those paths match no tracked file and pharn-ci reports
+root instead; otherwise those paths match no tracked file and pharn-gate reports
 `COVERAGE_PATHS_UNMATCHED` or `COVERAGE_PATHS_PARTIALLY_UNMATCHED`.

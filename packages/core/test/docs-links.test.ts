@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 //
 // Left out:
 // - `pharn/`, `.claude/`, `.agents/`, `.codex/` and `.phargus/`: PHARN workflow and agent tooling, not part of
-//   pharn-ci (CLAUDE.md); vendored copies whose links point into their own upstream repositories.
+//   pharn-gate (CLAUDE.md); vendored copies whose links point into their own upstream repositories.
 // - `fixtures/`: test inputs and golden outputs; their links are renderer output or deliberate test data.
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -121,7 +121,7 @@ describe("docs links", () => {
     expect(slug("P13, agent self-modification")).toBe("p13-agent-self-modification");
     expect(slug("Fork PRs: comment from workflow_run")).toBe("fork-prs-comment-from-workflow_run");
     expect(slug("What it proves, and what it does not")).toBe("what-it-proves-and-what-it-does-not");
-    expect(slug("3. Skylos nine: what pharn-ci catches")).toBe("3-skylos-nine-what-pharn-ci-catches");
+    expect(slug("3. Skylos nine: what pharn-gate catches")).toBe("3-skylos-nine-what-pharn-gate-catches");
     expect(slug("`report.json` fields")).toBe("reportjson-fields");
     expect([...anchorsOf("## A\n\n```\n## B\n```\n\n## A\n")]).toEqual(["a", "a-1"]);
   });

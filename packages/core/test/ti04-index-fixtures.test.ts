@@ -10,7 +10,7 @@ import { check } from "./text-coverage.js";
 // CORE-426: the fixture cases of TI04 deciding from the JS/TS test index, each run through check() with both sides of
 // the sources in modes block and warn. The cases are directories under fixtures/test-integrity/TI04/<name>, with a
 // change.diff and base/ and head/ texts. This file names the cases as quoted strings only, so no line of it starts
-// with a focus form (the repository's own CI runs pharn-ci with test-integrity: block).
+// with a focus form (the repository's own CI runs pharn-gate with test-integrity: block).
 
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const PATH = "src/user.test.ts";

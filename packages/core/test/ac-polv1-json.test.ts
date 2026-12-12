@@ -6,7 +6,7 @@ const SENTINEL = "SENTINEL_77ab";
 
 describe("parsePolicyJson on unparseable text and a BOM", () => {
   it("AC-10: unparseable text gives one error at the root with one fixed message; a leading BOM is accepted", async () => {
-    const { parsePolicyJson } = await import("@pharn-ci/core");
+    const { parsePolicyJson } = await import("@pharn-gate/core");
 
     const messages: string[] = [];
     for (const text of ['{"version":1,}', `{"version": ${SENTINEL}}`]) {

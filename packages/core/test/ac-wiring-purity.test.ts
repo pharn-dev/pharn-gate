@@ -66,7 +66,7 @@ describe("packages/core purity: clocks and non-determinism", () => {
   });
 
   it("AC-3: Biome reports noRestrictedGlobals for each banned global under packages/core/src, and the current sources lint clean", () => {
-    const dir = mkdtempSync(join(tmpdir(), "pharn-ci-biome-"));
+    const dir = mkdtempSync(join(tmpdir(), "pharn-gate-biome-"));
     try {
       copyFileSync(join(REPO, "biome.json"), join(dir, "biome.json"));
       mkdirSync(join(dir, "packages/core/src"), { recursive: true });

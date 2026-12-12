@@ -56,7 +56,7 @@ const isAcceptedLine = (line: string) => line.includes("`team/tests-ok`") && lin
 
 describe("the accepted line in the Test integrity section", () => {
   it("AC-10: an accepted report has one line naming the label and @Reviewer-1 after the findings; a null one has none", async () => {
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
 
     const accepted = section(renderMarkdown(await reportWith({ label: "team/tests-ok", by: "Reviewer-1" })));
     const lastFinding = Math.max(

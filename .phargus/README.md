@@ -1,7 +1,7 @@
 # Phargus diagnostics (local, opt-in)
 
 [Phargus](https://github.com/pharn-dev/phargus) samples the event loop, memory, heap spaces and GC of a Node.js
-process. Here it watches the `pharn-ci check` CLI. It is a contributor tool only: no package.json in this repo
+process. Here it watches the `pharn-gate check` CLI. It is a contributor tool only: no package.json in this repo
 depends on it (the "no package.json gains a dependency" pin tests stay as they are), nothing in the Action or the CLI
 bundle loads it, and the agent sends nothing over the network (it writes a local NDJSON file; the collector's
 dashboard binds to 127.0.0.1).
@@ -17,7 +17,7 @@ pnpm phargus:install                 # once: npm install @pharn-dev/phargus@0.1.
 pnpm build                           # the recipe runs packages/cli/dist
 : > .phargus/raw.ndjson              # the collector follows this file; it must exist
 pnpm phargus:collect --port 7070     # terminal 1: collector + dashboard on http://127.0.0.1:7070 (SSE at /events)
-pnpm phargus:check --format json     # terminal 2: pharn-ci check with the agent preloaded; writes .phargus/raw.ndjson
+pnpm phargus:check --format json     # terminal 2: pharn-gate check with the agent preloaded; writes .phargus/raw.ndjson
 ```
 
 Start the collector first: it streams the windows it sees live. Each `phargus:check` run rewrites `raw.ndjson`, so

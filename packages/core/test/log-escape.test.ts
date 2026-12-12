@@ -49,8 +49,8 @@ describe("escapeLogText", () => {
   });
 
   it("keeps a trailing newline and the lines of a multi-line message", () => {
-    expect(escapeLogText("pharn-ci: one\n\nUsage:\n  pharn-ci check\n")).toBe(
-      "pharn-ci: one\n\nUsage:\n  pharn-ci check\n",
+    expect(escapeLogText("pharn-gate: one\n\nUsage:\n  pharn-gate check\n")).toBe(
+      "pharn-gate: one\n\nUsage:\n  pharn-gate check\n",
     );
   });
 });

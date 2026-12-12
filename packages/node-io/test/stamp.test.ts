@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fileStamp } from "../src/stamp.js";
 
-// CORE-121: fileStamp over a real temporary directory. `pharn-ci test` compares a JUnit file's stamp from before the
+// CORE-121: fileStamp over a real temporary directory. `pharn-gate test` compares a JUnit file's stamp from before the
 // command with its stamp after, so the time and the hash must each change when only that one changes.
 
 const FAILING = readFileSync(fileURLToPath(new URL("../../../fixtures/junit/failing.xml", import.meta.url)), "utf8");
@@ -25,7 +25,7 @@ const MiB = 1024 * 1024;
 let dir: string;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-stamp-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-stamp-")));
   mkdirSync(join(dir, "reports"));
   writeFileSync(join(dir, "reports/a.xml"), FAILING);
   symlinkSync(join(dir, "reports/a.xml"), join(dir, "reports/linked.xml"));

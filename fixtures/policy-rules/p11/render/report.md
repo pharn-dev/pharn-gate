@@ -1,6 +1,6 @@
-<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
+<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
 
-## 🛡️ pharn-ci · ❌ Fail
+## 🛡️ pharn-gate · ❌ Fail
 
 > [!CAUTION]
 > **Fail** · Diff coverage was not computed; no agent setup files found.
@@ -38,7 +38,7 @@ Policy file — the pull request can edit this file, so it can only tighten the 
   - Hint: Ask a reviewer to confirm that the change to the files that configure this check is meant, and protect `.pharn/ci.yml` and `.github/workflows/` with CODEOWNERS.
 - ℹ️ `NO_AGENT_SETUP_FILES` No agent setup files (CLAUDE.md, AGENTS.md, .cursor/rules, ...) were found.
   - Hint: Check whether the repository should have an agent instruction file, such as AGENTS.md or CLAUDE.md at its root, that tells agents how to build and test.
-- ⚠️ `AGENT_PR_DETECTION_INCOMPLETE` This pull request counts as an agent PR because pharn-ci could not read all of its evidence (\`commits-unreadable\`), so the org policy's protected paths apply to it.
+- ⚠️ `AGENT_PR_DETECTION_INCOMPLETE` This pull request counts as an agent PR because pharn-gate could not read all of its evidence (\`commits-unreadable\`), so the org policy's protected paths apply to it.
   - Hint: Check that the token can read the pull request, its labels and its commits, then run the job again; a pull request with more than 250 commits always counts as an agent PR.
 
 ### 🤖 Agent setup (no files)
@@ -49,4 +49,4 @@ Missing: an agent instructions file, typically `AGENTS.md` or `CLAUDE.md` at the
 
 ---
 
-<sub>pharn-ci 0.3.0 · report schema v2</sub>
+<sub>pharn-gate 0.3.0 · report schema v2</sub>

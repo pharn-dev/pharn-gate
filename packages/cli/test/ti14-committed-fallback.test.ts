@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { gitDiffArgs, parseUnifiedDiff, type Report } from "@pharn-ci/core";
+import { gitDiffArgs, parseUnifiedDiff, type Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { listDir, loadConfigInUse, readFile, runGit, runGitBatch, runRevisions } from "../../node-io/src/index.js";
@@ -39,7 +39,7 @@ type Step = (
 /** `main` holds `base`; `feature` applies `change` and commits. With `shallow`, the checkout is a depth-1 `file://` clone. */
 function repository(base: Record<string, string>, change: Step, shallow = false): Repo {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ti14-fallback-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ti14-fallback-")));
   dirs.push(root);
   const source = join(root, "source");
   mkdirSync(source);

@@ -10,7 +10,7 @@ import { check } from "./text-coverage.js";
 // CORE-620: the fixture cases of the same-file top-level `const` alias reading (TI03 and TI04), each run through check()
 // in modes block and warn. The cases are directories under fixtures/test-integrity/<id>/<name>, with a change.diff and
 // base/ and head/ texts. This file names the cases as quoted strings only, so no line of it starts with a skip or focus
-// form (the repository's own CI runs pharn-ci with test-integrity: block).
+// form (the repository's own CI runs pharn-gate with test-integrity: block).
 
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const EXISTING =

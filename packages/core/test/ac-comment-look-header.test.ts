@@ -31,7 +31,7 @@ describe("PR comment look: verdict header and summary block (pr-comment-redesign
     // The heading follows the fixed logo block (the logo line and an empty line).
     const first = lines.findIndex((l) => l.startsWith("## "));
     expect(first).toBe(2);
-    expect(lines[first]).toBe("## 🛡️ pharn-ci · ❌ Fail");
+    expect(lines[first]).toBe("## 🛡️ pharn-gate · ❌ Fail");
 
     const diffSection = lines.indexOf("### 🧪 Diff coverage");
     expect(diffSection).toBeGreaterThan(first);

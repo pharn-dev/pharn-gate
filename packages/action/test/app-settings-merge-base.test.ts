@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { afterAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -209,7 +209,7 @@ describe("the app's settings.messageMaxBytes only lowers the upload cap", { time
   });
 
   it("policy: file: keeps 2048", async () => {
-    const workspace = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-appset-file-")));
+    const workspace = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-appset-file-")));
     workspaces.push(workspace);
     mkdirSync(join(workspace, "coverage"));
     writeFileSync(join(workspace, "pharn-policy.json"), JSON.stringify({ version: 1 }));

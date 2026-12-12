@@ -34,7 +34,7 @@ type Reason = "author" | "not-user" | "no-event" | "unreadable" | "stale";
 
 describe("the stale reason of TEST_INTEGRITY_ACCEPT_IGNORED", () => {
   it("AC-4: ignoring the label as stale adds one warn message that names the label and says it must be applied again; the blocks stand and the report validates", async () => {
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const { check } = await import("./text-coverage.js");
     const ignore = core.ignoreAcceptLabel as unknown as (
       report: ReturnType<typeof check>,

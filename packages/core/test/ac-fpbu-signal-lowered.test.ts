@@ -54,7 +54,7 @@ function ignoredNames(report: Report): string[] {
 
 /** The signals fixture through applyPolicy (with the base copy) and check(), in mode block from the input. */
 async function run(head: PolicyDocument, base: PolicyFileBase): Promise<Report> {
-  const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+  const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
   const raw: RawInputs = { coverageFile: "coverage/lcov.info", testIntegrity: "block" };
   const resolved = core.resolveInputs({}, raw, TEXT);
   expect(resolved.ok).toBe(true);

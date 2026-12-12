@@ -1,4 +1,4 @@
-import type { TestIndexResult as Result } from "@pharn-ci/core";
+import type { TestIndexResult as Result } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { PythonSpawn as Spawn } from "../src/index.js";
 

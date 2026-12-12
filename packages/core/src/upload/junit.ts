@@ -71,7 +71,7 @@ function caseElement(testCase: JunitCase, cap: number): string {
 /**
  * The JUnit results as they leave the job: a minimal JUnit XML document rebuilt from the parsed test cases, never the
  * file the test runner wrote. A `<testsuite>` per run of consecutive cases of the same suite, in order; per case its
- * id (`junitTestId`, a pharn-ci attribute the app matches its quarantine list on), class name, name and time, and a
+ * id (`junitTestId`, a pharn-gate attribute the app matches its quarantine list on), class name, name and time, and a
  * `<failure>`, `<error>` or `<skipped>` child for its status. A failure or error carries its message redacted and cut to
  * `messageMaxBytes` (never more than 2048); every other string is redacted and cut to 4096 bytes. No `system-out`, no
  * `system-err`, no properties, no stack trace beyond what the message holds. Throws a RangeError when `messageMaxBytes`

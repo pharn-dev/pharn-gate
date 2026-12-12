@@ -1,5 +1,5 @@
 {
-  "name": "pharn-ci-monorepo",
+  "name": "pharn-gate-monorepo",
   "version": "0.4.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "test:coverage": "vitest run --coverage",
     "lint": "biome check . && pnpm -r typecheck",
     "format": "biome check --write .",
-    "pharn-ci": "node packages/cli/dist/index.js"
+    "pharn-gate": "node packages/cli/dist/index.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.4",

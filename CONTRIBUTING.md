@@ -1,13 +1,13 @@
-# Contributing to pharn-ci
+# Contributing to pharn-gate
 
-Thanks for your interest in pharn-ci, the CI check that tells you whether AI coding agents can
+Thanks for your interest in pharn-gate, the CI check that tells you whether AI coding agents can
 safely work in your repo.
 
 ## Project shape
 
-pharn-ci is a pnpm monorepo with four packages: `packages/core` (pure functions: parsers, diff
+pharn-gate is a pnpm monorepo with four packages: `packages/core` (pure functions: parsers, diff
 coverage, the agent setup scan, test-integrity signals, org policy rules, the Report v2 builder and
-the markdown renderer), `packages/cli` (`pharn-ci check`), `packages/action` (the GitHub Action) and
+the markdown renderer), `packages/cli` (`pharn-gate check`), `packages/action` (the GitHub Action) and
 `packages/node-io` (private shared Node I/O for the CLI and the Action, bundled into their dists).
 `schema/report.v2.json` is the source of truth for all output (`schema/report.v1.json` is the
 earlier version). [`AGENTS.md`](./AGENTS.md) describes the layout and holds the
@@ -15,7 +15,7 @@ hard rules every change follows; read it before your first PR.
 
 ## Getting set up
 
-pharn-ci uses **pnpm** (the version is pinned in `package.json` `packageManager`) and Node 24
+pharn-gate uses **pnpm** (the version is pinned in `package.json` `packageManager`) and Node 24
 (`.nvmrc`).
 
 ```bash
@@ -25,7 +25,7 @@ pnpm test             # vitest (all packages)
 pnpm test:coverage    # vitest with lcov output in coverage/
 pnpm lint             # biome check + typecheck
 pnpm format           # biome autofix
-pnpm pharn-ci check   # run the built CLI on this repo
+pnpm pharn-gate check   # run the built CLI on this repo
 ```
 
 Commit `pnpm-lock.yaml` changes together with the `package.json` change that caused them.
@@ -36,7 +36,7 @@ These are required status checks on `main`:
 
 | Check                                | What it runs                                                                                                       |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `ci`                                 | `pnpm audit --prod`, `pnpm lint`, `pnpm test:coverage`, `pnpm build`, a check that `packages/action/dist` is current, then pharn-ci on its own PR (threshold 80%) |
+| `ci`                                 | `pnpm audit --prod`, `pnpm lint`, `pnpm test:coverage`, `pnpm build`, a check that `packages/action/dist` is current, then pharn-gate on its own PR (threshold 80%) |
 | `Action pins`                        | `node scripts/check-action-pins.mjs`: every third-party action is pinned to a commit SHA                           |
 | `gitleaks`                           | Secret scan of the full git history, with a pinned and checksum-verified gitleaks binary                           |
 | `Analyze (javascript-typescript)`    | CodeQL                                                                                                             |
@@ -88,23 +88,23 @@ Example: a new `@pytest.mark` form the Python test index must read is one more c
 the package's `tsconfig.json`. Core's extends `tsconfig.base.json` instead, since its tests use Node: core's own
 `tsconfig.json` keeps `"types": []`, so `packages/core/src` stays pure. In a test:
 
-- import report and input types from `@pharn-ci/core`, or from `../../core/src/<module>.js` for one it does not
+- import report and input types from `@pharn-gate/core`, or from `../../core/src/<module>.js` for one it does not
   export (core's own tests import from `../src/<module>.js`); never copy a type into the test;
 - no `as unknown as`: a dynamic `await import(...)` is typed already. Keep a cast only where the test builds a
   deliberately invalid or partial value, with a comment that says so.
 
 ## Agent skills
 
-The `pharn-ci` plugin in [pharn-dev/skills](https://github.com/pharn-dev/skills) branches on message
+The `pharn-gate` plugin in [pharn-dev/skills](https://github.com/pharn-dev/skills) branches on message
 codes and, from Report v2, on fix kinds, and its evals replay reports, comments and CLI output generated with a built
-pharn-ci checkout. A change to message codes, the comment layout, coverage discovery or path mapping
+pharn-gate checkout. A change to message codes, the comment layout, coverage discovery or path mapping
 can make those skills stale: say so in the PR description so the plugin can be updated. From the
-skills repo, `node plugins/pharn-ci/evals/fixtures/regen.mjs --check --pharn-ci <this checkout>`
+skills repo, `node plugins/pharn-gate/evals/fixtures/regen.mjs --check --pharn-gate <this checkout>`
 (after `pnpm build`) shows whether its fixtures still match.
 
 ## Threat model and limits
 
-pharn-ci's security design is in [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md) and what it does
+pharn-gate's security design is in [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md) and what it does
 not guarantee is in [`docs/LIMITS.md`](./docs/LIMITS.md). A change that adds parsing of untrusted
 input, a new place the Action writes to, or a new GitHub API call needs a row in the threat model in
 the same PR.

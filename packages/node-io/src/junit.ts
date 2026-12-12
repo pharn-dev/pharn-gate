@@ -8,7 +8,7 @@ import {
   type WalkBudget,
   WalkLimitError,
   walkGlob,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 
 /** The most files the JUnit glob walk may match, all patterns together, before the 50-file cap picks the first ones. */
 const MAX_JUNIT_GLOB_FILES = 1000;
@@ -81,7 +81,7 @@ export interface JunitMatches {
  * The paths (relative to `baseDir`) the patterns match, without reading any file: each pattern checked with the
  * exclusion rules (a ConfigError otherwise), walked over listings that never follow a symbolic link, the matches taken in
  * pattern order, each pattern's sorted, each file once. A walk past its limit stops the search (`walkLimit`). This is the
- * list `readJunitFiles` reads from; `pharn-ci test` also takes it before the command runs, to tell a stale file.
+ * list `readJunitFiles` reads from; `pharn-gate test` also takes it before the command runs, to tell a stale file.
  */
 export async function matchJunitFiles(
   deps: Pick<JunitReadDeps, "listDir" | "resolvePath">,

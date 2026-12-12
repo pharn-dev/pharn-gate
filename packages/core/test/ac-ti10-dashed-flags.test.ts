@@ -21,7 +21,7 @@ const NAME_FILTER =
   "A test script now limits the run to the tests whose names match a pattern, so the other tests do not run.";
 const IGNORE_FILTER =
   "A test script now makes the run skip the test files matching a pattern, so those tests do not run.";
-const CHANGED_COMMAND = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED_COMMAND = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 
 type Mode = "block" | "warn";
 type Reading = "scripts objects" | "diff lines";

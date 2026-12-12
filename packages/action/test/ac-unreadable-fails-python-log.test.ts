@@ -21,7 +21,7 @@ let headId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core69-python-log-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core69-python-log-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");

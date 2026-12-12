@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -54,7 +54,7 @@ const HUMAN_COMMITS = [
 ];
 
 function workspace(): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p11-base-read-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p11-base-read-")));
   mkdirSync(join(dir, "coverage"), { recursive: true });
   writeFileSync(join(dir, "coverage/lcov.info"), read("fixtures/golden/coverage.info").replaceAll(GOLDEN_ROOT, dir));
   mkdirSync(join(dir, ".pharn"), { recursive: true });

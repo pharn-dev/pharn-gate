@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness } from "./harness.js";
@@ -13,9 +13,9 @@ const APP = "https://pharn.dev";
 const NOW = new Date("2026-12-09T12:00:00.000Z");
 /** The info line app-client.ts logs when the org policy has no OIDC token to use. */
 const POLICY_NO_TOKEN_LINE =
-  "pharn-ci: no OIDC token is available for the org policy; grant the job `permissions: id-token: write` to use it";
+  "pharn-gate: no OIDC token is available for the org policy; grant the job `permissions: id-token: write` to use it";
 /** UPLOAD_NO_TOKEN_LINE from upload.ts. */
-const UPLOAD_NO_TOKEN_LINE = "pharn-ci: the run is not uploaded to pharn.dev: no OIDC token is available";
+const UPLOAD_NO_TOKEN_LINE = "pharn-gate: the run is not uploaded to pharn.dev: no OIDC token is available";
 
 const META_CONTEXT = {
   eventName: "pull_request",

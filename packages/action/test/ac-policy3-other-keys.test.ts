@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { Report, ResolvedPolicy } from "@pharn-ci/core";
+import type { Report, ResolvedPolicy } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { PolicyDocument } from "../../core/src/policy/types.js";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -104,7 +104,7 @@ async function actionReport(policy: string, envelope: string) {
 
 describe("policy keys this item does not apply", () => {
   it("AC-24: policy.required from a file is not allowed and from the app changes nothing; agents, dependencies, flaky and setup.forbidden_files are carried, not applied; applyPolicy is pure", async () => {
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const raw = { coverageFile: "coverage/lcov.info", threshold: "70", testIntegrity: "warn", exclude: ["src/**"] };
     const config = { coverage: { exclude: ["docs/**"] }, setup: { require: false } };
     // Typed as the ok result, which the next line asserts it is.
@@ -172,7 +172,7 @@ describe("policy keys this item does not apply", () => {
     expect(fetched.source).toBe("app");
     expect(fetched.document).toEqual(CARRIED);
 
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-policy3-keys-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-policy3-keys-")));
     try {
       mkdirSync(join(dir, "policy"));
       writeFileSync(join(dir, "policy/org.json"), JSON.stringify(CARRIED));

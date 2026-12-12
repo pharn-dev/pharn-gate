@@ -8,7 +8,7 @@ import {
   expandCoverageEntries,
   parseCoverageEntries,
   readCoverageChunks,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 
 /** What reading coverage files needs from the deps of the CLI or the Action. */
 export interface CoverageReadDeps {

@@ -1,6 +1,6 @@
 # config-at-merge-base
 
-Inputs for CORE-95: a pull request that edits the pharn-ci config in use is checked with the config as it is at the
+Inputs for CORE-95: a pull request that edits the pharn-gate config in use is checked with the config as it is at the
 merge base; the edit applies after merge.
 
 - `base-ci.yml`: `.pharn/ci.yml` at the merge base. It names the coverage file and excludes `src/b.ts`.

@@ -159,7 +159,7 @@ describe("review 47: API calls a run does not need", () => {
   it("a listing that failed for the link is asked again for the comment", async () => {
     const { h } = await uploadingRun(404, { firstListFails: true });
     expect(h.infos).toContain(
-      "pharn-ci: could not read the pull request comments, so the upload carries no comment link",
+      "pharn-gate: could not read the pull request comments, so the upload carries no comment link",
     );
     expect(h.apiCalls.filter((call) => call.startsWith("list ")).length).toBeGreaterThanOrEqual(2);
     expect(h.apiCalls).toContain("create 7");
@@ -269,7 +269,7 @@ describe("review 28: an internal upload error", () => {
       expect(h.failed).toEqual([]);
       const lines = h.warnings.filter((w) => w.includes("was not uploaded"));
       expect(lines).toEqual([
-        "pharn-ci: the run was not uploaded to pharn.dev (failed: internal, RangeError); the check is not affected",
+        "pharn-gate: the run was not uploaded to pharn.dev (failed: internal, RangeError); the check is not affected",
       ]);
       for (const line of [...h.warnings, ...h.infos]) expect(line).not.toContain(SECRET_TEXT);
     }
@@ -293,7 +293,7 @@ describe("review 28: an internal upload error", () => {
         expect(report?.meta?.upload).toEqual({ status: "failed" });
         expect(h.failed).toEqual([]);
         expect(h.warnings.filter((w) => w.includes("was not uploaded"))).toEqual([
-          "pharn-ci: the run was not uploaded to pharn.dev (failed: internal, Error); the check is not affected",
+          "pharn-gate: the run was not uploaded to pharn.dev (failed: internal, Error); the check is not affected",
         ]);
         for (const line of [...h.warnings, ...h.infos]) {
           expect(line).not.toContain(SECRET_TEXT);

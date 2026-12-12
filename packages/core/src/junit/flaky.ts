@@ -60,7 +60,7 @@ export function tallyJunit(results: JunitResults, quarantine: readonly string[] 
 /**
  * True when the results account for a failed test command by quarantined tests alone: every file that matched was read
  * and parsed whole (no refused file, nothing left out by a cap, no walk limit), at least one test failed, and every
- * failed test is quarantined. The `pharn-ci test` wrapper exits 0 only then.
+ * failed test is quarantined. The `pharn-gate test` wrapper exits 0 only then.
  */
 export function failuresAllQuarantined(results: JunitResults, tally: FlakyTally): boolean {
   return (
@@ -85,7 +85,7 @@ function namedPaths(paths: readonly string[]): string {
  * `uploaded` is false here (the Action sets it once the results are stored). The messages: JUNIT_NOT_FOUND (warn) when
  * no file matched, JUNIT_INVALID (warn) naming the refused files with a reason word each, JUNIT_TOO_LARGE (warn) when a
  * cap or the walk limit left something out, and FLAKY_QUARANTINED_FAILURES (info) when a failure is quarantined. They
- * hold counts, fixed words and paths, never a test name or file text, and none of them is an error: pharn-ci never fails
+ * hold counts, fixed words and paths, never a test name or file text, and none of them is an error: pharn-gate never fails
  * because a test failed.
  */
 export function junitReport(
@@ -97,7 +97,7 @@ export function junitReport(
     messages.push({
       level: "warn",
       code: "JUNIT_NOT_FOUND",
-      text: "No JUnit XML file matched the JUnit paths, so the test results are not reported. Check that the test step writes its JUnit report where the paths point, and that it ran before pharn-ci.",
+      text: "No JUnit XML file matched the JUnit paths, so the test results are not reported. Check that the test step writes its JUnit report where the paths point, and that it ran before pharn-gate.",
     });
   }
   if (results.invalid.length > 0) {
@@ -129,7 +129,7 @@ export function junitReport(
     messages.push({
       level: "info",
       code: "FLAKY_QUARANTINED_FAILURES",
-      text: `${tally.quarantinedFailures} of ${formatCount(tally.failed, "failed test is", "failed tests are")} on the org's quarantine list. pharn-ci never fails a check because a test failed; the test step decides.`,
+      text: `${tally.quarantinedFailures} of ${formatCount(tally.failed, "failed test is", "failed tests are")} on the org's quarantine list. pharn-gate never fails a check because a test failed; the test step decides.`,
     });
   }
   return {

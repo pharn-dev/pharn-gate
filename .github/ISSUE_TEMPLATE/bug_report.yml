@@ -1,12 +1,12 @@
 name: Bug report
-description: Something pharn-ci reported, computed or rendered wrong, or a crash.
+description: Something pharn-gate reported, computed or rendered wrong, or a crash.
 title: "[bug] "
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        For vulnerabilities, use [private reporting](https://github.com/pharn-dev/pharn-ci/security/advisories/new) and follow [SECURITY.md](https://github.com/pharn-dev/pharn-ci/blob/main/SECURITY.md), not a public issue.
+        For vulnerabilities, use [private reporting](https://github.com/pharn-dev/pharn-gate/security/advisories/new) and follow [SECURITY.md](https://github.com/pharn-dev/pharn-gate/blob/main/SECURITY.md), not a public issue.
         Remove tokens, private repository names and paths, and source code you cannot share from examples and logs.
   - type: dropdown
     id: surface
@@ -14,23 +14,23 @@ body:
       label: Where did it happen?
       options:
         - GitHub Action
-        - CLI (pharn-ci check)
+        - CLI (pharn-gate check)
         - Both
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: pharn-ci version
-      description: The tag or commit SHA in `uses:`, or `pharn-ci --version` for the CLI.
-      placeholder: pharn-dev/pharn-ci@vX.Y.Z
+      label: pharn-gate version
+      description: The tag or commit SHA in `uses:`, or `pharn-gate --version` for the CLI.
+      placeholder: pharn-dev/pharn-gate@vX.Y.Z
     validations:
       required: true
   - type: textarea
     id: workflow
     attributes:
       label: Workflow or command
-      description: The workflow job (checkout, test and pharn-ci steps) or the CLI command line, plus `.pharn/ci.yml` if you use one.
+      description: The workflow job (checkout, test and pharn-gate steps) or the CLI command line, plus `.pharn/ci.yml` if you use one.
       render: yaml
     validations:
       required: true
@@ -52,7 +52,7 @@ body:
     id: actual
     attributes:
       label: Actual behavior
-      description: What pharn-ci reported instead (verdict, diff coverage, message codes).
+      description: What pharn-gate reported instead (verdict, diff coverage, message codes).
     validations:
       required: true
   - type: textarea

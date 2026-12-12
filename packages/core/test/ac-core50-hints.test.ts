@@ -115,7 +115,7 @@ const BASE_HINTS: Record<string, string> = {
   TI01: "  - Hint: Restore the deleted test file, or move its tests to a test file that still runs them; a reviewer who is not the PR author can record that sign-off by applying the accept label `pharn/accepted`.",
   TI10: "  - Hint: Restore the test script in package.json so it runs the whole suite and fails when a test fails, or say in the PR why it changes; a reviewer who is not the PR author can record that sign-off by applying the accept label `pharn/accepted`.",
   TI11: "  - Hint: Revert the workflow change so CI runs the tests on pull requests as before; a reviewer who is not the PR author can record that sign-off by applying the accept label `pharn/accepted`.",
-  TI14: "  - Hint: Revert the change to the coverage settings of the pharn-ci config so the gate measures the same files as before; a reviewer who is not the PR author can record that sign-off by applying the accept label `pharn/accepted`.",
+  TI14: "  - Hint: Revert the change to the coverage settings of the pharn-gate config so the gate measures the same files as before; a reviewer who is not the PR author can record that sign-off by applying the accept label `pharn/accepted`.",
 };
 
 const textEdit = (path: string, header: string, removed: string, added: string) =>

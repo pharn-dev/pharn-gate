@@ -7,7 +7,7 @@ import { expectValidReport } from "./schema.js";
 // written before the build, so nothing the build changes may run while the file loads.
 
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
-const HEADING_PREFIX = "## \u{1F6E1}\u{FE0F} pharn-ci · ";
+const HEADING_PREFIX = "## \u{1F6E1}\u{FE0F} pharn-gate · ";
 
 const MARKER = { pass: "> [!TIP]", warn: "> [!WARNING]", fail: "> [!CAUTION]" } as const;
 const LABEL = { pass: "Pass", warn: "Warn", fail: "Fail" } as const;

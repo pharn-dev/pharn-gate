@@ -3,7 +3,7 @@ import { fixture } from "./helpers.js";
 import { expectValidReport } from "./schema.js";
 
 // CORE-426 follow-up (second review of PR 362). (1) A config renamed off the config path with nothing in its place is
-// compared with no head copy, as a deleted config: pharn-ci reads only the config path, so a threshold it had is a
+// compared with no head copy, as a deleted config: pharn-gate reads only the config path, so a threshold it had is a
 // removed threshold. (2) When the committed copies and the diff lines disagree, a lowered or removed threshold, or a
 // pattern added under an `exclude:` key, that the diff lines read is kept: the copies never drop a finding. Inputs are
 // fixtures/ti14-committed-copies/ (read, never edited) and the inline diffs below.
@@ -100,7 +100,7 @@ describe("a config renamed off the config path with nothing in its place", () =>
       "",
     ].join("\n");
     expect(await ti14(diff, { committed: { base: copy("base.yml"), head: null } })).toEqual([signal(4, REMOVED)]);
-    // The diff lines alone read the new file's 50 as a lowering, though pharn-ci never reads `.pharn/ci.yaml`.
+    // The diff lines alone read the new file's 50 as a lowering, though pharn-gate never reads `.pharn/ci.yaml`.
     expect(await ti14(diff)).toEqual([signal(4, LOWERED)]);
   });
 

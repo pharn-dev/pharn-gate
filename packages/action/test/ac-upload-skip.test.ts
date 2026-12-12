@@ -1,4 +1,4 @@
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -15,7 +15,7 @@ const TOKEN = ["oidc", "UPL", "f00d", "4422"].join("-");
 const NOW = new Date("2026-10-26T12:00:00.000Z");
 const SIGNED = `https://${["bkt-q7z", "blob-store", "example"].join(".")}/o/acme/zz91-run.tgz?X-Sig=Kp4r9Qe1`;
 const HINT = "Install the Pharn GitHub App for org policy, history and flaky detection.";
-const NO_TOKEN_LINE = "pharn-ci: the run is not uploaded to pharn.dev: no OIDC token is available";
+const NO_TOKEN_LINE = "pharn-gate: the run is not uploaded to pharn.dev: no OIDC token is available";
 
 const META_CONTEXT = {
   eventName: "pull_request",

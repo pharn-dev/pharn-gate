@@ -87,7 +87,7 @@ function fakeAction() {
 describe("action: redesigned PR comment fitted under the size limit (pr-comment-redesign-2)", () => {
   it("AC-6: keeps the marker, scope line, verdict header, summary block and every message line", async () => {
     const { run, COMMENT_MARKER, commentScopeLine, MAX_COMMENT_LENGTH } = await import("../src/run.js");
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     expect(MAX_COMMENT_LENGTH).toBe(65_000);
 
     const action = fakeAction();
@@ -105,10 +105,10 @@ describe("action: redesigned PR comment fitted under the size limit (pr-comment-
     expect(body.length).toBeLessThanOrEqual(65_000);
     // The golden coverage (71.43%) is under the threshold of 80: the verdict is fail.
     expect(report.verdict).toBe("fail");
-    const heading = "## 🛡️ pharn-ci · ❌ Fail";
+    const heading = "## 🛡️ pharn-gate · ❌ Fail";
     // The rendering opens with the fixed logo line (pr-comment-logo-2), an empty line, then the heading.
     const logo =
-      '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
+      '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
     expect(fullLines[0]).toBe(logo);
     expect(fullLines[1]).toBe("");
     expect(fullLines[2]).toBe(heading);

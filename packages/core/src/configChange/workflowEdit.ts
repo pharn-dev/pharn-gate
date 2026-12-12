@@ -10,8 +10,8 @@ import { readWorkflowLayout, type WorkflowLayout, type WorkflowLineLocation } fr
 /**
  * Whether the edit is one the owner treats as harmless: both copies are read, and every removed line (placed by the base
  * layout at its old number) and every added line (placed by the head layout at its new number) is outside `on:`, every
- * `permissions:` key, the pharn-ci step, a job that calls a reusable workflow, the job lines of a job that runs tests or
- * holds a pharn-ci step, the workflow-level keys of a workflow that has such a job, and the test steps, except a flag
+ * `permissions:` key, the pharn-gate step, a job that calls a reusable workflow, the job lines of a job that runs tests or
+ * holds a pharn-gate step, the workflow-level keys of a workflow that has such a job, and the test steps, except a flag
  * append (one line of a pair, see `isFlagAppend`). What a step outside those runs is not read.
  */
 export function workflowEditIsHarmless(entry: DiffFile, baseText: string, headText: string): boolean {
@@ -21,14 +21,14 @@ export function workflowEditIsHarmless(entry: DiffFile, baseText: string, headTe
   const head = readWorkflowLayout(headText);
   if (base === null || head === null) return false;
 
-  // A job is guarded when, in either copy, it has a step that runs tests or a pharn-ci step; reusable when, in either
+  // A job is guarded when, in either copy, it has a step that runs tests or a pharn-gate step; reusable when, in either
   // copy, it has a job-level `uses:`. The workflow is guarded when it has a guarded job.
   const guardedJobs = new Set<string>();
   const reusableJobs = new Set<string>();
   for (const layout of [base, head]) {
     for (const job of layout.jobs.values()) {
       if (job.reusable) reusableJobs.add(job.id);
-      if (job.steps.some((step) => step.test || step.pharnCi)) guardedJobs.add(job.id);
+      if (job.steps.some((step) => step.test || step.pharnGate)) guardedJobs.add(job.id);
     }
   }
   const workflowGuarded = guardedJobs.size > 0;
@@ -54,7 +54,7 @@ export function workflowEditIsHarmless(entry: DiffFile, baseText: string, headTe
       case "step": {
         if (reusableJobs.has(loc.job)) return false;
         const step = layout.jobs.get(loc.job)?.steps[loc.step];
-        if (step === undefined || step.pharnCi) return false;
+        if (step === undefined || step.pharnGate) return false;
         if (!step.test && !guardedJobs.has(loc.job)) return true;
         const pair = removed ? partners.get(line)?.partner : addedPartner.get(line);
         if (pair === undefined) return false;
@@ -78,7 +78,7 @@ export function workflowEditIsHarmless(entry: DiffFile, baseText: string, headTe
 /**
  * Whether the removed line `r` and the added line `a` (partners in TI11's own in-place pairing) are an edit a guarded job
  * allows outside its test steps: both sit in the same step of the same job, a step that uses a setup action
- * (`actions/setup-<name>@<ref>`, `setupAction`) in both copies and neither runs tests nor uses pharn-ci; and either both
+ * (`actions/setup-<name>@<ref>`, `setupAction`) in both copies and neither runs tests nor uses pharn-gate; and either both
  * are a value line nested under `with:` with the same key at the same column, or both are the `uses:` line and only the
  * ref after `@` differs. An added or removed step, a `run:` step, a checkout `ref:`, an `env:` line and every other step
  * keep the message a warning: a pull request must not drop its own warning by changing what the test job runs.
@@ -91,7 +91,7 @@ function isSetupValueEdit(base: WorkflowLayout, head: WorkflowLayout, r: DiffLin
   const oldStep = base.jobs.get(before.job)?.steps[before.step];
   const newStep = head.jobs.get(after.job)?.steps[after.step];
   if (oldStep === undefined || newStep === undefined) return false;
-  if (oldStep.test || newStep.test || oldStep.pharnCi || newStep.pharnCi) return false;
+  if (oldStep.test || newStep.test || oldStep.pharnGate || newStep.pharnGate) return false;
   if (oldStep.setup === null || newStep.setup === null || oldStep.setup.action !== newStep.setup.action) return false;
   if (before.key !== after.key || before.header !== after.header) return false;
   if (before.key === "uses") return before.header;

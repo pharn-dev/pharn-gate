@@ -41,7 +41,7 @@ async function strictPolicy(): Promise<ResolvedPolicy> {
 
 /** check() on the fixture in mode block, with the policy (if any) applied through applyPolicy(). */
 async function run(policy: ResolvedPolicy | undefined): Promise<{ report: Report; application: PolicyApplication }> {
-  const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+  const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
   const raw: RawInputs = { coverageFile: "coverage/lcov.info", testIntegrity: "block" };
   const resolved = core.resolveInputs({}, raw, TEXT);
   expect(resolved.ok).toBe(true);

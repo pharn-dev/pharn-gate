@@ -29,7 +29,7 @@ afterEach(() => {
 
 function repo() {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-secrets-reader-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-secrets-reader-")));
   dirs.push(dir);
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");

@@ -32,7 +32,7 @@ import {
   type TestIntegrityModeSettings,
   type TestSources,
   unavailableTestSources,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { readAgentConfigSources, readPolicySettingsSources } from "./agentConfigSources.js";
 import { readConfigFileAt } from "./configFile.js";
 import { firstLine } from "./gitBlobs.js";
@@ -154,8 +154,8 @@ export async function gatherSources(deps: GatherSourcesDeps, options: GatherSour
         // With a modified .py test file and no interpreter, TI02 and TI05 did not run at all (an error in mode block).
         options.log(
           "parsed" in options.diff && pythonNotFoundStopsComparison(options.diff.parsed, pythonTestIndex)
-            ? "pharn-ci: no Python interpreter was found (python-not-found), so TI02 and TI05 did not run"
-            : `pharn-ci: the Python test index is unavailable (${pythonTestIndex.reason}), so .py test files are not compared, which fails the run in mode block`,
+            ? "pharn-gate: no Python interpreter was found (python-not-found), so TI02 and TI05 did not run"
+            : `pharn-gate: the Python test index is unavailable (${pythonTestIndex.reason}), so .py test files are not compared, which fails the run in mode block`,
         );
       }
     }
@@ -218,7 +218,9 @@ async function gatherBaseGitattributes(
   const copy = await readConfigFileAt(deps, { revisions, path: ".gitattributes" });
   if (copy.kind === "text") return copy.text;
   if (copy.kind === "unreadable") {
-    options.log("pharn-ci: could not read .gitattributes at the merge base, so no file is exempt as linguist-vendored");
+    options.log(
+      "pharn-gate: could not read .gitattributes at the merge base, so no file is exempt as linguist-vendored",
+    );
   }
   return undefined;
 }
@@ -245,7 +247,7 @@ async function readHeadTree(
   try {
     return await deps.git(["ls-tree", "-r", "-l", "-z", "--full-tree", "HEAD"]);
   } catch (err) {
-    warn(`pharn-ci: git ls-tree failed, so empty agent setup files are not reported: ${firstLine(err)}`);
+    warn(`pharn-gate: git ls-tree failed, so empty agent setup files are not reported: ${firstLine(err)}`);
     return null;
   }
 }
@@ -295,7 +297,7 @@ async function gatherTestSources(
   const sources = await readTestSources(deps, { revisions, diff: diff.parsed, repoFiles: options.repoFiles });
   if ("unavailable" in sources.base) {
     options.log(
-      `pharn-ci: could not read the test and test-config files from git, so they are not compared: ${sources.base.unavailable}`,
+      `pharn-gate: could not read the test and test-config files from git, so they are not compared: ${sources.base.unavailable}`,
     );
     return sources;
   }
@@ -361,7 +363,7 @@ async function gatherSourceCopies(
   });
   if ("unavailable" in sources.base) {
     options.log(
-      `pharn-ci: could not read the changed source files from git, so TI13 judged them from their diff lines: ${sources.base.unavailable}`,
+      `pharn-gate: could not read the changed source files from git, so TI13 judged them from their diff lines: ${sources.base.unavailable}`,
     );
   }
   return sources;
@@ -382,7 +384,7 @@ async function gatherAgentConfigSources(
   const sources = await readAgentConfigSources(deps, paths);
   if ("unavailable" in sources) {
     options.log(
-      `pharn-ci: could not read the agent config files from git, so they are not scanned for secrets: ${sources.unavailable}`,
+      `pharn-gate: could not read the agent config files from git, so they are not scanned for secrets: ${sources.unavailable}`,
     );
   }
   return sources;
@@ -404,7 +406,7 @@ async function gatherAgentInstructionSources(
   const sources = await readAgentConfigSources(deps, paths);
   if ("unavailable" in sources) {
     options.log(
-      `pharn-ci: could not read the agent instruction files from git, so P07 did not compare them: ${sources.unavailable}`,
+      `pharn-gate: could not read the agent instruction files from git, so P07 did not compare them: ${sources.unavailable}`,
     );
   }
   return sources;
@@ -429,7 +431,7 @@ async function gatherPolicySettingsSources(
   const sources = await readPolicySettingsSources(deps, paths, lsTree === null ? null : parseLsTreeSymlinks(lsTree));
   if ("unavailable" in sources) {
     options.log(
-      `pharn-ci: could not read the agent settings files from git, so they are not checked against the org policy: ${sources.unavailable}`,
+      `pharn-gate: could not read the agent settings files from git, so they are not checked against the org policy: ${sources.unavailable}`,
     );
   }
   return sources;
@@ -494,7 +496,7 @@ async function readChangedSources(
     limits: read.limits,
   });
   if ("unavailable" in sources.base) {
-    options.log(`pharn-ci: could not read ${read.what} from git, so ${read.effect}: ${sources.base.unavailable}`);
+    options.log(`pharn-gate: could not read ${read.what} from git, so ${read.effect}: ${sources.base.unavailable}`);
   }
   return sources;
 }
@@ -535,12 +537,12 @@ async function gatherStaleInstructionSources(
   });
   if (sources !== undefined && "unavailable" in sources.instructions) {
     options.log(
-      `pharn-ci: could not read the agent instruction files from git, so stale instructions are not checked: ${sources.instructions.unavailable}`,
+      `pharn-gate: could not read the agent instruction files from git, so stale instructions are not checked: ${sources.instructions.unavailable}`,
     );
   }
   if (sources?.settings !== undefined && "unavailable" in sources.settings) {
     options.log(
-      `pharn-ci: could not read the agent settings files from git, so their hook commands are not checked: ${sources.settings.unavailable}`,
+      `pharn-gate: could not read the agent settings files from git, so their hook commands are not checked: ${sources.settings.unavailable}`,
     );
   }
   return sources;

@@ -56,9 +56,9 @@ describe("check() with JUnit results", () => {
     });
     expect(codes(report)).toEqual([["info", "FLAKY_QUARANTINED_FAILURES"]]);
     expect(firstText(report)).toBe(
-      "3 of 5 failed tests are on the org's quarantine list. pharn-ci never fails a check because a test failed; the test step decides.",
+      "3 of 5 failed tests are on the org's quarantine list. pharn-gate never fails a check because a test failed; the test step decides.",
     );
-    // Five failed tests and the verdict is still a pass: pharn-ci never fails because a test failed.
+    // Five failed tests and the verdict is still a pass: pharn-gate never fails because a test failed.
     expect(report.verdict).toBe("pass");
     // The key sits after setupHealth and before meta, as the schema orders it.
     expect(Object.keys(report).at(-1)).toBe("flaky");

@@ -1,4 +1,4 @@
-import type { PythonIndexRun as Run, PythonSpawnResult as SpawnResult } from "@pharn-ci/core";
+import type { PythonIndexRun as Run, PythonSpawnResult as SpawnResult } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { PythonSpawn as Spawn } from "../src/index.js";
 
@@ -14,7 +14,7 @@ async function load() {
 }
 
 const FILES = [{ path: "tests/test_one.py", text: "def test_one():\n    assert True\n" }];
-const MISSING = "pharn-ci-no-such-python-interpreter";
+const MISSING = "pharn-gate-no-such-python-interpreter";
 const ENOENT: SpawnResult = { errorCode: "ENOENT", timedOut: false, exitCode: null, stdout: "", stderr: "" };
 const OK: SpawnResult = {
   errorCode: null,

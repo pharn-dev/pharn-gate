@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { CheckInput, Report, TestSourceSide } from "@pharn-ci/core";
+import type { CheckInput, Report, TestSourceSide } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -12,7 +12,7 @@ import { harness, PR_CONTEXT } from "./harness.js";
 // input the Action built. The workspace is a real git repository: the base commit holds the agent settings, MCP config,
 // workflow and CODEOWNERS of fixtures/policy-rules/p13/, the head commit widens the settings and the workflow, and the
 // Action reads both sides with the Node git runners.
-vi.mock("@pharn-ci/core", async (importOriginal) => {
+vi.mock("@pharn-gate/core", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, check: vi.fn(actual.check as (input: unknown) => unknown) };
 });
@@ -31,7 +31,7 @@ let headId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p13-action-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p13-action-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const put = (path: string, text: string) => {
     mkdirSync(join(dir, dirname(path)), { recursive: true });
@@ -78,7 +78,7 @@ async function realReadFile(path: string): Promise<string | null> {
 async function actionRun(author: { login: string; type: string }, inputs: Record<string, string>) {
   const { run } = await import("../src/run.js");
   const { createNodeIo } = await import("../src/node-io.js");
-  const core = await import("@pharn-ci/core");
+  const core = await import("@pharn-gate/core");
   const spy = vi.mocked(core.check);
   const lcov = `SF:${dir}/src/math.ts\nDA:1,1\nend_of_record\n`;
   const h = harness({

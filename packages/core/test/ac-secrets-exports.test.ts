@@ -29,7 +29,7 @@ const FUNCTIONS = new Set([
 ]);
 
 describe("the redaction module and the A7 scanner are pure and exported", () => {
-  it("AC-21: every file under packages/core/src/secrets/ passes the purity check, and @pharn-ci/core exports the eight names", async () => {
+  it("AC-21: every file under packages/core/src/secrets/ passes the purity check, and @pharn-gate/core exports the eight names", async () => {
     const sources = readdirSync(SECRETS_DIR, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
       .map((entry) => join(entry.parentPath, entry.name));
@@ -45,7 +45,7 @@ describe("the redaction module and the A7 scanner are pure and exported", () => 
       ...(await import("../src/secrets/spans.js")),
     };
     for (const name of EXPORTS) {
-      expect(Object.hasOwn(core, name), `@pharn-ci/core exports ${name}`).toBe(true);
+      expect(Object.hasOwn(core, name), `@pharn-gate/core exports ${name}`).toBe(true);
       if (FUNCTIONS.has(name)) expect(typeof core[name], name).toBe("function");
     }
     expect(typeof core.MESSAGE_MAX_BYTES).toBe("number");

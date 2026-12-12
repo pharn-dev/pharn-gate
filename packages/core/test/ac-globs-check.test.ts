@@ -146,7 +146,7 @@ describe("check(): several coverage files", () => {
         "cobertura/clover.xml",
         "coverage/clover.xml",
         "COVERAGE_FORMAT_UNSUPPORTED",
-        "Coverage file coverage/clover.xml is not in a recognized coverage format; pharn-ci reads lcov and Cobertura XML.",
+        "Coverage file coverage/clover.xml is not in a recognized coverage format; pharn-gate reads lcov and Cobertura XML.",
       ],
     ] as const) {
       const report = await runCheck([valid, { text: fixture(fixturePath), file }], "auto", { threshold: 80 });

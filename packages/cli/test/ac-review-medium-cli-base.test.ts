@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { EXIT_FAIL, EXIT_OK, main } from "../src/main.js";
@@ -35,7 +35,7 @@ describe("cli: a --base that resolves to HEAD (real git repo)", () => {
 
   beforeAll(() => {
     // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-    dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-base-head-")));
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-base-head-")));
     sh("init", "-q", "-b", "main");
     sh("config", "user.email", "test@example.com");
     sh("config", "user.name", "test");

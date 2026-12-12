@@ -9,10 +9,10 @@ import type { PythonSpawn as Spawn } from "../src/index.js";
 type Recorded = { command: string; args: readonly string[]; options: unknown; stdin: string };
 
 const PLANTED_ENV: Record<string, string> = {
-  PYTHONPATH: "/tmp/pharn-ci-planted",
-  PYTHONSTARTUP: "/tmp/pharn-ci-planted/startup.py",
-  HOME: "/tmp/pharn-ci-home",
-  PHARN_CI_UNRELATED_VARIABLE: "unrelated",
+  PYTHONPATH: "/tmp/pharn-gate-planted",
+  PYTHONSTARTUP: "/tmp/pharn-gate-planted/startup.py",
+  HOME: "/tmp/pharn-gate-home",
+  PHARN_GATE_UNRELATED_VARIABLE: "unrelated",
 };
 
 const saved = new Map<string, string | undefined>();

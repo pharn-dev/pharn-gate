@@ -63,7 +63,7 @@ function ignoredNames(report: Report): string[] {
 
 describe("the keys a policy file may not set stay the head copy's", { timeout: 60_000 }, () => {
   it("AC-10: a base copy's coverage.exclude, coverage.root, accept_label, policy.required, registries, allowed_hosts and injection.exempt are neither applied nor named", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const base: PolicyFileBase = { kind: "document", document: BASE_DOCUMENT };
     const policy: ResolvedPolicy = { source: "file", version: null, path: "policy/org.json", document: { version: 1 } };

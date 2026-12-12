@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { listDir, readFile, runGit, runGitBatch } from "../../node-io/src/index.js";
@@ -51,7 +51,7 @@ function put(dir: string, path: string, entry: Entry): void {
 
 /** A repository whose `main` holds the base files plus the two empty sources, and whose `feature` adds the change. */
 function repository(base: Record<string, Entry>, change: Record<string, Entry>) {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core95-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core95-")));
   dirs.push(dir);
   const sh = (...args: string[]) =>
     execFileSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1" } });

@@ -21,7 +21,7 @@ describe("pytest parity: dist freshness", () => {
   it("AC-20: the committed dist is a fresh bundle that carries the index-backed alias maps", () => {
     const committed = read("packages/action/dist/index.js");
     expect(committed, `the dist carries ${MARKER}`).toContain(MARKER);
-    const out = mkdtempSync(join(tmpdir(), "pharn-ci-pyparity2-bundle-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-gate-pyparity2-bundle-"));
     try {
       const outfile = join(out, "index.js");
       execFileSync(process.execPath, ["../../scripts/bundle.mjs", "src/index.ts", outfile], {

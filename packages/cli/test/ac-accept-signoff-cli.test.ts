@@ -42,7 +42,7 @@ function fakeRepo(diff: string, files: string[]) {
   return { deps, stdout: () => out.join(""), stderr: () => err.join("") };
 }
 
-describe("pharn-ci check never honours the accept label", () => {
+describe("pharn-gate check never honours the accept label", () => {
   it("AC-12: mode block on a `|| true` diff exits 1 with TI10 block and no accept fields; --accept-label is an unknown option", async () => {
     const { main } = await import("../src/main.js");
     const diff = fixture("accept-label/or-true.diff");
@@ -62,7 +62,7 @@ describe("pharn-ci check never honours the accept label", () => {
     expect(codes).not.toContain("TEST_INTEGRITY_ACCEPT_IGNORED");
 
     // Control: the core step the Action applies would have downgraded this very report, so its absence is the CLI's.
-    const { acceptTestIntegrity } = await import("@pharn-ci/core");
+    const { acceptTestIntegrity } = await import("@pharn-gate/core");
     const accepted = acceptTestIntegrity(report, { label: "pharn/accepted", by: "Reviewer-1" });
     expect(accepted.testIntegrity.accepted).toEqual({ label: "pharn/accepted", by: "Reviewer-1" });
     expect(accepted.testIntegrity.signals.filter((s: { id: string }) => s.id === "TI10")[0]?.severity).toBe("warn");

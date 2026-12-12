@@ -47,7 +47,7 @@ function v2Validator() {
   return ajv.compile(JSON.parse(readRoot("schema/report.v2.json")));
 }
 
-describe("pharn-ci check --format json", () => {
+describe("pharn-gate check --format json", () => {
   it("AC-6: prints a Report v2 with an empty testIntegrity block and no meta", async () => {
     const { main } = await import("../src/main.js");
     const repo = fakeRepo({ "coverage/lcov.info": fixture("golden/coverage.info") });

@@ -5,7 +5,7 @@ import { harness } from "./harness.js";
 // nothing the build changes may run while the file loads.
 
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
-const FAIL_HEADING = "## \u{1F6E1}\u{FE0F} pharn-ci · ❌ Fail";
+const FAIL_HEADING = "## \u{1F6E1}\u{FE0F} pharn-gate · ❌ Fail";
 
 describe("action: the posted PR comment shows the verdict callout", () => {
   it("AC-7: a failing PR posts a comment whose Fail heading is followed by an empty line and the CAUTION callout", async () => {

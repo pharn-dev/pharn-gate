@@ -63,7 +63,7 @@ describe("block mode: the per-file unavailable form against the whole-run form",
     expect(unavailable(bothSides)[0]?.level).toBe("warn");
     expect(unavailable(bothSides)[0]?.text).toContain(TEST_FILE);
 
-    const { unavailableTestSources } = await import("@pharn-ci/core");
+    const { unavailableTestSources } = await import("@pharn-gate/core");
     const wholeRun = await run(unavailableTestSources("the base commit is not in the checkout"));
     expect(unavailable(wholeRun), `one ${CODE} message for the whole-run form`).toHaveLength(1);
     expect(unavailable(wholeRun)[0]?.level).toBe("error");

@@ -24,7 +24,7 @@ interface Repo {
 
 /** A repository with `base` committed on `main`, then `head` applied and committed on `feature`. */
 function makeRepo(base: (repo: Repo) => void, head: (repo: Repo) => void, stagedByHead = false): Repo {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-config-at-head-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-config-at-head-")));
   dirs.push(dir);
   const repo: Repo = {
     dir,

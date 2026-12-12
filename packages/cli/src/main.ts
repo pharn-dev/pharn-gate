@@ -20,7 +20,7 @@ import {
   resolveDependencySettings,
   resolveInputs,
   VERSION,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import {
   alignRootCoverageFiles,
   diffEnds,
@@ -34,7 +34,7 @@ import {
   readDiscoveredCoverage,
   readPolicyFile,
   runRevisions,
-} from "@pharn-ci/node-io";
+} from "@pharn-gate/node-io";
 import { fallbackLine, findDefaultBase, noDefaultBaseMessage } from "./defaultBase.js";
 import { readJunit, readQuarantineFile, runTestCommand } from "./testCommand.js";
 
@@ -80,13 +80,13 @@ export interface CliDeps {
   lstat(path: string): Promise<PathStat | null>;
   /**
    * Runs a command in `cwd` without a shell, with the CLI's own stdin, stdout and stderr, and resolves how it ended: its
-   * exit code, or the name of the signal that stopped it. Rejects when it cannot be started. Only `pharn-ci test` calls
-   * it. Absent: `pharn-ci test` cannot run a command.
+   * exit code, or the name of the signal that stopped it. Rejects when it cannot be started. Only `pharn-gate test` calls
+   * it. Absent: `pharn-gate test` cannot run a command.
    */
   runCommand?(command: string, args: readonly string[]): Promise<{ code: number | null; signal: string | null }>;
   /**
    * The modification time and sha256 of a regular file, without following a symbolic link; the hash is null when the
-   * file is larger than `maxHashBytes`. Null when the path does not exist or is not a regular file. Only `pharn-ci test`
+   * file is larger than `maxHashBytes`. Null when the path does not exist or is not a regular file. Only `pharn-gate test`
    * calls it, before and after the command, to tell a JUnit file this run wrote from a stale one. Absent: node-io's
    * `fileStamp`.
    */
@@ -99,12 +99,12 @@ export const EXIT_OK = 0;
 export const EXIT_FAIL = 1;
 export const EXIT_ERROR = 2;
 
-const HELP = `pharn-ci ${VERSION} — can AI coding agents safely work in this repo?
+const HELP = `pharn-gate ${VERSION} — can AI coding agents safely work in this repo?
 
 Usage:
-  pharn-ci check [options]
-  pharn-ci test [--junit <glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
-                       Run a test command; see pharn-ci test --help
+  pharn-gate check [options]
+  pharn-gate test [--junit <glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
+                       Run a test command; see pharn-gate test --help
 
 Options:
   --coverage <file|glob>  Coverage report path or glob (repeatable). Default: coverage.file from config, then auto-discovery
@@ -141,7 +141,7 @@ export async function main(argv: string[], cliDeps: CliDeps): Promise<number> {
   try {
     parsed = parse(argv);
   } catch (err) {
-    deps.stderr(`pharn-ci: ${errorMessage(err)}\n\n${HELP}`);
+    deps.stderr(`pharn-gate: ${errorMessage(err)}\n\n${HELP}`);
     return EXIT_ERROR;
   }
   const { values, positionals } = parsed;
@@ -154,18 +154,18 @@ export async function main(argv: string[], cliDeps: CliDeps): Promise<number> {
     return values.help ? EXIT_OK : EXIT_ERROR;
   }
   if (positionals[0] !== "check" || positionals.length > 1) {
-    deps.stderr(`pharn-ci: unknown command "${positionals.join(" ")}"\n\n${HELP}`);
+    deps.stderr(`pharn-gate: unknown command "${positionals.join(" ")}"\n\n${HELP}`);
     return EXIT_ERROR;
   }
   if (values["policy-file"] !== undefined && values["no-policy"] === true) {
-    deps.stderr(`pharn-ci: --policy-file and --no-policy cannot be used together\n\n${HELP}`);
+    deps.stderr(`pharn-gate: --policy-file and --no-policy cannot be used together\n\n${HELP}`);
     return EXIT_ERROR;
   }
 
   try {
     return await runCheck(values, deps);
   } catch (err) {
-    deps.stderr(`pharn-ci: ${errorMessage(err)}\n`);
+    deps.stderr(`pharn-gate: ${errorMessage(err)}\n`);
     return EXIT_ERROR;
   }
 }
@@ -434,7 +434,7 @@ async function runCheck(values: Values, deps: CliDeps): Promise<number> {
   });
   // Dependency safety runs D04 and D05 only: the CLI never makes a network call (AGENTS.md rule 5).
   if (resolveDependencySettings(dependencySettings).mode === "lookup") {
-    log("pharn-ci: the CLI makes no network call, so dependency registry lookups (D01 to D03) are off");
+    log("pharn-gate: the CLI makes no network call, so dependency registry lookups (D01 to D03) are off");
   }
 
   // The JUnit results, read only with --junit; nothing read is printed but counts and paths.

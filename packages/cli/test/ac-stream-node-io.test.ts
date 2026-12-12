@@ -98,7 +98,7 @@ async function caught(promise: Promise<unknown>): Promise<Error> {
 describe("the CLI's and the Action's real streaming", () => {
   it("AC-14: a large lcov file with a BOM, CRLF and multi-byte paths, streamed from disk, parses as read whole", async () => {
     const { nodeDeps, createNodeIo, readCoverageChunks, parseLcov } = await load();
-    const dir = tempDir("pharn-ci-stream-lcov-");
+    const dir = tempDir("pharn-gate-stream-lcov-");
     const path = join(dir, "lcov.info");
     const bytes = bigLcov();
     expect(bytes.length).toBeGreaterThan(1024 * 1024);
@@ -125,7 +125,7 @@ describe("the CLI's and the Action's real streaming", () => {
 
   it("AC-15: a real streamed git diff parses as read whole, a missing base rejects with git's error, and the timeout holds", async () => {
     const { nodeDeps, createNodeIo, readDiffChunks, parseUnifiedDiff, checkOptions, gitDiffArgs } = await load();
-    const dir = tempDir("pharn-ci-stream-git-");
+    const dir = tempDir("pharn-gate-stream-git-");
     const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
     sh("init", "-q", "-b", "main");
     sh("config", "user.email", "test@example.com");

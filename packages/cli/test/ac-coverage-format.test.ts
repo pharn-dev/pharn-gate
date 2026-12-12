@@ -58,7 +58,7 @@ async function runCli(argv: string[], files: Record<string, string>) {
   return { code, ...repo };
 }
 
-describe("pharn-ci check --coverage-format", () => {
+describe("pharn-gate check --coverage-format", () => {
   it("AC-16: auto-detects the golden Cobertura file and logs one format line on stderr", async () => {
     const run = await runCli(["check", "--coverage", "coverage.xml", "--format", "json"], {
       "coverage.xml": fixture("golden-cobertura/coverage.xml"),

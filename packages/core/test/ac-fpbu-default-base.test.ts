@@ -33,7 +33,7 @@ type Uniting = (
 
 describe("a merge-base copy that sets a signal and a rule to their default levels", { timeout: 60_000 }, () => {
   it("AC-16: the head deletes both keys: TI06 and P02 keep their default levels and there is no POLICY_OVERRIDE_IGNORED", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const head: PolicyDocument = { version: 1, test_integrity: { mode: "block" } };
     const base: PolicyFileBase = {

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import type { TestIndexResult as Result } from "@pharn-ci/core";
+import type { TestIndexResult as Result } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { TestBlock as Block } from "../../core/src/testIndex/types.js";
 

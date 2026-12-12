@@ -1,19 +1,19 @@
 <div align="center">
 
-<img alt="pharn-ci" src="./docs/assets/pharn-ci-logo.svg" width="110" />
+<img alt="pharn-gate" src="./docs/assets/pharn-gate-logo.svg" width="110" />
 
-# Pharn CI
+# Pharn Gate
 
 **A merge gate for agent-written pull requests.**
 
-pharn-ci fails the pull request when its new lines are not run by your tests, below the threshold you set, or when it
+pharn-gate fails the pull request when its new lines are not run by your tests, below the threshold you set, or when it
 deleted, skipped or loosened a test to go green. A reviewer who is not the author can sign off a test-integrity block
 with the accept label; a run below its coverage threshold still fails. No LLM, no account, and nothing leaves your CI
 by default. It reads the lcov or Cobertura file your tests already write.
 
-[![CI](https://github.com/pharn-dev/pharn-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/pharn-dev/pharn-ci/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/pharn-dev/pharn-ci/actions/workflows/codeql.yml/badge.svg)](https://github.com/pharn-dev/pharn-ci/actions/workflows/codeql.yml)
-[![Secrets](https://github.com/pharn-dev/pharn-ci/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/pharn-dev/pharn-ci/actions/workflows/gitleaks.yml)
+[![CI](https://github.com/pharn-dev/pharn-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/pharn-dev/pharn-gate/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/pharn-dev/pharn-gate/actions/workflows/codeql.yml/badge.svg)](https://github.com/pharn-dev/pharn-gate/actions/workflows/codeql.yml)
+[![Secrets](https://github.com/pharn-dev/pharn-gate/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/pharn-dev/pharn-gate/actions/workflows/gitleaks.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green)](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D24-brightgreen)](./package.json)
 [![Part of Pharn](https://img.shields.io/badge/part%20of-Pharn-609AA4)](https://pharn.dev)
@@ -22,12 +22,12 @@ by default. It reads the lcov or Cobertura file your tests already write.
 
 ## Quick start
 
-Add this workflow. It runs your vitest tests with lcov output, then pharn-ci; `@vitest/coverage-v8` must be a dev
+Add this workflow. It runs your vitest tests with lcov output, then pharn-gate; `@vitest/coverage-v8` must be a dev
 dependency of the project, or `vitest run --coverage` writes no report.
 
 ```yaml
-# .github/workflows/pharn-ci.yml
-name: pharn-ci
+# .github/workflows/pharn-gate.yml
+name: pharn-gate
 on:
   pull_request:
   push:
@@ -39,11 +39,11 @@ permissions:
 
 # One run per pull request at a time (a newer push cancels the older run); every push to the default branch and every merge-queue entry gets its own group, so its run is never cancelled or replaced.
 concurrency:
-  group: pharn-ci-${{ github.event.pull_request.number || github.sha }}
+  group: pharn-gate-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  pharn-ci:
+  pharn-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,7 +55,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx vitest run --coverage --coverage.reporter=lcov
-      - uses: pharn-dev/pharn-ci@v0.13.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-gate@v0.13.0 # or, better, the tag's full commit SHA
         timeout-minutes: 5
         with:
           coverage-file: coverage/lcov.info
@@ -63,7 +63,7 @@ jobs:
           test-integrity: block
 ```
 
-- `fetch-depth: 0` lets pharn-ci diff against the PR base locally; the test-integrity signals that read the text of
+- `fetch-depth: 0` lets pharn-gate diff against the PR base locally; the test-integrity signals that read the text of
   the change need it.
 - `test-integrity: block` fails the check when a change deletes, skips or empties a test, edits an expected value to
   match a source change, adds an assertion that always passes, loosens the runner or stops CI from running tests. The
@@ -76,18 +76,18 @@ jobs:
   [`examples/policy-strict.json`](examples/policy-strict.json) raises them to block. Which cheat fails and which warns:
   [Test integrity](docs/checks/test-integrity.md#what-fails-in-the-quick-start).
 - `timeout-minutes: 5` bounds a slow GitHub API without cutting a normal run short.
-- `push` to `main` (put your default branch there) runs pharn-ci on each merge as well. Each pushed commit has its
+- `push` to `main` (put your default branch there) runs pharn-gate on each merge as well. Each pushed commit has its
   own `concurrency` group (`github.sha`) and `cancel-in-progress` holds only for pull requests, so a newer merge never
   cancels or replaces that run: [Runs on the default branch](docs/action.md#runs-on-the-default-branch).
 - Release tags are exact versions, never moved or deleted, but unsigned: pin the tag's full commit SHA for integrity.
-- Leave out `coverage-file` and pharn-ci looks for the report at the usual paths (`coverage/lcov.info`, `lcov.info`,
+- Leave out `coverage-file` and pharn-gate looks for the report at the usual paths (`coverage/lcov.info`, `lcov.info`,
   `coverage.xml`, ...). Workflows for vitest, jest, pytest, .NET and cargo are in
   [`examples/workflows/`](examples/workflows/).
 
 To use an [org policy](docs/policy.md) or the [upload to pharn.dev](docs/upload.md), also grant the job `id-token: write`.
 
 Every choice above is explained in [Quick start](docs/quick-start.md); other runners and monorepos are in
-[Coverage](docs/coverage.md). Working with Claude Code? The `pharn-ci-install` skill can do this setup for you; see
+[Coverage](docs/coverage.md). Working with Claude Code? The `pharn-gate-install` skill can do this setup for you; see
 [Agent skills](docs/agent-skills.md).
 
 **Status:** pre-1.0; the latest release is `v0.13.0` ([changelog](CHANGELOG.md)), and the [versioning policy](docs/RELEASING.md#inputs-outputs-and-message-codes) says what may change before 1.0.
@@ -96,10 +96,10 @@ Every choice above is explained in [Quick start](docs/quick-start.md); other run
 
 The top of the sticky comment on a pull request that skips an existing test and leaves new lines uncovered, under the
 quick start's `threshold: 80` and `test-integrity: block` (the full example is in
-[How pharn-ci works](docs/how-it-works.md#example-pr-comment)):
+[How pharn-gate works](docs/how-it-works.md#example-pr-comment)):
 
 <!-- readme-example:start -->
-> ## 🛡️ pharn-ci · ❌ Fail
+> ## 🛡️ pharn-gate · ❌ Fail
 >
 > > [!CAUTION]
 > > **Fail** · Diff coverage of this change is 40% against a threshold of 80%; 1 test-integrity finding, 1 blocking; 1 agent setup file found.
@@ -131,7 +131,7 @@ quick start's `threshold: 80` and `test-integrity: block` (the full example is i
 
 Below it come the tests that changed, every message with a hint, and the agent setup files. The output is one sticky PR
 comment, the job summary, a pass/warn/fail verdict, and a JSON report with a published schema that agents and scripts
-can read ([How pharn-ci works](docs/how-it-works.md)).
+can read ([How pharn-gate works](docs/how-it-works.md)).
 
 ## What it checks
 
@@ -161,7 +161,7 @@ check (what it misses is in [`docs/LIMITS.md`](docs/LIMITS.md#what-test-integrit
 - Added or changed npm and Python dependencies, checked for lockfile drift and sources outside the public registries: [Dependency safety](docs/checks/dependencies.md).
 - One gate for every repository of an organization, which a pull request cannot loosen: [Org policy](docs/policy.md).
 - Upload of the redacted report to pharn.dev, opt-in with `id-token: write`: [Upload to pharn.dev](docs/upload.md).
-- The `CLAUDE.md`, `AGENTS.md`, `.cursor/rules` and MCP files the repo carries, listed as the agent setup inventory: [How pharn-ci works](docs/how-it-works.md#what-pharn-ci-is).
+- The `CLAUDE.md`, `AGENTS.md`, `.cursor/rules` and MCP files the repo carries, listed as the agent setup inventory: [How pharn-gate works](docs/how-it-works.md#what-pharn-gate-is).
 
 ## Inputs
 
@@ -182,7 +182,7 @@ The most-used inputs. Every input and output, with its default and rules, is in 
 | `fail-on-verdict`| `true`          | Fail the step when the verdict is `fail`                                                       |
 
 `.pharn/ci.yml` can hold the same settings, but a pull request can edit it, so it may only tighten what the workflow
-sets: [Config](docs/config.md). The CLI (`npx pharn-ci check`, which works from the first release published to npm) is in [CLI](docs/cli.md), and the JSON report and every
+sets: [Config](docs/config.md). The CLI (`npx pharn-gate check`, which works from the first release published to npm) is in [CLI](docs/cli.md), and the JSON report and every
 message code in [Report v2](docs/output.md).
 
 ## What leaves the job
@@ -198,29 +198,30 @@ unscoped package to `registry.npmjs.org/<name>`, `api.npmjs.org/downloads/point/
 No other host is called. Never file contents, the text of a diff, coverage files or logs. What a changed line's
 number can and cannot be tied to is in [Changed lines](docs/LIMITS.md#changed-lines).
 
-Without `id-token: write` nothing is sent to pharn.dev. What pharn-ci reads, sends and stores is listed in
+Without `id-token: write` nothing is sent to pharn.dev. What pharn-gate reads, sends and stores is listed in
 [Data handling](SECURITY.md#data-handling); the [Safety model](docs/safety.md) and
-[`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) map each claim to the test that enforces it. What pharn-ci does not
+[`docs/THREAT-MODEL.md`](docs/THREAT-MODEL.md) map each claim to the test that enforces it. What pharn-gate does not
 measure is in [What it proves, and what it does not](docs/what-it-proves.md) and [`docs/LIMITS.md`](docs/LIMITS.md).
 
 ## The Pharn family
 
 | Project                                               | What it does                                                                                                                     |
 | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [pharn-loop](https://github.com/pharn-dev/pharn-loop) | The agent-agnostic delivery loop (planned; not yet released): a task in, a green branch out, gated by your checks and pharn-ci.  |
-| **pharn-ci**                                          | The CI check: diff coverage and agent setup on every PR, whatever wrote the code.                                                |
-| [skills](https://github.com/pharn-dev/skills)         | Agent skills that set up pharn-ci, explain its verdicts, cover untested lines and act on its fix hints.                          |
+| [pharn-loop](https://github.com/pharn-dev/pharn-loop) | The agent-agnostic delivery loop (planned; not yet released): a task in, a green branch out, gated by your checks and pharn-gate.  |
+| **pharn-gate**                                        | The CI check: diff coverage and agent setup on every PR, whatever wrote the code.                                                |
+| [skills](https://github.com/pharn-dev/skills)         | Agent skills that set up pharn-gate, explain its verdicts, cover untested lines and act on its fix hints.                          |
 
-pharn-ci needs no agent tool installed and reads no tool's files. It is useful on its own in any
+pharn-gate needs no agent tool installed and reads no tool's files. It is useful on its own in any
 repo with an lcov- or Cobertura-producing test run.
 
-**pharn-ci is free, and stays free.** It is the free part of Pharn: Apache-2.0, with no account,
+
+**pharn-gate is free, and stays free.** It is the free part of Pharn: Apache-2.0, with no account,
 license key, usage limit or paid tier, and nothing in it phones home unless the job grants `id-token: write`:
 then it fetches your org policy and uploads the redacted report to pharn.dev (`policy: never` and `upload: never` turn
 each off). Pharn's paid product is
-separate; pharn-ci never needs it and is never restricted to push you towards it.
+separate; pharn-gate never needs it and is never restricted to push you towards it.
 
-**pharn-ci checks pharn-ci.** This repository's own `ci` job runs the Action from source on every
+**pharn-gate checks pharn-gate.** This repository's own `ci` job runs the Action from source on every
 PR with an 80% diff-coverage threshold, so every change here passes the same gate it ships.
 
 ## Roadmap

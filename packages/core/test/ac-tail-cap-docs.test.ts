@@ -51,7 +51,7 @@ const FOUR_CASES: [string, string][] = [
   ["case 3: a workflow", "workflow"],
   ["case 3: a package.json", "`package.json`"],
   ["case 3: a pytest config file", "pytest config file"],
-  ["case 3: the pharn-ci config", "pharn-ci config"],
+  ["case 3: the pharn-gate config", "pharn-gate config"],
   ["case 4: a JS/TS test file", "JS/TS test file"],
   ["case 4: the matcher-definition call", "`expect.extend(`"],
 ];

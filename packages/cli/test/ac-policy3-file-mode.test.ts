@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { harness, PR_CONTEXT } from "../../action/test/harness.js";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -34,7 +34,7 @@ async function realReadFile(path: string): Promise<string | null> {
 
 /** A temporary repository holding the golden coverage file (its paths moved under the new root). */
 function makeRepo(): string {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-policy3-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-policy3-")));
   mkdirSync(join(dir, "coverage"), { recursive: true });
   writeFileSync(join(dir, "coverage/lcov.info"), read("fixtures/golden/coverage.info").replaceAll(GOLDEN_ROOT, dir));
   return dir;
@@ -168,7 +168,7 @@ describe("the file: policy mode", () => {
   });
 
   it("AC-15: each bad file: path or document fails the Action step and exits the CLI with 2, with a fixed message that never names the path", async () => {
-    const { parsePolicyJson } = await import("@pharn-ci/core");
+    const { parsePolicyJson } = await import("@pharn-gate/core");
     const dir = makeRepo();
     try {
       const valid = '{"version":1,"coverage":{"threshold":90}}';

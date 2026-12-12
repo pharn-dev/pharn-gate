@@ -1,4 +1,4 @@
-import type { UploadOutcome as Outcome, Report } from "@pharn-ci/core";
+import type { UploadOutcome as Outcome, Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { fixture, harness } from "./harness.js";

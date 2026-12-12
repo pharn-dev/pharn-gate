@@ -1,6 +1,6 @@
-<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
+<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
 
-## 🛡️ pharn-ci · ❌ Fail
+## 🛡️ pharn-gate · ❌ Fail
 
 > [!CAUTION]
 > **Fail** · Diff coverage was not computed; 1 agent setup file found.
@@ -37,4 +37,4 @@ Agent setup: 1 file · amp, codex, copilot, cursor, jules, opencode, zed
 
 ---
 
-<sub>pharn-ci 0.1.0 · report schema v2</sub>
+<sub>pharn-gate 0.1.0 · report schema v2</sub>

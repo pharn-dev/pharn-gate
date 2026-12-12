@@ -14,7 +14,7 @@ import {
   type TestSourceSide,
   type TestSources,
   unavailableTestSources,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { batchCheck, batchRead, firstLine, type GitBatchDeps, StepFailed } from "./gitBlobs.js";
 import type { RunRevisions } from "./revisions.js";
 

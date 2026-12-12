@@ -4,7 +4,7 @@ import { keepSignalFileText } from "../src/signals/signalFiles.js";
 import { fixture } from "./helpers.js";
 
 // The prompt-injection fixtures (fixtures/injection/*.txt) are unified diffs stored as `.txt`, so this repository's own
-// run of pharn-ci never reads them as instruction files, and under fixtures/, which the scan exempts. Invisible
+// run of pharn-gate never reads them as instruction files, and under fixtures/, which the scan exempts. Invisible
 // characters are written as `\u{XXXX}` escapes, so the fixtures carry no invisible character a reviewer cannot see;
 // `injectionFixture` turns each escape into the character before a test reads the diff.
 

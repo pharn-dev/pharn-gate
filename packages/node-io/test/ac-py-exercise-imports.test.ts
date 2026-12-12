@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { PythonIndexFile as IndexedFile } from "@pharn-ci/core";
+import type { PythonIndexFile as IndexedFile } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 
 // CORE-104 (R3.8): the Python test index also returns, per parsed file, the module names of every import statement in

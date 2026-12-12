@@ -7,7 +7,7 @@ import {
   planPythonIndex,
   planPythonSources,
   pythonIndexStdin,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { pythonIndexFromRaw } from "../../core/src/testIndex/pythonRaw.js";
 import { MAX_PYTHON_REBOUND_NAMES } from "../../core/src/testIndex/pythonTypes.js";

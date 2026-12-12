@@ -29,7 +29,7 @@ const settingsWith = (command: string) =>
   `${JSON.stringify({ hooks: { PostToolUse: [{ hooks: [{ type: "command", command }] }] } }, null, 2)}\n`;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-stale-hooks-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-stale-hooks-")));
   sh(["init", "-q", "-b", "main"]);
   sh(["config", "user.email", "test@example.com"]);
   sh(["config", "user.name", "test"]);

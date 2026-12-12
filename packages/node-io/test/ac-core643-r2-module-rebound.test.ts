@@ -9,7 +9,7 @@ import type {
   Report,
   TestSourceFile,
   TestSources,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 

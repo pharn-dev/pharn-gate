@@ -13,8 +13,8 @@ below does, and install the Pharn GitHub App for the repository. `upload: never`
 [org policy](policy.md) and drops the upload.
 
 ```yaml
-# .github/workflows/pharn-ci.yml
-name: pharn-ci
+# .github/workflows/pharn-gate.yml
+name: pharn-gate
 on:
   pull_request:
   push:
@@ -23,10 +23,10 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  id-token: write # lets pharn-ci fetch the org policy and, with the default upload: auto, upload the redacted run
+  id-token: write # lets pharn-gate fetch the org policy and, with the default upload: auto, upload the redacted run
 
 jobs:
-  pharn-ci:
+  pharn-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,7 +37,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx vitest run --coverage --coverage.reporter=lcov
-      - uses: pharn-dev/pharn-ci@v0.13.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-gate@v0.13.0 # or, better, the tag's full commit SHA
         timeout-minutes: 5
         with:
           coverage-file: coverage/lcov.info
@@ -66,9 +66,9 @@ has no list) is not uploaded and adds one `UPLOAD_TOO_LARGE` warning (the check 
 **What the job sees.** The signed URL and the token are masked and never logged. An upload that succeeds sets the
 `run-url` output and logs one line without a URL. The App's answer to `POST /api/v1/runs` says whether it commented:
 only when its `commentUrl` is an `https` URL of at most 2,048 characters (the App posted or edited its comment before
-answering) does `pharn-ci` post no comment of its own, and a comment an earlier run of the same workflow and job left
+answering) does `pharn-gate` post no comment of its own, and a comment an earlier run of the same workflow and job left
 is updated to one line that points to the run on pharn.dev, so the pull request never shows that run's verdict beside
-the App's comment. When `commentUrl` is `null`, missing (an older app) or anything else, `pharn-ci` posts or updates
+the App's comment. When `commentUrl` is `null`, missing (an older app) or anything else, `pharn-gate` posts or updates
 its own comment exactly as a run without an upload does, so a missing App comment no longer leaves the pull request
 without one (if GitHub refuses that comment too, the run logs one warning, as without an upload). The
 value is only checked, never written to the log, the report, the comment or an output. With `comment: false` nothing
@@ -81,7 +81,7 @@ in `:deadline`).
 
 **When nothing is uploaded.** With `upload: never`, without `id-token: write` (a fork pull request never gets it), when
 the OIDC token request fails or times out, or on a `pull_request_target` run (its default checkout is the base branch,
-which pharn-ci refuses to measure), nothing is sent and the report says `meta.upload.status: skipped`. A failed token
+which pharn-gate refuses to measure), nothing is sent and the report says `meta.upload.status: skipped`. A failed token
 request is one info line in the job log and never a message or a verdict change: the upload never fails the check. A report without a `meta` block (no run metadata)
 is never sent and carries no upload status. When the app answers the policy request or the upload with `404`
 (the organization has not installed the Pharn GitHub App for the repository), the PR comment and the job summary

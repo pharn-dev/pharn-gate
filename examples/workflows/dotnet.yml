@@ -1,5 +1,5 @@
-# .github/workflows/pharn-ci.yml: pharn-ci on a .NET project.
-# No coverage-file is set: pharn-ci finds TestResults/<id>/coverage.cobertura.xml, which the coverlet collector
+# .github/workflows/pharn-gate.yml: pharn-gate on a .NET project.
+# No coverage-file is set: pharn-gate finds TestResults/<id>/coverage.cobertura.xml, which the coverlet collector
 # writes below.
 # No threshold is set either, so diff coverage is reported but does not fail the step. The step still fails on:
 #   - a secret committed in an agent config file (S01-S09), or an agent config file left unscanned for its size,
@@ -13,7 +13,7 @@
 # Add `with: threshold: 80` for the diff-coverage gate: the step then also fails when diff coverage is below 80%
 # or cannot be measured. An org policy, which can add more failures, is opt-in: it needs id-token: write, which
 # this workflow does not grant (docs/policy.md).
-name: pharn-ci
+name: pharn-gate
 on:
   pull_request:
   push:
@@ -25,11 +25,11 @@ permissions:
 
 # One run per pull request at a time (a newer push cancels the older run); every push to the default branch and every merge-queue entry gets its own group, so its run is never cancelled or replaced.
 concurrency:
-  group: pharn-ci-${{ github.event.pull_request.number || github.sha }}
+  group: pharn-gate-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  pharn-ci:
+  pharn-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,5 +40,5 @@ jobs:
           dotnet-version: 10.0.x
       # Every file in an assembly the test project references is in the report, an untested one at 0%; no setting needed.
       - run: dotnet test --collect:"XPlat Code Coverage"
-      - uses: pharn-dev/pharn-ci@ac9a52e8f238c7756fe7dcde6b32034bf6452504 # v0.13.0
+      - uses: pharn-dev/pharn-gate@ac9a52e8f238c7756fe7dcde6b32034bf6452504 # v0.13.0
         timeout-minutes: 5

@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        pharn-ci stays AI-agnostic and stateless: no backend, no telemetry, no network calls except the GitHub API inside the Action. Proposals that need any of those are unlikely to land.
-        The planned work is listed under Roadmap in the [README](https://github.com/pharn-dev/pharn-ci#roadmap).
+        pharn-gate stays AI-agnostic and stateless: no backend, no telemetry, no network calls except the GitHub API inside the Action. Proposals that need any of those are unlikely to land.
+        The planned work is listed under Roadmap in the [README](https://github.com/pharn-dev/pharn-gate#roadmap).
   - type: textarea
     id: problem
     attributes:
@@ -26,7 +26,7 @@ body:
     id: behavior
     attributes:
       label: Desired behavior
-      description: What pharn-ci should report or do, and how you would know it works.
+      description: What pharn-gate should report or do, and how you would know it works.
     validations:
       required: true
   - type: textarea

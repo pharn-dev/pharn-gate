@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { CheckInput, TestSourceSide } from "@pharn-ci/core";
+import type { CheckInput, TestSourceSide } from "@pharn-gate/core";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { requiredDeps, type StreamedFake } from "../../node-io/test/required-deps.js";
@@ -11,7 +11,7 @@ import { harness, PR_CONTEXT } from "./harness.js";
 // check() is observed, not replaced: the mock calls the real check() and records the input the Action built, which
 // nothing the Action writes shows. run() and createNodeIo() are loaded inside each test body: these tests are written
 // before the Action gathers test sources, so nothing that depends on that may run while the file loads.
-vi.mock("@pharn-ci/core", async (importOriginal) => {
+vi.mock("@pharn-gate/core", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, check: vi.fn(actual.check as (input: unknown) => unknown) };
 });
@@ -44,7 +44,7 @@ let headId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-test-sources-action-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-test-sources-action-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -72,7 +72,7 @@ afterAll(() => {
 async function load() {
   const { run } = await import("../src/run.js");
   const { createNodeIo } = await import("../src/node-io.js");
-  const core = await import("@pharn-ci/core");
+  const core = await import("@pharn-gate/core");
   return { run, createNodeIo, spy: vi.mocked(core.check) };
 }
 
@@ -101,8 +101,8 @@ const gathersNothing = (calls: string[][]) =>
 
 describe("action: test sources", () => {
   it("the check() mock is a spy on the real check(), not a stub", async () => {
-    const core = await import("@pharn-ci/core");
-    const actual = await vi.importActual<{ check(input: unknown): unknown }>("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
+    const actual = await vi.importActual<{ check(input: unknown): unknown }>("@pharn-gate/core");
     expect(vi.isMockFunction(core.check)).toBe(true);
     expect(vi.mocked(core.check).getMockImplementation()).toBe(actual.check);
   });
@@ -200,7 +200,7 @@ const INPUT_DEFAULTS: Record<string, string> = {
 };
 
 async function prNumberRun(run: Run, extraInputs: Record<string, string>) {
-  const { check } = await import("@pharn-ci/core");
+  const { check } = await import("@pharn-gate/core");
   const spy = vi.mocked(check);
   const inputs: Record<string, string> = {
     "coverage-file": "coverage/lcov.info",

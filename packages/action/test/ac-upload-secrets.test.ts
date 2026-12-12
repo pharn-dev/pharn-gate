@@ -1,5 +1,5 @@
 import { gunzipSync } from "node:zlib";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { fixture, harness } from "./harness.js";

@@ -8,33 +8,33 @@ const REPO = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, REPO), "utf8");
 const readJson = (path: string) => JSON.parse(read(path));
 
-describe("the @pharn-ci/node-io workspace package", () => {
-  it("AC-3: packages/node-io/package.json is private, named @pharn-ci/node-io, at VERSION, and exports . with a source condition", async () => {
+describe("the @pharn-gate/node-io workspace package", () => {
+  it("AC-3: packages/node-io/package.json is private, named @pharn-gate/node-io, at VERSION, and exports . with a source condition", async () => {
     const { VERSION } = await import("../../core/src/version.js");
     const pkg = readJson("packages/node-io/package.json");
     expect(pkg.private).toBe(true);
-    expect(pkg.name).toBe("@pharn-ci/node-io");
+    expect(pkg.name).toBe("@pharn-gate/node-io");
     expect(pkg.version).toBe(VERSION);
     expect(pkg.exports?.["."]?.source).toBe("./src/index.ts");
   });
 
-  it("AC-3: the CLI and the Action list @pharn-ci/node-io as workspace:*", () => {
+  it("AC-3: the CLI and the Action list @pharn-gate/node-io as workspace:*", () => {
     for (const manifest of ["packages/cli/package.json", "packages/action/package.json"]) {
       const pkg = readJson(manifest);
-      expect(pkg.devDependencies?.["@pharn-ci/node-io"], manifest).toBe("workspace:*");
+      expect(pkg.devDependencies?.["@pharn-gate/node-io"], manifest).toBe("workspace:*");
     }
   });
 
-  it("AC-3: no file under packages/core/src imports @pharn-ci/node-io", () => {
+  it("AC-3: no file under packages/core/src imports @pharn-gate/node-io", () => {
     const root = new URL("packages/core/src/", REPO);
     const files = (readdirSync(root, { recursive: true }) as string[]).filter((file) => /\.[cm]?[jt]s$/.test(file));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
       const text = readFileSync(new URL(file, root), "utf8");
-      expect(text.includes("@pharn-ci/node-io"), `packages/core/src/${file}`).toBe(false);
+      expect(text.includes("@pharn-gate/node-io"), `packages/core/src/${file}`).toBe(false);
     }
     // The package exists, so the absence above is about core, not about a package that is not there yet.
-    expect(readJson("packages/node-io/package.json").name).toBe("@pharn-ci/node-io");
+    expect(readJson("packages/node-io/package.json").name).toBe("@pharn-gate/node-io");
   });
   // CORE-133: the check that AGENTS.md's Layout section names packages/node-io (document wording) moved out.
 });

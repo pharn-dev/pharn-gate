@@ -44,7 +44,7 @@ const sorted = (values: Iterable<string>) => [...values].sort();
 
 describe("Skylos nine for pytest: the fixture directory", () => {
   it("AC-1: fixtures/skylos-nine-pytest/ holds exactly the eleven case directories, each with change.diff, files.txt and only optional base/ and head/, every diff parses and touches only .py or pyproject.toml, every files.txt lists the head side and no deleted path, and each side's .txt set equals selectTestSourcePaths", async () => {
-    const { parseUnifiedDiff, selectTestSourcePaths } = await import("@pharn-ci/core");
+    const { parseUnifiedDiff, selectTestSourcePaths } = await import("@pharn-gate/core");
 
     const entries = readdirSync(CASES_DIR, { withFileTypes: true });
     expect(

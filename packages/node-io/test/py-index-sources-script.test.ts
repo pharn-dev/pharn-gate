@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { PYTHON_INDEX_MAX_STDOUT_BYTES, type PythonSourceIndexResult } from "@pharn-ci/core";
+import { PYTHON_INDEX_MAX_STDOUT_BYTES, type PythonSourceIndexResult } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { MAX_PYTHON_RAW_ARRAY } from "../../core/src/testIndex/pythonTypes.js";
 import { indexPythonTests } from "../src/pythonIndex.js";

@@ -26,7 +26,7 @@ function git(cwd: string, ...args: string[]): void {
     "git",
     [
       "-c",
-      "user.name=pharn-ci-ac",
+      "user.name=pharn-gate-ac",
       "-c",
       "user.email=ac@invalid",
       "-c",
@@ -99,7 +99,7 @@ afterAll(() => {
  */
 function staleRepository(): string {
   if (prepared !== undefined) return prepared;
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ac-bundle-size-freshness-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ac-bundle-size-freshness-")));
   tmpRoots.push(root);
   const repo = join(root, "repo");
   mkdirSync(join(repo, DIST), { recursive: true });

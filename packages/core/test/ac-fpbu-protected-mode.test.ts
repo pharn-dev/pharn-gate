@@ -26,7 +26,7 @@ const TEXT: InputErrorText = {
 };
 const META: ReportMeta = {
   event: "pull_request",
-  repository: "pharn-dev/pharn-ci",
+  repository: "pharn-dev/pharn-gate",
   repositoryId: 123,
   prNumber: 68,
   headSha: "b".repeat(40),
@@ -69,7 +69,7 @@ function ignoredNames(report: Report): string[] {
 
 describe("a file: policy's head copy cannot lower the protected-paths mode", { timeout: 60_000 }, () => {
   it("AC-8: base protected_paths_mode block, head warn / mode deleted: P11 on the protected path is block and agents.protected_paths_mode is recorded looser", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const base: PolicyFileBase = {
       kind: "document",

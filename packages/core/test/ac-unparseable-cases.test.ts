@@ -109,7 +109,7 @@ describe("unparseable agent settings and MCP files fail closed under an org poli
 
   it("AC-3: binary-pad — a settings file with a 0xff byte is a binary drop that fails the check, and P09 blocks the edit", async () => {
     const c = loadCase("binary-pad");
-    const { decodeTestSourceText } = await import("@pharn-ci/core");
+    const { decodeTestSourceText } = await import("@pharn-gate/core");
     // A raw invalid byte cannot be kept in a text fixture, so the fixture carries a {{0xFF}} marker and the test turns
     // it into the byte 0xff, then decodes the bytes the way the Node I/O layer does (null → a `binary` drop).
     const files: { path: string; text: string }[] = [];

@@ -4,7 +4,7 @@ import type { PolicySettingsProblem } from "../settings/types.js";
 import type { PolicySetup } from "../types.js";
 
 /**
- * The level of a problem. A file Claude Code would read and pharn-ci did not, or could not parse (too deep, not JSON,
+ * The level of a problem. A file Claude Code would read and pharn-gate did not, or could not parse (too deep, not JSON,
  * not an object, binary), is an error whatever the lists (review A3-F2, settings-unparseable-fails-closed). Deny and
  * hooks problems depend on their required list; the rest warn.
  */

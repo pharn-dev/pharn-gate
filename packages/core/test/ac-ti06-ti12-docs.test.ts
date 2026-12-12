@@ -33,7 +33,7 @@ describe("TI06 and TI12: schema, exports and fixtures", () => {
     expect(schema.$defs.message.properties.code.description).toContain(NEW_CODES);
   });
 
-  it("AC-18: @pharn-ci/core exports the functions detectTI06 and detectTI12", async () => {
+  it("AC-18: @pharn-gate/core exports the functions detectTI06 and detectTI12", async () => {
     const core = {
       ...(await import("../src/signals/ti06.js")),
       ...(await import("../src/signals/ti12.js")),

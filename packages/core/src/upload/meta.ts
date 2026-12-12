@@ -6,7 +6,7 @@ import type { Report, ReportMeta } from "../report.js";
  */
 export interface UploadMeta {
   schemaVersion: 1;
-  tool: { name: "pharn-ci"; version: string };
+  tool: { name: "pharn-ci" | "pharn-gate"; version: string };
   createdAt: string;
   event: ReportMeta["event"];
   repository: string;
@@ -45,7 +45,7 @@ export function buildUploadMeta(report: Report, extra: UploadMetaExtra): UploadM
   const has = (key: keyof ReportMeta): boolean => Object.hasOwn(m, key);
   return {
     schemaVersion: 1,
-    tool: { name: "pharn-ci", version: extra.version },
+    tool: { name: "pharn-gate", version: extra.version },
     createdAt: extra.createdAt,
     event: m.event,
     repository: m.repository,

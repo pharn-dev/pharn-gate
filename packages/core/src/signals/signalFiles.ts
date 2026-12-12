@@ -53,7 +53,7 @@ export function coverageSourceLanguage(path: string): "jsts" | "python" | null {
 
 /**
  * The files whose added and removed line text the diff reader keeps for the test-integrity signals: the test files,
- * the pharn-ci config in use (`.pharn/ci.yml`, or the path given, when it is inside the repository), the workflow
+ * the pharn-gate config in use (`.pharn/ci.yml`, or the path given, when it is inside the repository), the workflow
  * files, every `package.json`, the pytest config files (`pytest.ini`, `pyproject.toml`, `setup.cfg`, `tox.ini`) and the
  * JavaScript, TypeScript and Python source files, each judged by its new and old path. Nothing else keeps text.
  */
@@ -99,7 +99,7 @@ export function codeFileKind(path: string): CodeFileKind | null {
  * removed side does not count here), where a signal reads the added lines, so a finding past the cut is not seen: a
  * test file in a language TI03 reads (TI03, TI04; this covers the JavaScript and TypeScript test files TI08, TI16 and
  * TI17 read), a workflow file (TI11), a modified or renamed `package.json` (TI10), a pytest config file (TI08), a
- * JavaScript, TypeScript or Python file that is not a test file (TI13) and the pharn-ci config in use (TI14). A deleted
+ * JavaScript, TypeScript or Python file that is not a test file (TI13) and the pharn-gate config in use (TI14). A deleted
  * file has no added lines and TI01 already counts a cut test file, so deleted files are left out; so are files no signal
  * reads past the cut (a large fixture or snapshot under a test directory). Sorted by path.
  *
@@ -108,7 +108,7 @@ export function codeFileKind(path: string): CodeFileKind | null {
  * 1. a code file (`codeFileKind`) one of whose long added lines held a token of its scanner past character 400, or a
  *    token anywhere on the line (the diff reader's tail scan);
  * 2. a code file one of whose long added lines was longer than the scan bound;
- * 3. a command or config file (a workflow, a `package.json` that is not added, a pytest config file, the pharn-ci config
+ * 3. a command or config file (a workflow, a `package.json` that is not added, a pytest config file, the pharn-gate config
  *    by new or old path) with `textAddedLineCut`, as before;
  * 4. a JS/TS test file with `textAddedLineCut` whose kept added text holds the matcher-definition call
  *    (`holdsExtendCall`), since a matcher name has no fixed spelling.

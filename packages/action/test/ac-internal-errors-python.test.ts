@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PythonSourceFile as PyFile, PythonSpawnResult as SpawnResult } from "@pharn-ci/core";
+import type { PythonSourceFile as PyFile, PythonSpawnResult as SpawnResult } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PythonSpawn as Spawn } from "../../node-io/src/index.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -87,7 +87,7 @@ let headId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ac-internal-errors-python-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ac-internal-errors-python-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const write = (files: Record<string, string>) => {
     for (const [path, text] of Object.entries(files)) {
@@ -176,7 +176,7 @@ async function cliRun(spawn: Spawn) {
 }
 
 describe("the Action and the CLI: an exception from our own Python output mapping", () => {
-  it("AC-7: a fault in the mapping of a valid Python raw output fails the Action step with a pharn-ci: message and the CLI with exit 2, with no report and no unavailable index; genuine run failures still give an unavailable index", async () => {
+  it("AC-7: a fault in the mapping of a valid Python raw output fails the Action step with a pharn-gate: message and the CLI with exit 2, with no report and no unavailable index; genuine run failures still give an unavailable index", async () => {
     // The Action, fault armed.
     fault.armed = true;
     fault.calls = 0;
@@ -189,7 +189,7 @@ describe("the Action and the CLI: an exception from our own Python output mappin
     expect(action.spawns, "the Python index ran through the fake spawn").toBeGreaterThan(0);
     expect(fault.calls, "the injected fault was reached through the Action").toBeGreaterThan(0);
     expect(action.h.failed, "the Action step failed once").toHaveLength(1);
-    expect(action.h.failed[0], "with a pharn-ci: message").toMatch(/^pharn-ci: /);
+    expect(action.h.failed[0], "with a pharn-gate: message").toMatch(/^pharn-gate: /);
     expect(action.h.failed[0], "naming the mapping's own error").toContain(fault.error.message);
     expect(action.result, "run() returned no report").toBeUndefined();
     expect(action.reports, "no report.json was written").toEqual([]);
@@ -211,7 +211,7 @@ describe("the Action and the CLI: an exception from our own Python output mappin
     expect(fault.calls, "the injected fault was reached through the CLI").toBeGreaterThan(0);
     expect(cli.code, "the CLI exits 2").toBe(2);
     expect(cli.stdout, "the CLI printed no report").toBe("");
-    expect(cli.stderr, "with a pharn-ci: line").toMatch(/^pharn-ci: /m);
+    expect(cli.stderr, "with a pharn-gate: line").toMatch(/^pharn-gate: /m);
     expect(cli.stderr, "naming the mapping's own error").toContain(fault.error.message);
     expect(cli.stderr).not.toMatch(UNAVAILABLE);
 

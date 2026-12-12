@@ -207,7 +207,7 @@ export const TEST_INTEGRITY_SIGNALS = [
     id: "TI14",
     fix: {
       kind: "revert-config",
-      hint: "Revert the change to the coverage settings of the pharn-ci config so the gate measures the same files as before.",
+      hint: "Revert the change to the coverage settings of the pharn-gate config so the gate measures the same files as before.",
     },
     accept: "block",
     binary: true,

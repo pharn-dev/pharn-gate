@@ -80,7 +80,7 @@ function diffText(): string {
 
 describe("matchTests: the moved-test-file matching is part of the one pairing module", () => {
   it("AC-6: a deleted test file whose every test is held, by name and body, by a new test of another touched test file is listed as moved and as compared, and each of its tests is paired with the new test that holds it", async () => {
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const { indexTouchedTestFiles } = await import("../src/signals/testPairs.js");
     const { indexTestFile } = await import("../src/testIndex/indexTestFile.js");
     const match = await import("../src/signals/testMatch.js");

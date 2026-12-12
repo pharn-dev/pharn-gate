@@ -20,7 +20,7 @@ const MODIFIES_TEST = `${[
 
 describe("block mode with test sources unavailable on both sides", () => {
   it("AC-1: a diff that modifies an existing JS/TS test file gives TEST_INTEGRITY_INDEX_UNAVAILABLE at level error and verdict fail", async () => {
-    const { unavailableTestSources } = await import("@pharn-ci/core");
+    const { unavailableTestSources } = await import("@pharn-gate/core");
     const { check } = await import("./text-coverage.js");
     const report = check({
       version: "0.1.0",

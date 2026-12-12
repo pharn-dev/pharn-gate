@@ -1,4 +1,4 @@
-// A tiny stand-in for a test command, run by the pharn-ci test wrapper's tests with process.execPath.
+// A tiny stand-in for a test command, run by the pharn-gate test wrapper's tests with process.execPath.
 //   node command.mjs exit <code>            exits with <code>
 //   node command.mjs junit <src> <dest> <code>  copies the JUnit file <src> to <dest>, then exits with <code>
 //   node command.mjs signal <name>          stops itself with the signal <name>

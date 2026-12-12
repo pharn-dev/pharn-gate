@@ -143,7 +143,7 @@ export interface CheckInput {
    */
   coverageRoot?: string | undefined;
   /**
-   * Repo-relative path of the pharn-ci config in use (an absolute path under `repoRoot` is made relative; one
+   * Repo-relative path of the pharn-gate config in use (an absolute path under `repoRoot` is made relative; one
    * outside the repo matches no diff path). Absent means `.pharn/ci.yml`. Used only to warn when the change
    * under review edits it.
    */
@@ -382,7 +382,7 @@ function sortSignals(signals: TestIntegritySignal[]): TestIntegritySignal[] {
   );
 }
 
-/** The whole pharn-ci check as one pure function: raw inputs in, Report v2 out. */
+/** The whole pharn-gate check as one pure function: raw inputs in, Report v2 out. */
 export function check(input: CheckInput): Report {
   // Validate before any early return, so a bad pattern is an error even when nothing else is computed.
   const excludePatterns = [...new Set((input.exclude ?? []).map((p) => parseExcludePattern(p)))];

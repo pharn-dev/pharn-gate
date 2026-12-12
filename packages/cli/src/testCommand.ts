@@ -12,12 +12,12 @@ import {
   QUARANTINE_FILE_MAX_BYTES,
   tallyJunit,
   utf8ByteLength,
-} from "@pharn-ci/core";
-import { type FileStamp, fileStamp, matchJunitFiles, readJunitFiles } from "@pharn-ci/node-io";
+} from "@pharn-gate/core";
+import { type FileStamp, fileStamp, matchJunitFiles, readJunitFiles } from "@pharn-gate/node-io";
 import type { CliDeps } from "./main.js";
 
 export const TEST_HELP = `Usage:
-  pharn-ci test [options] -- <command> [args...]
+  pharn-gate test [options] -- <command> [args...]
 
 Runs the test command (without a shell, with this terminal's input and output), then reads its JUnit XML and prints a
 short summary. Exits 0 when the command failed only because of tests on the quarantine list, in JUnit files this run
@@ -144,16 +144,16 @@ function summaryLines(results: JunitResults, quarantine: readonly string[] | und
       tally.failed === 0
         ? "none failed"
         : `${tally.failed} failed (${tally.quarantinedFailures} quarantined, ${tally.unquarantinedFailures} not quarantined)`;
-    lines.push(`pharn-ci: JUnit: ${tally.testCount} test(s) in ${results.parsed} file(s), ${failures}`);
+    lines.push(`pharn-gate: JUnit: ${tally.testCount} test(s) in ${results.parsed} file(s), ${failures}`);
   }
   for (const message of junitReport(results, quarantine).messages) {
-    lines.push(`pharn-ci: ${message.code}: ${message.text}`);
+    lines.push(`pharn-gate: ${message.code}: ${message.text}`);
   }
   return lines;
 }
 
 /**
- * `pharn-ci test [options] -- <command> [args...]`: `argv` is what follows `test`. Stamps the files the `--junit`
+ * `pharn-gate test [options] -- <command> [args...]`: `argv` is what follows `test`. Stamps the files the `--junit`
  * patterns match, runs the command without a shell, reads the `--junit` files once it ended, and decides the exit code:
  * the command's own (0 stays 0; 128 + n for a signal, with no JUnit read), or 0 when it failed and the JUnit results show
  * at least one failed test, every failed test on the `--quarantine-file` list, every matched file read whole, and no
@@ -178,7 +178,7 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
       },
     }).values;
   } catch (err) {
-    deps.stderr(`pharn-ci: ${err instanceof Error ? err.message : String(err)}\n\n${TEST_HELP}`);
+    deps.stderr(`pharn-gate: ${err instanceof Error ? err.message : String(err)}\n\n${TEST_HELP}`);
     return 2;
   }
   if (values.help === true) {
@@ -187,7 +187,7 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
   }
   const [program, ...args] = command;
   if (program === undefined || program === "") {
-    deps.stderr(`pharn-ci: pharn-ci test needs the test command after --\n\n${TEST_HELP}`);
+    deps.stderr(`pharn-gate: pharn-gate test needs the test command after --\n\n${TEST_HELP}`);
     return 2;
   }
   const patterns = values.junit ?? [];
@@ -197,23 +197,23 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
     const file = values["quarantine-file"];
     if (file !== undefined) quarantine = await readQuarantineFile(deps, file);
   } catch (err) {
-    deps.stderr(`pharn-ci: ${err instanceof Error ? err.message : String(err)}\n`);
+    deps.stderr(`pharn-gate: ${err instanceof Error ? err.message : String(err)}\n`);
     return 2;
   }
 
   if (values["dry-run"] === true) {
-    deps.stdout(`pharn-ci test (dry run): would run: ${[program, ...args].map(shown).join(" ")}\n`);
+    deps.stdout(`pharn-gate test (dry run): would run: ${[program, ...args].map(shown).join(" ")}\n`);
     deps.stdout(
-      `pharn-ci test (dry run): would read JUnit from: ${patterns.length === 0 ? "nothing (no --junit)" : patterns.map(shown).join(", ")}\n`,
+      `pharn-gate test (dry run): would read JUnit from: ${patterns.length === 0 ? "nothing (no --junit)" : patterns.map(shown).join(", ")}\n`,
     );
     deps.stdout(
-      `pharn-ci test (dry run): quarantine list: ${quarantine === undefined ? "none" : `${quarantine.length} test id(s)`}\n`,
+      `pharn-gate test (dry run): quarantine list: ${quarantine === undefined ? "none" : `${quarantine.length} test id(s)`}\n`,
     );
     return 0;
   }
 
   if (deps.runCommand === undefined) {
-    deps.stderr("pharn-ci: running a command is not available here\n");
+    deps.stderr("pharn-gate: running a command is not available here\n");
     return 2;
   }
   // Before the command starts: what every matched JUnit file looks like now, to tell later which ones it wrote.
@@ -222,12 +222,12 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
   try {
     ended = await deps.runCommand(program, args);
   } catch (err) {
-    deps.stderr(`pharn-ci: could not run ${shown(program)}: ${err instanceof Error ? err.message : String(err)}\n`);
+    deps.stderr(`pharn-gate: could not run ${shown(program)}: ${err instanceof Error ? err.message : String(err)}\n`);
     return 2;
   }
   if (ended.signal !== null) {
     const code = signalExitCode(ended.signal);
-    deps.stderr(`pharn-ci: the command was stopped by ${ended.signal}, so pharn-ci exits ${code}\n`);
+    deps.stderr(`pharn-gate: the command was stopped by ${ended.signal}, so pharn-gate exits ${code}\n`);
     return code;
   }
   const code = ended.code ?? 1;
@@ -240,14 +240,14 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
     matched = sources.files.map((file) => file.path);
     results = parseJunitSources(sources);
   } catch (err) {
-    deps.stderr(`pharn-ci: could not read the JUnit files: ${err instanceof Error ? err.message : String(err)}\n`);
+    deps.stderr(`pharn-gate: could not read the JUnit files: ${err instanceof Error ? err.message : String(err)}\n`);
     return code;
   }
   for (const line of summaryLines(results, quarantine)) deps.stderr(`${line}\n`);
   if (code === 0) return 0;
   if (before === null) {
     deps.stderr(
-      `pharn-ci: could not record the JUnit files before the command ran, so no file can be shown to be this run's; pharn-ci keeps exit ${code}\n`,
+      `pharn-gate: could not record the JUnit files before the command ran, so no file can be shown to be this run's; pharn-gate keeps exit ${code}\n`,
     );
     return code;
   }
@@ -255,13 +255,13 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
     const stale = await staleJunitFiles(deps, before, matched);
     if (stale.length > 0) {
       deps.stderr(
-        `pharn-ci: stale JUnit file(s), unchanged since before the command ran, so this run did not write them: ${namedStale(stale)}; pharn-ci keeps exit ${code}\n`,
+        `pharn-gate: stale JUnit file(s), unchanged since before the command ran, so this run did not write them: ${namedStale(stale)}; pharn-gate keeps exit ${code}\n`,
       );
       return code;
     }
   }
   if (failuresAllQuarantined(results, tallyJunit(results, quarantine))) {
-    deps.stderr(`pharn-ci: the command exited ${code} and every failed test is quarantined, so pharn-ci exits 0\n`);
+    deps.stderr(`pharn-gate: the command exited ${code} and every failed test is quarantined, so pharn-gate exits 0\n`);
     return 0;
   }
   return code;

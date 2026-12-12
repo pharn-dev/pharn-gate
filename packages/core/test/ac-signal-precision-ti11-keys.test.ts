@@ -9,7 +9,7 @@ import { fixture } from "./helpers.js";
 const CI = ".github/workflows/ci.yml";
 const TEST_STEP = "A step that runs tests was removed from a workflow.";
 // CORE-412: a test command changed in place (an added line at its position) gets the changed-command sentence.
-const CHANGED_COMMAND = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED_COMMAND = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 const TRIGGER = "The pull_request trigger was removed from a workflow, so it no longer runs on pull requests.";
 const CONTINUE = "continue-on-error: true was added in a workflow, so a failing step no longer fails the job.";
 const IF = "An if: condition was added in a workflow that disables a step or job, or skips pull requests.";

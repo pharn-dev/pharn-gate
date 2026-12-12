@@ -43,7 +43,7 @@ type Uniting = (
 
 describe("a file: policy with no readable merge-base copy is applied as today", { timeout: 60_000 }, () => {
   it("AC-11: with the base absent, unreadable or not given, the application and the report equal the run without a base", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const raw: RawInputs = { coverageFile: "coverage/lcov.info", testIntegrity: "block", threshold: "20" };
     const resolved = core.resolveInputs({}, raw, TEXT);

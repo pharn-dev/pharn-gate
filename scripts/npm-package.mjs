@@ -1,11 +1,11 @@
-// Stages the npm package `pharn-ci` (CORE-418) into <dir>: the CLI bundle as index.js, the repository LICENSE, the
+// Stages the npm package `pharn-gate` (CORE-418, renamed CORE-788) into <dir>: the CLI bundle as index.js, the repository LICENSE, the
 // npm README (packages/cli/npm-README.md) and a generated package.json. It installs nothing, runs neither the bundle nor
 // npm, and makes no network call; Node built-ins only. Every input is read before anything is written.
 //   index.js      a byte copy of the bundle (mode 0755); the bundle must start with `#!/usr/bin/env node`
 //   LICENSE       a byte copy of the repository's
 //   README.md     a byte copy of packages/cli/npm-README.md
-//   package.json  generated: name pharn-ci, the version and description of packages/cli/package.json, no scripts, no
-//                 private key and no dependencies
+//   package.json  generated: name pharn-gate, the version and description of packages/cli/package.json, bin pharn-gate
+//                 and the pharn-ci alias kept until 1.0, no scripts, no private key and no dependencies
 // The bundle is packages/cli/dist/index.js (resolved from this script's location) unless --bundle <path> names one,
 // resolved against the current directory. <dir> is created when missing and must be empty.
 // Exit codes: 0 staged, 1 an input file is missing or unusable (the bundle, its shebang, or a tracked input),
@@ -81,16 +81,16 @@ if (typeof cliManifest?.version !== "string" || typeof cliManifest?.description 
 }
 
 const manifest = {
-  name: "pharn-ci",
+  name: "pharn-gate",
   version: cliManifest.version,
   description: cliManifest.description,
   keywords: ["ci", "github-action", "coverage", "diff-coverage", "ai-agents", "code-review", "security", "cli"],
-  homepage: "https://github.com/pharn-dev/pharn-ci#readme",
-  bugs: { url: "https://github.com/pharn-dev/pharn-ci/issues" },
-  repository: { type: "git", url: "git+https://github.com/pharn-dev/pharn-ci.git" },
+  homepage: "https://github.com/pharn-dev/pharn-gate#readme",
+  bugs: { url: "https://github.com/pharn-dev/pharn-gate/issues" },
+  repository: { type: "git", url: "git+https://github.com/pharn-dev/pharn-gate.git" },
   license: "Apache-2.0",
   type: "module",
-  bin: { "pharn-ci": "index.js" },
+  bin: { "pharn-gate": "index.js", "pharn-ci": "index.js" },
   files: ["index.js", "LICENSE", "README.md"],
   engines: { node: ">=24" },
 };

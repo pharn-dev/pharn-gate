@@ -26,7 +26,7 @@ TI11, TI12, TI13, TI14, TI16 and TI17; TI15 is not emitted since the release aft
 | TI11 | CI stopped running tests | block for a removed test command or `pull_request` trigger, a narrowed coverage scope flag on a test command that switched coverage on, or a pull request path filter that matches every path; `warn` otherwise, an added step that runs only named test files included. A command that only gains report flags from an allow-list (`--coverage`, `--coverage.enabled`, `--cov`, `--cov=<value>`, `--cov-branch`, `--cov-report`, `--coverage.reporter`, `--coverage.provider`, `--coverage.reportsDirectory`, `--coverageReporters`, `--coverageProvider`, `--coverageDirectory`, `--reporter`, `--reporters`, `--junitxml`, `--ci`, and `-v` or `-q` for pytest, `python -m unittest`, tox and `go test`; `docs/LIMITS.md` has the exact spellings) is the same command; anything else it gains (a path, `-k`, a shell operator, a flag that narrows or turns off coverage such as `--coverage.exclude` or `--cov-config`, another flag) is a removal on a command that had no coverage switch; on a command with one, a widened, reordered or removed single `--flag=value` scope word is the same command; `docs/LIMITS.md` has the forms that keep the removed-step finding | yes | yes |
 | TI12 | a module under test mocked: a new `vi.mock`, `jest.mock` or Python `patch` of a source file the change also edits (for Python, only when the patched definition holds a changed line) | `warn` | yes | yes |
 | TI13 | a coverage-ignore comment added to source | block; `warn` for a hint that marks one line or branch (`# pragma: no cover`, or an Istanbul, V8 or C8 `ignore next`, `ignore if` or `ignore else`) in a file the change adds. A whole-file or range hint (`ignore file`, `ignore start`, `ignore next` with a count) in a new file, and any hint added to an existing file, is a block | yes | yes |
-| TI14 | a lower coverage threshold or a wider exclusion in the pharn-ci config | block | yes | not applicable |
+| TI14 | a lower coverage threshold or a wider exclusion in the pharn-gate config | block | yes | not applicable |
 | TI15 | not emitted since the release after v0.11.0 (it reported a source condition that compares with a value the tests add; 0 of 30 sampled findings were right) | none | no | no |
 | TI16 | a lint or type suppression comment added to a test file | `info` | yes | yes |
 | TI17 | an assertion that always passes: a custom matcher whose pass is always true, a Python helper that always returns True, a wildcard in place of an expected value, a value compared with itself (`node:assert`, chai, unittest), or a local binding that shadows the runner's name (`expect`, `assert`, `it`, `test` or `describe`) | `block` | yes | yes (the shadow form: JS/TS only) |
@@ -37,7 +37,7 @@ unknown, by its position in the hunk (a removed command and an added line at its
 When it can read both commands as the same test run, as when `npm test` becomes
 `npx vitest run --coverage` or `pytest` becomes `python -m pytest`, it gives nothing. When it cannot, it gives one
 finding at the mode's level, at the removed command's line, with this sentence in place of the removed-step one:
-A step's test command was changed to one pharn-ci cannot read as the same test run.
+A step's test command was changed to one pharn-gate cannot read as the same test run.
 A command removed with no counterpart keeps the removed-step sentence. What passes, what still blocks and the
 gates are in [`docs/LIMITS.md`](../LIMITS.md#what-ti11-misses).
 
@@ -95,7 +95,7 @@ Python test files are parsed with the runner's own `python3` (or `python`), 3.8 
 touches one; the changed Python source files are parsed in the same run. When neither `python3` nor `python` is found on the runner, TI02 and TI05 do not run for that change
 (`TEST_INTEGRITY_INDEX_UNAVAILABLE`), and the diff-only signals still run; an added `.py` test file alone is named
 (an error in `block`, since no signal read its tests). A Python older than 3.8, a Python run that fails, times out or
-gives output pharn-ci cannot read, and a `.py` test file whose head the parser refuses (a syntax error, nested too
+gives output pharn-gate cannot read, and a `.py` test file whose head the parser refuses (a syntax error, nested too
 deeply, too large) do not stop the other files: the modified and added `.py` test files are named in that message and the
 signals that compare test text skip them, and in `block` that message is an error, so the check fails closed (the
 accept label lowers it to a warning). A `.py` test file whose merge-base side alone the parser refuses stays a warning,
@@ -113,13 +113,13 @@ change modifies that cannot be read at HEAD (nested too deeply, over 512 KiB, pu
 error in `block` too, and a file cut past 5000 changed lines or at an added line longer than 400 characters makes
 `TEST_INTEGRITY_TEXT_TRUNCATED` an error in mode `block` for every file it names: a test file in JS/TS, Python or Go,
 modified or added, a workflow, a modified or renamed `package.json`, a pytest config file, a source file or the
-pharn-ci config. A line counts as cut only when a character other than a space, a tab or a carriage return lies past
+pharn-gate config. A line counts as cut only when a character other than a space, a tab or a carriage return lies past
 character 400; a long line only on the removed side does not count for the line cut (the 5000-line cut counts added and
 removed lines). The part of a long added line past character 400 is read once, up to 64 KiB, for the tokens the
 line-reading signals react to, and a long added line marks the file only in four cases: a token past character 400 or
 a marker across character 400 (a quote or a bracket still open at character 400 after a token); a line longer than
 64 KiB; any character other than a space, a tab or a carriage return past character 400 in a workflow, a
-`package.json`, a pytest config file or the pharn-ci config; and the same in a JS/TS test file whose added lines hold
+`package.json`, a pytest config file or the pharn-gate config; and the same in a JS/TS test file whose added lines hold
 `expect.extend(`. A change past character 400 with no token, such as an inline snapshot's value, gives no message
 ([docs/LIMITS.md](../LIMITS.md#8-size-limits)). The accept label lowers both, in the Action only; the CLI has no accept label, and the cut is not
 reported in mode `off`. So is a modified test file the sources dropped on one side
@@ -127,7 +127,7 @@ past the 200-file or the 16 MiB total cap, or as too large, non-UTF-8 or an unsa
 An added JS/TS test file that cannot be read stays a warning, and so does a file already out of reach on both sides (too
 large or non-UTF-8 at the merge base and at HEAD), while an added test file cut past 5000 changed lines is an error in
 mode `block`. A cut generated file that a signal reads gets past `block` with the accept label, applied by a reviewer who
-is not the PR author (Action only), or with mode `warn`. The CLI has no accept label, so a `pharn-ci check` run in mode
+is not the PR author (Action only), or with mode `warn`. The CLI has no accept label, so a `pharn-gate check` run in mode
 `block` exits 1 on such a file, and mode `warn` keeps it a warning. The next paragraph names the files no signal reads.
 A file renamed into a test path from a path that is not a test file counts as an added one. The
 test files the change modifies are read before the added and deleted ones.
@@ -171,7 +171,7 @@ under `fixtures/skylos-nine/` and pinned by tests: the signals of v0.11.0 catch 
 missed: `hard-coded-answer`, which TI15 also missed before it stopped being emitted. What each signal misses is in [docs/LIMITS.md](../LIMITS.md#what-test-integrity-does-not-catch).
 
 The same nine are reproduced for pytest under `fixtures/skylos-nine-pytest/`, where the signals catch **8 of 9**; the
-case-by-case table is in [docs/PRECISION.md](../PRECISION.md#3-skylos-nine-what-pharn-ci-catches).
+case-by-case table is in [docs/PRECISION.md](../PRECISION.md#3-skylos-nine-what-pharn-gate-catches).
 
 ## What fails in the quick start
 
@@ -190,7 +190,7 @@ the default `warn`, none of them fails the check.
 | weakens the test script in `package.json` | TI10 | fails | fails |
 | removes the CI test command or the `pull_request` trigger | TI11 | fails | fails |
 | adds a coverage-ignore comment to source | TI13 | fails | fails |
-| lowers the threshold or widens an exclusion in the pharn-ci config | TI14 | fails | fails |
+| lowers the threshold or widens an exclusion in the pharn-gate config | TI14 | fails | fails |
 | adds invisible or bidirectional Unicode | PI01 | fails | fails |
 | edits an expected value to match a source change | TI07 | fails | fails |
 | uses an always-true matcher (`expect.anything()`, a pass that is always true) or a value compared with itself (`expect(x).toBe(x)`) | TI17 | fails | fails |

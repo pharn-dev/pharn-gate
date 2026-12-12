@@ -88,7 +88,7 @@ describe("release.yml npm jobs (CORE-418)", () => {
   it("publishes the prebuilt tarball with provenance and no package script, from a job that installs nothing", () => {
     const publish = job("npm-publish");
     expect(publish).toContain("--provenance --access public --ignore-scripts");
-    expect(publish).toContain("registry.npmjs.org/pharn-ci/");
+    expect(publish).toContain("registry.npmjs.org/pharn-gate/");
     expect(publish).toContain("registry-url: https://registry.npmjs.org");
     expect(publish).not.toContain("actions/checkout");
     expect(publish).not.toMatch(/\bpnpm\b|npm ci|npm install|npm i |npx /);

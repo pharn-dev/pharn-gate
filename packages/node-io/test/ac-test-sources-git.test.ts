@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { DiffFile } from "@pharn-ci/core";
+import type { DiffFile } from "@pharn-gate/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { gitDiffArgs, parseUnifiedDiff } from "../../core/src/index.js";
 
@@ -20,7 +20,7 @@ afterEach(() => {
 
 function tempDir(): string {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-test-sources-git-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-test-sources-git-")));
   dirs.push(dir);
   return dir;
 }

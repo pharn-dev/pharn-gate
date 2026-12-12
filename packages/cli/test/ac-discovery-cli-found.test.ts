@@ -14,7 +14,7 @@ const TIMEOUT_MS = 120_000;
 /** A repo whose base commit tracks AGENTS.md, README.md and src/a.ts, and whose second commit adds two lines. */
 function makeRepo() {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-discovery-found-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-discovery-found-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -53,7 +53,7 @@ async function runCli(cwd: string, argv: string[]) {
 
 const lines = (text: string) => text.split(/\r?\n/).map((line) => line.trimEnd());
 
-describe("pharn-ci check with no coverage path and coverage/lcov.info on disk", () => {
+describe("pharn-gate check with no coverage path and coverage/lcov.info on disk", () => {
   it(
     "AC-8: discovers coverage/lcov.info from the repo root and from a subdirectory, and measures from it",
     async () => {

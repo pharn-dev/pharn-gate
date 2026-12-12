@@ -17,7 +17,7 @@ const REPO_ROOT = "/home/runner/work/demo/demo";
 const PASSING_LCOV = "SF:src/cart.ts\nDA:1,1\nend_of_record\n";
 const TI11 = `${FIXTURES}test-integrity/TI11`;
 const CI = ".github/workflows/ci.yml";
-const CHANGED = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 const CONTINUE = "continue-on-error: true was added in a workflow, so a failing step no longer fails the job.";
 const CONDITION = "An if: condition was added in a workflow that disables a step or job, or skips pull requests.";
 

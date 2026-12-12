@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { requiredDeps, type StreamedFake } from "../../node-io/test/required-deps.js";
@@ -18,7 +18,7 @@ const HEAD_SHA = "2222222222222222222222222222222222222222";
 const BASE_BRANCH_TIP = "3333333333333333333333333333333333333333";
 
 const REFUSAL =
-  "pull_request_target cannot be measured safely: run pharn-ci on pull_request (fork PRs get the job summary only); see SECURITY.md";
+  "pull_request_target cannot be measured safely: run pharn-gate on pull_request (fork PRs get the job summary only); see SECURITY.md";
 
 // What the runner passes when an input is not set: the action.yml default, else "".
 const INPUT_DEFAULTS: Record<string, string> = {

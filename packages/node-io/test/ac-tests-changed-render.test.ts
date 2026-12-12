@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Report, TestSourceFile as SourceFile } from "@pharn-ci/core";
+import type { Report, TestSourceFile as SourceFile } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -80,7 +80,7 @@ describe("renderMarkdown(): the collapsed Tests changed table", () => {
     async () => {
       const r = await report();
       expect(r.testIntegrity.changes, "the report holds testIntegrity.changes").toBeDefined();
-      const { renderMarkdown } = await import("@pharn-ci/core");
+      const { renderMarkdown } = await import("@pharn-gate/core");
       const markdown = renderMarkdown(r);
       const lines = markdown.split("\n");
 

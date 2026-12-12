@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
  * The raw URL of the repository at one commit; the logo's path follows it. It named `main` until CORE-124 pinned the
  * logo to a 40-character commit SHA (`ac-logo-pinned.test.ts` asserts the shape).
  */
-const RAW_AT_COMMIT = /^https:\/\/raw\.githubusercontent\.com\/pharn-dev\/pharn-ci\/[0-9a-f]{40}\//;
+const RAW_AT_COMMIT = /^https:\/\/raw\.githubusercontent\.com\/pharn-dev\/pharn-gate\/[0-9a-f]{40}\//;
 const REPO_ROOT = new URL("../../../", import.meta.url);
 
 describe("logoMarkup(): the logo URL names a committed SVG", () => {

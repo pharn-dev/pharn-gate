@@ -1,5 +1,5 @@
 /**
- * A reader for the one attribute pharn-ci honours in a repository's root `.gitattributes`: `linguist-vendored`. It is
+ * A reader for the one attribute pharn-gate honours in a repository's root `.gitattributes`: `linguist-vendored`. It is
  * pure: it gets the text and builds no regular expression from it, so it runs in time linear in the text (the adapters
  * read at most 1 MiB).
  *

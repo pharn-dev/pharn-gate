@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Report } from "../src/report.js";
 
-// renderMarkdown() is loaded from @pharn-ci/core inside the test body: the AC test is written before the appHint
+// renderMarkdown() is loaded from @pharn-gate/core inside the test body: the AC test is written before the appHint
 // option and the UPLOAD_TOO_LARGE hint exist, so nothing the build adds may run while this file loads.
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -15,7 +15,7 @@ const golden = () => JSON.parse(read("fixtures/golden/report.json")) as Report;
 // Core's index loads cold, which can take seconds on a loaded host.
 describe("the app hint and the UPLOAD_TOO_LARGE hint in the rendering", { timeout: 60_000 }, () => {
   it("AC-8: appHint true puts the install line and an empty line last before the footer's ---, absent or false is byte-identical, and UPLOAD_TOO_LARGE renders its hint", async () => {
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     const report = golden();
     const plain = renderMarkdown(report);
 

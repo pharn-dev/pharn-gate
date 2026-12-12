@@ -20,7 +20,7 @@ const STILL_BANNED: [line: string, specifier: string][] = [
   ['import x from "typescript5/lib/typescript.js";', "typescript5/lib/typescript.js"],
   ['import x from "typescript55";', "typescript55"],
   ['import { readFileSync } from "node:fs";', "node:fs"],
-  ['import x from "@pharn-ci/node-io";', "@pharn-ci/node-io"],
+  ['import x from "@pharn-gate/node-io";', "@pharn-gate/node-io"],
 ];
 
 describe("packages/core purity: the typescript5 exception", () => {

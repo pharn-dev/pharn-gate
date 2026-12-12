@@ -8,7 +8,7 @@ const record = (mode: string, type: string, size: string, path: string) => `${mo
 
 describe("parseLsTreeSymlinks", () => {
   it("AC-6: returns exactly the symlink paths of git ls-tree -r -l -z output, verbatim, skipping a malformed record without throwing", async () => {
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     expect(typeof core.parseLsTreeSymlinks, "parseLsTreeSymlinks is exported").toBe("function");
 
     const text = [

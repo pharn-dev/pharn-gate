@@ -338,7 +338,7 @@ describe("the other message and detail sites drop them too", () => {
         "COVERAGE_FORMAT_UNSUPPORTED",
         (path) => ({ text: "not a coverage report\n", format: "auto", file: path }),
         (path) =>
-          `Coverage file ${path} is not in a recognized coverage format; pharn-ci reads lcov and Cobertura XML.`,
+          `Coverage file ${path} is not in a recognized coverage format; pharn-gate reads lcov and Cobertura XML.`,
       ],
     ];
     for (const [code, coverage, text] of cases) {

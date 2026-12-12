@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { fixture } from "./helpers.js";
+import { fixture, foldToolNameToBase } from "./helpers.js";
 import { expectValidReport } from "./schema.js";
 import { withoutFix } from "./without-fix.js";
 
@@ -27,7 +27,15 @@ function asV1File(json: string): string {
     languages: [],
   });
   // CORE-466: `changes` is taken out with `testIntegrity`; it is newer than the v1 shape the hash pins.
-  const { testIntegrity: _testIntegrity, changes: _changes, ...v1 } = { ...parsed, schemaVersion: "1" };
+  // CORE-788: `tool.name` moved from "pharn-ci" to "pharn-gate"; fold it back so every other byte stays pinned.
+  const {
+    testIntegrity: _testIntegrity,
+    changes: _changes,
+    ...v1
+  } = {
+    ...foldToolNameToBase(parsed),
+    schemaVersion: "1",
+  };
   return `${JSON.stringify(v1, null, 2)}\n`;
 }
 

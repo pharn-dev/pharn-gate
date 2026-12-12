@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 // taken as spaces and runs of white space collapsed to one.
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const CHANGED = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 
 const lines = (path: string) => readFileSync(`${ROOT}${path}`, "utf8").split("\n");
 const flat = (part: readonly string[]) => part.join(" ").replace(/\s+/g, " ");

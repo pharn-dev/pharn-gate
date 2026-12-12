@@ -1,4 +1,4 @@
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { APP_RETRY_WAIT_MS, APP_TIMEOUT_MS } from "../src/app-client.js";
@@ -9,7 +9,7 @@ import { BOT, type HarnessOptions, harness } from "./harness.js";
 // Review findings 7 and 8 of the upload.
 //
 // 7: after an ok upload, the own marker comment an earlier run left on the pull request (with its old verdict) is
-//    updated to a pointer at the run on pharn.dev, so the PR never shows pharn-ci's stale verdict beside the app's
+//    updated to a pointer at the run on pharn.dev, so the PR never shows pharn-gate's stale verdict beside the app's
 //    comment. Nothing is created, other scopes are left alone, and a failed update is a warning only.
 // 8: the whole upload ends within UPLOAD_DEADLINE_MS of its start. Each request and the PUT is cut off at the smaller
 //    of its own timeout and the time left, the retry happens only when enough is left, and a step with no time left
@@ -31,7 +31,7 @@ const UPLOAD_URL_OK = {
   maxBytes: 10_485_760,
   expiresAt: "2026-11-03T09:15:00Z",
 };
-const MARKER = "<!-- pharn-ci -->";
+const MARKER = "<!-- pharn-gate -->";
 const SCOPE = commentScopeLine("ci", "check");
 const POINTER = `${MARKER}\n${SCOPE}\nThis run is reported by the Pharn GitHub App: ${RUN_URL}\n`;
 
@@ -187,17 +187,17 @@ async function actionRun(options: RunOptions = {}) {
   return { h, report, returned, app };
 }
 
-/** An own pharn-ci marker comment of this run's scope (ci/check) by the token's login, from an earlier run. */
+/** An own pharn-gate marker comment of this run's scope (ci/check) by the token's login, from an earlier run. */
 const own = (id: number) => ({
   id,
-  body: `${MARKER}\n${SCOPE}\n## ❌ pharn-ci: fail (an earlier run)`,
+  body: `${MARKER}\n${SCOPE}\n## ❌ pharn-gate: fail (an earlier run)`,
   user: { login: BOT.login },
   html_url: `https://github.com/acme/widgets/pull/7#issuecomment-${id}`,
 });
 /** The same bot's marker comment of another job's scope. */
 const otherScope = (id: number) => ({
   id,
-  body: `${MARKER}\n${commentScopeLine("ci", "lint")}\n## ❌ pharn-ci: fail (another job)`,
+  body: `${MARKER}\n${commentScopeLine("ci", "lint")}\n## ❌ pharn-gate: fail (another job)`,
   user: { login: BOT.login },
   html_url: `https://github.com/acme/widgets/pull/7#issuecomment-${id}`,
 });
@@ -280,7 +280,7 @@ describe("review finding 7: an ok upload turns the earlier own comment into a po
       updateError: new Error("Resource not accessible by integration"),
     });
     expect(r.h.apiCalls.filter((c) => /^(create|delete) /.test(c))).toEqual([]);
-    expect(r.h.warnings.filter((w) => /could not update the earlier pharn-ci comment/.test(w))).toHaveLength(1);
+    expect(r.h.warnings.filter((w) => /could not update the earlier pharn-gate comment/.test(w))).toHaveLength(1);
     expect(r.h.failed).toEqual(control.h.failed);
     expect(r.report.verdict).toBe(control.report.verdict);
     expect(r.report.messages).toEqual(control.report.messages);
@@ -302,7 +302,7 @@ describe("review finding 8: the upload has one overall deadline", { timeout: 120
     expect(second).toBe(UPLOAD_DEADLINE_MS - (first - 1) - APP_RETRY_WAIT_MS);
     expect(second).toBeLessThan(first);
     expect(d.warnings).toEqual([
-      "pharn-ci: the run was not uploaded to pharn.dev (failed: upload-url:status-503); the check is not affected",
+      "pharn-gate: the run was not uploaded to pharn.dev (failed: upload-url:status-503); the check is not affected",
     ]);
 
     const control = await actionRun({ inputs: { upload: "never" } });

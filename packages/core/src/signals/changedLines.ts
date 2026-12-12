@@ -14,7 +14,7 @@ export type LineInterval = readonly [first: number, last: number];
  * Each hunk header's new-side range is read as the header gives it. A header with a count of 0 (a pure removal) is
  * read as the two lines `start` and `start + 1` (`+13,0` gives 13 and 14), so a definition that holds either side of
  * the cut counts. A count of at least 1 touches `start` to `start + count - 1`; those lines include the context lines
- * of a hunk, which the diffs pharn-ci builds (`--unified=0`) do not have.
+ * of a hunk, which the diffs pharn-gate builds (`--unified=0`) do not have.
  */
 export function changedLinesOf(file: DiffFile): "all" | "unknown" | LineInterval[] {
   if (file.binary === true || file.newRangesCut === true || file.newRanges === undefined) return "unknown";

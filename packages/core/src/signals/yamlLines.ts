@@ -6,7 +6,7 @@ const MAX_LINE = 400;
  * tab (YAML's only white space; a Unicode space such as U+00A0 is text). `start` is its index, -1 when there is none.
  * `lookalike` is the index of the first `#` before it that follows any other `\s` character (a no-break space, an
  * ideographic space, U+FEFF), -1 when there is none: text to YAML, but easy to read as a comment. This is the one
- * comment rule: the pharn-ci config reader and the test-integrity readers both call it, so they cannot disagree on
+ * comment rule: the pharn-gate config reader and the test-integrity readers both call it, so they cannot disagree on
  * where a value ends.
  */
 export function findComment(line: string): { start: number; lookalike: number } {

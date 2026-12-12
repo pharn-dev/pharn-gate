@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -60,7 +60,7 @@ const workflow = (node: number) =>
     `          node-version: ${node}`,
     "      - run: npm ci",
     "      - run: npx vitest run",
-    "      - uses: pharn-dev/pharn-ci@v0.12.0",
+    "      - uses: pharn-dev/pharn-gate@v0.12.0",
     "        with:",
     "          coverage-file: coverage/lcov.info",
     "          threshold: 80",
@@ -106,7 +106,7 @@ interface Repository {
  */
 function repository(change: Record<string, string>, shallow: boolean): Repository {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-cfginfo-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-cfginfo-")));
   dirs.push(root);
   const source = join(root, "source");
   mkdirSync(source);

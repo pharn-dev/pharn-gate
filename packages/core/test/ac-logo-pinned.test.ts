@@ -11,7 +11,7 @@ describe("the PR comment logo is pinned to a commit (CORE-124)", () => {
   it("the logo URL holds a 40-character commit SHA, never a branch", () => {
     const src = /\bsrc="([^"]*)"/.exec(logoMarkup())?.[1] ?? "";
     expect(src).toMatch(
-      /^https:\/\/raw\.githubusercontent\.com\/pharn-dev\/pharn-ci\/[0-9a-f]{40}\/docs\/assets\/pharn-logo\.svg$/,
+      /^https:\/\/raw\.githubusercontent\.com\/pharn-dev\/pharn-gate\/[0-9a-f]{40}\/docs\/assets\/pharn-logo\.svg$/,
     );
     expect(src).not.toContain("/main/");
   });

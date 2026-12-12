@@ -107,7 +107,7 @@ describe("one version stamp", { timeout: 60_000 }, () => {
       calls.map((c) => `${c.method} ${c.url}`),
       "control: the three upload requests",
     ).toEqual([`POST ${APP}/api/v1/runs/upload-url`, `PUT ${SIGNED}`, `POST ${APP}/api/v1/runs`]);
-    for (const call of calls) expect(call.userAgent, `${call.method} ${call.url}`).toBe(`pharn-ci/${version}`);
+    for (const call of calls) expect(call.userAgent, `${call.method} ${call.url}`).toBe(`pharn-gate/${version}`);
 
     const put = calls[1] as Call;
     if (!(put.body instanceof Uint8Array)) throw new Error("the PUT body is not bytes");

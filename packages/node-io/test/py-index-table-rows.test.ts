@@ -1,4 +1,4 @@
-import type { TestIndexResult } from "@pharn-ci/core";
+import type { TestIndexResult } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { TestBlock } from "../../core/src/testIndex/types.js";
 import { indexPythonTests } from "../src/index.js";

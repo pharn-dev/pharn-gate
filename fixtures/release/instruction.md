@@ -9,4 +9,4 @@ replaces the placeholder with the release date, and deletes this line, when cutt
 
 ### Added
 
-- GitHub Action and `pharn-ci check` CLI.
+- GitHub Action and `pharn-gate check` CLI.

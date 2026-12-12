@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 
 // main(), nodeDeps() and the fixtures are loaded inside each test body: the AC tests are written before the coverage
@@ -21,7 +21,7 @@ const TIMEOUT_MS = 120_000;
  */
 function makeRepo() {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-coverage-root-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-coverage-root-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -71,7 +71,7 @@ const codes = (report: Report) => report.messages.map((message) => message.code)
 const measured = (report: Report) =>
   report.diffCoverage?.files.map(({ path, coveredLines, coverableLines }) => ({ path, coveredLines, coverableLines }));
 
-describe("pharn-ci check --coverage-root against a real git repo", () => {
+describe("pharn-gate check --coverage-root against a real git repo", () => {
   it(
     "AC-8: the flag decides over coverage.root, an absent flag falls back to it and then to none, and ../x exits 2",
     async () => {

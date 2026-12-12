@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness } from "./harness.js";
@@ -17,7 +17,7 @@ const read = (path: string) => readFileSync(new URL(path, ROOT), "utf8");
 const GOLDEN_ROOT = "/home/runner/work/demo/demo";
 const POLICY_PATH = ".pharn/policy.json";
 const FIXED_LINE =
-  "pharn-ci: agent PR detection could not read all of the pull request's evidence (commits-unreadable), so it counts as an agent PR";
+  "pharn-gate: agent PR detection could not read all of the pull request's evidence (commits-unreadable), so it counts as an agent PR";
 
 async function realReadFile(path: string): Promise<string | null> {
   try {
@@ -100,7 +100,7 @@ const p11 = (report: Report) => (report.policy?.violations ?? []).filter((v) => 
 
 describe("action: agent PR detection runs on every pull request run", { timeout: 120_000 }, () => {
   it("AC-15: a pull_request run without meta still reads the commits once and blocks the agent PR under the file: policy; a push run makes no call and has no P11; a failing commits read logs part A's fixed line; part A's AC-10 run is unchanged", async () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p11-every-pr-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p11-every-pr-")));
     try {
       mkdirSync(join(dir, "coverage"), { recursive: true });
       writeFileSync(

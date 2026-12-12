@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { DirEntry } from "@pharn-ci/core";
+import type { DirEntry } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { FileStamp } from "../../node-io/src/index.js";
 import { requiredDeps } from "../../node-io/test/required-deps.js";
@@ -12,7 +12,7 @@ import { nodeDeps } from "../src/nodeDeps.js";
 import { recordJunitFiles, runTestCommand, staleJunitFiles } from "../src/testCommand.js";
 import { fixture } from "./fake-deps.js";
 
-// CORE-121: `pharn-ci test` trusts only a JUnit file this run wrote. Before the command starts it records each matched
+// CORE-121: `pharn-gate test` trusts only a JUnit file this run wrote. Before the command starts it records each matched
 // file's modification time and sha256; after a non-zero exit, a matched file with both unchanged is stale, and then the
 // command's own code is kept and stderr names the file. A fake file system and a fake `runCommand` stand in for disk and
 // child process: each test says which files the command writes (new bytes, a new time, or both) and its exit code.
@@ -57,7 +57,7 @@ function fakeFs(files: Record<string, string>, writes: Write[], exit: number): F
     ran: 0,
     cwd: CWD,
     async git() {
-      throw new Error("pharn-ci test never runs git");
+      throw new Error("pharn-gate test never runs git");
     },
     async readFile(path) {
       return fs.files.get(path)?.text ?? null;
@@ -101,21 +101,21 @@ const QUARANTINE_FILE = { "/repo/quarantine.json": QUARANTINE };
 const run = (fs: Fs, junit: string[] = ["out/*.xml"]) =>
   runTestCommand([...junit.flatMap((j) => ["--junit", j]), "--quarantine-file", "quarantine.json", "--", "npm"], fs);
 
-describe("pharn-ci test: a JUnit file this run did not write cannot turn a failure into 0 (CORE-121)", () => {
+describe("pharn-gate test: a JUnit file this run did not write cannot turn a failure into 0 (CORE-121)", () => {
   it("row 1: a stale file with only quarantined failures and a command that exits 1 without writing: exit 1, stderr names it", async () => {
     const fs = fakeFs({ ...QUARANTINE_FILE, "/repo/out/old.xml": FAILING }, [], 1);
     expect(await run(fs)).toBe(1);
     expect(fs.ran).toBe(1);
     expect(fs.err).toContain(
-      "pharn-ci: stale JUnit file(s), unchanged since before the command ran, so this run did not write them: out/old.xml; pharn-ci keeps exit 1",
+      "pharn-gate: stale JUnit file(s), unchanged since before the command ran, so this run did not write them: out/old.xml; pharn-gate keeps exit 1",
     );
-    expect(fs.err).not.toContain("so pharn-ci exits 0");
+    expect(fs.err).not.toContain("so pharn-gate exits 0");
   });
 
   it("row 2: a fresh file with only quarantined failures, command exits 1: exit 0, as today", async () => {
     const fs = fakeFs(QUARANTINE_FILE, [{ path: "/repo/out/new.xml", text: FAILING }], 1);
     expect(await run(fs)).toBe(0);
-    expect(fs.err).toContain("the command exited 1 and every failed test is quarantined, so pharn-ci exits 0");
+    expect(fs.err).toContain("the command exited 1 and every failed test is quarantined, so pharn-gate exits 0");
     expect(fs.err).not.toContain("stale");
   });
 
@@ -135,7 +135,7 @@ describe("pharn-ci test: a JUnit file this run did not write cannot turn a failu
       3,
     );
     expect(await run(fs)).toBe(3);
-    expect(fs.err).toContain("so this run did not write them: out/b-old.xml; pharn-ci keeps exit 3");
+    expect(fs.err).toContain("so this run did not write them: out/b-old.xml; pharn-gate keeps exit 3");
     expect(fs.err).not.toContain("out/a-new.xml;");
   });
 
@@ -162,7 +162,7 @@ describe("pharn-ci test: a JUnit file this run did not write cannot turn a failu
   it("row 5: no matched file: the command's exit code, as today", async () => {
     const fs = fakeFs(QUARANTINE_FILE, [], 1);
     expect(await run(fs)).toBe(1);
-    expect(fs.err).toContain("pharn-ci: JUNIT_NOT_FOUND:");
+    expect(fs.err).toContain("pharn-gate: JUNIT_NOT_FOUND:");
     expect(fs.err).not.toContain("stale");
   });
 
@@ -191,7 +191,7 @@ describe("pharn-ci test: a JUnit file this run did not write cannot turn a failu
     const lines = fs.err.split("\n").filter((line) => line.includes("stale JUnit file(s)"));
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("out/f00.xml, out/f01.xml");
-    expect(lines[0]).toContain("out/f09.xml, +2 more; pharn-ci keeps exit 1");
+    expect(lines[0]).toContain("out/f09.xml, +2 more; pharn-gate keeps exit 1");
   });
 
   it("keeps the command's code when the files could not be recorded before the command ran", async () => {
@@ -211,14 +211,14 @@ describe("pharn-ci test: a JUnit file this run did not write cannot turn a failu
     };
     expect(await run(blocked)).toBe(1);
     expect(blocked.err).toContain(
-      "pharn-ci: could not record the JUnit files before the command ran, so no file can be shown to be this run's; pharn-ci keeps exit 1",
+      "pharn-gate: could not record the JUnit files before the command ran, so no file can be shown to be this run's; pharn-gate keeps exit 1",
     );
   });
 });
 
-describe("pharn-ci test with its real Node deps", { timeout: 60_000 }, () => {
+describe("pharn-gate test with its real Node deps", { timeout: 60_000 }, () => {
   it("keeps exit 1 for a JUnit file left on disk, and exits 0 once the command rewrites the same bytes", async () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-stale-junit-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-stale-junit-")));
     try {
       const junitDir = fileURLToPath(new URL("../../../fixtures/junit/", import.meta.url));
       mkdirSync(join(dir, "out"));
@@ -232,7 +232,7 @@ describe("pharn-ci test with its real Node deps", { timeout: 60_000 }, () => {
       const command = join(junitDir, "command.mjs");
       const quarantine = ["--junit", "out/old.xml", "--quarantine-file", join(junitDir, "quarantine.json"), "--"];
       expect(await runTestCommand([...quarantine, process.execPath, command, "exit", "1"], deps)).toBe(1);
-      expect(err).toContain("so this run did not write them: out/old.xml; pharn-ci keeps exit 1");
+      expect(err).toContain("so this run did not write them: out/old.xml; pharn-gate keeps exit 1");
       const rewrite = [process.execPath, command, "junit", join(junitDir, "failing.xml"), "out/old.xml", "1"];
       expect(await runTestCommand([...quarantine, ...rewrite], deps)).toBe(0);
     } finally {

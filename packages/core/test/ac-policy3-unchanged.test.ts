@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { ResolvedPolicy } from "../src/policy/resolved.js";
-import { fixture } from "./helpers.js";
+import { fixture, foldToolNameJsonToBase } from "./helpers.js";
 import { expectValidReport } from "./schema.js";
 import type { TextCheckInput } from "./text-coverage.js";
 import { withoutChangesJson } from "./without-changes.js";
@@ -68,7 +68,7 @@ function goldenInputs(dir: string): TextCheckInput {
 
 describe("reports with no policy, or a policy of source none", () => {
   it("AC-26: are byte-identical to the base goldens; a timeout policy appends one POLICY_UNAVAILABLE warning last", async () => {
-    const { parseConfig } = await import("@pharn-ci/core");
+    const { parseConfig } = await import("@pharn-gate/core");
     const { check } = await import("./text-coverage.js");
     const config = parseConfig(fixture("golden-exclusions/ci.yml")) as { coverage?: { exclude?: string[] } };
     expect(config.coverage?.exclude).toEqual(["src/generated/**", "*.gen.ts"]);
@@ -85,9 +85,10 @@ describe("reports with no policy, or a policy of source none", () => {
       // Re-pinned for fix-hints (H6): the committed goldens gained a `fix` on each message; the digest is taken without
       // them, so the base commit's bytes stay pinned.
       // CORE-466: the golden also gained the top-level `changes`; it is taken out as well, so the base bytes stay pinned.
+      // CORE-788: `tool.name` moved from "pharn-ci" to "pharn-gate"; fold it back so every other byte stays pinned.
       expect(
         createHash("sha256")
-          .update(withoutFixJson(withoutChangesJson(golden)))
+          .update(foldToolNameJsonToBase(withoutFixJson(withoutChangesJson(golden))))
           .digest("hex"),
         dir,
       ).toBe(GOLDENS_AT_BASE[dir]);

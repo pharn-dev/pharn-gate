@@ -47,7 +47,7 @@ const MODIFIES_TEST = `${[
 ].join("\n")}\n`;
 
 async function run(diff: string): Promise<Report> {
-  const { unavailableTestSources } = await import("@pharn-ci/core");
+  const { unavailableTestSources } = await import("@pharn-gate/core");
   const { check } = await import("./text-coverage.js");
   const report = check({
     version: "0.1.0",

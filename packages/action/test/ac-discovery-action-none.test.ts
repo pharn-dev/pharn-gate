@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import type { DirEntry } from "@pharn-ci/core";
+import type { DirEntry } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { Message } from "../../core/src/report.js";
 import { expectValidReport } from "../../core/test/schema.js";

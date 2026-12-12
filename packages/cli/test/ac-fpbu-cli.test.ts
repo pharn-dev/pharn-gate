@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -44,7 +44,7 @@ function put(path: string, text: string): void {
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-fpbu-cli-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-fpbu-cli-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -83,7 +83,7 @@ function ignoredNames(report: Report): string[] {
     });
 }
 
-describe("pharn-ci check --policy-file: the base copy's raised signal holds", { timeout: 60_000 }, () => {
+describe("pharn-gate check --policy-file: the base copy's raised signal holds", { timeout: 60_000 }, () => {
   it("AC-14: main raises TI06 to block, the branch lowers it to warn and triggers it: TI06's message is an error and POLICY_OVERRIDE_IGNORED names test_integrity.signals.TI06", async () => {
     const { main } = await import("../src/main.js");
     const { nodeDeps } = await import("../src/nodeDeps.js");

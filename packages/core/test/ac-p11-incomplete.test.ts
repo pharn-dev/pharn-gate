@@ -15,7 +15,7 @@ const REPO_ROOT = "/home/runner/work/demo/demo";
 const FETCHED_AT = "2026-10-26T12:00:00.000Z";
 const META: ReportMeta = {
   event: "pull_request",
-  repository: "pharn-dev/pharn-ci",
+  repository: "pharn-dev/pharn-gate",
   repositoryId: 123,
   prNumber: 68,
   headSha: "b".repeat(40),
@@ -31,7 +31,7 @@ const FACTS: AgentPrFacts = {
   pr: { author: { login: "octocat", type: "User" }, labels: ["ai-generated"], commits: null },
 };
 const INCOMPLETE_TEXT =
-  "This pull request counts as an agent PR because pharn-ci could not read all of its evidence (`commits-unreadable`), so the org policy's protected paths apply to it.";
+  "This pull request counts as an agent PR because pharn-gate could not read all of its evidence (`commits-unreadable`), so the org policy's protected paths apply to it.";
 
 async function run(policy: ResolvedPolicy, agentPrFacts: AgentPrFacts): Promise<Report> {
   const { check } = await import("./text-coverage.js");

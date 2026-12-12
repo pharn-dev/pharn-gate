@@ -91,7 +91,7 @@ describe("renderMarkdown", () => {
     const lines = md.split("\n");
 
     expect(lines).toHaveLength(benign.split("\n").length);
-    expect(lines.filter((l) => l.startsWith("## "))).toEqual(["## 🛡️ pharn-ci · ❌ Fail"]);
+    expect(lines.filter((l) => l.startsWith("## "))).toEqual(["## 🛡️ pharn-gate · ❌ Fail"]);
     // Line 0 is the fixed logo line, the only image; every other line is checked.
     expect(lines[0]).toBe(logoMarkup());
     expect(lines.slice(1).filter((l) => l.startsWith("@") || l.startsWith("<img"))).toEqual([]);
@@ -219,7 +219,7 @@ describe("renderMarkdown explainability (F-32)", () => {
     expect(paths.slice(0, 3)).toEqual(["src/zz-a.ts", "src/zz-b.ts", "src/zz-c.ts"]);
     expect(md).toContain("| _…and 10 more files_ | | | |");
     expect(md).toContain(
-      "_Full list in report.json: the Action's `report-path` output, or `pharn-ci check --format json`._",
+      "_Full list in report.json: the Action's `report-path` output, or `pharn-gate check --format json`._",
     );
     // No pointer when nothing was cut.
     expect(renderMarkdown(reportWith(files.slice(0, 50)))).not.toContain("report.json");

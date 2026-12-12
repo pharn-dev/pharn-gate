@@ -8,9 +8,9 @@
  */
 export const PYTHON_BOOTSTRAP = `import sys
 if sys.version_info < (3, 8):
-    sys.stderr.write("pharn-ci-python-too-old " + ".".join([str(part) for part in sys.version_info[:3]]) + chr(10))
+    sys.stderr.write("pharn-gate-python-too-old " + ".".join([str(part) for part in sys.version_info[:3]]) + chr(10))
     sys.exit(3)
-exec(compile(sys.argv[1], "<pharn-ci-python-index>", "exec"), {"__name__": "__pharn_ci__"})
+exec(compile(sys.argv[1], "<pharn-gate-python-index>", "exec"), {"__name__": "__pharn_gate__"})
 `;
 
 /**
@@ -627,7 +627,7 @@ def build(text):
     text = text.replace(CR + LF, LF).replace(CR, LF)
     if text.startswith(BOM):
         text = text[1:]
-    tree = ast.parse(text, "<pharn-ci-python-index>")
+    tree = ast.parse(text, "<pharn-gate-python-index>")
     if deeper_than_cap(tree):
         return {"parsed": False, "reason": "too-deep"}
     source = Source(text)
@@ -1152,7 +1152,7 @@ def source_build(text):
     text = text.replace(CR + LF, LF).replace(CR, LF)
     if text.startswith(BOM):
         text = text[1:]
-    tree = ast.parse(text, "<pharn-ci-python-index>")
+    tree = ast.parse(text, "<pharn-gate-python-index>")
     if deeper_than_cap(tree):
         return {"parsed": False, "reason": "too-deep"}
     defs = source_definitions(tree, text.split(LF))

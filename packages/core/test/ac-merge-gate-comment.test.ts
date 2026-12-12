@@ -11,7 +11,7 @@ import { expectValidReport } from "./schema.js";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const TEST_FILE = "src/cart.test.ts";
-const HEADING = "## 🛡️ pharn-ci · ❌ Fail";
+const HEADING = "## 🛡️ pharn-gate · ❌ Fail";
 const COVERAGE_HEADING = "### 🧪 Diff coverage";
 const INTEGRITY_HEADING = "### 🔍 Test integrity";
 const START = "<!-- readme-example:start -->";
@@ -35,7 +35,7 @@ function renderedTop(markdown: string): string[] {
 describe("the README's PR comment example is rendered from a fixture", () => {
   it("AC-3: the fixture's comment reports a diff-coverage failure and a TI03 finding, and the README example between its markers equals the top of that comment quoted line by line", async () => {
     const { check } = await import("./text-coverage.js");
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
 
     const repoFiles = fixture("readme-example/files.txt")
       .split("\n")

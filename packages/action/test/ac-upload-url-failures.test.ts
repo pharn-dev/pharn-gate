@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { UploadOutcome as Outcome, Report } from "@pharn-ci/core";
+import type { UploadOutcome as Outcome, Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { withoutFix } from "../../core/test/without-fix.js";
@@ -262,7 +262,7 @@ describe("upload-url failures", { timeout: 120_000 }, () => {
       if (status === "failed") {
         const reason = expected.slice("failed/".length);
         expect(
-          r.h.warnings.filter((w) => w.includes("pharn-ci: the run was not uploaded to pharn.dev (failed: ")),
+          r.h.warnings.filter((w) => w.includes("pharn-gate: the run was not uploaded to pharn.dev (failed: ")),
           name,
         ).toHaveLength(1);
         expect(

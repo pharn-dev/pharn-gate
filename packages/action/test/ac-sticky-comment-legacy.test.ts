@@ -11,9 +11,9 @@ const FIXTURES = new URL("../../../fixtures/", import.meta.url);
 const fixture = (p: string) => readFileSync(new URL(p, FIXTURES), "utf8");
 
 const WORKSPACE = "/home/runner/work/demo/demo";
-const MARKER = "<!-- pharn-ci -->";
-const SCOPE = "<!-- pharn-ci scope: CI/pharn -->";
-const OTHER_SCOPE = "<!-- pharn-ci scope: CI/lint -->";
+const MARKER = "<!-- pharn-gate -->";
+const SCOPE = "<!-- pharn-gate scope: CI/pharn -->";
+const OTHER_SCOPE = "<!-- pharn-gate scope: CI/lint -->";
 const TOKEN_BOT = "github-actions[bot]";
 const APP_LOGIN = "pharn-app[bot]";
 
@@ -36,20 +36,20 @@ interface Calls {
 
 const legacy = (id: number, login: string): StoredComment => ({
   id,
-  body: `${MARKER}\n## ✅ pharn-ci: pass (an earlier version)`,
+  body: `${MARKER}\n## ✅ pharn-gate: pass (an earlier version)`,
   user: { login },
 });
 
 const scoped = (id: number, login: string, scope = SCOPE): StoredComment => ({
   id,
-  body: `${MARKER}\n${scope}\n## ✅ pharn-ci: pass (an earlier run)`,
+  body: `${MARKER}\n${scope}\n## ✅ pharn-gate: pass (an earlier run)`,
   user: { login },
 });
 
 /** The (author login, scope line or "legacy") key of a stored comment, as listed before the run. */
 const keyOf = (c: StoredComment): string => {
   const second = c.body.split("\n")[1] ?? "";
-  return `${c.user.login} | ${second.startsWith("<!-- pharn-ci scope:") ? second : "legacy"}`;
+  return `${c.user.login} | ${second.startsWith("<!-- pharn-gate scope:") ? second : "legacy"}`;
 };
 
 function newStore(comments: StoredComment[]): Store {

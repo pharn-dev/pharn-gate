@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { Message } from "../../core/src/report.js";
 import type { UploadMeta } from "../../core/src/upload/meta.js";
@@ -9,7 +9,7 @@ import { expectValidReport } from "../../core/test/schema.js";
 // upload-drop-changes-2, AC-3: when the redacted report.json is over the 5242880-byte upload limit only because of its
 // top-level `changes`, runUpload() uploads the copy built without the list. The outcome is `ok` with the app's run URL
 // and `changesOmitted: true`, and the report.json in the archive sent to storage has no `changes`, ends its messages
-// with UPLOAD_CHANGES_OMITTED, is at most 5242880 bytes and validates. runUpload() and @pharn-ci/core are loaded inside
+// with UPLOAD_CHANGES_OMITTED, is at most 5242880 bytes and validates. runUpload() and @pharn-gate/core are loaded inside
 // the test body: the test is written before the build adds the second attempt. A fake fetch records every request and
 // answers the app and storage calls; no real network.
 
@@ -132,7 +132,7 @@ describe("the Action uploads the report without the changed-files list when only
     timeout: 120_000,
   }, async () => {
     const { runUpload } = await import("../src/upload.js");
-    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-ci/core");
+    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-gate/core");
 
     const fixture = JSON.parse(read("fixtures/upload/report.json")) as Report;
     const report = { ...fixture, changes: bigChanges() } as Report;

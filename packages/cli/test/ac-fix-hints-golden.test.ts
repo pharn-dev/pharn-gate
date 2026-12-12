@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { VERSION } from "../../core/src/version.js";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -78,7 +78,7 @@ const GOLDENS: Array<{ dir: string; argv: string[]; files: Record<string, string
 ];
 
 describe("the goldens with fix hints", { timeout: 120_000 }, () => {
-  it("AC-9: pharn-ci check --format json on each golden fixture equals its regenerated report.json, every message carries fix, and the rendered report equals each golden markdown", async () => {
+  it("AC-9: pharn-gate check --format json on each golden fixture equals its regenerated report.json, every message carries fix, and the rendered report equals each golden markdown", async () => {
     const core = {
       ...(await import("../../core/src/fix/table.js")),
       ...(await import("../../core/src/render/markdown.js")),

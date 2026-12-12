@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import type { PythonIndexRun } from "@pharn-ci/core";
+import type { PythonIndexRun } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { TestBlock as Block } from "../../core/src/testIndex/types.js";
 

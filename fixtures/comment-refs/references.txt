@@ -1,4 +1,4 @@
-issue in another repository: org/repo#1 and pharn-dev/pharn-ci#12
+issue in another repository: org/repo#1 and pharn-dev/pharn-gate#12
 issue in this repository: #1, (#2) and #345
 GitHub's own prefix: GH-1, gh-2 and Gh-3
 issue paths: org/repo/issues/1, github.com/org/repo/pull/2, https://github.com/org/repo/discussions/3 and org/repo/ISSUES/4

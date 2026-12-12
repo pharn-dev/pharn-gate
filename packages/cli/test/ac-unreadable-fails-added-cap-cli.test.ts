@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -36,7 +36,7 @@ let baseId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core69-added-cap-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core69-added-cap-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -88,7 +88,7 @@ const ti02For = (report: Report) =>
 const unavailableNaming = (report: Report) =>
   report.messages.filter((m) => m.code === "TEST_INTEGRITY_INDEX_UNAVAILABLE" && m.text.includes(TEST_PATH));
 
-describe("pharn-ci check: added test files cannot push a modified one past the read cap at HEAD", () => {
+describe("pharn-gate check: added test files cannot push a modified one past the read cap at HEAD", () => {
   it(`AC-6: with ${FIXTURE_COUNT} added .json files under tests/__fixtures__/, the removed test in ${TEST_PATH} is a TI02 block that exits 1 in block, a TI02 warn that exits 0 in warn, and nothing in off`, async () => {
     const block = await checkIn("block");
     expect(unavailableNaming(block.report), `no ${TEST_PATH} unavailable message in block`).toEqual([]);

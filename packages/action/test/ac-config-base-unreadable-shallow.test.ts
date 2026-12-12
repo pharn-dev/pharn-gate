@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -67,7 +67,7 @@ interface Shallow {
  * request's test run wrote is put, untracked, into the clone.
  */
 function shallowRepository(base: Record<string, Entry>, change: Record<string, Entry>): Shallow {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core408-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core408-")));
   dirs.push(root);
   const source = join(root, "source");
   mkdirSync(source);

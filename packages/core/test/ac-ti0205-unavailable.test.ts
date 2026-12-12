@@ -168,7 +168,7 @@ describe("TEST_INTEGRITY_INDEX_UNAVAILABLE: a touched test file that could not b
   });
 
   it("AC-12: sources unavailable on both sides for a diff that modifies a test file add one message saying TI02 and TI05 did not run and why; for a diff that touches only source files and adds a test file they add none", async () => {
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const testSources = core.unavailableTestSources("git cat-file failed");
 
     const modified = await run({ diff: { text: removal("src/a.test.ts") }, testSources }, "block");

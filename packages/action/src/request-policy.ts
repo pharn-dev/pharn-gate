@@ -1,5 +1,5 @@
 import type { getOctokit } from "@actions/github";
-import { escapeLogLine } from "@pharn-ci/core";
+import { escapeLogLine } from "@pharn-gate/core";
 
 type Octokit = ReturnType<typeof getOctokit>;
 

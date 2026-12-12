@@ -9,7 +9,7 @@ import type { TextCheckInput } from "./text-coverage.js";
 // value JSON.parse returned: a spy on Map.prototype.set throws one TypeError, only for a marker key the head config
 // holds, which the conversion sets after JSON.parse returned (JSON.parse itself never calls Map.prototype.set).
 
-const MARKER = "pharnCiFaultMarker";
+const MARKER = "pharnGateFaultMarker";
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const PATH = "jest.config.json";
 const CODE = "TEST_INTEGRITY_INDEX_UNAVAILABLE";
@@ -52,7 +52,7 @@ afterEach(() => {
 describe("check(): an exception from our own JSON value conversion", () => {
   it("AC-6: a TypeError thrown while converting a parsed jest.config.json escapes check() in mode block and is never reported as invalid-json; a jest.config.json that is not JSON is still refused as invalid-json", async () => {
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("./text-coverage.js")).check,
     };
     expect(() => JSON.parse(HEAD), "the head config is valid JSON").not.toThrow();

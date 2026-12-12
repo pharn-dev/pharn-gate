@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// CORE-464 (L1.3): every workflow pharn-ci publishes for users to copy (the README quick start and the five
+// CORE-464 (L1.3): every workflow pharn-gate publishes for users to copy (the README quick start and the five
 // examples/workflows/) runs on a push to the default branch as well as on pull requests. Its concurrency group falls
 // back to the commit SHA, so every push and merge-queue entry has a group of its own (GitHub keeps one waiting run per
 // group and replaces it when a newer one queues), and it cancels only pull request runs, so a newer merge never cancels
-// or replaces the run that records what the one before it landed. pharn-ci's own CI uses the same cancel line. The
+// or replaces the run that records what the one before it landed. pharn-gate's own CI uses the same cancel line. The
 // files are read inside the test body, so a missing file is a failed test, and the YAML is read as text, line by line:
 // the checks are about the lines a user copies.
 
@@ -18,7 +18,7 @@ const EXAMPLES = ["vitest.yml", "jest.yml", "pytest.yml", "dotnet.yml", "cargo.y
 
 // The GitHub expressions are joined from parts, so they are not read as JS template placeholders.
 const CANCEL = ["cancel-in-progress: ", "$", "{{ github.event_name == 'pull_request' }}"].join("");
-const GROUP = ["group: pharn-ci-", "$", "{{ github.event.pull_request.number || github.sha }}"].join("");
+const GROUP = ["group: pharn-gate-", "$", "{{ github.event.pull_request.number || github.sha }}"].join("");
 const REPORT_ONLY = ["fail-on-verdict: ", "$", "{{ github.event_name != 'push' }}"].join("");
 // The comment above concurrency:, byte for byte the pharn.dev quick start's.
 const COMMENT =
@@ -73,7 +73,7 @@ describe("published workflows: a run on the default branch", () => {
     }
   });
 
-  it("AC-2: every published workflow groups by pull request number with a github.sha fallback, cancels only pull request runs, says a push or merge-queue run is never cancelled or replaced, and uses the cancel line of pharn-ci's own CI", () => {
+  it("AC-2: every published workflow groups by pull request number with a github.sha fallback, cancels only pull request runs, says a push or merge-queue run is never cancelled or replaced, and uses the cancel line of pharn-gate's own CI", () => {
     for (const { name, lines } of publishedWorkflows()) {
       const concurrency = topLevelBlock(lines, "concurrency");
       expect(

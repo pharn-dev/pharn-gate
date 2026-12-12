@@ -21,7 +21,7 @@ const touchSetupCfg = [
 
 const args = ["check", "--coverage", "lcov.info", "--format", "json"];
 
-describe("pharn-ci check when git cannot list HEAD", () => {
+describe("pharn-gate check when git cannot list HEAD", () => {
   it("exits 2 naming the failed ls-tree when the change touches a root coverage.py file, and writes no report", async () => {
     const fake = fakeDeps(coverage, {
       diff: touchSetupCfg,

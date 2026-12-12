@@ -52,7 +52,7 @@ function readOrNull(path: string): string | null {
 }
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-base-exclude-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-base-exclude-")));
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
   sh("config", "user.name", "test");

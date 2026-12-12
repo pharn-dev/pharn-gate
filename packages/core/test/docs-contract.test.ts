@@ -95,10 +95,10 @@ const filesUnder = (dir: string) =>
 
 /** Release pins: a `uses:` tag, the version comment after a SHA pin, the latest-release line and the comment footer. */
 const PINS = [
-  /pharn-dev\/pharn-ci@v(\d+\.\d+\.\d+)/g,
-  /pharn-dev\/pharn-ci@[0-9a-f]{40} # v(\d+\.\d+\.\d+)/g,
+  /pharn-dev\/pharn-gate@v(\d+\.\d+\.\d+)/g,
+  /pharn-dev\/pharn-gate@[0-9a-f]{40} # v(\d+\.\d+\.\d+)/g,
   /latest release(?: is|:) `v(\d+\.\d+\.\d+)`/g,
-  /<sub>pharn-ci (\d+\.\d+\.\d+) ·/g,
+  /<sub>pharn-gate (\d+\.\d+\.\d+) ·/g,
 ];
 /** The pattern of PINS that matches a SHA pin's version comment. */
 const SHA_PIN = PINS[1];
@@ -140,7 +140,7 @@ describe("docs contract", () => {
       .replace(/[^a-z0-9 -]/g, "")
       .replace(/ /g, "-");
     expect(description, "the schema links to the code table").toContain(
-      `https://github.com/pharn-dev/pharn-ci/blob/main/${CODES_DOC}#${anchor}`,
+      `https://github.com/pharn-dev/pharn-gate/blob/main/${CODES_DOC}#${anchor}`,
     );
   });
 

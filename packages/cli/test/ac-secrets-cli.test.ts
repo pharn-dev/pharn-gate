@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agentConfigSecretPaths, type Report, scanAgentSetup } from "@pharn-ci/core";
+import { agentConfigSecretPaths, type Report, scanAgentSetup } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 
 // main() and nodeDeps() are loaded inside the test body: the test is written before the CLI gathers agent config
@@ -33,7 +33,7 @@ afterAll(() => {
  */
 function repo(files: Record<string, string>): string {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-secrets-cli-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-secrets-cli-")));
   dirs.push(dir);
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
@@ -94,7 +94,7 @@ function catFilePaths(batchCalls: readonly { args: string[]; input: string }[]):
     .map((line) => line.slice(line.indexOf(":") + 1));
 }
 
-describe("pharn-ci check: agent config secrets", () => {
+describe("pharn-gate check: agent config secrets", () => {
   it("AC-18: a committed .mcp.json secret fails with AGENT_CONFIG_SECRET_S01 and never prints the secret; a repo with no scannable path sends no agent config path to cat-file", async () => {
     const secret = "ghp" + "_" + cut(36, 11);
     const withSecret = repo({

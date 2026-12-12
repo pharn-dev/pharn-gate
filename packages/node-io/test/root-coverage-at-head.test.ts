@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type DiffFile, parseUnifiedDiff } from "@pharn-ci/core";
+import { type DiffFile, parseUnifiedDiff } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { alignRootCoverageFiles } from "../src/rootCoverageAtHead.js";
 

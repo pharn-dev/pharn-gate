@@ -19,7 +19,7 @@ describe("schema/report.v1.json: diffCoverage.format and COVERAGE_FORMAT_UNSUPPO
         {
           level: "error",
           code: "COVERAGE_FORMAT_UNSUPPORTED",
-          text: "Coverage file coverage.xml is not in a recognized coverage format; pharn-ci reads lcov and Cobertura XML.",
+          text: "Coverage file coverage.xml is not in a recognized coverage format; pharn-gate reads lcov and Cobertura XML.",
         },
       ],
     };

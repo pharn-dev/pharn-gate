@@ -115,7 +115,7 @@ describe("TI02 phase 2: a same-leaf move whose body is held is still cleared", (
     expect(report.testIntegrity.signals.filter((s) => String(s.id) === "TI02")).toEqual([]);
     expect(report.testIntegrity.languages, "the files were compared").toEqual(["ts"]);
 
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const pairs = await import("../src/signals/testPairs.js");
     const match = await import("../src/signals/testMatch.js");
     const touched = pairs.indexTouchedTestFiles(core.parseUnifiedDiff(diff), sources, undefined);

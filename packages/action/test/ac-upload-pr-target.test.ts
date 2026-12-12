@@ -1,9 +1,9 @@
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness } from "./harness.js";
 
-// A pull_request_target run never uploads (owner decision 2026-11-02): its checkout is the base branch, so pharn-ci
+// A pull_request_target run never uploads (owner decision 2026-11-02): its checkout is the base branch, so pharn-gate
 // refuses to measure it, and an upload would let the app record, and comment on, a run that measured nothing. The
 // Action runs against the in-memory harness plus injected app deps: a fake fetch that records every request and
 // answers the policy, upload-url, PUT and runs calls, and a fake getIDToken that records each token request. The
@@ -15,7 +15,7 @@ const TOKEN = ["oidc", "PRT", "beef", "7310"].join("-");
 const NOW = new Date("2026-11-02T12:00:00.000Z");
 const SIGNED = `https://${["bkt-r2x", "blob-store", "example"].join(".")}/o/acme/prt-run.tgz?X-Sig=Lm5s0Qa2`;
 const RUN_URL = `${APP}/acme/widgets/runs/9-1`;
-const SKIP_LINE = "pharn-ci: the run is not uploaded to pharn.dev: a pull_request_target run is never uploaded";
+const SKIP_LINE = "pharn-gate: the run is not uploaded to pharn.dev: a pull_request_target run is never uploaded";
 const REFUSAL = "pull_request_target cannot be measured safely";
 
 const PR_META_CONTEXT = {

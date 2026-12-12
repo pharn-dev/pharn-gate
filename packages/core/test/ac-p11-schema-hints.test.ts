@@ -31,7 +31,7 @@ describe("the schema sentence and the hints for POLICY_P11 and AGENT_PR_DETECTIO
 
     // A report carrying both codes validates, and renders both hints.
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("./text-coverage.js")).check,
     };
     const report = core.check({

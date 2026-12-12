@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const EXPECTED = ["js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts"];
 
-describe("@pharn-ci/core: JS_TS_EXTENSIONS", () => {
+describe("@pharn-gate/core: JS_TS_EXTENSIONS", () => {
   it("AC-5: JS_TS_EXTENSIONS is exactly the eight JS/TS extensions, and each gives a test file by name read as jsts", async () => {
     const core = {
       ...(await import("../src/jsTsExtensions.js")),

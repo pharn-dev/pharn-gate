@@ -1,4 +1,4 @@
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { main } from "../../cli/src/main.js";
 import { coverage, fakeDeps } from "../../cli/test/fake-deps.js";

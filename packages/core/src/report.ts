@@ -25,7 +25,7 @@ import { cutCodeUnits, replaceUnsafeChars } from "./text.js";
  */
 export interface Report {
   schemaVersion: 2;
-  tool: { name: "pharn-ci"; version: string };
+  tool: { name: "pharn-ci" | "pharn-gate"; version: string };
   verdict: Verdict;
   diffCoverage: ReportDiffCoverage | null;
   agentSetup: {
@@ -389,7 +389,7 @@ export interface BuildReportInput {
   diffCoverage: DiffCoverageResult | null;
   /** Threshold that applies even when diff coverage could not be computed. */
   threshold: number | null;
-  /** The pharn-ci config in use, as a repo path (null outside the repo); absent means `.pharn/ci.yml`. */
+  /** The pharn-gate config in use, as a repo path (null outside the repo); absent means `.pharn/ci.yml`. */
   configRepoPath?: string | null | undefined;
   /** The format the coverage file was read as; carried into `diffCoverage.format` when given. */
   coverageFormat?: CoverageFormat | undefined;
@@ -620,7 +620,7 @@ export function buildReport(input: BuildReportInput): Report {
     // Diff coverage could not be computed (no coverage file, none discovered, an empty or unrecognized one, coverage paths that
     // match no tracked file, or no diff). With a
     // threshold the user asked for a gate, and a gate that cannot measure must fail closed, so this is an error
-    // (threshold 0 included). Without a threshold pharn-ci only reports, so it stays a warning.
+    // (threshold 0 included). Without a threshold pharn-gate only reports, so it stays a warning.
     const level: MessageLevel = input.threshold === null ? "warn" : "error";
     // The unavailable diff itself also fails closed in test-integrity mode block: block asked for a test-integrity
     // gate, and a gate that cannot see the change must not pass it (pre-sale review item 4).
@@ -649,7 +649,7 @@ export function buildReport(input: BuildReportInput): Report {
       messages.push({
         level,
         code: "COVERAGE_FORMAT_UNSUPPORTED",
-        text: `${where} is not in a recognized coverage format; pharn-ci reads lcov and Cobertura XML.`,
+        text: `${where} is not in a recognized coverage format; pharn-gate reads lcov and Cobertura XML.`,
       });
     } else if (missing.reason === "coverage-paths-unmatched") {
       messages.push({ level, code: "COVERAGE_PATHS_UNMATCHED", text: unmatchedText(missing) });
@@ -720,7 +720,7 @@ export function buildReport(input: BuildReportInput): Report {
         level: "error",
         code: "CONFIG_BASE_UNREADABLE",
         text:
-          `The pharn-ci config ${codeSpan(config)} could not be read at the merge base (for example a shallow checkout ` +
+          `The pharn-gate config ${codeSpan(config)} could not be read at the merge base (for example a shallow checkout ` +
           "without the base commit, or no regular file of at most 1 MiB of UTF-8 text there), and this change edits, " +
           "deletes or renames it away, so this check fails: it cannot run with the config the repository has. " +
           `On a shallow checkout, check out the full history (${codeSpan("fetch-depth: 0")} on actions/checkout) ` +
@@ -868,7 +868,7 @@ export function buildReport(input: BuildReportInput): Report {
 
   return withFixHints({
     schemaVersion: 2,
-    tool: { name: "pharn-ci", version: input.version },
+    tool: { name: "pharn-gate", version: input.version },
     verdict: verdictOf(messages),
     diffCoverage:
       dc === null
@@ -1108,7 +1108,7 @@ function configSourceText(source: ConfigSource | undefined, config: string | nul
 
 function configName(path: string | null | undefined): string {
   if (path === undefined || path === ".pharn/ci.yml") return ".pharn/ci.yml";
-  return path === null ? "The pharn-ci config" : codeSpan(path);
+  return path === null ? "The pharn-gate config" : codeSpan(path);
 }
 
 /**

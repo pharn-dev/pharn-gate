@@ -1,13 +1,13 @@
-# Releasing pharn-ci
+# Releasing pharn-gate
 
 A maintainer decides when to release and what the version is. A release is an exact Git tag
 `vX.Y.Z` on `main` plus its GitHub Release; consumers reference it as
-`uses: pharn-dev/pharn-ci@vX.Y.Z`, or better, by the tag's commit SHA. The release also publishes the CLI to npm as
-`pharn-ci`.
+`uses: pharn-dev/pharn-gate@vX.Y.Z`, or better, by the tag's commit SHA. The release also publishes the CLI to npm as
+`pharn-gate`.
 
 ## Tag policy
 
-- **Exact versions only.** pharn-ci does not publish moving major tags such as `v0` or `v1`; the
+- **Exact versions only.** pharn-gate does not publish moving major tags such as `v0` or `v1`; the
   same policy as the other pharn-dev repositories.
 - **Tags never move and are never deleted.** The `release-tags` ruleset
   ([`.github/rulesets/release-tags.json`](../.github/rulesets/release-tags.json)) forbids updating,
@@ -62,11 +62,11 @@ that worked on the previous release. Before 1.0 the rules are:
 
    | File | What changes |
    | --- | --- |
-   | `package.json` (root) | `"version": "X.Y.Z"`: **the one source**. `scripts/bundle.mjs` and `vitest.config.ts` compile it into `VERSION` (`packages/core/src/version.ts`, which holds no literal), so the report's `tool.version`, the upload's `meta.json`, the pharn.dev User-Agent, `pharn-ci --version` and the comment footer follow it. |
+   | `package.json` (root) | `"version": "X.Y.Z"`: **the one source**. `scripts/bundle.mjs` and `vitest.config.ts` compile it into `VERSION` (`packages/core/src/version.ts`, which holds no literal), so the report's `tool.version`, the upload's `meta.json`, the pharn.dev User-Agent, `pharn-gate --version` and the comment footer follow it. |
    | `packages/core/package.json`, `packages/cli/package.json`, `packages/action/package.json`, `packages/node-io/package.json` | `"version": "X.Y.Z"`, equal to the root (`version.test.ts`). `release.yml` reads the action's. |
    | `CHANGELOG.md` | the new `## [X.Y.Z] - YYYY-MM-DD` heading (below). |
-   | `README.md` | the `uses: pharn-dev/pharn-ci@vX.Y.Z` line of the workflow under Quick start, and the **Status** line under the quick start. |
-   | `docs/action.md` | the two `uses: pharn-dev/pharn-ci@vX.Y.Z` lines (the workflows under "Fork PRs: comment from workflow_run"). |
+   | `README.md` | the `uses: pharn-dev/pharn-gate@vX.Y.Z` line of the workflow under Quick start, and the **Status** line under the quick start. |
+   | `docs/action.md` | the two `uses: pharn-dev/pharn-gate@vX.Y.Z` lines (the workflows under "Fork PRs: comment from workflow_run"). |
    | `packages/action/dist/index.js` | derived: rebuilt by `pnpm build`. |
 
    The docs-contract test (`packages/core/test/docs-contract.test.ts`) fails when a release pin under `README.md`,
@@ -92,7 +92,7 @@ that worked on the previous release. Before 1.0 the rules are:
    - **The app accepts the report (the app first).** pharn.dev's intake validates the fields it reads (pharn-app
      `docs/product/ACTION-APP-CONTRACT.md`, "What the intake validates"); a release whose report the deployed app
      refuses gets every upload answered `422 report_invalid` until the app catches up. Before merging, copy the
-     `report.json` the release PR's **Dogfood pharn-ci** step wrote (the **Show report** step prints it) into a file,
+     `report.json` the release PR's **Dogfood pharn-gate** step wrote (the **Show report** step prints it) into a file,
      and in a pharn-app checkout at the deployed commit run `npm run report:check -- <report.json>`. `accepted` means
      go. A refusal means: change and deploy pharn-app first (re-vendor the schemas, widen the intake), check again,
      then release. A release that only adds a field, a section, a message code, a signal id or a fix kind is accepted
@@ -112,9 +112,9 @@ that worked on the previous release. Before 1.0 the rules are:
      bundle, after the stale-dist check. It builds a throwaway repository from `fixtures/smoke/` and runs the
      bundle against it. A red smoke means no release.
    - **Fork PR check.** Before the release run, open a pull request from a fork against a throwaway
-     repository whose workflow uses `pharn-dev/pharn-ci@<the release commit SHA>` on `pull_request`. Check that the
+     repository whose workflow uses `pharn-dev/pharn-gate@<the release commit SHA>` on `pull_request`. Check that the
      run is green, that the job summary carries the report, and that no comment is posted: the fork token is
-     read-only, so pharn-ci warns and uses the job summary only. This repository's CI cannot produce a fork PR, so
+     read-only, so pharn-gate warns and uses the job summary only. This repository's CI cannot produce a fork PR, so
      this is a manual step.
 3. **Release.** Run the workflow again with **dry_run** unticked. After `Release verify` passes,
    `Release publish` waits for approval in the `release` environment (today the maintainer approves
@@ -132,7 +132,7 @@ that worked on the previous release. Before 1.0 the rules are:
      `before` is the base commit, with comments on: it must make no GitHub API call, record the event `push`, a null
      `prNumber` and both commits in `meta`, and otherwise match the first run. If `Release smoke` is red, do not publish
      the draft; fix it with a new patch release (tags never move).
-   - **The npm package.** Two more jobs publish the CLI to npm as `pharn-ci` (CORE-418). `Release npm pack` has no
+   - **The npm package.** Two more jobs publish the CLI to npm as `pharn-gate` (CORE-418). `Release npm pack` has no
      `id-token` permission: it installs, builds, stages the package with `node scripts/npm-package.mjs <dir>` (the
      bundle, `LICENSE`, the npm README and a `package.json` with no scripts and no dependencies), runs `npm pack`,
      checks the tarball's version and `node <dir>/index.js --version`, and uploads the tarball. `Release npm publish`
@@ -150,13 +150,13 @@ that worked on the previous release. Before 1.0 the rules are:
    gh release edit vX.Y.Z --draft=false --latest
    ```
 
-   Publish with this command, not from the draft's form on the Releases page. pharn-ci is not listed on the GitHub
+   Publish with this command, not from the draft's form on the Releases page. pharn-gate is not listed on the GitHub
    Marketplace, and that form offers to list it.
    - **An earlier draft.** Before cutting the next release, run `gh release list` and look for an earlier version
      still marked **Draft** (v0.10.0 stayed one after v0.11.0 and v0.12.0 were out). If that version's
      `Release smoke` was green, publish it with `--latest=false` in place of `--latest`, so the newest release keeps
      the **Latest** label. A draft whose `Release smoke` was red stays unpublished (step 3).
-5. **The example workflows.** The five files in `examples/workflows/` pin `pharn-dev/pharn-ci` to the release
+5. **The example workflows.** The five files in `examples/workflows/` pin `pharn-dev/pharn-gate` to the release
    commit's full SHA with a `# vX.Y.Z` comment. The release PR cannot set that SHA, since the commit does not exist
    before it merges, so the release PR leaves them on the previous release and a PR after the tag sets the SHA
    (`git rev-list -n1 vX.Y.Z`) and the comment in all five. The docs-contract test accepts the previous release in a
@@ -181,9 +181,9 @@ that worked on the previous release. Before 1.0 the rules are:
    git status --porcelain packages/action/dist   # prints nothing
    ```
 
-4. A throwaway repository using `uses: pharn-dev/pharn-ci@<tag commit SHA>` posts its PR comment
-   and reports `pharn-ci X.Y.Z` in the footer.
-5. The npm package carries the version: `npm view pharn-ci@X.Y.Z version` prints it, and the package's npm page shows
+4. A throwaway repository using `uses: pharn-dev/pharn-gate@<tag commit SHA>` posts its PR comment
+   and reports `pharn-gate X.Y.Z` in the footer.
+5. The npm package carries the version: `npm view pharn-gate@X.Y.Z version` prints it, and the package's npm page shows
    the provenance for a version the release workflow published.
 
 ## One-time setup
@@ -196,16 +196,16 @@ These repository settings are already applied by an admin and must stay on; see
 - immutable releases, so a published release's tag and assets cannot be changed;
 - the `release-tags` ruleset.
 
-For the npm package `pharn-ci` (CORE-418), the owner does these steps once, in this order:
+For the npm package `pharn-gate` (CORE-418), the owner does these steps once, in this order:
 
 1. Create the GitHub environment `npm-publish`, protected like `release`: a required reviewer, deployable from `main`
    only.
 2. After the first release run that carries the npm jobs has created the tag (its `Release npm publish` deployment is
    rejected, or fails, because the package does not exist on npm yet), check out the released tag, run
    `pnpm install --frozen-lockfile && pnpm build && node scripts/npm-package.mjs <dir>`, and run the first
-   `npm publish --access public` of `pharn-ci` by hand from that directory. That version carries no provenance
+   `npm publish --access public` of `pharn-gate` by hand from that directory. That version carries no provenance
    attestation.
-3. Add the Trusted Publisher on npmjs.com for the package: repository `pharn-dev/pharn-ci`, workflow `release.yml`,
+3. Add the Trusted Publisher on npmjs.com for the package: repository `pharn-dev/pharn-gate`, workflow `release.yml`,
    environment `npm-publish`. Under its allowed actions, tick `npm publish` as well as `npm stage publish`, which is
    always allowed: a Trusted Publisher created after 2026-09-03 allows only `npm stage publish` by default, and the
    `Release npm publish` job runs a direct `npm publish`, which npm refuses with a 403 otherwise. Later releases
@@ -216,8 +216,8 @@ For the npm package `pharn-ci` (CORE-418), the owner does these steps once, in t
    not stop a publish from the owner's own npm account with its second factor
    ([`THREAT-MODEL.md`](THREAT-MODEL.md), row G3).
 
-The unscoped name `pharn-ci` is not held by this project until step 2's hand publish. The docs on `main` already tell
-readers to run `npx pharn-ci` from the merge of the npm change, so until then anyone who publishes `pharn-ci` first
+The unscoped name `pharn-gate` is not held by this project until step 2's hand publish. The docs on `main` already tell
+readers to run `npx pharn-gate` from the merge of the npm change, so until then anyone who publishes `pharn-gate` first
 would have their code run by readers who follow them. Cut the release that carries the npm jobs, and do step 2,
 directly after that merge, and do not leave a release gap between them. The window is a stated residual of
 [`THREAT-MODEL.md`](THREAT-MODEL.md) row G3.

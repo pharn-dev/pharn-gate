@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-// settings-unparseable-fails-closed (review A3-F2), AC-1. An agent settings or MCP file pharn-ci could not parse is an
+// settings-unparseable-fails-closed (review A3-F2), AC-1. An agent settings or MCP file pharn-gate could not parse is an
 // error whatever the policy lists. The target is loaded inside the test body, the test-first convention.
 
 type Problem = {

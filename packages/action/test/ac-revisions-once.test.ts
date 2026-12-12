@@ -22,7 +22,7 @@ function put(path: string, text: string): void {
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-revisions-once-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-revisions-once-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");

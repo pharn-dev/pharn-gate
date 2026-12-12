@@ -102,7 +102,7 @@ async function strictPolicy(): Promise<ResolvedPolicy> {
 
 /** check() on the case in mode block, with the strict policy applied through applyPolicy(). */
 async function runStrict(c: Case, policy: ResolvedPolicy): Promise<Report> {
-  const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+  const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
   const raw: RawInputs = { coverageFile: "coverage/lcov.info", testIntegrity: "block" };
   const resolved = core.resolveInputs({}, raw, TEXT);
   expect(resolved.ok).toBe(true);

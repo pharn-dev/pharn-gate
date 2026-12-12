@@ -10,7 +10,7 @@ export default defineConfig({
   resolve: {
     // Test workspace packages from source, no build needed.
     alias: {
-      "@pharn-ci/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)),
+      "@pharn-gate/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)),
     },
   },
   test: {

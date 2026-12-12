@@ -1,4 +1,4 @@
-import type { PythonIndexRun as Run, PythonSpawnResult as SpawnResult } from "@pharn-ci/core";
+import type { PythonIndexRun as Run, PythonSpawnResult as SpawnResult } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { PythonSpawn as Spawn } from "../src/index.js";
 
@@ -20,7 +20,7 @@ const outcome = (fields: Partial<SpawnResult>): SpawnResult => ({
 const OUTCOMES: [label: string, result: () => SpawnResult, reason: string][] = [
   [
     "the bootstrap's too-old report (Python 3.7)",
-    () => outcome({ exitCode: 3, stderr: "pharn-ci-python-too-old 3.7.17\n" }),
+    () => outcome({ exitCode: 3, stderr: "pharn-gate-python-too-old 3.7.17\n" }),
     "python-too-old",
   ],
   [

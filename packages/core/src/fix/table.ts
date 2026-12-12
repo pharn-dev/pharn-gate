@@ -341,7 +341,7 @@ export const MESSAGE_FIXES: Readonly<Record<MessageCode, FixEntry>> = {
   },
   JUNIT_NOT_FOUND: {
     kind: "none",
-    hint: "Check that the test step writes JUnit XML where `junit-paths` or `--junit` points, and that the pharn-ci step runs after it with `if: always()`.",
+    hint: "Check that the test step writes JUnit XML where `junit-paths` or `--junit` points, and that the pharn-gate step runs after it with `if: always()`.",
   },
   JUNIT_INVALID: {
     kind: "none",
@@ -370,6 +370,6 @@ export const MESSAGE_FIXES: Readonly<Record<MessageCode, FixEntry>> = {
   },
   POLICY_KEYS_UNKNOWN: {
     kind: "none",
-    hint: "Update the pharn-ci pin in the workflow to a release that knows the org policy's newer keys.",
+    hint: "Update the pharn-gate pin in the workflow to a release that knows the org policy's newer keys.",
   },
 };

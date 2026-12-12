@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness } from "./harness.js";
@@ -66,7 +66,7 @@ function fakeApp(answers: { policy?: Answer; uploadUrl?: Answer }) {
     if (method === "PUT") return respond(200)();
     if (method === "GET" && url.startsWith(`${APP}/api/v1/policy?`) && answers.policy) return answers.policy();
     if (method === "POST" && url === `${APP}/api/v1/runs/upload-url`) return (answers.uploadUrl ?? UPLOAD_URL_OK)();
-    // The app answers with the comment it posted (CORE-119), so an uploaded run carries no comment of pharn-ci's.
+    // The app answers with the comment it posted (CORE-119), so an uploaded run carries no comment of pharn-gate's.
     if (method === "POST" && url === `${APP}/api/v1/runs`) {
       return respond(
         201,
@@ -158,7 +158,7 @@ describe("the install hint after a policy 404", { timeout: 60_000 }, () => {
     });
     expect(served.report.meta?.upload, "200: the run is uploaded").toEqual({ status: "ok", runUrl: RUN_URL });
     expect(served.h.summary, "200: the summary is written").toHaveLength(1);
-    expect(served.h.posted, "200: the app comments, pharn-ci does not").toEqual([]);
+    expect(served.h.posted, "200: the app comments, pharn-gate does not").toEqual([]);
     expect(served.h.summary[0]).not.toContain(HINT);
   });
 

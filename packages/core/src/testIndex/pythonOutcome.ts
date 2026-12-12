@@ -43,7 +43,7 @@ function lastLine(stderr: string): string {
   return "";
 }
 
-const TOO_OLD_LINE = /^pharn-ci-python-too-old (\S+)$/;
+const TOO_OLD_LINE = /^pharn-gate-python-too-old (\S+)$/;
 
 /**
  * Classifies what one interpreter run gave. The first match wins: output too large, timeout, an interpreter that

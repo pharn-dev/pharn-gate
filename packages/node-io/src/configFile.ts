@@ -8,19 +8,19 @@ import {
   isUnsafeTestSourcePath,
   type PharnConfig,
   parseConfig,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { batchCheck, batchRead, type GitBatchDeps } from "./gitBlobs.js";
 import { isUsableRevision } from "./policyFile.js";
 import type { RunRevisions } from "./revisions.js";
 
-/** The largest pharn-ci config read from git objects, in bytes, judged by the blob's size before it is read. */
+/** The largest pharn-gate config read from git objects, in bytes, judged by the blob's size before it is read. */
 export const CONFIG_FILE_MAX_BYTES = 1_048_576;
 
 /** The git call the reader makes: bytes out for a call given stdin. */
 export type ConfigFileGitDeps = GitBatchDeps;
 
 /**
- * The pharn-ci config as it is at the merge base: its text, `absent` when no entry has that path there, or
+ * The pharn-gate config as it is at the merge base: its text, `absent` when no entry has that path there, or
  * `unreadable` when it could not be read as a regular file of UTF-8 text.
  */
 export type ConfigFileBase = { kind: "text"; text: string } | { kind: "absent" } | { kind: "unreadable" };
@@ -110,7 +110,7 @@ async function readConfigAtHead(deps: ConfigFileGitDeps, head: string, path: str
 }
 
 /**
- * The pharn-ci config at `path` as it is at the merge base of the run's base and HEAD, read from committed objects only,
+ * The pharn-gate config at `path` as it is at the merge base of the run's base and HEAD, read from committed objects only,
  * never the working tree (CORE-95). The run's revisions find the commit (see `RunRevisions`); one
  * `cat-file --batch-check` asks for the merge base's tree, the directory that holds the file and the file itself; one
  * `cat-file --batch` reads that directory's tree, so the entry's mode is known; one more reads the blob. No symbolic link
@@ -157,7 +157,7 @@ export async function readConfigFileAt(
 }
 
 /**
- * Which copy of the pharn-ci config in use a check runs with (CORE-95): the working tree's, the text of its copy at the
+ * Which copy of the pharn-gate config in use a check runs with (CORE-95): the working tree's, the text of its copy at the
  * merge base (with its repo path, for error messages), none because the change adds it (`absent`), or none because the
  * copy at the merge base could not be read (`unreadable`).
  */

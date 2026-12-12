@@ -30,7 +30,7 @@ import {
   VERSION,
   validateAcceptLabel,
   withUploadOutcome,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import {
   diffEnds,
   gatherPolicyFileBase,
@@ -45,7 +45,7 @@ import {
   readDiscoveredCoverage,
   readJunitFiles,
   runRevisions,
-} from "@pharn-ci/node-io";
+} from "@pharn-gate/node-io";
 import { applyAcceptLabel } from "./accept-label.js";
 import { gatherAgentPrFacts } from "./agent-pr.js";
 import { parseAppUrl } from "./app-client.js";
@@ -57,11 +57,21 @@ import { resolveBase, runMeta } from "./run-meta.js";
 import { runUpload } from "./upload.js";
 import { parseUploadInput } from "./upload-input.js";
 
-/** Identifies the single sticky comment pharn-ci owns on a PR. */
-export const COMMENT_MARKER = "<!-- pharn-ci -->";
+/** Identifies the single sticky comment pharn-gate owns on a PR. */
+export const COMMENT_MARKER = "<!-- pharn-gate -->";
+
+/** Previous marker accepted when matching an existing comment from before the rename, so open PRs keep one comment. */
+const LEGACY_COMMENT_MARKER = "<!-- pharn-ci -->";
 
 /** Start of the second comment line, which names the workflow and job that own the comment. */
-const SCOPE_LINE_PREFIX = "<!-- pharn-ci scope:";
+const SCOPE_LINE_PREFIX = "<!-- pharn-gate scope:";
+
+/** Previous scope-line prefix accepted alongside SCOPE_LINE_PREFIX when matching an existing comment. */
+const LEGACY_SCOPE_LINE_PREFIX = "<!-- pharn-ci scope:";
+
+function hasOwnMarker(body: string | null | undefined): boolean {
+  return body?.startsWith(COMMENT_MARKER) === true || body?.startsWith(LEGACY_COMMENT_MARKER) === true;
+}
 
 /** The login of the default GITHUB_TOKEN: the one author of a pre-scope comment an unknown viewer may claim. */
 const DEFAULT_TOKEN_LOGIN = "github-actions[bot]";
@@ -121,7 +131,7 @@ export interface GitHubApi {
   /** Resolves the created comment's author login, or null when the response names none. */
   createComment(issueNumber: number, body: string): Promise<string | null>;
   updateComment(commentId: number, body: string): Promise<void>;
-  /** Only ever called on a duplicate of pharn-ci's own marker comment (see upsertComment). */
+  /** Only ever called on a duplicate of pharn-gate's own marker comment (see upsertComment). */
   deleteComment(commentId: number): Promise<void>;
 }
 
@@ -261,7 +271,7 @@ export async function run(actionDeps: ActionDeps): Promise<Report | undefined> {
   try {
     return await runUnsafe(deps);
   } catch (err) {
-    deps.setFailed(`pharn-ci: ${err instanceof Error ? err.message : String(err)}`);
+    deps.setFailed(`pharn-gate: ${err instanceof Error ? err.message : String(err)}`);
     return undefined;
   }
 }
@@ -470,7 +480,7 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
   const defaultDetection = detectAgentPr(agentPrFacts);
   if (defaultDetection.incomplete !== null) {
     deps.info(
-      `pharn-ci: agent PR detection could not read all of the pull request's evidence (${defaultDetection.incomplete}), so it counts as an agent PR`,
+      `pharn-gate: agent PR detection could not read all of the pull request's evidence (${defaultDetection.incomplete}), so it counts as an agent PR`,
     );
   }
   // The JUnit results the test step wrote: read from the workspace, never through a symbolic link, under the run's caps.
@@ -530,7 +540,8 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
   if (application?.acceptLabel !== undefined) {
     const fromPolicy = validateAcceptLabel(application.acceptLabel);
     if (fromPolicy.ok) label = fromPolicy.label;
-    else deps.warning("pharn-ci: the org policy's accept label is not usable here, so the accept-label input applies");
+    else
+      deps.warning("pharn-gate: the org policy's accept label is not usable here, so the accept-label input applies");
   }
   // A push started the run only for a `pull_request` event with payload action `synchronize`: its `updated_at` is the push
   // time, and a label applied before it is stale. A `labeled` run, a pr-number run and every other event know no push.
@@ -558,7 +569,7 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
     });
     return listing;
   };
-  // Who wrote the pull request, from the facts the agent PR detection read: their comments are never pharn-ci's own.
+  // Who wrote the pull request, from the facts the agent PR detection read: their comments are never pharn-gate's own.
   const writers = prWriterLogins(agentPrFacts);
   const findOwn = (n: number) =>
     listOnce(n).then(({ comments, viewer }) => ownComments(comments, viewer, scopeLine, writers)[0]);
@@ -593,7 +604,7 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
     ...render,
   });
 
-  const reportPath = deps.resolvePath(deps.tempDir, "pharn-ci", "report.json");
+  const reportPath = deps.resolvePath(deps.tempDir, "pharn-gate", "report.json");
   await deps.writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
   deps.setOutput("report-path", reportPath);
   deps.setOutput("verdict", report.verdict);
@@ -606,14 +617,18 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
   // (CORE-119); a second comment would only repeat it. Without one (null, absent, malformed) the run comments as a run
   // without an upload does, so the pull request is never left without a comment.
   if (outcome.status === "ok" && outcome.appCommented === true) {
-    deps.info("pharn-ci: the Pharn GitHub App comments on the pull request for this run, so pharn-ci posts no comment");
+    deps.info(
+      "pharn-gate: the Pharn GitHub App comments on the pull request for this run, so pharn-gate posts no comment",
+    );
     // An own comment an earlier run left would still show its old verdict beside the app's: it becomes a pointer.
     if (commentNumber !== undefined) {
       await pointOwnComment(deps, findOwn(commentNumber), `${COMMENT_MARKER}\n${scopeLine}\n`, outcome.runUrl);
     }
   } else if (comment && issueNumber !== undefined) {
     if (outcome.status === "ok") {
-      deps.info("pharn-ci: the Pharn GitHub App did not comment on the pull request for this run, so pharn-ci does");
+      deps.info(
+        "pharn-gate: the Pharn GitHub App did not comment on the pull request for this run, so pharn-gate does",
+      );
     }
     const body = fitMarkdown(report, {
       prefix: `${COMMENT_MARKER}\n${scopeLine}\n`,
@@ -624,10 +639,10 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
     await upsertComment(deps, issueNumber, body, scopeLine, listOnce(issueNumber), writers);
   }
 
-  deps.info(`pharn-ci verdict: ${report.verdict}`);
+  deps.info(`pharn-gate verdict: ${report.verdict}`);
   if (report.verdict === "fail" && failOnVerdict) {
     const errors = report.messages.filter((m) => m.level === "error").map((m) => m.text);
-    deps.setFailed(`pharn-ci: ${errors.join(" ")}`);
+    deps.setFailed(`pharn-gate: ${errors.join(" ")}`);
   }
   return report;
 }
@@ -679,7 +694,7 @@ async function gatherJunit(deps: ActionDeps, patterns: readonly string[]): Promi
   const sources = await readJunitFiles(deps, { patterns, label: "junit-paths", baseDir: deps.workspace });
   const results = parseJunitSources(sources);
   deps.info(
-    `pharn-ci: read ${results.parsed} JUnit XML file(s) with ${results.cases.length} test case(s)` +
+    `pharn-gate: read ${results.parsed} JUnit XML file(s) with ${results.cases.length} test case(s)` +
       (results.invalid.length > 0 ? `; ${results.invalid.length} file(s) refused` : "") +
       (results.dropped.length > 0 ? `; ${results.dropped.length} file(s) over the limits` : ""),
   );
@@ -714,7 +729,7 @@ async function gatherDependencyLookups(
   }
   if (plan.planned.length > 0) {
     deps.info(
-      `pharn-ci: looking up ${plan.planned.length} added ${plan.planned.length === 1 ? "package" : "packages"} in the public registries (${REGISTRY_LOOKUP_HOSTS.join(", ")}); only package names are sent`,
+      `pharn-gate: looking up ${plan.planned.length} added ${plan.planned.length === 1 ? "package" : "packages"} in the public registries (${REGISTRY_LOOKUP_HOSTS.join(", ")}); only package names are sent`,
     );
   }
   const results = await lookupDependencies(
@@ -771,7 +786,7 @@ async function getDiff(
       return {
         diff: {
           unavailable:
-            "pull_request_target cannot be measured safely: run pharn-ci on pull_request " +
+            "pull_request_target cannot be measured safely: run pharn-gate on pull_request " +
             "(fork PRs get the job summary only); see SECURITY.md",
         },
         checkout: "unknown",
@@ -977,7 +992,7 @@ export async function upsertComment(
     const [existing, ...rest] = ownComments(comments, viewer, scopeLine, writers);
     if (existing) {
       await deps.api.updateComment(existing.id, body);
-      deps.info(`updated pharn-ci comment ${existing.id}`);
+      deps.info(`updated pharn-gate comment ${existing.id}`);
       // With an unknown viewer, own comments may come from different bots: only the kept one's login is touched.
       const scope = commentScope(existing, scopeLine);
       await deleteDuplicates(
@@ -988,7 +1003,7 @@ export async function upsertComment(
     }
     // A response without an author leaves the viewer; with neither, the clean-up cannot tell its comment apart.
     const createdLogin = (await deps.api.createComment(issueNumber, body)) ?? viewer;
-    deps.info("created pharn-ci comment");
+    deps.info("created pharn-gate comment");
     // With an unknown viewer, the clean-up keeps and edits the oldest comment of the created login: it runs only when
     // a comment of that login could be adopted, so a login that also wrote the pull request is never edited or deleted.
     if (createdLogin !== null && (viewer !== null || mayAdopt(createdLogin, "same", null, writers))) {
@@ -1013,11 +1028,17 @@ function commentScope(comment: IssueComment, scopeLine: string): "same" | "other
   // A body edited in GitHub's web editor comes back with CRLF line endings.
   const second = (comment.body ?? "").split("\n")[1]?.replace(/\r$/, "");
   if (second === scopeLine) return "same";
-  return second?.startsWith(SCOPE_LINE_PREFIX) ? "other" : "legacy";
+  if (
+    scopeLine.startsWith(SCOPE_LINE_PREFIX) &&
+    second === `${LEGACY_SCOPE_LINE_PREFIX}${scopeLine.slice(SCOPE_LINE_PREFIX.length)}`
+  ) {
+    return "same";
+  }
+  return second?.startsWith(SCOPE_LINE_PREFIX) || second?.startsWith(LEGACY_SCOPE_LINE_PREFIX) ? "other" : "legacy";
 }
 
 /**
- * Anyone can post a comment containing the marker; only some are pharn-ci's, oldest first. A
+ * Anyone can post a comment containing the marker; only some are pharn-gate's, oldest first. A
  * comment of another scope never is. With a known viewer, it is the viewer's own comment of this
  * scope or from before scopes. With an unknown viewer (no readable `GET /user`), it is a comment
  * of the default GITHUB_TOKEN (`github-actions[bot]`), of this scope or from before scopes, or
@@ -1033,7 +1054,7 @@ export function ownComments(
 ): IssueComment[] {
   return comments
     .filter((c) => {
-      if (!c.body?.startsWith(COMMENT_MARKER)) return false;
+      if (!hasOwnMarker(c.body)) return false;
       const login = c.user?.login;
       const scope = commentScope(c, scopeLine);
       if (login === undefined || scope === "other") return false;
@@ -1043,12 +1064,12 @@ export function ownComments(
 }
 
 /**
- * Whether a marker comment by `login` may be pharn-ci's own. A known viewer adopts only its own login. With an unknown
- * viewer, `github-actions[bot]` is always adopted: it is the login pharn-ci comments as on the default token, also when
+ * Whether a marker comment by `login` may be pharn-gate's own. A known viewer adopts only its own login. With an unknown
+ * viewer, `github-actions[bot]` is always adopted: it is the login pharn-gate comments as on the default token, also when
  * a workflow opened the pull request or made its commits, and an agent running in Actions with that same token cannot be
  * told apart (docs/THREAT-MODEL.md, residual 36). Another bot is adopted only for a scoped comment, and only when the
  * pull request's writers are all known and the bot is not one of them: an agent that wrote the pull request must not be
- * able to post the comment pharn-ci then fills and the agent can edit.
+ * able to post the comment pharn-gate then fills and the agent can edit.
  */
 function mayAdopt(
   login: string,
@@ -1112,10 +1133,10 @@ async function pointOwnComment(
     const existing = await lookup;
     if (existing === undefined) return;
     await deps.api.updateComment(existing.id, `${prefix}${APP_POINTER_LINE} ${runUrl}\n`);
-    deps.info(`updated pharn-ci comment ${existing.id} to point to the run on pharn.dev`);
+    deps.info(`updated pharn-gate comment ${existing.id} to point to the run on pharn.dev`);
   } catch (err) {
     deps.warning(
-      `could not update the earlier pharn-ci comment (${errorText(err)}); it may still show an earlier run's verdict`,
+      `could not update the earlier pharn-gate comment (${errorText(err)}); it may still show an earlier run's verdict`,
     );
   }
 }
@@ -1133,20 +1154,17 @@ async function removeRaceDuplicates(
 ) {
   try {
     const [keep, ...duplicates] = (await deps.api.listComments(issueNumber))
-      .filter(
-        (c) =>
-          c.body?.startsWith(COMMENT_MARKER) && c.user?.login === createdLogin && commentScope(c, scopeLine) === "same",
-      )
+      .filter((c) => hasOwnMarker(c.body) && c.user?.login === createdLogin && commentScope(c, scopeLine) === "same")
       .sort((a, b) => a.id - b.id);
     if (!keep || duplicates.length === 0) return;
     await deleteDuplicates(deps, duplicates);
     // This run's comment may have been one of the deleted duplicates.
     if (keep.body !== body) {
       await deps.api.updateComment(keep.id, body);
-      deps.info(`updated pharn-ci comment ${keep.id}`);
+      deps.info(`updated pharn-gate comment ${keep.id}`);
     }
   } catch (err) {
-    deps.warning(`could not remove duplicate pharn-ci comments: ${errorText(err)}`);
+    deps.warning(`could not remove duplicate pharn-gate comments: ${errorText(err)}`);
   }
 }
 
@@ -1155,9 +1173,9 @@ async function deleteDuplicates(deps: Pick<ActionDeps, "api" | "info" | "warning
   for (const dup of duplicates) {
     try {
       await deps.api.deleteComment(dup.id);
-      deps.info(`deleted duplicate pharn-ci comment ${dup.id}`);
+      deps.info(`deleted duplicate pharn-gate comment ${dup.id}`);
     } catch (err) {
-      deps.warning(`could not delete duplicate pharn-ci comment ${dup.id}: ${errorText(err)}`);
+      deps.warning(`could not delete duplicate pharn-gate comment ${dup.id}: ${errorText(err)}`);
     }
   }
 }

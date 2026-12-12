@@ -19,7 +19,7 @@ interface ChangedFile {
 
 /** The case's diff as its files, each with the text of the lines it adds and removes. */
 async function changes(name: string): Promise<ChangedFile[]> {
-  const { parseUnifiedDiff } = await import("@pharn-ci/core");
+  const { parseUnifiedDiff } = await import("@pharn-gate/core");
   const text = readFileSync(`${CASES_DIR}${name}/change.diff`, "utf8");
   return parseUnifiedDiff(text, { keepText: () => true }).map((file) => ({
     path: file.path,

@@ -47,7 +47,7 @@ function ignoredNames(report: Report): string[] {
 
 describe("a file: policy's head copy may raise a signal over its merge-base copy", { timeout: 60_000 }, () => {
   it("AC-2: base TI06 warn, head TI06 block: TI06's message is an error and POLICY_OVERRIDE_IGNORED does not name test_integrity.signals.TI06", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const head: PolicyDocument = { version: 1, test_integrity: { mode: "block", signals: { TI06: "block" } } };
     const base: PolicyFileBase = {
       kind: "document",

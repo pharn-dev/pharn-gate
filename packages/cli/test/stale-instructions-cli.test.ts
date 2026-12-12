@@ -2,21 +2,21 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { withoutFix } from "../../core/test/without-fix.js";
 
-// Stale instructions (Horizon 2 item H3) in the CLI: `pharn-ci check` with its real Node deps on a temporary repository
+// Stale instructions (Horizon 2 item H3) in the CLI: `pharn-gate check` with its real Node deps on a temporary repository
 // whose feature branch edits CLAUDE.md. Without a policy the instruction files are read and the stale tokens reported;
 // a failing instruction read writes one stderr line and reports nothing.
 
 const LOG_PREFIX =
-  "pharn-ci: could not read the agent instruction files from git, so stale instructions are not checked: ";
+  "pharn-gate: could not read the agent instruction files from git, so stale instructions are not checked: ";
 let dir: string;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-stale-cli-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-stale-cli-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -67,7 +67,7 @@ async function runCli(failInstructions = false) {
   return { code, report, err };
 }
 
-describe("pharn-ci check: stale instructions", { timeout: 120_000 }, () => {
+describe("pharn-gate check: stale instructions", { timeout: 120_000 }, () => {
   it("reports the stale script and path of the edited CLAUDE.md without a policy, as warnings that exit 0", async () => {
     const { code, report, err } = await runCli();
     expect(code).toBe(0);

@@ -19,7 +19,7 @@ describe("the action dist carries this change's code", () => {
     for (const marker of MARKERS)
       expect(committed.includes(marker), `the committed dist contains ${marker}`).toBe(true);
 
-    const out = mkdtempSync(join(tmpdir(), "pharn-ci-signal-precision-bundle-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-gate-signal-precision-bundle-"));
     try {
       const outfile = join(out, "action.js");
       execFileSync(

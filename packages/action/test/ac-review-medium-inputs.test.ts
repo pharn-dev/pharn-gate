@@ -1,4 +1,4 @@
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import type { ActionContext } from "../src/run.js";
@@ -66,7 +66,7 @@ describe("action: a failed file listing fails the step (review finding 9)", () =
 
     expect(report).toBeUndefined();
     expect(h.failed).toHaveLength(1);
-    expect(h.failed[0]).toMatch(/^pharn-ci: git ls-files failed/);
+    expect(h.failed[0]).toMatch(/^pharn-gate: git ls-files failed/);
     expect(h.failed[0]).toContain("fatal: not a git repository");
     expect(h.warnings.join("\n")).not.toContain("agent setup scan skipped");
     expect(h.outputs.verdict).toBeUndefined();
@@ -99,7 +99,7 @@ describe("action: a failed file listing fails the step (review finding 9)", () =
     expect(listed).toEqual([headSha]);
     expect(report).toBeUndefined();
     expect(h.failed).toHaveLength(1);
-    expect(h.failed[0]).toMatch(/^pharn-ci: could not list the files of the PR head through the GitHub API/);
+    expect(h.failed[0]).toMatch(/^pharn-gate: could not list the files of the PR head through the GitHub API/);
     expect(h.failed[0]).toContain("HTTP 502 Bad Gateway");
     expect(h.warnings.join("\n")).not.toContain("agent setup scan skipped");
     expect(h.outputs.verdict).toBeUndefined();

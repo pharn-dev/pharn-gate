@@ -20,9 +20,9 @@ type Mode = "warn" | "block";
 
 /**
  * Workflow W of the SPEC's Data, with its test step's command `test` (`npx vitest run` in W, `pytest` in P, `npm test`
- * in N) and the `uses:` value of its pharn-ci step (`./` in L).
+ * in N) and the `uses:` value of its pharn-gate step (`./` in L).
  */
-function workflow(test = "npx vitest run", pharnCi = "pharn-dev/pharn-ci@v0.12.0"): string[] {
+function workflow(test = "npx vitest run", pharnGate = "pharn-dev/pharn-gate@v0.12.0"): string[] {
   return [
     "name: CI",
     "on:",
@@ -46,7 +46,7 @@ function workflow(test = "npx vitest run", pharnCi = "pharn-dev/pharn-ci@v0.12.0
     "          node-version: 22",
     "      - run: npm ci",
     `      - run: ${test}`,
-    `      - uses: ${pharnCi}`,
+    `      - uses: ${pharnGate}`,
     "        with:",
     "          coverage-file: coverage/lcov.info",
     "          threshold: 80",
@@ -280,7 +280,7 @@ describe("CONFIG_CHANGED_IN_DIFF is a note for a workflow edit outside the guard
     }
   });
 
-  it("AC-8: node-version alone is info; permissions, a trigger, a line of the pharn-ci step, a job line of the test job, a changed run: step in the test job or a workflow-level key keeps one warn message and the verdict warn", async () => {
+  it("AC-8: node-version alone is info; permissions, a trigger, a line of the pharn-gate step, a job line of the test job, a changed run: step in the test job or a workflow-level key keeps one warn message and the verdict warn", async () => {
     const control = await run(W, NODE_24, "warn");
     expectOneMessage(control, "info", "W: node-version 22 → 24");
 
@@ -293,16 +293,20 @@ describe("CONFIG_CHANGED_IN_DIFF is a note for a workflow edit outside the guard
       ],
       ["W: push added under on:", W, insertAfter(W, "  pull_request:", ["  push:"])],
       [
-        "W: pharn-ci input threshold 80 → 10",
+        "W: pharn-gate input threshold 80 → 10",
         W,
         replaceLine(W, "          threshold: 80", ["          threshold: 10"]),
       ],
       [
-        "W: pharn-ci ref v0.12.0 → v0.13.0",
+        "W: pharn-gate ref v0.12.0 → v0.13.0",
         W,
-        replaceLine(W, "      - uses: pharn-dev/pharn-ci@v0.12.0", ["      - uses: pharn-dev/pharn-ci@v0.13.0"]),
+        replaceLine(W, "      - uses: pharn-dev/pharn-gate@v0.12.0", ["      - uses: pharn-dev/pharn-gate@v0.13.0"]),
       ],
-      ["W: pharn-ci input coverage-file removed", W, replaceLine(W, "          coverage-file: coverage/lcov.info", [])],
+      [
+        "W: pharn-gate input coverage-file removed",
+        W,
+        replaceLine(W, "          coverage-file: coverage/lcov.info", []),
+      ],
       [
         "W: timeout-minutes 30 → 20 on job test",
         W,

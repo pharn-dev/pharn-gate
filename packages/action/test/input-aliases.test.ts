@@ -19,7 +19,7 @@ function declared(section: "inputs" | "outputs"): string[] {
 }
 
 /**
- * Every input and output pharn-ci has shipped. Before 1.0 none is removed (docs/RELEASING.md); a
+ * Every input and output pharn-gate has shipped. Before 1.0 none is removed (docs/RELEASING.md); a
  * rename keeps the old name in INPUT_ALIASES and in action.yml. Add new names here, never delete one.
  */
 const SHIPPED_INPUTS = [

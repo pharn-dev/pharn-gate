@@ -1,4 +1,4 @@
-# pharn-ci documentation
+# pharn-gate documentation
 
 The [README](../README.md) gets you to a working check. These pages are the reference.
 
@@ -7,13 +7,13 @@ The [README](../README.md) gets you to a working check. These pages are the refe
 - [Quick start](quick-start.md): the choices behind the README's workflow (`fetch-depth`, timeouts, pinning,
   coverage auto-discovery).
 - [Coverage](coverage.md): the coverage report per ecosystem, monorepos, and making untested files count.
-- [How pharn-ci works](how-it-works.md): what it reports, the agent setup inventory, the data flow and an example PR
+- [How pharn-gate works](how-it-works.md): what it reports, the agent setup inventory, the data flow and an example PR
   comment.
 
 ## Reference
 
 - [Action reference](action.md): every input and output, the accept label, and fork PRs through `workflow_run`.
-- [CLI](cli.md): `pharn-ci check` and `pharn-ci test`.
+- [CLI](cli.md): `pharn-gate check` and `pharn-gate test`.
 - [Config](config.md): `.pharn/ci.yml`, coverage files and globs, excluding files.
 - [Report v2](output.md): the JSON report, every message code, fix hints and agent-PR detection.
 
@@ -38,6 +38,6 @@ The [README](../README.md) gets you to a working check. These pages are the refe
 
 ## Project
 
-- [Agent skills](agent-skills.md): the pharn-ci plugin for Claude Code.
+- [Agent skills](agent-skills.md): the pharn-gate plugin for Claude Code.
 - [Development](development.md): commands and packages.
 - [RELEASING.md](RELEASING.md): versioning and the release process.

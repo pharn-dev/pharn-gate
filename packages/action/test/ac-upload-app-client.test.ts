@@ -94,7 +94,7 @@ describe("the app client's POST, per-request timeout and no-token line", { timeo
       ["accept", "application/json"],
       ["authorization", `Bearer ${TOKEN}`],
       ["content-type", "application/json"],
-      ["user-agent", `pharn-ci/${VERSION}`],
+      ["user-agent", `pharn-gate/${VERSION}`],
     ]);
     expect(p.body).toBe(body);
     expect(p.redirect).toBe("error");
@@ -108,7 +108,7 @@ describe("the app client's POST, per-request timeout and no-token line", { timeo
     expect(g.headers).toEqual([
       ["accept", "application/json"],
       ["authorization", `Bearer ${TOKEN}`],
-      ["user-agent", `pharn-ci/${VERSION}`],
+      ["user-agent", `pharn-gate/${VERSION}`],
     ]);
     expect(g.body).toBeNull();
 
@@ -134,7 +134,7 @@ describe("the app client's POST, per-request timeout and no-token line", { timeo
     expect(overridden.calls).toHaveLength(1);
 
     // requestAppToken logs the given line instead of item 20's fixed one when no token is available.
-    const line = "pharn-ci: a caller-chosen no-token line";
+    const line = "pharn-gate: a caller-chosen no-token line";
     const noToken = clientDeps(ok, { hasOidcEnv: false });
     expect(await requestAppToken(noToken.deps, line)).toEqual({ kind: "not-offered" });
     expect(noToken.infos).toEqual([line]);

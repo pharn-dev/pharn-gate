@@ -114,7 +114,7 @@ async function github(token, path, accept = "application/vnd.github+json") {
       headers: {
         Accept: accept,
         Authorization: `Bearer ${token}`,
-        "User-Agent": "pharn-ci-baserate",
+        "User-Agent": "pharn-gate-baserate",
         "X-GitHub-Api-Version": "2022-11-28",
       },
     });

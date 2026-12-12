@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-// The shared Node helpers are imported inside each test body: these tests are written before `@pharn-ci/node-io`
+// The shared Node helpers are imported inside each test body: these tests are written before `@pharn-gate/node-io`
 // exists, so nothing that depends on it may run while the file loads. They run against a real git repository and
 // real files in a temporary directory.
 
@@ -46,7 +46,7 @@ async function caught(promise: Promise<unknown>): Promise<Error> {
 
 /** A git repository with two commits, so `git log` and `git diff` have something to print. */
 function gitRepo(): string {
-  const dir = tempDir("pharn-ci-node-io-git-");
+  const dir = tempDir("pharn-gate-node-io-git-");
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -73,7 +73,7 @@ function sourceFiles(dir: string): Array<[string, string]> {
     .map((file) => [`${dir}${file}`, readFileSync(new URL(file, root), "utf8")]);
 }
 
-describe("@pharn-ci/node-io Node helpers", () => {
+describe("@pharn-gate/node-io Node helpers", () => {
   it("AC-2: streamed and whole-text git return the command's stdout, and a failing git call rejects", async () => {
     const { streamGit, runGit } = await import("../src/index.js");
     const dir = gitRepo();
@@ -108,7 +108,7 @@ describe("@pharn-ci/node-io Node helpers", () => {
 
   it("AC-2: readFile and the file stream return the file's text, and null for a missing file", async () => {
     const { readFile, readFileStream } = await import("../src/index.js");
-    const dir = tempDir("pharn-ci-node-io-files-");
+    const dir = tempDir("pharn-gate-node-io-files-");
     const path = join(dir, "lcov.info");
     // Larger than one read-stream chunk, with multi-byte characters, so the stream arrives in several pieces.
     const text = `TN:\n${Array.from({ length: 20_000 }, (_, i) => `SF:src/ünï-${i}.ts\nDA:1,${i % 3}\nend_of_record`).join("\n")}\n`;
@@ -125,7 +125,7 @@ describe("@pharn-ci/node-io Node helpers", () => {
 
   it("AC-2: listDir returns the entries with their kinds, and null for a missing directory", async () => {
     const { listDir } = await import("../src/index.js");
-    const dir = tempDir("pharn-ci-node-io-list-");
+    const dir = tempDir("pharn-gate-node-io-list-");
     writeFileSync(join(dir, "file.info"), "TN:\n");
     mkdirSync(join(dir, "sub"));
     symlinkSync(join(dir, "sub"), join(dir, "link"));

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PolicyFileBase as Base } from "@pharn-ci/core";
+import type { PolicyFileBase as Base } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 
 // E3 item 24a part B (P11), AC-17. readPolicyFileAt and runGitBatch are loaded inside the test body: the AC test is
@@ -18,7 +18,7 @@ describe("node-io: the file: policy read at a git revision", { timeout: 60_000 }
     const { runGitBatch } = await import("../src/io.js");
 
     // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p11-policy-at-rev-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p11-policy-at-rev-")));
     try {
       const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
       sh("init", "-q", "-b", "main");

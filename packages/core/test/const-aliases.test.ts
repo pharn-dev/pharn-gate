@@ -10,7 +10,7 @@ import type { TestBlock } from "../src/testIndex/types.js";
 
 // CORE-620: unit tests of the alias reader, the test index through an alias, and `parseJsTestCall` with a map. Every
 // source text is an array of quoted strings, so no line of this file starts with a skip or focus form, and this file
-// declares no real alias of a runner spelling (the repository's own CI runs pharn-ci with test-integrity: block).
+// declares no real alias of a runner spelling (the repository's own CI runs pharn-gate with test-integrity: block).
 
 const PATH = "src/user.test.ts";
 const textOf = (lines: readonly string[]): string => `${lines.join("\n")}\n`;

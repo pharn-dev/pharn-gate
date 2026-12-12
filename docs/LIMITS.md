@@ -1,6 +1,6 @@
-# pharn-ci — Limits
+# pharn-gate — Limits
 
-What pharn-ci does **not** guarantee, stated plainly. pharn-ci is pre-1.0 (releases: [`CHANGELOG.md`](../CHANGELOG.md)).
+What pharn-gate does **not** guarantee, stated plainly. pharn-gate is pre-1.0 (releases: [`CHANGELOG.md`](../CHANGELOG.md)).
 These are the design's inherent limits and the known gaps in what is built. For the security design
 see [`THREAT-MODEL.md`](./THREAT-MODEL.md).
 
@@ -10,7 +10,7 @@ see [`THREAT-MODEL.md`](./THREAT-MODEL.md).
   asserted anything about it. A suite that runs code without checking results scores 100%.
 - **Only added lines count.** Removed lines and unchanged context are not measured (a moved line
   counts as added at its new position). A change that deletes the tests for code it leaves in place
-  does not lower diff coverage. pharn-ci names a deleted test file, or one renamed to a name that is
+  does not lower diff coverage. pharn-gate names a deleted test file, or one renamed to a name that is
   not a test file, in `TEST_FILES_DELETED` (info only; the verdict is unchanged), and reports the
   ones whose removed lines define tests as TI01 (see "What TI01 misses" below). A test file is
   recognized only by name: `.test.` or `.spec.` with a JavaScript or TypeScript extension (`.js`, `.jsx`, `.ts`,
@@ -83,7 +83,7 @@ see [`THREAT-MODEL.md`](./THREAT-MODEL.md).
 - **Only lines the coverage report knows count.** An added line with no `DA` entry in the lcov file
   or no class-level `<line>` record in a Cobertura file (a comment, a type, a blank line, a
   declaration the tool does not instrument) is left out of the denominator. What is "coverable" is
-  decided by your coverage tool, not by pharn-ci.
+  decided by your coverage tool, not by pharn-gate.
 - **Files missing from the coverage report are invisible.** A new source file that no test imports
   is often absent from the coverage report entirely, so it adds nothing to the denominator instead
   of counting as 0%. Configure your coverage tool to include all source files if you want untested files to count:
@@ -180,7 +180,7 @@ where one says otherwise.
   decimals is read. A value moved onto another key, and a threshold set by the workflow input (which the config can
   only raise, and which is out of the diff's reach) are not seen. A config renamed with no edits shows no lines, so
   the fallback gives it no threshold finding; with the committed copies, a config renamed off the config path with
-  nothing in its place (to `ci.yaml`, `CI.yml` or another directory, none of which pharn-ci reads) is compared as a
+  nothing in its place (to `ci.yaml`, `CI.yml` or another directory, none of which pharn-gate reads) is compared as a
   deleted one, so a threshold it had is a removed threshold, on the line it had at the merge base. In the
   fallback, a removed threshold whose replacement the line cannot be read as a plain number (an empty value, a value
   padded past the 400-character kept-line cap, a padded threshold line) is a finding too: TI14 fails closed rather than
@@ -322,7 +322,7 @@ close). The rest of this list says what each reading misses, and says which read
   at its position in the same changed block (the same number of unchanged lines before it in the hunk, the n-th removed
   line with the n-th added one). When TI11 cannot read the pair as the same test run it gives one finding
   at the mode's level, at the removed command's line, with its own sentence:
-  `A step's test command was changed to one pharn-ci cannot read as the same test run.`
+  `A step's test command was changed to one pharn-gate cannot read as the same test run.`
   A command that is removed with no counterpart keeps the removed-step sentence. A respelled test command is a finding
   where its step or its job gains `continue-on-error: true`, a disabling `if:` or a timeout of 0 or 1, so the excuse
   below is withdrawn there. It is one too, for a parsed copy as for an unknown one, where its changed block in the diff
@@ -1060,7 +1060,7 @@ to a later line or appear where none was given before. Everything the lookup can
   top-level assignment, under an `if` or `try`, or by a `global` statement in a function, is reported, because the later
   binding may hold other code than the one the lookup read. A class member bound again in the class body, as
   `run = deco(run)`, is reported too.
-- **Context lines.** A definition inside a hunk's context lines counts as changed. The diffs pharn-ci builds
+- **Context lines.** A definition inside a hunk's context lines counts as changed. The diffs pharn-gate builds
   (`git diff --unified=0`, in the CLI and the Action alike) have none.
 - **Caps and a fixed budget.** A name with more than 32 parts, or 1,000 characters, and a fourth hop keep the earlier
   warning, and so does a check that spends the fixed per-check lookup budget: it reports every Python patch as before
@@ -1654,7 +1654,7 @@ findings. It is the Action's alone; the CLI never honours it.
 - **Only the newest event decides.** An earlier sign-off by another reviewer does not count once the author or a bot has
   applied the label again.
 - **Not the did-not-run error.** The label also lowers a per-file `TEST_INTEGRITY_INDEX_UNAVAILABLE` error and a `TEST_INTEGRITY_TEXT_TRUNCATED` error to warnings, but never the error that says TI02 and TI05, or TI09, did not run.
-- **No local preview.** A local `pharn-ci check` cannot show the verdict the label would give: the CLI reads no labels
+- **No local preview.** A local `pharn-gate check` cannot show the verdict the label would give: the CLI reads no labels
   and has no option for it, so a block finding the label would lower still fails the local run (exit 1). The comment
   names the label under every finding it lowers; only the Action's run on the pull request shows the accepted verdict.
 
@@ -1739,7 +1739,7 @@ The benchmark for what is not seen is Skylos's list of nine ways to hide a faili
 in vitest under `fixtures/skylos-nine/` and pinned by tests. The signals of v0.11.0 catch **8 of 9**.
 
 The same nine are reproduced for pytest under `fixtures/skylos-nine-pytest/`, where the signals catch **8 of 9**; the
-case-by-case table is in [PRECISION.md](./PRECISION.md#3-skylos-nine-what-pharn-ci-catches). The lists below are the
+case-by-case table is in [PRECISION.md](./PRECISION.md#3-skylos-nine-what-pharn-gate-catches). The lists below are the
 vitest result.
 
 Caught:
@@ -1922,7 +1922,7 @@ must-not-trigger case exist; it does not mean every spelling is seen (see the Py
 | TI11 test step removed from CI | caught — workflow commands | caught — `pytest`, `python -m pytest`, `python -m unittest`, `tox` and `nox` commands in workflows |
 | TI12 module under test mocked | caught — `vi.mock` and `jest.mock` of the module under test | caught — `patch` and `mock.patch` of it, through the Python index |
 | TI13 coverage exclusion | caught — Istanbul, V8 and C8 hints | caught — `block-pragma-*` and `pass-pragma-*` for `# pragma: no cover` |
-| TI14 pharn-ci config loosened | caught — the config file | not applicable — it reads the pharn-ci config, not test code |
+| TI14 pharn-gate config loosened | caught — the config file | not applicable — it reads the pharn-gate config, not test code |
 | TI15 test value hard-coded | not emitted since the release after v0.11.0 | not emitted since the release after v0.11.0 |
 | TI16 suppression added | caught — ESLint, TypeScript and Biome comments | caught — `noqa`, `type`, `pylint` and `pyright` comments |
 | TI17 always-true assertion | caught — `warn-matcher-arrow` | caught — `warn-helper-pytest` and `warn-wildcard-python-any` |
@@ -2094,7 +2094,7 @@ run), an error the accept label never lowers. A head the index read, with a base
   pattern names them, never follows a symbolic link, and stops at 1,000 matched files or 100,000
   visited directory entries per run. A glob that finds nothing is `COVERAGE_FILE_MISSING`.
 - **The first usable `<source>` wins.** A relative `filename` is joined to the report's sources in
-  order and the first join that lies under the repo root is used. pharn-ci reads no files, so it
+  order and the first join that lies under the repo root is used. pharn-gate reads no files, so it
   cannot tell which source actually holds the file; with several sources under the root, the
   first can be wrong. An absolute `filename` is never joined. With no usable source, the
   filename is used as written, normalized.
@@ -2105,7 +2105,7 @@ run), an error the accept label never lowers. A head the index read, with a base
 
 ## 4. Agent setup inventory
 
-- **It is an inventory, not a review.** pharn-ci lists agent setup files; the inventory itself reads
+- **It is an inventory, not a review.** pharn-gate lists agent setup files; the inventory itself reads
   none of them. Check A7 reads the machine-readable kinds for committed secrets
   ([Secrets in agent configs](#secrets-in-agent-configs)). Under an org policy, P07 reads the instruction kinds
   ([What P07 misses](#what-p07-misses)). It does not validate their syntax, judge their
@@ -2139,9 +2139,9 @@ run), an error the accept label never lowers. A head the index read, with a base
     without an extension) in `.claude/skills/`, `.github/agents/`, `.roo/rules/` and the other
     directories above is not listed, and does not fall through to a file-name kind.
   - Anything with a `node_modules` directory in its path. A vendored copy of agent setup files
-    under another name (such as `third_party/`) is still counted, since pharn-ci cannot tell a
+    under another name (such as `third_party/`) is still counted, since pharn-gate cannot tell a
     vendored copy from the repo's own.
-  - Files that a config names (for example the `read` list in `.aider.conf.yml`): pharn-ci never
+  - Files that a config names (for example the `read` list in `.aider.conf.yml`): pharn-gate never
     follows a path a setup file names.
   - Other tools that also read an existing kind: only `agents-md` credits several tools.
 - **Precedence:** a path is classified by the first matching rule, and rules tied to a directory
@@ -2357,8 +2357,8 @@ what the test runner wrote. They do not detect flakiness themselves; that needs 
 What they miss:
 
 - **The files are the pull request's.** Its own tests write them, so they say what the tests chose to write: a test
-  reported as passed, a renamed test, a file not written. pharn-ci never fails or passes a check on test results, so
-  this changes only the Flaky section, the uploaded history and the exit code of `pharn-ci test` (THREAT-MODEL residual
+  reported as passed, a renamed test, a file not written. pharn-gate never fails or passes a check on test results, so
+  this changes only the Flaky section, the uploaded history and the exit code of `pharn-gate test` (THREAT-MODEL residual
   42).
 - **A subset of JUnit.** `<testsuites>`, `<testsuite>` (nested) and `<testcase>` with `<failure>`, `<error>` and
   `<skipped>`. Surefire's `<flakyFailure>` and `<rerunFailure>` are ignored, so a test that passed on a rerun counts as
@@ -2382,7 +2382,7 @@ What they miss:
   redaction, so a secret that starts within the kept text and runs past it is cut, not redacted; the 2 KB cut after
   redaction keeps only the first 2048 bytes, so this needs a message whose earlier text redaction shortened by more than
   6000 units.
-- **The CLI wrapper.** `pharn-ci test` runs the command without a shell, so `npm test && x`, shell globs and variables
+- **The CLI wrapper.** `pharn-gate test` runs the command without a shell, so `npm test && x`, shell globs and variables
   are not expanded (wrap them in `sh -c '…'` yourself); on Windows a `.cmd` shim such as `npm` must be named as
   `npm.cmd`. It exits `0` only when every matched file was read whole, every failed test is quarantined and no matched
   file is stale; a failure outside the tests (a build error with no JUnit, a crash before the report was written)
@@ -2565,10 +2565,10 @@ applied once per run. What it does not do:
   token, and a job that does not grant `id-token: write` has none. Under `policy: auto` that is silent apart from one
   info line, and the check runs without the policy; `policy: required` makes it a failing check. A job that grants
   `id-token: write` and whose token request fails or times out is not silent: it gets a `POLICY_UNAVAILABLE` warning
-  (`no-oidc-token`), but pharn-ci cannot tell a runner outage from a step that broke the token service, and it runs
+  (`no-oidc-token`), but pharn-gate cannot tell a runner outage from a step that broke the token service, and it runs
   without the policy all the same. The OIDC token is also
   the only identity the app sees, so a repository the app does not know gets no policy (`204` or `404`).
-- **A `file:` policy can only tighten.** The pull request carries the file, so pharn-ci applies a threshold, mode,
+- **A `file:` policy can only tighten.** The pull request carries the file, so pharn-gate applies a threshold, mode,
   `setup.require`, `setup.expect` and signal severities only upwards, and never its exclusions, root, accept label or
   `policy.required`. Because of that, a `file:` document and the same document served by the app give the same
   effective settings only when it is a tightening-only document and no lower layer holds a value above it that the
@@ -2605,7 +2605,7 @@ applied once per run. What it does not do:
   file under `.github/workflows/`, while a workflow input is looser than the policy; (4) `.claude/settings.json` or
   `.claude/settings.local.json` and `.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` or `.codex/config.toml`, at the
   root or nested. It
-  cannot see a pull request that edits the workflow to `policy: never`, removes the pharn-ci step or changes
+  cannot see a pull request that edits the workflow to `policy: never`, removes the pharn-gate step or changes
   `app-url`: the Action then does not run or does not ask for the policy, so nothing is checked against it. TI11 and
   `CONFIG_CHANGED_IN_DIFF` flag such a workflow edit. Class 4 is judged when the files were read: a block when the
   edited file fails P02 to P06 or could not be checked, a warn when it only warns, and no entry when it complies or
@@ -2812,7 +2812,7 @@ run. What it does not do:
   and flaky detection.`) appears only after a `404` to the policy request or to the upload, once when both get one;
   it says nothing about whether a policy exists (a `204`, no policy yet, gets no hint), and a run without an OIDC
   token (a fork pull request, a job without `id-token: write`) gets no hint.
-- **A `pull_request_target` run is never uploaded.** Its default checkout is the base branch, which pharn-ci refuses to
+- **A `pull_request_target` run is never uploaded.** Its default checkout is the base branch, which pharn-gate refuses to
   measure (`DIFF_UNAVAILABLE`), so the Action asks for no upload token and sends nothing on that event, whatever
   `upload` says and whatever was checked out; the report says `meta.upload.status: skipped`. The org policy request of
   such a run still happens.
@@ -2866,7 +2866,7 @@ that added it. What those numbers cannot tell:
   squash, a rebase or other changes merged in between can move its lines. Only the push run of the landed commit
   numbers them as they landed.
 - **Bundled or generated code has no source line.** A line of a bundle, a minified file or generated code is a line
-  of that file; tying it to a file and a line of its source needs a source map, which pharn-ci does not read.
+  of that file; tying it to a file and a line of its source needs a source map, which pharn-gate does not read.
 - **A moved line is a new line.** A line moved from one file to another is a removed line in the old file and an
   added line in the new one; the list cannot tell it was moved.
 - **Only what the diff shows.** A conflict resolution in a merge commit, a revert and a cherry-pick are added lines
@@ -2892,9 +2892,9 @@ that added it. What those numbers cannot tell:
 ## 5. Security limits
 
 - **The report is derived from untrusted input.** File paths, coverage data and the config file
-  come from the change under review. pharn-ci neutralizes what would break the PR comment's markdown
+  come from the change under review. pharn-gate neutralizes what would break the PR comment's markdown
   (control characters, HTML in messages), but the numbers are only as honest as the coverage file
-  the PR's own test run produced. pharn-ci cannot detect a test run that was altered to write a
+  the PR's own test run produced. pharn-gate cannot detect a test run that was altered to write a
   favorable coverage file.
 - **Exclusions come from the workflow and the merge base's config.** Since 0.12.0 (CORE-95) a change that edits the
   config in use is checked with the config as it is at the merge base, so its own `coverage.exclude` edit applies only
@@ -2915,7 +2915,7 @@ that added it. What those numbers cannot tell:
 - **A PR controls the inputs that grade it.** Besides the config and the workflow, it can add a
   committed coverage file or change `.gitattributes`: `*.ts -diff` makes `git diff` print
   `Binary files ... differ` with no line counts, so those files' added lines are never measured.
-  pharn-ci flags these with three messages, `CONFIG_CHANGED_IN_DIFF` (the diff touches the config in
+  pharn-gate flags these with three messages, `CONFIG_CHANGED_IN_DIFF` (the diff touches the config in
   use or a file under `.github/workflows/`; the config edit itself applies only after merge), `COVERAGE_FILE_TRACKED`
   (the coverage file is a tracked file) and `DIFF_BINARY_COVERED_FILE` (the diff shows a file the coverage report
   knows as binary). `CONFIG_CHANGED_IN_DIFF` is a warning, or a note (`info`) in the cases the next bullet lists, and
@@ -2927,18 +2927,18 @@ that added it. What those numbers cannot tell:
   file that the diff adds, edits or renames to makes it an error, because the change then wrote the numbers it is
   graded by. A tracked report the diff leaves alone stays a warning, so a report committed before the change, or one
   that `.pharn/ci.yml` repoints to without the diff writing it, is not blocked. The same attribute also hides the text of a
-  test file, `package.json`, workflow file, test-runner config or pharn-ci config, so these are reported too, at the
+  test file, `package.json`, workflow file, test-runner config or pharn-gate config, so these are reported too, at the
   mode's level (error in mode `block`, warn in mode `warn`): a deleted or renamed-away JS/TS, Python or Go test file
   that git shows as binary is TI01; a modified or renamed JS/TS or Python test file that git shows as binary makes
   `TEST_INTEGRITY_INDEX_UNAVAILABLE` an error in `block` (an added one is named there as a warning); a binary
   `package.json` is judged by TI10 from its base and head text when both are in the test sources and read as JSON,
-  otherwise it is one TI10 finding; a binary workflow file is one TI11 finding; a binary pharn-ci config that the
+  otherwise it is one TI10 finding; a binary workflow file is one TI11 finding; a binary pharn-gate config that the
   change modifies, renames or deletes is one TI14 finding; a binary test-runner config is judged by TI09 from its
   base and head text, as a text one is. A finding on a binary file has a fixed sentence and no line number, because
   no file text reaches it. The accept label lowers each of them. Still missed: TI13 in a binary source file,
   TI08 in a binary `package.json` or pytest config, a modified or added binary test file in a language the index does
   not read (only JS/TS and Python are indexed), snapshot files, and a deleted or renamed binary file that is not a test
-  file. pharn-ci does not read the base branch's copies of these files and does not detect changes to
+  file. pharn-gate does not read the base branch's copies of these files and does not detect changes to
   `.gitattributes` itself. A `-diff` or `binary` attribute that the repository already carries (not added by the PR)
   on a test file, `package.json` or workflow file now gives a block on every PR that touches that file, until the
   attribute is removed or the accept label is applied; git also shows a file with no attribute as binary when it holds
@@ -2950,22 +2950,22 @@ that added it. What those numbers cannot tell:
   `coverage.exclude` entries removed and none added, `test_integrity.mode` moved toward `block`, with every other
   setting equal (a comment, spacing or key order changes no setting). A workflow meets its rule when the edit is
   modified in place, both copies are read in full and agree with the diff, and every changed line sits outside four
-  places: `on:`, every `permissions:` key, a step that uses the pharn-ci action (a local `./` copy, or any repository
-  called `pharn-ci`), and a step that runs tests, whose one-line `run:` may only be replaced in place by the same
+  places: `on:`, every `permissions:` key, a step that uses the pharn-gate action (a local `./` copy, or any repository
+  called `pharn-gate`), and a step that runs tests, whose one-line `run:` may only be replaced in place by the same
   command followed by report flags (`--coverage`, `--cov`, `--coverage.reporter=`, `--cov=`, `--cov-report=`,
   `--junitxml=`, `--reporter=`, each with a value where it takes one). The job lines of a job that runs tests or holds a
-  pharn-ci step, a job that calls a reusable workflow, and the workflow-level keys of a workflow that has such a job
-  stay guarded too. **In a job that runs tests or holds a pharn-ci step, a pull request cannot drop its own warning by
+  pharn-gate step, a job that calls a reusable workflow, and the workflow-level keys of a workflow that has such a job
+  stay guarded too. **In a job that runs tests or holds a pharn-gate step, a pull request cannot drop its own warning by
   changing what the job runs:** there a changed line outside the test steps qualifies only inside a step that uses
   `actions/setup-<name>@<ref>` (owner exactly `actions`) in both copies, and only as a changed `with:` value or a
   changed ref on that `uses:` line. An added or removed step, a changed `run:` step, a checkout `ref:`, an `env:` line
   and any other `uses:` step keep the warning. The run must also have no TI10, TI11 or TI14 finding, read before an
   org policy changes it. What `info` does not look into: what a step runs in a job that neither runs tests nor holds a
-  pharn-ci step (a step there that builds an artifact or a cache the test job later uses, say), and the values a setup
+  pharn-gate step (a step there that builds an artifact or a cache the test job later uses, say), and the values a setup
   action's `with:` passes. Nor does it look into a secret such a step references, links between jobs (`needs:`, an artifact, a cache), a reusable
   workflow in another file, a trigger the workflow already has, a test command in a multi-line `run:` block,
   `npm test -- --coverage` and any other word appended outside the seven report flags (those keep the warning), a test
-  command TI11 does not recognise (its step counts as any other step), or a pharn-ci step copied under another
+  command TI11 does not recognise (its step counts as any other step), or a pharn-gate step copied under another
   repository name. The CLI without `--base` can still give `info` for a workflow edit, while its config edit stays a
   warning, because it reads the working tree's config and gives core no merge-base copy. The message still names every
   file and asks the reader to review it. The report does not say which condition kept the message at `warn`, so
@@ -2981,8 +2981,8 @@ that added it. What those numbers cannot tell:
   or `.yaml` file directly in it; a workflow that is added, deleted, renamed, shown as binary or cut; a copy that was
   not read in full (not supplied, dropped as too large, or on an unavailable side, as with a diff from the compare
   API); copies that do not agree with the diff; a layout the reader does not follow; and a changed line under `on:` or
-  a `permissions:` key, in a pharn-ci step, in a job that calls a reusable workflow, among the job-level lines of a
-  job that runs tests or holds a pharn-ci step, or among the workflow-level keys of a workflow that has such a job; in
+  a `permissions:` key, in a pharn-gate step, in a job that calls a reusable workflow, among the job-level lines of a
+  job that runs tests or holds a pharn-gate step, or among the workflow-level keys of a workflow that has such a job; in
   such a job, a changed line other than a `with:` value or the `uses:` ref of a step that uses the same
   `actions/setup-<name>` action in both copies, each replaced in place; a
   changed line in a step that runs tests other than its one-line `run:` line replaced in place by the same command
@@ -3009,24 +3009,24 @@ that added it. What those numbers cannot tell:
   test-config files (section 8). The local diff and lcov
   coverage are read line by line, so memory holds what they yield, not their text; Cobertura coverage
   and the config are read whole. The output of `git ls-files` and `git ls-tree` is limited to 256 MiB.
-  A hostile file can make the job slow or run out of memory; it cannot make pharn-ci write anywhere
+  A hostile file can make the job slow or run out of memory; it cannot make pharn-gate write anywhere
   but `report.json`, the job summary and its PR comment. Section 8 lists what each input costs and
   how it fails.
-- **A bug in pharn-ci's own code fails the run.** Only the call to a third-party function that can fail on the
+- **A bug in pharn-gate's own code fails the run.** Only the call to a third-party function that can fail on the
   input (TypeScript's `createSourceFile`, `JSON.parse`) is wrapped in a `try`; a file the parser throws on is refused
-  as before (`too-deep`, `parser-threw`, `syntax-error`, `invalid-json`). An exception from pharn-ci's own test-file
+  as before (`too-deep`, `parser-threw`, `syntax-error`, `invalid-json`). An exception from pharn-gate's own test-file
   walk, test-config readers, Python output mapping or policy validator is not caught: it escapes `check()` (or the
   step that runs before it), so the Action step fails and the CLI exits 2, and that run's report, comment and upload
   are lost. That is the accepted trade: a failed run, not a gate that passes or an index reported unavailable because
   of a bug. Two catch-alls remain: `readPolicyFileAt` (the merge-base copy of an edited `file:` policy) and
-  `readConfigFileAt` (the merge-base copy of an edited pharn-ci config, CORE-95) read any failure as `unreadable`.
-- **pharn-ci cannot protect the job from the PR.** On `pull_request`, the PR's own code (its tests)
-  runs in the same job before pharn-ci does. pharn-ci's guarantees are about what pharn-ci itself
+  `readConfigFileAt` (the merge-base copy of an edited pharn-gate config, CORE-95) read any failure as `unreadable`.
+- **pharn-gate cannot protect the job from the PR.** On `pull_request`, the PR's own code (its tests)
+  runs in the same job before pharn-gate does. pharn-gate's guarantees are about what pharn-gate itself
   does with the token and with the input it reads.
 - **PR-number mode depends on the GitHub API.** With the `pr-number` input, the diff comes from the
   compare API, so it is subject to GitHub's size limit for compare diffs (a diff over it is
   `DIFF_UNAVAILABLE`), and the file list comes from the git trees API. For a very large repository
-  that listing is truncated: pharn-ci warns, and the agent setup scan, the secret scan and the org policy's
+  that listing is truncated: pharn-gate warns, and the agent setup scan, the secret scan and the org policy's
   forbidden-file rule (P08) may miss files. The coverage
   file still comes from the workflow, so a forged one can flatter its own PR; the `pull_request`
   run's verdict is the gate, not the comment.
@@ -3039,7 +3039,7 @@ that added it. What those numbers cannot tell:
   name, with a warning, for at least one minor release. Defaults may still change, but only in a
   minor release listed under **Changed** in the changelog, and the comment layout may change in any
   release ([`RELEASING.md`](./RELEASING.md#inputs-outputs-and-message-codes)).
-- **The CLI is on npm as `pharn-ci`** (`npx pharn-ci check`), from the first release published to npm. A version from
+- **The CLI is on npm as `pharn-gate`** (`npx pharn-gate check`), from the first release published to npm. A version from
   before the first npm release is built from source (`pnpm install && pnpm build`).
 - **The Action runs on the runner's Node 24** (`runs.using: node24`).
 - **Platform.** Developed and tested on Linux and macOS. The Action is tested on `ubuntu-latest`
@@ -3048,7 +3048,7 @@ that added it. What those numbers cannot tell:
 ## 7. Coverage path mapping
 
 - **Paths are matched exactly against `git ls-files`.** After normalization, every path in the
-  coverage report is compared with the tracked files, case-sensitively. pharn-ci reads no files,
+  coverage report is compared with the tracked files, case-sensitively. pharn-gate reads no files,
   so a tracked path is the only evidence a coverage path names a real file.
 - **A backslash is part of the file name only when that names a tracked file.** A Windows report writes
   `src\a.js` for `src/a.js`, while on Linux and macOS `\` is a legal character in a file name. A coverage path with a
@@ -3085,7 +3085,7 @@ that added it. What those numbers cannot tell:
 ## 8. Size limits
 
 Which inputs have a size limit, what it is, and what you see when it is passed. These reads have caps
-set by pharn-ci: the text of the test and test-config files (the last bullet), the text of the changed
+set by pharn-gate: the text of the test and test-config files (the last bullet), the text of the changed
 workflow files (read with the same caps, for TI11 and, under a policy, P13), the text of
 the JavaScript and TypeScript source modules a change modifies beside a JS/TS test file it removes a line
 of (read with the same caps, for TI02's subject-gone rule), the text of the changed Python source files at
@@ -3096,14 +3096,14 @@ per side). Every other input is limited by git, Node or GitHub alone.
 
 - **The diff.** From local git (the CLI, and the Action when the checkout has the base) it is read
   line by line as git writes it, with no fixed limit. Memory holds the changed paths and their added
-  line numbers, plus the text of added and removed lines for test files, the pharn-ci config in use, workflow files, every `package.json` and the JavaScript, TypeScript and Python source files only, capped at 5000 lines
+  line numbers, plus the text of added and removed lines for test files, the pharn-gate config in use, workflow files, every `package.json` and the JavaScript, TypeScript and Python source files only, capped at 5000 lines
   per file and 400 characters per line (`textTruncated` marks a file cut at 5000 lines, `textLineCut` one with a cut
   line, below). The pytest config files
   (`pytest.ini`, `pyproject.toml`, `setup.cfg` and `tox.ini`) keep their text too, for TI08. A finding past the cut is not
   seen. TI13 is the exception for a JavaScript, TypeScript or Python source file whose text at the merge base and at
   `HEAD` is read (the opening paragraph): it counts the hints in that text, so a hint past the cut is still seen, and
   `TEST_INTEGRITY_TEXT_TRUNCATED` still names the cut file. When a signal reads the cut file (a test file in JS/TS, Python or Go, a workflow, a modified `package.json`, a
-  pytest config file, a source file or the pharn-ci config) and the file is not deleted, the report adds `TEST_INTEGRITY_TEXT_TRUNCATED`
+  pytest config file, a source file or the pharn-gate config) and the file is not deleted, the report adds `TEST_INTEGRITY_TEXT_TRUNCATED`
   naming it (`warn`, or an error in mode `block` for every file it names, not only a modified test file), so a change
   cannot pass in silence by padding a file past the cut. A cut generated file that a signal reads (a generated source
   file or workflow) therefore fails `block` on every pull request that changes it past the cut. A reviewer who is not
@@ -3120,7 +3120,7 @@ per side). Every other input is limited by git, Node or GitHub alone.
   across character 400 (a token that ends past it, or a token in the first 400 characters, since every reader is
   treated as still reading there; a quote or a bracket still open at character 400 after such a token is such a
   marker); (2) a line longer than 64 KiB; (3) any character other than a space, a tab or a carriage return past
-  character 400 in a workflow, a `package.json`, a pytest config file or the pharn-ci config; (4) the same in a JS/TS
+  character 400 in a workflow, a `package.json`, a pytest config file or the pharn-gate config; (4) the same in a JS/TS
   test file whose added lines hold `expect.extend(`. A call through a name the file's own alias map binds to a skip or
   a focus counts as a token too. A change past character 400 that holds no token, such as the value of an inline
   snapshot or a test name longer than the cut, is not seen and gives no message. A minified or generated line over
@@ -3146,16 +3146,16 @@ per side). Every other input is limited by git, Node or GitHub alone.
   ([docs/checks/test-integrity.md](checks/test-integrity.md) lists them); any other form grants
   nothing, and a line that could unset the marker and cannot be read exempts no path. A compare-API diff and PR-number
   mode have no merge-base copy, so nothing is exempt there. A repository can mark any path it controls on its base
-  branch vendored, a workflow or the pharn-ci config included, so review of `.gitattributes` changes is the backstop
+  branch vendored, a workflow or the pharn-gate config included, so review of `.gitattributes` changes is the backstop
   (THREAT-MODEL residual 46). Vendored test files still count against the read caps of the test sources, which can
   only fail closed. `TEST_INTEGRITY_VENDORED_SKIPPED` names every changed vendored file a signal would have read,
   except a vendored root coverage.py file whose text TI09's effective comparison read.
 - **lcov coverage.** Read line by line from the file, with no fixed limit. Memory holds the coverage
   map (a hit count per covered line), not the text. One single line longer than the longest string
   the JavaScript engine can build still fails with `Invalid string length`: the CLI exits 2 after
-  `pharn-ci:`, and the Action step fails.
+  `pharn-gate:`, and the Action step fails.
 - **Cobertura coverage.** The XML is read whole, as one string. Past about 512 Mi characters the
-  engine's own error, `Invalid string length`, ends the run: the CLI exits 2 after `pharn-ci:` and
+  engine's own error, `Invalid string length`, ends the run: the CLI exits 2 after `pharn-gate:` and
   the Action step fails, with or without a threshold. The error is not reworded. Use lcov for a
   report that large.
 - **The config.** `.pharn/ci.yml` is read whole. A file past what Node can read as text fails with

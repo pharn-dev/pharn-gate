@@ -1,5 +1,5 @@
-import type { ResolvedPolicy } from "@pharn-ci/core";
-import { readPolicyFile } from "@pharn-ci/node-io";
+import type { ResolvedPolicy } from "@pharn-gate/core";
+import { readPolicyFile } from "@pharn-gate/node-io";
 import { fetchAppPolicy } from "./policy-fetch.js";
 import type { PolicyChoice } from "./policy-input.js";
 import type { ActionDeps } from "./run.js";

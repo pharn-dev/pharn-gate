@@ -24,4 +24,4 @@ and nothing is read. What the scan misses is in
 [docs/LIMITS.md](../LIMITS.md#secrets-in-agent-configs).
 
 The shapes and the redaction helpers (`findSecretSpans`, `redactSecrets`, `truncateUtf8`, `redactMessage`,
-`MESSAGE_MAX_BYTES`) are internal to pharn-ci: `@pharn-ci/core` is a private workspace package and is not published.
+`MESSAGE_MAX_BYTES`) are internal to pharn-gate: `@pharn-gate/core` is a private workspace package and is not published.

@@ -5,11 +5,11 @@ import ts from "typescript5";
 import { describe, expect, it } from "vitest";
 
 // CORE-141: core's entry point is the product's interface to core, nothing more. Every name packages/core/src/index.ts
-// exports is imported from "@pharn-ci/core" by the CLI, the Action, node-io or scripts/; a test imports anything else
+// exports is imported from "@pharn-gate/core" by the CLI, the Action, node-io or scripts/; a test imports anything else
 // from the module that defines it. Parsed with the same TypeScript 5 parser core uses, so formatting cannot fool it.
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const ENTRY = "@pharn-ci/core";
+const ENTRY = "@pharn-gate/core";
 const PRODUCT = ["packages/cli/src", "packages/action/src", "packages/node-io/src", "scripts"];
 const TESTS = ["packages/core/test", "packages/cli/test", "packages/action/test", "packages/node-io/test"];
 
@@ -54,13 +54,13 @@ const indexExports = parse(join(ROOT, "packages/core/src/index.ts"))
 
 // Reading every source and test file under four trees can take seconds on a loaded host or under coverage.
 describe("packages/core/src/index.ts exports what the product imports", { timeout: 60_000 }, () => {
-  it("every export of the index is imported from @pharn-ci/core by the CLI, the Action, node-io or scripts/", () => {
+  it("every export of the index is imported from @pharn-gate/core by the CLI, the Action, node-io or scripts/", () => {
     const imported = new Set(PRODUCT.flatMap((dir) => sourceFiles(dir).flatMap(namesFromEntry)));
     expect(indexExports.length).toBeGreaterThan(0);
     expect(indexExports.filter((name) => !imported.has(name))).toEqual([]);
   });
 
-  it("no test imports from @pharn-ci/core by name a name the index does not export", () => {
+  it("no test imports from @pharn-gate/core by name a name the index does not export", () => {
     const exported = new Set(indexExports);
     const strays = TESTS.flatMap((dir) =>
       sourceFiles(dir).flatMap((path) =>

@@ -4,7 +4,7 @@ import { expectValidReport } from "./schema.js";
 import type { TextCheckInput } from "./text-coverage.js";
 
 // config-changed-info-level-2 (CORE-415), AC-1, AC-2 and AC-3: the level of CONFIG_CHANGED_IN_DIFF for an edit of the
-// pharn-ci config in use. check() is loaded inside each test body: the tests are written before the config rule and
+// pharn-gate config in use. check() is loaded inside each test body: the tests are written before the config rule and
 // CheckInput.configCopies exist, so nothing the build adds may run while this file loads. Each diff is built from the
 // two copies of the config in git's `--unified=0` form (the form the CLI and the Action ask git for), so it agrees with
 // them line for line.

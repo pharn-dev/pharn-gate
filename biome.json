@@ -47,7 +47,7 @@
                       "https",
                       "net",
                       "process",
-                      "@pharn-ci/node-io"
+                      "@pharn-gate/node-io"
                     ],
                     "message": "packages/core is pure: no I/O. Move I/O into packages/cli, packages/action or packages/node-io."
                   }

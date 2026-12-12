@@ -7,10 +7,10 @@ import { fixture, harness, SCOPE } from "./harness.js";
 
 /** The one fixed logo line, written here so the test does not reuse the renderer's own constant. */
 const LOGO =
-  '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
+  '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
 
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
-const HEADING_PREFIX = "## \u{1F6E1}\u{FE0F} pharn-ci · ";
+const HEADING_PREFIX = "## \u{1F6E1}\u{FE0F} pharn-gate · ";
 
 /** 50 agent setup files, each with a path of `width` characters plus a short suffix. */
 function longSkillPaths(width: number): string[] {
@@ -38,7 +38,7 @@ function keptLines(markdown: string): { marker: string; overview: string; valueR
 describe("action: the fitted sticky comment keeps the logo and heading", () => {
   it("AC-6: an oversized comment fits the limit and still opens with marker, scope line, logo line, empty line and heading", async () => {
     const { COMMENT_MARKER, MAX_COMMENT_LENGTH, commentScopeLine, fitMarkdown, run } = await import("../src/run.js");
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     expect(MAX_COMMENT_LENGTH).toBe(65_000);
 
     // Through run(): 50 agent setup files with 2,000-character paths and a coverage gate.

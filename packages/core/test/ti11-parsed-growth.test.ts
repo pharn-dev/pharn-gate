@@ -18,7 +18,7 @@ const LIMIT = 8;
 const TIMEOUT_MS = 600_000;
 const SIZES = [20_000, 80_000] as const;
 
-const CHANGED = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 const TRIGGER = "The pull_request trigger was removed from a workflow, so it no longer runs on pull requests.";
 const MATRIX = "A matrix list in a workflow was reduced, so CI covers fewer combinations.";
 const TIMEOUT = "A timeout of 0 or 1 minutes was added in a workflow, so a test run may be cut off.";

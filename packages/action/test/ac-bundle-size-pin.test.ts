@@ -58,7 +58,7 @@ function git(cwd: string, ...args: string[]): void {
     "git",
     [
       "-c",
-      "user.name=pharn-ci-ac",
+      "user.name=pharn-gate-ac",
       "-c",
       "user.email=ac@invalid",
       "-c",
@@ -144,7 +144,7 @@ function runBundle(bundle: string, repo: string, dir: string): BundleRun {
     status: run.status,
     stdout: run.stdout ?? "",
     output: `${run.stdout ?? ""}${run.stderr ?? ""}`,
-    reportPath: join(runnerTemp, "pharn-ci/report.json"),
+    reportPath: join(runnerTemp, "pharn-gate/report.json"),
     summary: readFileSync(summaryPath, "utf8"),
     outputs: readFileSync(outputPath, "utf8"),
   };
@@ -152,7 +152,7 @@ function runBundle(bundle: string, repo: string, dir: string): BundleRun {
 
 describe("action-bundle-size: the built Action refuses a vendored TypeScript file that does not match its pin", () => {
   it("AC-4: with one byte of packages/action/dist/typescript.js changed and a pull request that modifies a test file, the built Action fails the step with an ::error:: line naming the file and both sha256 values, and writes no report.json, no job summary and no verdict", () => {
-    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ac-bundle-size-pin-")));
+    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ac-bundle-size-pin-")));
     try {
       const repo = join(tmp, "repo");
       buildRepository(repo);
@@ -183,7 +183,7 @@ describe("action-bundle-size: the built Action refuses a vendored TypeScript fil
   }, 300_000);
 
   it("AC-4: (positive control) with packages/action/dist/typescript.js intact, the same run over the same pull request exits 0, writes report.json and lists the modified test file as compared", () => {
-    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ac-bundle-size-pin-control-")));
+    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ac-bundle-size-pin-control-")));
     try {
       const repo = join(tmp, "repo");
       buildRepository(repo);

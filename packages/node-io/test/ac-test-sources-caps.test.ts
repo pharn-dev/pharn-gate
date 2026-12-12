@@ -7,7 +7,7 @@ import type {
   TestSourceDrop as Drop,
   TestSourceSide as Side,
   TestSourceFile as SourceFile,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { gitDiffArgs, parseUnifiedDiff } from "../../core/src/index.js";
 
@@ -27,7 +27,7 @@ afterEach(() => {
 /** A repository with one commit on `main` and a checked-out `feature` branch with nothing on it yet. */
 function featureRepo() {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-test-sources-caps-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-test-sources-caps-")));
   dirs.push(dir);
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");

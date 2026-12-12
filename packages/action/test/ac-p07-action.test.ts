@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { runGitBatch } from "../../node-io/src/io.js";
@@ -24,7 +24,7 @@ const CLAUDE = "# Claude\n\n```sh\nnpm install\nnpm test\n```\n";
 const TRACKED = ["AGENTS.md", "CLAUDE.md", ".mcp.json", POLICY_PATH, "README.md", "src/math.ts", "src/new.ts"];
 const BASE_SHA = "1111111111111111111111111111111111111111";
 const HEAD_SHA = "2222222222222222222222222222222222222222";
-const LOG_PREFIX = "pharn-ci: could not read the agent instruction files from git, so P07 did not compare them: ";
+const LOG_PREFIX = "pharn-gate: could not read the agent instruction files from git, so P07 did not compare them: ";
 
 type BatchCall = { args: string[]; input: string };
 
@@ -32,7 +32,7 @@ let dir: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p07-action-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p07-action-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");

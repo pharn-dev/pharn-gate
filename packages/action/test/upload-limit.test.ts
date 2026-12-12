@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness } from "./harness.js";
@@ -105,7 +105,7 @@ async function uploadRun(answers: Answers, inputs: Record<string, string> = {}) 
 }
 
 const failedLine = (warnings: readonly string[]) =>
-  warnings.filter((w) => w.startsWith("pharn-ci: the run was not uploaded to pharn.dev (failed: "));
+  warnings.filter((w) => w.startsWith("pharn-gate: the run was not uploaded to pharn.dev (failed: "));
 
 // The first test of a file loads run() cold, which can take seconds on a loaded host.
 describe("an upload refused by a limit (CORE-448)", { timeout: 120_000 }, () => {
@@ -115,10 +115,10 @@ describe("an upload refused by a limit (CORE-448)", { timeout: 120_000 }, () => 
     });
 
     expect(failedLine(h.warnings)).toEqual([
-      "pharn-ci: the run was not uploaded to pharn.dev (failed: runs:workspace_daily_budget_exhausted, request id req-fixture-0429); the check is not affected",
+      "pharn-gate: the run was not uploaded to pharn.dev (failed: runs:workspace_daily_budget_exhausted, request id req-fixture-0429); the check is not affected",
     ]);
     expect(h.infos).toContain(
-      "pharn-ci: pharn.dev refused the run with workspace_daily_budget_exhausted: the workspace stored its daily upload budget on pharn.dev; uploads resume after midnight UTC",
+      "pharn-gate: pharn.dev refused the run with workspace_daily_budget_exhausted: the workspace stored its daily upload budget on pharn.dev; uploads resume after midnight UTC",
     );
     expect(report.meta?.upload).toEqual({ status: "failed" });
     expect(comment).not.toContain("The run was not uploaded to pharn.dev:");
@@ -130,7 +130,7 @@ describe("an upload refused by a limit (CORE-448)", { timeout: 120_000 }, () => 
 
     expect(failedLine(h.warnings)[0]).toContain("(failed: runs:run_scope_limit_reached");
     expect(h.infos).toContain(
-      "pharn-ci: pharn.dev refused the run with run_scope_limit_reached: this workflow run already uploaded the most jobs pharn.dev records for one run",
+      "pharn-gate: pharn.dev refused the run with run_scope_limit_reached: this workflow run already uploaded the most jobs pharn.dev records for one run",
     );
   });
 

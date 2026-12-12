@@ -1,4 +1,4 @@
-import { type DiffFile, isRootCoverageFile, touchesRootCoverage } from "@pharn-ci/core";
+import { type DiffFile, isRootCoverageFile, touchesRootCoverage } from "@pharn-gate/core";
 
 /**
  * The tracked-file list with its root coverage.py names (`.coveragerc`, `.coveragerc.toml`, `setup.cfg`, `tox.ini`,

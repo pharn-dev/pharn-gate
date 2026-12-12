@@ -8,7 +8,7 @@ import { harness } from "./harness.js";
 type Page = { commits: unknown; hasNext: boolean };
 
 const infoLine = (reason: string) =>
-  `pharn-ci: agent PR detection could not read all of the pull request's evidence (${reason}), so it counts as an agent PR`;
+  `pharn-gate: agent PR detection could not read all of the pull request's evidence (${reason}), so it counts as an agent PR`;
 
 const humanCommit = (i: number) => ({
   sha: String(i).padStart(40, "0"),
@@ -108,6 +108,6 @@ describe("action: agent PR detection over paged and failing commit listings", { 
     );
     expect(pages).toEqual([1, 2]);
     expect(report.meta.isAgentPr).toBe(false);
-    expect(h.infos.some((line) => line.startsWith("pharn-ci: agent PR detection"))).toBe(false);
+    expect(h.infos.some((line) => line.startsWith("pharn-gate: agent PR detection"))).toBe(false);
   });
 });

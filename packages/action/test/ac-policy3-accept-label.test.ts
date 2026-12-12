@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -96,7 +96,7 @@ const blocks = (report: Report) => report.testIntegrity.signals.filter((s) => s.
 
 describe("the accept label from an org policy", () => {
   it("AC-23: an app policy's accept_label replaces the accept-label input; a file policy's is never read and is recorded", async () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-policy3-label-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-policy3-label-")));
     try {
       mkdirSync(join(dir, "coverage"), { recursive: true });
       writeFileSync(

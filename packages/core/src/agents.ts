@@ -1,6 +1,6 @@
 import type { Report, ReportMeta } from "./report.js";
 
-/** The coding agents pharn-ci recognizes by name. */
+/** The coding agents pharn-gate recognizes by name. */
 export type AgentHint = "claude-code" | "copilot" | "codex" | "devin" | "cursor" | "gemini" | "jules";
 
 /** One known agent: the GitHub logins and commit e-mail addresses it is known by (compared in lower case). */

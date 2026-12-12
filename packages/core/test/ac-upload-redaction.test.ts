@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// buildUploadBundle(), buildUploadMeta() and the item-26 redaction helpers are loaded from @pharn-ci/core inside each
+// buildUploadBundle(), buildUploadMeta() and the item-26 redaction helpers are loaded from @pharn-gate/core inside each
 // test body: the AC tests are written before the upload module exists, so nothing the build adds may run while this
 // file loads.
 //

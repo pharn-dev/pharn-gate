@@ -4,7 +4,7 @@ import { fakeDeps } from "./fake-deps.js";
 // CORE-418: the --base line of the usage text names the default and the fallback refs, in order. main() is loaded
 // inside the test body.
 
-describe("pharn-ci --help", () => {
+describe("pharn-gate --help", () => {
   it("AC-11: the --base line ends with Default: origin/main, else origin/master, main, master", async () => {
     const { main } = await import("../src/main.js");
     const deps = fakeDeps({});

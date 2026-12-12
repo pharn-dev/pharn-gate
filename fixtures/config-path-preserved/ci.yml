@@ -1,0 +1,5 @@
+# Existing repository config (CORE-788 AC 5): the path stays .pharn/ci.yml.
+coverage:
+  file: coverage/lcov.info
+  format: lcov
+  threshold: 80

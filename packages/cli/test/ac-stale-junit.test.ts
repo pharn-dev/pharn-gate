@@ -266,3 +266,23 @@ describe("recordJunitFiles and staleJunitFiles", () => {
     expect(await staleJunitFiles(fs, new Map([["out/gone.xml", old]]), ["out/gone.xml"])).toEqual(["out/gone.xml"]);
   });
 });
+
+describe("pharn-gate test: the paths that end before the JUnit verdict", () => {
+  it("exits 2 and names the cause when this environment cannot run a command", async () => {
+    const fs = fakeFs(QUARANTINE_FILE, [], 1);
+    const { runCommand: _runCommand, ...noRun } = fs;
+    let err = "";
+    const deps: CliDeps = { ...noRun, stderr: (text) => (err += text) };
+    expect(await run(deps as Fs)).toBe(2);
+    expect(err).toBe("pharn-gate: running a command is not available here\n");
+  });
+
+  it("keeps the command's exit code and names the error when the JUnit files cannot be read", async () => {
+    const fs = fakeFs(QUARANTINE_FILE, [{ path: "/repo/out/new.xml", text: FAILING }], 1);
+    fs.readFileStream = () => {
+      throw new Error("EACCES: permission denied");
+    };
+    expect(await run(fs)).toBe(1);
+    expect(fs.err).toBe("pharn-gate: could not read the JUnit files: EACCES: permission denied\n");
+  });
+});

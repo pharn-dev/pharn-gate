@@ -136,4 +136,32 @@ describe("the accept label from an org policy", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("an app policy's accept_label that the policy grammar allows but a label may not hold: the input applies, with one warning that never names it", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-policy3-badlabel-")));
+    try {
+      mkdirSync(join(dir, "coverage"), { recursive: true });
+      writeFileSync(
+        join(dir, "coverage/lcov.info"),
+        read("fixtures/golden/coverage.info").replaceAll(GOLDEN_ROOT, dir),
+      );
+      // A zero-width space: no control character, so the policy validator takes it; validateAcceptLabel refuses it.
+      const hidden = "org/\u200bok";
+      const document = { version: 1, test_integrity: { accept_label: hidden } };
+      const envelope = { ...JSON.parse(read("fixtures/policy-api/envelope-valid.json")), policy: document };
+
+      const appRun = await labelRun(dir, "auto", JSON.stringify(envelope));
+      expect(appRun.calls).toHaveLength(1);
+      expect(appRun.report.testIntegrity.acceptLabel).toBe(INPUT_LABEL);
+      expect(appRun.report.testIntegrity.accepted ?? null).toBeNull();
+      expect(blocks(appRun.report).length).toBeGreaterThan(0);
+      const warned = appRun.h.warnings.filter((w) => w.includes("accept label"));
+      expect(warned).toEqual([
+        "pharn-gate: the org policy's accept label is not usable here, so the accept-label input applies",
+      ]);
+      expect(appRun.h.warnings.join("\n")).not.toContain(hidden);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

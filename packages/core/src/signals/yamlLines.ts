@@ -88,13 +88,25 @@ export function keyValueWhole(line: string): { key: string; value: string; inden
   return keyValueOf(stripCommentWhole(line), line);
 }
 
+/** The characters `.` does not match in a regular expression without the `s` flag. */
+const LINE_TERMINATOR = /[\n\r\u2028\u2029]/;
+
+/**
+ * Reads `text` as `/^(-\s+)?(KEY)\s*:(?:\s+(.*))?$/` did, in linear time. That pattern was polynomial (CodeQL
+ * js/polynomial-redos): `\s+` and `(.*)` could both take the white space after the colon, so a value cut by a line
+ * terminator retried every split of it. The key and the colon are matched alone; the rest is read by hand with the same
+ * rule: nothing, or white space and then a value with no line terminator in it (the white space before it may hold one).
+ */
 function keyValueOf(text: string, line: string): { key: string; value: string; indent: number } | null {
-  const match = /^(-\s+)?([A-Za-z0-9_.-]+|"[^"]*"|'[^']*')\s*:(?:\s+(.*))?$/.exec(text);
+  const match = /^(-\s+)?([A-Za-z0-9_.-]+|"[^"]*"|'[^']*')\s*:/.exec(text);
   if (match === null) return null;
+  const rest = text.slice(match[0].length);
+  if (rest !== "" && !/^\s/.test(rest)) return null;
+  if (LINE_TERMINATOR.test(rest.trimStart())) return null;
   const rawKey = match[2] as string;
   return {
     key: rawKey.startsWith('"') || rawKey.startsWith("'") ? rawKey.slice(1, -1) : rawKey,
-    value: (match[3] ?? "").trim(),
+    value: rest.trim(),
     indent: indentOf(line) + (match[1] === undefined ? 0 : match[1].length),
   };
 }

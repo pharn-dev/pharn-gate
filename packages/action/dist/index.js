@@ -31347,13 +31347,17 @@ function keyValue(line) {
 function keyValueWhole(line) {
   return keyValueOf(stripCommentWhole(line), line);
 }
+var LINE_TERMINATOR = /[\n\r\u2028\u2029]/;
 function keyValueOf(text, line) {
-  const match = /^(-\s+)?([A-Za-z0-9_.-]+|"[^"]*"|'[^']*')\s*:(?:\s+(.*))?$/.exec(text);
+  const match = /^(-\s+)?([A-Za-z0-9_.-]+|"[^"]*"|'[^']*')\s*:/.exec(text);
   if (match === null) return null;
+  const rest = text.slice(match[0].length);
+  if (rest !== "" && !/^\s/.test(rest)) return null;
+  if (LINE_TERMINATOR.test(rest.trimStart())) return null;
   const rawKey = match[2];
   return {
     key: rawKey.startsWith('"') || rawKey.startsWith("'") ? rawKey.slice(1, -1) : rawKey,
-    value: (match[3] ?? "").trim(),
+    value: rest.trim(),
     indent: indentOf2(line) + (match[1] === void 0 ? 0 : match[1].length)
   };
 }
@@ -32373,7 +32377,15 @@ function testKeysOfWhole(line) {
 }
 function keysOfText(text) {
   if (text === "") return [];
-  return text.split(/\s*(?:&&|;)\s*/).filter((part) => TEST_COMMAND.test(part)).map(keyOf);
+  return chainParts(text).filter((part) => TEST_COMMAND.test(part)).map(keyOf);
+}
+function chainParts(text) {
+  const parts = text.split(/&&|;/);
+  const last = parts.length - 1;
+  return parts.map((part, index) => {
+    const start = index === 0 ? part : part.trimStart();
+    return index === last ? start : start.trimEnd();
+  });
 }
 
 // ../core/src/signals/workflowFilters.ts

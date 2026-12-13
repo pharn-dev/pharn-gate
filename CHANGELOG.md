@@ -105,6 +105,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Security
 
+- The YAML `key: value` reader of the test-integrity signals and the TI11 `&&`/`;` split of a run line no
+  longer backtrack quadratically on a long run of whitespace (CodeQL js/polynomial-redos); what they read is
+  unchanged.
+
 ## [0.13.0] - 2026-12-09
 
 ### Added

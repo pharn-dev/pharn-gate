@@ -109,8 +109,22 @@ export function testKeysOfWhole(line: string): string[] {
 
 function keysOfText(text: string): string[] {
   if (text === "") return [];
-  return text
-    .split(/\s*(?:&&|;)\s*/)
+  return chainParts(text)
     .filter((part) => TEST_COMMAND.test(part))
     .map(keyOf);
+}
+
+/**
+ * The parts of a `&&` or `;` chain, as `text.split(/\s*(?:&&|;)\s*\/)` gives them, in linear time. That split was
+ * polynomial (CodeQL js/polynomial-redos): its leading `\s*` was retried from every space of a long run of spaces that
+ * no separator follows. Here the text is split on the separators alone, and the white space next to each one is trimmed:
+ * `trim` removes exactly the characters `\s` matches.
+ */
+export function chainParts(text: string): string[] {
+  const parts = text.split(/&&|;/);
+  const last = parts.length - 1;
+  return parts.map((part, index) => {
+    const start = index === 0 ? part : part.trimStart();
+    return index === last ? start : start.trimEnd();
+  });
 }

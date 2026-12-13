@@ -2225,7 +2225,7 @@ instruction file that went old next to the code it describes is not reported. Wh
   present when any tracked file has it.
 - **Untracked on purpose is not stale.** Paths under `node_modules`, `dist`, `build`, `out`, `coverage`, `target` and
   other build-output or cache directories, `.env` files, names with `.local`, paths through a dot directory that is not
-  tracked (`pharn/.run/x`), extensionless tokens whose first segment is not a tracked entry or is a dependency name
+  tracked (`.cache/x`), extensionless tokens whose first segment is not a tracked entry or is a dependency name
   (`next/link`, `owner/repo`) and files a tool creates later are never reported, even when an instruction tells the
   agent to read them.
 - **Examples and negations are word heuristics.** A fenced block in any language but a shell (PowerShell and `cmd`

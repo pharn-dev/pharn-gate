@@ -226,7 +226,11 @@ id differ only in `target`.
 | `split-pr`          | Split the change into smaller pull requests                                          |
 | `none`              | No code change fixes this; the hint says what to check (an operational message)      |
 
-An agent may act on `fix.kind`, and should still read the `hint` and the rest of the report. Each code has one advice
+An agent may act on `fix.kind`, and should still read the `hint` and the rest of the report: you can apply the changes
+by hand or in an interactive agent session with the `pharn-ci-fix` skill ([Agent skills](agent-skills.md)) and re-run
+the check, and an unattended fix run through `npx pharn-loop fix`
+([pharn-loop](https://github.com/pharn-dev/pharn-loop), planned) will build a fix with a failing regression test first.
+Each code has one advice
 text: the `Hint:` line in the PR comment and the job summary is the same sentence as `fix.hint`; for the
 test-integrity codes whose findings the accept label can lower, a clause at its end names the label. No kind or hint lowers a gate: none says to
 lower a limit, add an exclusion, turn a test off, add an exemption or edit a policy. A hint says what to change, never

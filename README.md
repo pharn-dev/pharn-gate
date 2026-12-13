@@ -205,15 +205,14 @@ measure is in [What it proves, and what it does not](docs/what-it-proves.md) and
 
 ## The Pharn family
 
-| Project                                                 | What it does                                                                         |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [pharn-oss](https://github.com/pharn-dev/pharn-oss)     | The PHARN workflow for Claude Code: spec, plan, test-first, build, verify, in Git.   |
-| [pharn-cli](https://github.com/pharn-dev/pharn-cli)     | `npx @pharn-dev/pharn init`: installs and updates PHARN in your project.            |
-| **pharn-ci**                                            | The CI check: diff coverage and agent setup on every PR, whatever wrote the code.   |
-| [skills](https://github.com/pharn-dev/skills)           | Agent skills that set up pharn-ci, explain its verdicts and cover the gaps it finds. |
+| Project                                               | What it does                                                                                                                     |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [pharn-loop](https://github.com/pharn-dev/pharn-loop) | The agent-agnostic delivery loop (planned; not yet released): a task in, a green branch out, gated by your checks and pharn-ci.  |
+| **pharn-ci**                                          | The CI check: diff coverage and agent setup on every PR, whatever wrote the code.                                                |
+| [skills](https://github.com/pharn-dev/skills)         | Agent skills that set up pharn-ci, explain its verdicts, cover untested lines and act on its fix hints.                          |
 
-pharn-ci does not need PHARN installed and does not read its artifacts. It is useful on its own in
-any repo with an lcov- or Cobertura-producing test run.
+pharn-ci needs no agent tool installed and reads no tool's files. It is useful on its own in any
+repo with an lcov- or Cobertura-producing test run.
 
 **pharn-ci is free, and stays free.** It is the free part of Pharn: Apache-2.0, with no account,
 license key, usage limit or paid tier, and nothing in it phones home unless the job grants `id-token: write`:

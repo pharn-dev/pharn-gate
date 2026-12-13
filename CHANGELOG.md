@@ -18,6 +18,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+- The README and docs name [pharn-loop](https://github.com/pharn-dev/pharn-loop) (planned) where they named the
+  archived `pharn-oss` and `pharn-cli`, reword the README's standalone note so it names no agent tool, mention the
+  planned `npx pharn-loop fix` command next to the manual fix steps, and update `docs/agent-skills.md` to match
+  `pharn-dev/skills` 0.5.1 (CORE-785).
 - pharn-ci is no longer listed on the GitHub Marketplace (CORE-787). Nothing in the Action changed because of this:
   workflows keep using `uses: pharn-dev/pharn-ci@<version>`, and no tag or release was moved or deleted.
 - The repository no longer tracks the maintainer's PHARN workflow install again (`pharn/`, `pharn.config.json`,

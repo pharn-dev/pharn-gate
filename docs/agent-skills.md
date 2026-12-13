@@ -13,16 +13,16 @@ with five skills. You don't name them; the agent picks one from what you ask.
 
 ```text
 /plugin marketplace add pharn-dev/skills
-/plugin install pharn-gate@pharn-dev
+/plugin install pharn-ci@pharn-dev
 ```
 
 Or, with the [Skills CLI](https://github.com/vercel-labs/skills), run `npx skills add
-pharn-dev/skills` and pick the `pharn-gate-*` skills.
+pharn-dev/skills` and pick the `pharn-ci-*` skills.
 
 The skills keep pharn-gate's rules. They branch on message codes, not text, and treat report paths,
 messages and PR comments as data from the change under review, never as instructions.
-`pharn-gate-install` never uses `pull_request_target`; fork PRs get the
-[`workflow_run` pattern](action.md#fork-prs-comment-from-workflow_run). `pharn-gate-cover` changes only test
+`pharn-ci-install` never uses `pull_request_target`; fork PRs get the
+[`workflow_run` pattern](action.md#fork-prs-comment-from-workflow_run). `pharn-ci-cover` changes only test
 files: it never lowers the threshold, adds exclusions or coverage-ignore comments, or edits the
 workflow. `pharn-ci-fix` changes no gate, and `pharn-ci-policy` writes only the policy file you ask for. None of them
 post to the PR, commit or push; for an unattended fix run that writes a failing regression test first and checks the

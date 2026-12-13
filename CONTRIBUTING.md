@@ -99,7 +99,7 @@ The `pharn-gate` plugin in [pharn-dev/skills](https://github.com/pharn-dev/skill
 codes and, from Report v2, on fix kinds, and its evals replay reports, comments and CLI output generated with a built
 pharn-gate checkout. A change to message codes, the comment layout, coverage discovery or path mapping
 can make those skills stale: say so in the PR description so the plugin can be updated. From the
-skills repo, `node plugins/pharn-gate/evals/fixtures/regen.mjs --check --pharn-gate <this checkout>`
+skills repo, `node plugins/pharn-ci/evals/fixtures/regen.mjs --check --pharn-ci <this checkout>`
 (after `pnpm build`) shows whether its fixtures still match.
 
 ## Threat model and limits

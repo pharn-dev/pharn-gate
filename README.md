@@ -87,7 +87,7 @@ jobs:
 To use an [org policy](docs/policy.md) or the [upload to pharn.dev](docs/upload.md), also grant the job `id-token: write`.
 
 Every choice above is explained in [Quick start](docs/quick-start.md); other runners and monorepos are in
-[Coverage](docs/coverage.md). Working with Claude Code? The `pharn-gate-install` skill can do this setup for you; see
+[Coverage](docs/coverage.md). Working with Claude Code? The `pharn-ci-install` skill can do this setup for you; see
 [Agent skills](docs/agent-skills.md).
 
 **Status:** pre-1.0; the latest release is `v0.13.0` ([changelog](CHANGELOG.md)), and the [versioning policy](docs/RELEASING.md#inputs-outputs-and-message-codes) says what may change before 1.0.
@@ -213,7 +213,6 @@ measure is in [What it proves, and what it does not](docs/what-it-proves.md) and
 
 pharn-gate needs no agent tool installed and reads no tool's files. It is useful on its own in any
 repo with an lcov- or Cobertura-producing test run.
-
 
 **pharn-gate is free, and stays free.** It is the free part of Pharn: Apache-2.0, with no account,
 license key, usage limit or paid tier, and nothing in it phones home unless the job grants `id-token: write`:

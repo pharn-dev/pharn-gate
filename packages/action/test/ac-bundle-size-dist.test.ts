@@ -73,7 +73,7 @@ describe("action-bundle-size: the Action's dist ships the TypeScript parser as i
   }, 60_000);
 
   it("AC-1: a fresh `node scripts/bundle.mjs src/index.ts <out>/index.js` (cwd packages/action) writes an index.js under 2,500,000 bytes that holds none of the parser's code and a typescript.js beside it with the sha256 of typescript@5.9.3's lib/typescript.js", () => {
-    const out = mkdtempSync(join(tmpdir(), "pharn-ci-ac-bundle-size-dist-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-gate-ac-bundle-size-dist-"));
     try {
       const outfile = join(out, "index.js");
       execFileSync(process.execPath, ["../../scripts/bundle.mjs", "src/index.ts", outfile], {

@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe("nodeDeps git timeout (F-17)", () => {
   it("kills a git call that runs past the timeout and says so", async () => {
-    const dir = mkdtempSync(join(tmpdir(), "pharn-ci-cli-git-timeout-"));
+    const dir = mkdtempSync(join(tmpdir(), "pharn-gate-cli-git-timeout-"));
     dirs.push(dir);
     // `git hash-object --stdin` waits for stdin, which execFile never closes: it runs until killed.
     const deps = nodeDeps(dir, { gitTimeoutMs: 100 });

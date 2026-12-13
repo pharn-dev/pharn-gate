@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -40,7 +40,7 @@ describe("P11 never echoes a glob, label, login or commit text", { timeout: 120_
 
     // check() and renderMarkdown().
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("../../core/test/text-coverage.js")).check,
     };
     const report = core.check({

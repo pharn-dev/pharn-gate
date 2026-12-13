@@ -115,7 +115,7 @@ async function runCli(argv: string[], repo: Repo) {
   };
 }
 
-describe("pharn-ci check with streamed inputs", () => {
+describe("pharn-gate check with streamed inputs", () => {
   it("AC-7: a diff and an lcov file arriving as small chunks give the golden report and exit code", async () => {
     // The golden diff with CRLF endings, cut so that one chunk ends with a CR and the next starts with its LF.
     const crlfDiff = fixture("golden/pr.diff").replace(/\n/g, "\r\n");

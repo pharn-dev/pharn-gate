@@ -13,9 +13,9 @@ const EXAMPLES = ["vitest.yml", "jest.yml", "pytest.yml", "dotnet.yml", "cargo.y
 
 const PINNED_USES = /uses:\s*[\w.-]+\/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+\s*$/;
 const USES_LINE = /^\s*(?:-\s+)?uses:\s*(.*)$/;
-const PHARN_REF = /^pharn-dev\/pharn-ci@[0-9a-f]{40}$/;
+const PHARN_REF = /^pharn-dev\/pharn-gate@[0-9a-f]{40}$/;
 // The GitHub expression is joined from parts, so it is not read as a JS template placeholder.
-const GROUP = ["group: pharn-ci-", "$", "{{ github.event.pull_request.number || github.sha }}"].join("");
+const GROUP = ["group: pharn-gate-", "$", "{{ github.event.pull_request.number || github.sha }}"].join("");
 
 const indentOf = (line: string) => line.length - line.trimStart().length;
 
@@ -49,7 +49,7 @@ function topLevelBlock(lines: string[], key: string): string[] {
 const refOf = (value: string) => (value.split(" #")[0] ?? "").trim();
 
 describe("examples/workflows/: the shape of each example", () => {
-  it("AC-15: each example checks out with fetch-depth 0, has the permissions and concurrency, and runs pharn-ci with no with:", () => {
+  it("AC-15: each example checks out with fetch-depth 0, has the permissions and concurrency, and runs pharn-gate with no with:", () => {
     for (const name of EXAMPLES) {
       const lines = read(`examples/workflows/${name}`).split("\n");
 
@@ -72,25 +72,25 @@ describe("examples/workflows/: the shape of each example", () => {
       const uses = lines
         .map((line, index) => ({ index, match: USES_LINE.exec(line) }))
         .filter((entry): entry is { index: number; match: RegExpExecArray } => entry.match !== null);
-      // The pharn-ci step pins a commit SHA, like every other action (PINNED_USES below).
+      // The pharn-gate step pins a commit SHA, like every other action (PINNED_USES below).
       const pharn = uses.filter(({ match }) => PHARN_REF.test(refOf(match[1] ?? "")));
-      expect(pharn, `${name}: exactly one pharn-dev/pharn-ci@<SHA> step`).toHaveLength(1);
-      expect(lines[pharn[0]?.index ?? -1], `${name}: the pharn-ci step's version comment`).toMatch(PINNED_USES);
+      expect(pharn, `${name}: exactly one pharn-dev/pharn-gate@<SHA> step`).toHaveLength(1);
+      expect(lines[pharn[0]?.index ?? -1], `${name}: the pharn-gate step's version comment`).toMatch(PINNED_USES);
       const step = stepOf(lines, pharn[0]?.index ?? -1);
       expect(
         step.some((line) => /^\s*(?:-\s+)?timeout-minutes:\s*5\s*$/.test(line)),
-        `${name}: timeout-minutes: 5 on the pharn-ci step`,
+        `${name}: timeout-minutes: 5 on the pharn-gate step`,
       ).toBe(true);
       expect(
         step.some((line) => /^\s*(?:-\s+)?with:/.test(line)),
-        `${name}: no with: on the pharn-ci step`,
+        `${name}: no with: on the pharn-gate step`,
       ).toBe(false);
 
       for (const { index } of uses) {
         if (index === pharn[0]?.index) continue;
         expect(lines[index], `${name}:${index + 1} pinned to a commit SHA with a version comment`).toMatch(PINNED_USES);
       }
-      expect(uses.length, `${name}: at least one pinned uses: besides pharn-ci`).toBeGreaterThan(1);
+      expect(uses.length, `${name}: at least one pinned uses: besides pharn-gate`).toBeGreaterThan(1);
     }
   });
 });

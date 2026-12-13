@@ -105,7 +105,7 @@ const RULE_MESSAGES: Partial<
     const total = kept.length + omitted;
     if (total > 0) {
       sentences.push(
-        `This agent pull request widens what an agent may do, or changes a file that governs it in a way pharn-ci could not compare, in ${counted(total, "file", "files")}: ${listOf(kept, total)}. What each one widens is in the report's policy violations.`,
+        `This agent pull request widens what an agent may do, or changes a file that governs it in a way pharn-gate could not compare, in ${counted(total, "file", "files")}: ${listOf(kept, total)}. What each one widens is in the report's policy violations.`,
       );
     }
     if (violations.some((violation) => violation.detail === P13_DIFF_UNAVAILABLE_DETAIL)) {
@@ -246,7 +246,7 @@ function settingsInvalidMessage(settings: NonNullable<PolicyEvaluation["settings
   return {
     level: settings.problems.some((problem) => problem.level === "error") ? "error" : "warn",
     code: "POLICY_SETTINGS_INVALID",
-    text: `P02–P06 could not fully use these agent settings files: ${listed}. Claude Code skips an unparseable file or entry; pharn-ci never guesses what it meant, and a file it could not read counts against the policy.`,
+    text: `P02–P06 could not fully use these agent settings files: ${listed}. Claude Code skips an unparseable file or entry; pharn-gate never guesses what it meant, and a file it could not read counts against the policy.`,
   };
 }
 

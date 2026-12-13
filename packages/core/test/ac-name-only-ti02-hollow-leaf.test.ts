@@ -121,7 +121,7 @@ describe("TI02 phase 2: a same leaf name alone does not clear a removed test", (
       removed.map((r) => r.line).sort(),
     );
 
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const pairs = await import("../src/signals/testPairs.js");
     const match = await import("../src/signals/testMatch.js");
     const touched = pairs.indexTouchedTestFiles(

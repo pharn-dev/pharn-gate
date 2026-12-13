@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { PolicyDocument } from "../../core/src/policy/types.js";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -60,7 +60,7 @@ describe("the CLI never sets the agent flag", { timeout: 60_000 }, () => {
     });
     expect(p11(control).map((v) => v.path)).toEqual(["src/a.ts"]);
 
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p11-cli-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p11-cli-")));
     try {
       mkdirSync(join(dir, "coverage"), { recursive: true });
       writeFileSync(

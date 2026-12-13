@@ -87,10 +87,10 @@ The quick start also runs on `push` to the default branch, so each merge leaves 
   and `meta.prNumber: null`. pharn.dev joins it to the merged pull request whose merge commit is `meta.headSha`.
 - **The step result.** `fail-on-verdict` defaults to `true` on every event, so a `fail` verdict fails a push run
   too: a change that landed past a failing check (an admin merge, a direct push) turns the default branch red. To
-  have a push run report only, set `fail-on-verdict: ${{ github.event_name != 'push' }}` on the pharn-ci step: it
+  have a push run report only, set `fail-on-verdict: ${{ github.event_name != 'push' }}` on the pharn-gate step: it
   is `false` on `push` and stays `true` on pull requests and merge-queue entries, which keep gating.
 - **The cost.** Your tests run once more for each push to the default branch, on top of the pull request's runs.
-- **Concurrency.** The quick start's group line, `pharn-ci-${{ github.event.pull_request.number || github.sha }}`,
+- **Concurrency.** The quick start's group line, `pharn-gate-${{ github.event.pull_request.number || github.sha }}`,
   groups a pull request's runs by its number and gives every push and merge-queue entry a group of its own (its
   commit SHA), and `cancel-in-progress` is true only for `pull_request`, so a default-branch run is never cancelled
   or replaced by a newer merge. What a push run misses (a first push, a force push, a squash merge) is in
@@ -98,7 +98,7 @@ The quick start also runs on `push` to the default branch, so each merge leaves 
 
 ## Fork PRs: comment from workflow_run
 
-On a PR from a fork the `pull_request` token is read-only, so pharn-ci can only write the job
+On a PR from a fork the `pull_request` token is read-only, so pharn-gate can only write the job
 summary. To get the sticky comment on fork PRs without ever running PR code with a write token,
 split the work in two workflows. Do not use `pull_request_target` for this: it checks out the base
 branch with a write token, and checking out the PR head there would run fork code with that token.
@@ -107,8 +107,8 @@ The first workflow runs on `pull_request` with a read-only token, runs your test
 coverage file together with the PR number:
 
 ```yaml
-# .github/workflows/pharn-ci.yml
-name: pharn-ci
+# .github/workflows/pharn-gate.yml
+name: pharn-gate
 on: pull_request
 
 permissions:
@@ -124,7 +124,7 @@ jobs:
           persist-credentials: false
       # ...set up your toolchain and run tests with lcov or Cobertura output, e.g.:
       - run: npx vitest run --coverage --coverage.reporter=lcov
-      - uses: pharn-dev/pharn-ci@v0.13.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-gate@v0.13.0 # or, better, the tag's full commit SHA
         with:
           coverage-file: coverage/lcov.info
           threshold: 80
@@ -134,7 +134,7 @@ jobs:
         run: echo "$PR_NUMBER" > pr-number
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pharn-ci-input
+          name: pharn-gate-input
           path: |
             coverage/lcov.info
             pr-number
@@ -144,11 +144,11 @@ The second workflow runs on `workflow_run` in the context of your default branch
 can comment. It downloads the artifact into the runner's temp directory and never executes it:
 
 ```yaml
-# .github/workflows/pharn-ci-comment.yml
-name: pharn-ci comment
+# .github/workflows/pharn-gate-comment.yml
+name: pharn-gate comment
 on:
   workflow_run:
-    workflows: [pharn-ci]
+    workflows: [pharn-gate]
     types: [completed]
 
 permissions:
@@ -167,24 +167,24 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: pharn-ci-input
-          path: ${{ runner.temp }}/pharn-ci-input
+          name: pharn-gate-input
+          path: ${{ runner.temp }}/pharn-gate-input
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       # Keep digits only. The artifact is attacker-controlled: never put its text into a script.
       - id: pr
         env:
-          PR_FILE: ${{ runner.temp }}/pharn-ci-input/pr-number
+          PR_FILE: ${{ runner.temp }}/pharn-gate-input/pr-number
         run: echo "number=$(tr -dc '0-9' < "$PR_FILE" | head -c 10)" >> "$GITHUB_OUTPUT"
-      - uses: pharn-dev/pharn-ci@v0.13.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-gate@v0.13.0 # or, better, the tag's full commit SHA
         with:
-          coverage-file: ${{ runner.temp }}/pharn-ci-input/coverage/lcov.info
+          coverage-file: ${{ runner.temp }}/pharn-gate-input/coverage/lcov.info
           pr-number: ${{ steps.pr.outputs.number }}
           head-sha: ${{ github.event.workflow_run.head_sha }}
           fail-on-verdict: false # the first workflow already gates
 ```
 
-The artifact comes from the fork and is attacker-controlled, so pharn-ci treats `pr-number` and the
+The artifact comes from the fork and is attacker-controlled, so pharn-gate treats `pr-number` and the
 coverage file as untrusted. It checks that `pr-number` is a plain number, reads the PR's base and
 head through the GitHub API, and fails the step when `head-sha` (the tested commit, from the trusted
 `workflow_run` event) is not the PR's head. The diff and the file list also come from the API; no

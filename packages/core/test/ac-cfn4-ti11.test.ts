@@ -10,7 +10,7 @@ const CI = ".github/workflows/ci.yml";
 const WORKFLOW_COVERAGE =
   "A test command in a workflow now narrows what coverage measures, so changed code can be missing from the coverage report.";
 // CORE-412: a test command changed in place (an added line at its position) gets the changed-command sentence.
-const TEST_STEP = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const TEST_STEP = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 type Mode = "block" | "warn";
 
 /** A modified workflow whose line 14 changes from `from` to `to`. */

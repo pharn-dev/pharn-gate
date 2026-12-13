@@ -91,7 +91,7 @@ describe("finding 16: the dogfood steps run a tighten-only file policy", () => {
   const ci = readFileSync(join(REPO, ".github", "workflows", "ci.yml"), "utf8");
 
   it("the uses: ./ step sets threshold 80, test-integrity block and the file policy, and no fail-on-threshold", () => {
-    const start = ci.indexOf("- name: Dogfood pharn-ci\n");
+    const start = ci.indexOf("- name: Dogfood pharn-gate\n");
     expect(start).toBeGreaterThan(-1);
     const end = ci.indexOf("\n      - name:", start + 1);
     const step = ci.slice(start, end === -1 ? undefined : end);

@@ -51,7 +51,7 @@ function yamlFences(lines: readonly string[]): string[][] {
 function isOptInWorkflow(body: readonly string[]): boolean {
   const hasOn = body.some((line) => /^on:/.test(line));
   const hasJobs = body.some((line) => /^jobs:/.test(line));
-  const hasUses = body.some((line) => /uses: pharn-dev\/pharn-ci@/.test(line));
+  const hasUses = body.some((line) => /uses: pharn-dev\/pharn-gate@/.test(line));
   const perms = body.findIndex((line) => /^permissions:\s*(#.*)?$/.test(line));
   let grants = false;
   if (perms !== -1) {

@@ -1,6 +1,6 @@
-<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
+<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
 
-## 🛡️ pharn-ci · ✅ Pass
+## 🛡️ pharn-gate · ✅ Pass
 
 > [!TIP]
 > **Pass** · Diff coverage of this change is 80% against a threshold of 80%; 2 agent setup files found.
@@ -52,4 +52,4 @@ Agent setup: 2 files · amp, claude-code, codex, copilot, cursor, jules, opencod
 
 ---
 
-<sub>pharn-ci 0.1.0 · report schema v2 · coverage format lcov</sub>
+<sub>pharn-gate 0.1.0 · report schema v2 · coverage format lcov</sub>

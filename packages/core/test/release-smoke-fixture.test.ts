@@ -6,12 +6,12 @@ import { FIXTURES } from "./helpers.js";
 // job summary. The footer version is checked separately, so no line pins a version. Read inside the test body.
 
 describe("release-readiness-v020: the smoke fixture's expected summary", () => {
-  it("AC-10: expected-summary.txt holds the Test integrity heading and the no-findings line, and no line with pharn-ci followed by a version", () => {
+  it("AC-10: expected-summary.txt holds the Test integrity heading and the no-findings line, and no line with pharn-gate followed by a version", () => {
     const lines = readFileSync(`${FIXTURES}smoke/expected-summary.txt`, "utf8")
       .split("\n")
       .map((line) => line.replace(/\r$/, ""));
     expect(lines).toContain("### 🔍 Test integrity");
     expect(lines).toContain("No test-integrity findings (mode: block).");
-    expect(lines.filter((line) => /pharn-ci \d/.test(line))).toEqual([]);
+    expect(lines.filter((line) => /pharn-gate \d/.test(line))).toEqual([]);
   });
 });

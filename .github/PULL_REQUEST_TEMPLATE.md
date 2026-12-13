@@ -1,5 +1,5 @@
 <!--
-Thanks for contributing to pharn-ci! Please read AGENTS.md first.
+Thanks for contributing to pharn-gate! Please read AGENTS.md first.
 Keep one logical change per PR. The PR title must be a Conventional Commit
 (feat: / fix: / docs: / chore: ...). PRs are squash-merged and the title becomes the commit
 message on main.

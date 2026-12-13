@@ -1,4 +1,4 @@
-name: pharn-ci codeql config
+name: pharn-gate codeql config
 
 # Scan everything. Add `paths-ignore` here only for vendored or generated code, and say why.
 # `packages/action/dist` is a committed esbuild bundle of our own sources (CI fails if it is stale),

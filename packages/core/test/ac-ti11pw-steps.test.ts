@@ -14,7 +14,7 @@ const CI = ".github/workflows/ci.yml";
 const ROOT_SCRIPT = `${JSON.stringify({ scripts: { test: "vitest run" } })}\n`;
 
 const REMOVED_STEP = "A step that runs tests was removed from a workflow.";
-const CHANGED_COMMAND = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED_COMMAND = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 
 /** The plain workflow: twelve lines, the Test step on lines 9 and 10. */
 const PLAIN = [

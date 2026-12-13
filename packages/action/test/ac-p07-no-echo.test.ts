@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { runGitBatch } from "../../node-io/src/io.js";
@@ -23,7 +23,7 @@ const SENTINEL = "SENTINEL-P07-7f3a";
 const PATHS = ["AGENTS.md", "CLAUDE.md"];
 const TRACKED = [...PATHS, POLICY_PATH, "README.md", "src/math.ts"];
 
-/** The six tool words and the words of pharn-ci's fixed P07 sentences, lower-cased. */
+/** The six tool words and the words of pharn-gate's fixed P07 sentences, lower-cased. */
 const TOOL_WORDS = ["npm", "pnpm", "yarn", "bun", "vitest", "jest"];
 const SENTENCES = [
   "package manager: here, in and other file files",
@@ -101,7 +101,7 @@ describe("P07 never echoes instruction file text", { timeout: 180_000 }, () => {
 
     // check() and renderMarkdown().
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("../../core/test/text-coverage.js")).check,
     };
     const report = core.check({
@@ -127,7 +127,7 @@ describe("P07 never echoes instruction file text", { timeout: 180_000 }, () => {
     expectNoSentinel(core.renderMarkdown(report), "markdown");
 
     // The Action: local diff, file: policy.
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p07-no-echo-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p07-no-echo-")));
     try {
       const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
       sh("init", "-q", "-b", "main");

@@ -12,7 +12,7 @@ const v2 = readSchema("report.v2.json");
 // refuses a format it cannot check unless format validation is off.
 const OPTIONS = { strict: true, allErrors: true, validateFormats: false } as const;
 
-/** Validator for schema/report.v2.json, the source of truth for the report pharn-ci produces (Report v2). */
+/** Validator for schema/report.v2.json, the source of truth for the report pharn-gate produces (Report v2). */
 export const validateReport = (() => {
   const ajv = new Ajv2020(OPTIONS);
   ajv.addSchema(v1);

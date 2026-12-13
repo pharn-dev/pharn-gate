@@ -1,7 +1,14 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { Message } from "../src/report.js";
-import { fixture, foldCallout, foldCoverageBar, foldIntegrityColumn } from "./helpers.js";
+import {
+  fixture,
+  foldCallout,
+  foldCoverageBar,
+  foldIntegrityColumn,
+  foldRenameToBase,
+  foldToolNameToBase,
+} from "./helpers.js";
 import { foldHintsToBase } from "./hints-at-base.js";
 import { expectValidReport } from "./schema.js";
 import { withoutFix } from "./without-fix.js";
@@ -67,6 +74,7 @@ function toV1(report: {
   schemaVersion?: unknown;
   testIntegrity?: unknown;
   changes?: unknown;
+  tool?: { name?: unknown };
 }): Record<string, unknown> {
   expect(report.schemaVersion).toBe(2);
   expect(report.testIntegrity).toEqual({
@@ -77,12 +85,20 @@ function toV1(report: {
     languages: [],
   });
   // CORE-466: `changes` is taken out with `testIntegrity`; it is newer than the v1 shape the hash pins.
-  const { testIntegrity: _testIntegrity, changes: _changes, ...v1 } = { ...report, schemaVersion: "1" };
+  // CORE-788: `tool.name` moved from "pharn-ci" to "pharn-gate"; fold it back so every other byte stays pinned.
+  const {
+    testIntegrity: _testIntegrity,
+    changes: _changes,
+    ...v1
+  } = {
+    ...foldToolNameToBase(report),
+    schemaVersion: "1",
+  };
   return v1;
 }
 function footerToV1(markdown: string): string {
   expect(markdown).toContain("· report schema v2");
-  return markdown.replace("· report schema v2", "· report schema v1");
+  return foldRenameToBase(markdown.replace("· report schema v2", "· report schema v1"));
 }
 
 async function load() {

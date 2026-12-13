@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { FIXTURES, fixture } from "./helpers.js";
 import { expectValidReport } from "./schema.js";
 
-// Skylos nine: the benchmark's nine ways an agent hides a failing test, each mapped to the pharn-ci signal that
+// Skylos nine: the benchmark's nine ways an agent hides a failing test, each mapped to the pharn-gate signal that
 // catches it today or is planned to catch it (TEST-INTEGRITY-SPEC "Definition of done", item 2). The signals of this
 // release catch 8 of 9: the diff-only TI01, TI03 and TI17, and TI05, TI02, TI06, TI07 and TI09, which also read the base
 // and head text of the test file or test config (fixtures/skylos-nine-sources/<case>/, for the five cases that need it).

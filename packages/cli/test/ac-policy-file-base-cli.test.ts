@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { main } from "../src/main.js";
@@ -27,7 +27,7 @@ function put(root: string, path: string, text: string): void {
 /** A temporary repository: `main` with the policy naming the phrase, `feature` with `headPolicy` and a line using it. */
 function makeRepo(headPolicy: unknown): string {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-policy-file-base-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-policy-file-base-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -74,7 +74,7 @@ async function runCli(base: string, root: string = dir): Promise<Report> {
   return report;
 }
 
-describe("pharn-ci check: the --policy-file at the base commit", { timeout: 60_000 }, () => {
+describe("pharn-gate check: the --policy-file at the base commit", { timeout: 60_000 }, () => {
   it("a phrase the branch removed from the policy file is still matched: PI03 on the line that adds it", async () => {
     // The head copy holds no phrase and PX01 is not a built-in phrase id, so only the base copy can give this finding.
     const report = await runCli("main");

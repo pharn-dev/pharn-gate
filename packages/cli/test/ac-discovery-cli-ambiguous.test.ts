@@ -15,7 +15,7 @@ const TIMEOUT_MS = 120_000;
 
 function makeRepo() {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-discovery-ambiguous-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-discovery-ambiguous-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -53,7 +53,7 @@ async function runCli(cwd: string, argv: string[]) {
   return { code, stdout: out, stderr: err };
 }
 
-describe("pharn-ci check with no coverage path and two different candidates on disk", () => {
+describe("pharn-gate check with no coverage path and two different candidates on disk", () => {
   it(
     "AC-9: exits 2 with nothing on stdout, and stderr names both found files and --coverage",
     async () => {

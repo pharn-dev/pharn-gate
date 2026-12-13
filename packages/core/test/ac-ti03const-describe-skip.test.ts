@@ -5,7 +5,7 @@ import { expectValidReport } from "./schema.js";
 
 // CORE-620 (TI03 reads a same-file top-level `const` alias), AC-1. check() is loaded inside the test body. Every test
 // text is an array of quoted strings, so no line of this file starts with a skip or focus form, and this file declares
-// no real alias of a runner spelling (the repository's own CI runs pharn-ci with test-integrity: block).
+// no real alias of a runner spelling (the repository's own CI runs pharn-gate with test-integrity: block).
 
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const PATH = "src/user.test.ts";

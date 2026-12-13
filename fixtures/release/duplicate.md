@@ -4,7 +4,7 @@
 
 ### Added
 
-- GitHub Action and `pharn-ci check` CLI.
+- GitHub Action and `pharn-gate check` CLI.
 
 ## [0.1.0] - 2026-10-21
 

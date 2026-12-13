@@ -33,7 +33,7 @@ async function reportWith(excludedFiles: string[] | undefined, opts: { noCoverab
 
 const BASE_REPORT = {
   schemaVersion: 2,
-  tool: { name: "pharn-ci", version: "0.1.0" },
+  tool: { name: "pharn-gate", version: "0.1.0" },
   verdict: "pass",
   diffCoverage: {
     percent: 100,

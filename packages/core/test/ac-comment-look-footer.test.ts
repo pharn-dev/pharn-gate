@@ -14,7 +14,7 @@ describe("PR comment look: compact footer and no image (pr-comment-redesign-2)",
 
     // The one place the header's logo markup comes from renders the fixed pharn logo line (pr-comment-logo-2).
     const LOGO =
-      '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
+      '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
     expect(logoMarkup()).toBe(LOGO);
 
     const agents = [{ path: "AGENTS.md", kind: "agents-md" }] as never;
@@ -109,7 +109,7 @@ describe("PR comment look: compact footer and no image (pr-comment-redesign-2)",
       const heading = lines.findIndex((l) => l.startsWith("## "));
       expect(heading, name).toBe(2);
       const diffSection = lines.indexOf("### 🧪 Diff coverage");
-      expect(lines[heading], name).toMatch(/^## 🛡️ pharn-ci · \S+ (Pass|Warn|Fail)$/);
+      expect(lines[heading], name).toMatch(/^## 🛡️ pharn-gate · \S+ (Pass|Warn|Fail)$/);
       expect(diffSection, name).toBeGreaterThan(heading);
       const between = lines.slice(heading + 1, diffSection).filter((l) => l.trim() !== "");
       expect(between.length, `${name}: callout and summary table above Diff coverage`).toBeGreaterThan(2);
@@ -122,14 +122,14 @@ describe("PR comment look: compact footer and no image (pr-comment-redesign-2)",
       expect(tableRows.length, `${name}: summary table above Diff coverage`).toBeGreaterThan(0);
       for (const line of tableRows) expect(line, `${name}: summary table line`).toMatch(/^\|.*\|$/);
 
-      // The last non-empty line: <sub> with pharn-ci, then the tool version, then the schema version.
+      // The last non-empty line: <sub> with pharn-gate, then the tool version, then the schema version.
       const last = nonEmpty.at(-1) ?? "";
       expect(last, name).toMatch(/^<sub>.*<\/sub>$/);
-      const tool = last.indexOf("pharn-ci");
-      const version = last.indexOf(report.tool.version, tool + "pharn-ci".length);
+      const tool = last.indexOf("pharn-gate");
+      const version = last.indexOf(report.tool.version, tool + "pharn-gate".length);
       const schema = last.indexOf("report schema v2", version + report.tool.version.length);
-      expect(tool, `${name}: footer names pharn-ci`).toBeGreaterThanOrEqual(0);
-      expect(version, `${name}: footer names the tool version after pharn-ci`).toBeGreaterThan(tool);
+      expect(tool, `${name}: footer names pharn-gate`).toBeGreaterThanOrEqual(0);
+      expect(version, `${name}: footer names the tool version after pharn-gate`).toBeGreaterThan(tool);
       expect(schema, `${name}: footer names report schema v2 after the version`).toBeGreaterThan(version);
 
       // No image, no remote URL, apart from the logo line (line 0).

@@ -9,7 +9,7 @@ const FIXTURES = new URL("../../../fixtures/", import.meta.url);
 const fixture = (p: string) => readFileSync(new URL(p, FIXTURES), "utf8");
 
 const WORKSPACE = "/home/runner/work/demo/demo";
-const REPORT_PATH = "/tmp/runner/pharn-ci/report.json";
+const REPORT_PATH = "/tmp/runner/pharn-gate/report.json";
 const PR_CONTEXT: ActionContext = {
   eventName: "pull_request",
   sha: "merge000",

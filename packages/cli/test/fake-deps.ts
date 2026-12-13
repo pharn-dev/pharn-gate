@@ -10,7 +10,7 @@ export const fixture = (p: string) => readFileSync(new URL(p, FIXTURES), "utf8")
  * are not read from git. Since CORE-143 the batch runner is a required dep, so a fake no longer skips that read.
  */
 export const TEST_SOURCES_NOT_READ =
-  "pharn-ci: could not read the test and test-config files from git, so they are not compared: git rev-parse could not resolve the base: no commit id was printed\n";
+  "pharn-gate: could not read the test and test-config files from git, so they are not compared: git rev-parse could not resolve the base: no commit id was printed\n";
 
 export interface Fake extends CliDeps {
   out: string;

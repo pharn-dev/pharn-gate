@@ -1,7 +1,7 @@
 import { type PharnConfig, parseConfig, parseYamlSubset } from "../config.js";
 import { isStricterMode } from "../testIntegrityMode.js";
 
-// The config rule of the level of CONFIG_CHANGED_IN_DIFF (CORE-415): an edit of the pharn-ci config in use is read as
+// The config rule of the level of CONFIG_CHANGED_IN_DIFF (CORE-415): an edit of the pharn-gate config in use is read as
 // harmless only when it tightens one of three settings and leaves every other setting as it was.
 
 /** Structural equality of two plain values: objects by key set, arrays in order, scalars by `===`. */

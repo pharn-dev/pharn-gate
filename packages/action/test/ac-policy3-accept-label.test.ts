@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -96,7 +96,7 @@ const blocks = (report: Report) => report.testIntegrity.signals.filter((s) => s.
 
 describe("the accept label from an org policy", () => {
   it("AC-23: an app policy's accept_label replaces the accept-label input; a file policy's is never read and is recorded", async () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-policy3-label-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-policy3-label-")));
     try {
       mkdirSync(join(dir, "coverage"), { recursive: true });
       writeFileSync(
@@ -132,6 +132,34 @@ describe("the accept label from an org policy", () => {
       // CORE-123: the setting and no layer (it was "test_integrity.accept_label (policy-file)").
       expect(ignored[0]?.text).toContain("applies: test_integrity.accept_label.");
       expect(ignored[0]?.text).not.toContain(APP_LABEL);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("an app policy's accept_label that the policy grammar allows but a label may not hold: the input applies, with one warning that never names it", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-policy3-badlabel-")));
+    try {
+      mkdirSync(join(dir, "coverage"), { recursive: true });
+      writeFileSync(
+        join(dir, "coverage/lcov.info"),
+        read("fixtures/golden/coverage.info").replaceAll(GOLDEN_ROOT, dir),
+      );
+      // A zero-width space: no control character, so the policy validator takes it; validateAcceptLabel refuses it.
+      const hidden = "org/\u200bok";
+      const document = { version: 1, test_integrity: { accept_label: hidden } };
+      const envelope = { ...JSON.parse(read("fixtures/policy-api/envelope-valid.json")), policy: document };
+
+      const appRun = await labelRun(dir, "auto", JSON.stringify(envelope));
+      expect(appRun.calls).toHaveLength(1);
+      expect(appRun.report.testIntegrity.acceptLabel).toBe(INPUT_LABEL);
+      expect(appRun.report.testIntegrity.accepted ?? null).toBeNull();
+      expect(blocks(appRun.report).length).toBeGreaterThan(0);
+      const warned = appRun.h.warnings.filter((w) => w.includes("accept label"));
+      expect(warned).toEqual([
+        "pharn-gate: the org policy's accept label is not usable here, so the accept-label input applies",
+      ]);
+      expect(appRun.h.warnings.join("\n")).not.toContain(hidden);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

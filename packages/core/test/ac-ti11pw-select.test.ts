@@ -16,7 +16,7 @@ const entry = (status: DiffFile["status"], path: string, oldPath = path, extra: 
 
 describe("CORE-426 TI11: the merge-base copies of workflows that left the folder are selected", () => {
   it("AC-22: a deleted workflow and two renamed out of the folder give three base paths and no head path", async () => {
-    const { selectWorkflowReadPaths } = await import("@pharn-ci/core");
+    const { selectWorkflowReadPaths } = await import("@pharn-gate/core");
     const diff: DiffFile[] = [
       entry("deleted", ".github/workflows/gone.yml"),
       entry("renamed", "docs/old-ci.yml", ".github/workflows/ci.yml"),

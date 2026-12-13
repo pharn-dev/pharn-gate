@@ -9,7 +9,7 @@ import { expectValidReport } from "./schema.js";
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const CI = ".github/workflows/ci.yml";
 const PASSING_LCOV = "SF:src/cart.ts\nDA:1,1\nend_of_record\n";
-const CHANGED = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 
 type Scripts = Record<string, string>;
 

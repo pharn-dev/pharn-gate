@@ -5,7 +5,7 @@ import {
   type PolicyFileBase,
   parsePolicyJson,
   type ResolvedPolicy,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { batchCheck, batchRead, type GitBatchDeps } from "./gitBlobs.js";
 
 /** The largest policy file read, in bytes, judged by its size on disk before it is read. */

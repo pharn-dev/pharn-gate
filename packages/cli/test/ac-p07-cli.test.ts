@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -14,12 +14,12 @@ import { expectValidReport } from "../../core/test/schema.js";
 type BatchCall = { args: string[]; input: string };
 
 const POLICY_PATH = "policy/org.json";
-const LOG_PREFIX = "pharn-ci: could not read the agent instruction files from git, so P07 did not compare them: ";
+const LOG_PREFIX = "pharn-gate: could not read the agent instruction files from git, so P07 did not compare them: ";
 let dir: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p07-cli-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p07-cli-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -80,7 +80,7 @@ async function runCli(extra: string[], failInstructions = false) {
 const p07 = (report: Report) => (report.policy?.violations ?? []).filter((v) => v.id === "P07");
 const namingInstructions = (calls: BatchCall[]) => calls.filter((c) => /:(AGENTS|CLAUDE)\.md$/m.test(c.input));
 
-describe("pharn-ci check: P07 under --policy-file", { timeout: 120_000 }, () => {
+describe("pharn-gate check: P07 under --policy-file", { timeout: 120_000 }, () => {
   it("AC-18: with --policy-file the CLI reports two warn P07 violations with their lines; without it nothing is read and no policy object appears; a failing instruction read gives one info violation and one stderr line", async () => {
     const withPolicy = await runCli(["--policy-file", POLICY_PATH]);
     expect(withPolicy.report.policy, "the policy file was applied").toBeDefined();

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-// CORE-418: the npm package `pharn-ci`, staged by `node scripts/npm-package.mjs <dir> --bundle <bundle>`. The CLI
+// CORE-418: the npm package `pharn-gate`, staged by `node scripts/npm-package.mjs <dir> --bundle <bundle>`. The CLI
 // bundle is built here into a temporary directory with scripts/bundle.mjs (packages/cli/dist is git-ignored and CI
 // runs the tests before `pnpm build`), so nothing is written into the repository. Every process is spawned with an
 // explicit timeout, and the hooks and tests set their own timeouts instead of vitest's 5000 ms default.
@@ -34,7 +34,7 @@ let staged: string;
 let staging: Ran;
 
 beforeAll(() => {
-  tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-npm-package-")));
+  tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-npm-package-")));
   bundle = join(tmp, "bundle", "index.js");
   execFileSync(process.execPath, ["../../scripts/bundle.mjs", "src/index.ts", bundle, "--shebang"], {
     cwd: CLI_DIR,
@@ -53,7 +53,7 @@ afterAll(() => {
 const stagedManifest = (): Record<string, unknown> => JSON.parse(readFileSync(join(staged, "package.json"), "utf8"));
 const cliVersion = (): string => JSON.parse(readFileSync(join(ROOT, "packages/cli/package.json"), "utf8")).version;
 
-describe("node scripts/npm-package.mjs <dir> stages the npm package pharn-ci", () => {
+describe("node scripts/npm-package.mjs <dir> stages the npm package pharn-gate", () => {
   it(
     "AC-1: exits 0 and writes exactly package.json, index.js, LICENSE and README.md; index.js is the bundle, LICENSE the repo's",
     () => {
@@ -69,16 +69,16 @@ describe("node scripts/npm-package.mjs <dir> stages the npm package pharn-ci", (
   );
 
   it(
-    "AC-2: package.json names pharn-ci at the cli version, with the bin, type, engines, license, repository, files, homepage, bugs and keywords",
+    "AC-2: package.json names pharn-gate at the cli version, with the bin, type, engines, license, repository, files, homepage, bugs and keywords",
     () => {
       const manifest = stagedManifest();
-      expect(manifest.name).toBe("pharn-ci");
+      expect(manifest.name).toBe("pharn-gate");
       expect(manifest.version).toBe(cliVersion());
-      expect(manifest.bin).toEqual({ "pharn-ci": "index.js" });
+      expect(manifest.bin).toEqual({ "pharn-gate": "index.js", "pharn-ci": "index.js" });
       expect(manifest.type).toBe("module");
       expect((manifest.engines as Record<string, unknown> | undefined)?.node).toBe(">=24");
       expect(manifest.license).toBe("Apache-2.0");
-      expect(manifest.repository).toEqual({ type: "git", url: "git+https://github.com/pharn-dev/pharn-ci.git" });
+      expect(manifest.repository).toEqual({ type: "git", url: "git+https://github.com/pharn-dev/pharn-gate.git" });
       expect(Array.isArray(manifest.files)).toBe(true);
       expect([...(manifest.files as string[])].sort()).toEqual(["LICENSE", "README.md", "index.js"]);
       expect(typeof manifest.homepage).toBe("string");
@@ -105,12 +105,12 @@ describe("node scripts/npm-package.mjs <dir> stages the npm package pharn-ci", (
   );
 
   it(
-    "AC-4: the staged index.js runs: check --help prints the usage naming pharn-ci check, --version prints the staged version",
+    "AC-4: the staged index.js runs: check --help prints the usage naming pharn-gate check, --version prints the staged version",
     () => {
       const version = stagedManifest().version;
       const help = node([join(staged, "index.js"), "check", "--help"]);
       expect(help.status, help.stderr).toBe(0);
-      expect(help.stdout).toContain("pharn-ci check");
+      expect(help.stdout).toContain("pharn-gate check");
       const printed = node([join(staged, "index.js"), "--version"]);
       expect(printed.status, printed.stderr).toBe(0);
       expect(printed.stdout.trim()).toBe(version);
@@ -119,11 +119,11 @@ describe("node scripts/npm-package.mjs <dir> stages the npm package pharn-ci", (
   );
 
   it(
-    "AC-5: README.md holds npx pharn-ci, says Node 24 or later, and links only to absolute https:// URLs, one under the repo",
+    "AC-5: README.md holds npx pharn-gate, says Node 24 or later, and links only to absolute https:// URLs, one under the repo",
     () => {
       const readme = readFileSync(join(staged, "README.md"), "utf8");
       const folded = readme.replace(/\s+/g, " ");
-      expect(readme).toContain("npx pharn-ci");
+      expect(readme).toContain("npx pharn-gate");
       expect(folded).toMatch(/Node(?:\.js)? 24 or later/i);
       const targets = [
         ...[...readme.matchAll(/\]\(\s*<?([^)\s>]+)/g)].map((m) => m[1] as string),
@@ -133,7 +133,7 @@ describe("node scripts/npm-package.mjs <dir> stages the npm package pharn-ci", (
       ];
       expect(targets.length, "the README links somewhere").toBeGreaterThan(0);
       for (const target of targets) expect(target, "every link is an absolute https:// URL").toMatch(/^https:\/\/\S+/);
-      expect(targets.some((target) => target.startsWith("https://github.com/pharn-dev/pharn-ci"))).toBe(true);
+      expect(targets.some((target) => target.startsWith("https://github.com/pharn-dev/pharn-gate"))).toBe(true);
     },
     TEST_TIMEOUT_MS,
   );

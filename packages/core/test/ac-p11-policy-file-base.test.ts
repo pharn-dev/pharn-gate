@@ -14,7 +14,7 @@ const REPO_ROOT = "/home/runner/work/demo/demo";
 const POLICY_PATH = ".pharn/policy.json";
 const META: ReportMeta = {
   event: "pull_request",
-  repository: "pharn-dev/pharn-ci",
+  repository: "pharn-dev/pharn-gate",
   repositoryId: 123,
   prNumber: 68,
   headSha: "b".repeat(40),

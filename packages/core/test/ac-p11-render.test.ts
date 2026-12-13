@@ -29,7 +29,7 @@ const live = (line: string) => line.replace(/(`+)[\s\S]*?\1/g, "").replace(/\\[\
 
 describe("the P11 violations and messages in the PR comment", { timeout: 60_000 }, () => {
   it("AC-21: the rendered report equals the golden; the Policy section lists the P11 path line and a path-less P11 line with the POLICY_P11 hint; Messages holds the incomplete message and hint but no POLICY_P11 text; the hostile path stays in one code span", async () => {
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const report = JSON.parse(fixture("policy-rules/p11/render/report.json")) as Report;
     expectValidReport(report);
 

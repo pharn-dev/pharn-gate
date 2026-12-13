@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { withoutFix } from "../../core/test/without-fix.js";
@@ -42,7 +42,7 @@ afterAll(() => {
 /** A repository whose base commit holds `files` and the policy, a feature commit, and an lcov file. */
 function repo(files: Record<string, string>): { dir: string; put: (path: string, text: string) => void } {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-polset-cli-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-polset-cli-")));
   dirs.push(dir);
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const put = (path: string, text: string) => {
@@ -105,7 +105,7 @@ const naming = (calls: Call[], path: string) =>
   calls.filter((c) => c.args[0] === "cat-file" && (c.input ?? "").includes(path));
 const newCodes = (report: Report) => report.messages.filter((m) => NEW_CODES.includes(m.code));
 
-describe("pharn-ci check: policy mode reads the committed agent settings files", () => {
+describe("pharn-gate check: policy mode reads the committed agent settings files", () => {
   it("AC-27: the committed nested file (not the working tree) gives P02, only ls-tree, cat-file and the no-policy run's subcommands are called, no policy reads nothing, no file reads nothing more, and an ls-tree failure is said on stderr", async () => {
     const { dir, put } = repo({
       ".claude/settings.json": '{ "permissions": { "allow": ["Bash(ls)"] } }\n',
@@ -169,7 +169,7 @@ describe("pharn-ci check: policy mode reads the committed agent settings files",
     // git ls-tree fails: symlinks cannot be told apart, so nothing is read and stderr says why.
     const failed = await runCli(dir, true, true);
     expect(failed.err).toContain(
-      `pharn-ci: could not read the agent settings files from git, so they are not checked against the org policy: ${UNREAD}\n`,
+      `pharn-gate: could not read the agent settings files from git, so they are not checked against the org policy: ${UNREAD}\n`,
     );
     // The policy requires a deny rule (P03 at block), and a requirement that cannot be checked is not met, so the
     // unread files are an error (review HIGH 4, 2026-11-01; it was a warning, which let a block pass unchecked).

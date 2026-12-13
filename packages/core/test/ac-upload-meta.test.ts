@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Report, ReportMeta } from "../src/report.js";
 import type { UploadMeta } from "../src/upload/meta.js";
 
-// buildUploadMeta() is loaded from @pharn-ci/core inside each test body: the AC tests are written before the upload
+// buildUploadMeta() is loaded from @pharn-gate/core inside each test body: the AC tests are written before the upload
 // module exists, so nothing the build adds may run while this file loads.
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -11,7 +11,7 @@ const read = (path: string) => readFileSync(new URL(path, ROOT), "utf8");
 
 type Json = Record<string, unknown>;
 
-const load = async () => await import("@pharn-ci/core");
+const load = async () => await import("@pharn-gate/core");
 
 const EXTRA = {
   version: "9.8.7-test",
@@ -87,7 +87,7 @@ describe("upload metadata", { timeout: 60_000 }, () => {
       "commentUrl",
     ]);
     expect(m.schemaVersion).toBe(1);
-    expect(m.tool).toEqual({ name: "pharn-ci", version: EXTRA.version });
+    expect(m.tool).toEqual({ name: "pharn-gate", version: EXTRA.version });
     expect(Object.keys(m.tool as Json)).toEqual(["name", "version"]);
     expect(m.createdAt).toBe(EXTRA.createdAt);
     expect(m.commentUrl).toBe(EXTRA.commentUrl);

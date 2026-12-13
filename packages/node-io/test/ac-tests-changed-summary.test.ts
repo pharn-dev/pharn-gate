@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Report, TestSourceFile as SourceFile } from "@pharn-ci/core";
+import type { Report, TestSourceFile as SourceFile } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { ReportTestChanges as Changes, ReportTestChange as Entry } from "../../core/src/report.js";
 import type { TestBlock as Block } from "../../core/src/testIndex/types.js";

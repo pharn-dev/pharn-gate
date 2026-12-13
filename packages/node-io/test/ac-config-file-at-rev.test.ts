@@ -7,7 +7,7 @@ import { CONFIG_FILE_MAX_BYTES, configCopyInUse as copyInUse, readConfigFileAt a
 import { runGit, runGitBatch } from "../src/io.js";
 import { runRevisions } from "../src/revisions.js";
 
-// CORE-95: readConfigFileAt reads the pharn-ci config at the merge base from committed git objects only, never through
+// CORE-95: readConfigFileAt reads the pharn-gate config at the merge base from committed git objects only, never through
 // a symbolic link, and configCopyInUse picks the copy a check runs with from the diff. A real temporary repository:
 // `main` holds the base files, `feature` changes them in the working tree's next commit.
 
@@ -38,7 +38,7 @@ const configCopyInUse = (
 ) => copyInUse(d, { ...options, revisions: revisionsOf(d, base) });
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-config-at-rev-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-config-at-rev-")));
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
   sh("config", "user.name", "test");

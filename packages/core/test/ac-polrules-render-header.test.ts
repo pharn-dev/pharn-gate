@@ -35,7 +35,7 @@ function expectPlacement(md: string): void {
 describe("the Policy section header", { timeout: 60_000 }, () => {
   it("AC-15: app v12, file, unavailable (timeout) and a hand-built source-none policy render their header lines, between Test integrity and Messages", async () => {
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("./text-coverage.js")).check,
     };
     const run = (policy?: ResolvedPolicy) => {

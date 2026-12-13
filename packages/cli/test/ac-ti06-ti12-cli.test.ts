@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -53,7 +53,7 @@ let baseId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ti0612-cli-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ti0612-cli-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -79,7 +79,7 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("pharn-ci check: TI06 and TI12 from base and head text", () => {
+describe("pharn-gate check: TI06 and TI12 from base and head text", () => {
   it(`AC-16: --test-integrity block reports one warn TI06 and one warn TI12 for ${TEST}, a valid report, and exits 0`, async () => {
     const changed = execFileSync("git", ["diff", "--name-only", baseId, "HEAD"], { cwd: dir, encoding: "utf8" });
     expect(changed.trim().split("\n").sort(), "the head commit edits the source and the test").toEqual([TEST, SOURCE]);

@@ -3,11 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
-// R1.1 (CORE-35), end to end: `pharn-ci check` exits 1 when a blocking P02 or P09 violation sits behind 50 or more
+// R1.1 (CORE-35), end to end: `pharn-gate check` exits 1 when a blocking P02 or P09 violation sits behind 50 or more
 // decoy settings files whose paths sort first. Before the fix the per-rule cap kept the 50 decoys' warnings, dropped
 // the block, and the run exited 0. The decoy trees are built in temporary git repositories from the committed
 // fixtures in fixtures/policy-settings/cap-severity/, so this repository holds no decoy `.claude/settings.json` files.
@@ -29,7 +29,7 @@ const decoyPaths = (count: number) =>
 /** A repository: the base commit holds `base` and the policy, the feature commit adds `feature` and edits src/math.ts. */
 function repo(base: Record<string, string>, feature: Record<string, string>): string {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-cap-severity-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-cap-severity-")));
   dirs.push(dir);
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const put = (path: string, text: string) => {
@@ -78,7 +78,7 @@ const level = (report: Report, code: string) => report.messages.filter((m) => m.
 const blocks = (report: Report, id: string) =>
   (report.policy?.violations ?? []).filter((v) => v.id === id && v.severity === "block").map((v) => v.path);
 
-describe("pharn-ci check: the policy cap keeps the blocking violation", () => {
+describe("pharn-gate check: the policy cap keeps the blocking violation", () => {
   it("P02: the forbidden allow rule behind 50 and 51 decoy settings files exits 1", async () => {
     for (const count of [50, 51]) {
       const decoys = Object.fromEntries(decoyPaths(count).map((path) => [path, DECOY_TEXT]));

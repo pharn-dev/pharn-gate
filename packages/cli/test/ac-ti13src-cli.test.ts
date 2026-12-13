@@ -2,11 +2,11 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
-// CORE-426 step 4 (TI13 from the source copies), AC-10 to AC-12: `pharn-ci check` reads the changed source files from
+// CORE-426 step 4 (TI13 from the source copies), AC-10 to AC-12: `pharn-gate check` reads the changed source files from
 // committed git objects at the merge base and at HEAD, in a read of its own with its own caps, and TI13 decides from
 // them. Each case runs the CLI's main() with nodeDeps() over a real temporary git repository (the base commit on
 // `main`, the pull request's commit on `feature`). main() and nodeDeps() are loaded inside each test body: this file is
@@ -42,7 +42,7 @@ function repository(
   worktree: Record<string, string> = {},
 ): Repo {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ti13src-cli-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ti13src-cli-")));
   dirs.push(dir);
   const sh = (...args: string[]) =>
     execFileSync("git", args, {
@@ -98,7 +98,7 @@ const ti13Of = (report: Report) =>
     .filter((s) => String(s.id) === "TI13")
     .map(({ path, line, severity }) => ({ path, line, severity }));
 
-describe("pharn-ci check: TI13 from the source copies read from git", () => {
+describe("pharn-gate check: TI13 from the source copies read from git", () => {
   it("AC-10: a padded hint committed at HEAD, with the base text back in the working tree, gives one TI13 at line 4 and exit code 1", async () => {
     const repo = repository({ "src/app.ts": BASE_APP }, { "src/app.ts": HEAD_APP }, { "src/app.ts": BASE_APP });
     const { code, report } = await cliRun(repo);

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { commentScopeLine } from "../src/run.js";
@@ -26,7 +26,7 @@ const UPLOAD_URL_OK = {
   maxBytes: 10_485_760,
   expiresAt: "2026-10-26T12:15:00Z",
 };
-const MARKER = "<!-- pharn-ci -->";
+const MARKER = "<!-- pharn-gate -->";
 
 const META_CONTEXT = {
   eventName: "pull_request",
@@ -180,7 +180,7 @@ describe("a successful upload", { timeout: 60_000 }, () => {
       body: string;
     };
     const runUrl = new URL((JSON.parse(runsAnswer.body) as { url: string }).url).href;
-    // The fixture answer plus the comment the App posted (CORE-119): only then does pharn-ci post no comment of its own.
+    // The fixture answer plus the comment the App posted (CORE-119): only then does pharn-gate post no comment of its own.
     const commented: Answer = () =>
       new Response(
         JSON.stringify({
@@ -193,7 +193,7 @@ describe("a successful upload", { timeout: 60_000 }, () => {
 
     const own = {
       id: 5,
-      body: `${MARKER}\n${commentScopeLine("ci", "check")}\n## ✅ pharn-ci: pass (an earlier run)`,
+      body: `${MARKER}\n${commentScopeLine("ci", "check")}\n## ✅ pharn-gate: pass (an earlier run)`,
       user: { login: BOT.login },
       html_url: "https://github.com/acme/widgets/pull/7#issuecomment-5",
     };

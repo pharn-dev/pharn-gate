@@ -6,7 +6,7 @@ import { parseCoverage } from "../../core/src/coverage/index.js";
 import { coverageChoiceLine, type DirEntry } from "../../core/src/index.js";
 
 // The shared coverage-reading function is imported inside each test body: these tests are written before
-// `@pharn-ci/node-io` exists, so nothing that depends on it may run while the file loads. The file deps are an
+// `@pharn-gate/node-io` exists, so nothing that depends on it may run while the file loads. The file deps are an
 // in-memory file system keyed by absolute path, filled from the fixtures under `fixtures/`.
 
 const fixture = (path: string) => readFileSync(new URL(`../../../fixtures/${path}`, import.meta.url), "utf8");
@@ -82,7 +82,7 @@ const ENTRIES = [
 
 const name = (entry: string) => `named:${entry}`;
 
-describe("@pharn-ci/node-io readCoverageFiles", () => {
+describe("@pharn-gate/node-io readCoverageFiles", () => {
   // CORE-143: the file stream is a required dep, so the case "without a file stream" (the whole-text fallback) left.
   it("AC-1: reads literal, matched, unmatched, missing and duplicate entries", async () => {
     const { readCoverageFiles } = await import("../src/index.js");

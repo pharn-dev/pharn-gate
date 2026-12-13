@@ -5,7 +5,7 @@
 //   exit     the bundle exits 0
 //   verdict  the `verdict` output is `pass`
 //   summary  every line of fixtures/smoke/expected-summary.txt is a whole line of the job summary
-//   footer   the summary footer names `pharn-ci <version>`, the version in <action-dir>/packages/action/package.json
+//   footer   the summary footer names `pharn-gate <version>`, the version in <action-dir>/packages/action/package.json
 //   offline  a second run of the same bundle in the same repository, with the network forbidden, ends the same but
 //            for the failed token: the OIDC request variables are set (the token URL is a closed 127.0.0.1 port), a
 //            run context (a synthetic event file with a repository name, a run id and the head SHA) lets the org
@@ -38,12 +38,12 @@ const DEAD_TOKEN_URL = "http://127.0.0.1:1/token";
 const NO_FETCH_PRELOAD =
   "data:text/javascript,globalThis.fetch = async () => { throw new TypeError('smoke: the network is forbidden'); };";
 /** The line the upload logs when it asked for an OIDC token and got none. */
-const UPLOAD_NO_TOKEN_LINE = "pharn-ci: the run is not uploaded to pharn.dev: no OIDC token is available";
+const UPLOAD_NO_TOKEN_LINE = "pharn-gate: the run is not uploaded to pharn.dev: no OIDC token is available";
 /** What every GitHub API call of a run without a token rejects with, and so what its warning names. */
 const NO_TOKEN_API_ERROR = "the github-token input is empty";
 /** The start of the line the org policy logs when the runner offered an OIDC token and the request failed. */
 const POLICY_TOKEN_FAILED_LINE =
-  "pharn-ci: the job grants `id-token: write`, but the OIDC token request for the org policy failed (";
+  "pharn-gate: the job grants `id-token: write`, but the OIDC token request for the org policy failed (";
 const GIT_TIMEOUT_MS = 30_000;
 const FIXTURES = fileURLToPath(new URL("../fixtures/smoke/", import.meta.url));
 
@@ -63,7 +63,7 @@ function git(cwd, ...gitArgs) {
     "git",
     [
       "-c",
-      "user.name=pharn-ci-smoke",
+      "user.name=pharn-gate-smoke",
       "-c",
       "user.email=smoke@invalid",
       "-c",
@@ -158,9 +158,9 @@ function smoke(tmp) {
   const missing = expected.find((line) => !summaryLines.includes(line));
   if (missing !== undefined) return fail("summary", `the job summary has no line "${missing}"`);
 
-  const footer = new RegExp(`pharn-ci ${version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![0-9.])`);
+  const footer = new RegExp(`pharn-gate ${version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![0-9.])`);
   if (!summaryLines.some((line) => footer.test(line))) {
-    return fail("footer", `footer: no "pharn-ci ${version}" in the job summary`);
+    return fail("footer", `footer: no "pharn-gate ${version}" in the job summary`);
   }
 
   const offline = offlineCheck(repo, join(tmp, "offline"), first);
@@ -170,7 +170,7 @@ function smoke(tmp) {
   if (push !== null) return push;
 
   return {
-    ok: `ok pharn-ci ${version}: exit 0, verdict pass, ${expected.length} summary lines, footer, offline run matches, push run records push`,
+    ok: `ok pharn-gate ${version}: exit 0, verdict pass, ${expected.length} summary lines, footer, offline run matches, push run records push`,
   };
 }
 
@@ -213,7 +213,7 @@ function runBundle(repo, dir, extraEnv = {}, nodeArgs = []) {
     /** The parsed report.json, or null when it is missing or not JSON. */
     report: () => {
       try {
-        return JSON.parse(readFileSync(join(runnerTemp, "pharn-ci/report.json"), "utf8"));
+        return JSON.parse(readFileSync(join(runnerTemp, "pharn-gate/report.json"), "utf8"));
       } catch {
         return null;
       }
@@ -232,7 +232,7 @@ function exitText(run) {
 function offlineCheck(repo, dir, first) {
   mkdirSync(dir, { recursive: true });
   const eventPath = join(dir, "event.json");
-  writeFileSync(eventPath, `${JSON.stringify({ repository: { full_name: "pharn-ci-smoke/repo" } })}\n`);
+  writeFileSync(eventPath, `${JSON.stringify({ repository: { full_name: "pharn-gate-smoke/repo" } })}\n`);
   const headSha = revParse(repo, "HEAD");
   const run = runBundle(
     repo,
@@ -307,7 +307,7 @@ function pushCheck(repo, dir, first) {
   const before = revParse(repo, "HEAD~1");
   const headSha = revParse(repo, "HEAD");
   const eventPath = join(dir, "event.json");
-  const event = { ref: "refs/heads/main", before, after: headSha, repository: { full_name: "pharn-ci-smoke/repo" } };
+  const event = { ref: "refs/heads/main", before, after: headSha, repository: { full_name: "pharn-gate-smoke/repo" } };
   writeFileSync(eventPath, `${JSON.stringify(event)}\n`);
   const run = runBundle(
     repo,
@@ -355,7 +355,7 @@ function pushCheck(repo, dir, first) {
   return null;
 }
 
-const tmp = mkdtempSync(join(tmpdir(), "pharn-ci-smoke-"));
+const tmp = mkdtempSync(join(tmpdir(), "pharn-gate-smoke-"));
 let result;
 try {
   result = smoke(tmp);

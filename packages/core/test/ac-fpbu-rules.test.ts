@@ -48,7 +48,7 @@ function ignoredNames(report: Report): string[] {
 }
 
 async function run(head: PolicyDocument, baseDocument: PolicyDocument): Promise<Report> {
-  const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+  const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
   const base: PolicyFileBase = { kind: "document", document: baseDocument };
   const policy: ResolvedPolicy = { source: "file", version: null, path: "policy/org.json", document: head };
   const raw: RawInputs = { coverageFile: "coverage/lcov.info" };

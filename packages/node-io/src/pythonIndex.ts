@@ -15,7 +15,7 @@ import {
   pythonIndexStdin,
   pythonRunOutcome,
   type TestIndexResult,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { PYTHON_BOOTSTRAP, PYTHON_INDEX_SCRIPT } from "./pythonIndexScript.js";
 
 /** The options every interpreter run gets. */
@@ -134,7 +134,7 @@ function spawnOptions(): PythonSpawnOptions {
  * Indexes the `.py` files of `files` (every other path is left out) with the interpreter's own parser, in one run.
  * Which files are sent and the caps are decided in core (`planPythonIndex`); the interpreter gets an id and the text
  * of each file, never a path. A missing interpreter, a version older than 3.8, a failed or killed run and unreadable
- * output that breaks the format all give `{ available: false, reason, detail }`. An exception from pharn-ci's own
+ * output that breaks the format all give `{ available: false, reason, detail }`. An exception from pharn-gate's own
  * mapping of a well-formed output is a bug of ours and escapes.
  *
  * `changed` is the changed Python source files (not test files) at HEAD, indexed in the same run after the test files

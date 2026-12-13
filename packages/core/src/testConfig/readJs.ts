@@ -259,7 +259,7 @@ class JsConfigReader {
 /**
  * Reads a JS or TS test-runner config: the config object behind the first default export or the last CommonJS export
  * assignment. Syntax only; nothing is evaluated, imported or resolved outside the file. Refuses a text that is too
- * large, has a syntax error or is nested too deep, or that the parser threw on. It throws only when pharn-ci's own
+ * large, has a syntax error or is nested too deep, or that the parser threw on. It throws only when pharn-gate's own
  * code fails, so a bug of ours is never reported as a refusal of the config.
  */
 export function readJs(path: string, text: string): ReadResult {

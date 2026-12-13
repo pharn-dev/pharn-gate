@@ -59,7 +59,7 @@ function buildBlocks(text: string, walked: WalkResult): TestBlock[] {
  * chains, and its module mocks. Syntax only: the text is parsed with TypeScript's `createSourceFile` and nothing is
  * evaluated, resolved or type-checked. A file that cannot be indexed because of its content (not a string, too large,
  * too deep, too many syntax errors, or one the parser threw on) comes back as `{ parsed: false, reason }`. It throws
- * only when pharn-ci's own code fails, so a bug of ours is never reported as a refusal of the file.
+ * only when pharn-gate's own code fails, so a bug of ours is never reported as a refusal of the file.
  */
 export function indexTestFile(path: string, text: string): TestIndexResult {
   return indexTestFileWithImports(path, text).result;

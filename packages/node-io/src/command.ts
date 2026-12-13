@@ -9,7 +9,7 @@ export interface CommandEnd {
 /**
  * Runs `command` with `args` in `cwd` without a shell, so no argument is ever read as shell syntax, with this process's
  * stdin, stdout and stderr. Resolves how it ended; rejects when it cannot be started (for example, not found). Used by
- * `pharn-ci test`.
+ * `pharn-gate test`.
  */
 export function runCommand(cwd: string, command: string, args: readonly string[]): Promise<CommandEnd> {
   return new Promise((done, fail) => {

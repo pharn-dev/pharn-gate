@@ -20,7 +20,7 @@ interface Repo {
 
 function initRepo(branch: string): Repo {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-base-fallback-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-base-fallback-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8", stdio: "pipe" });
   sh("init", "-q", "-b", branch);
   sh("config", "user.email", "test@example.com");
@@ -92,7 +92,7 @@ async function expectFallback(repo: Repo, explicit: string, line: string) {
   expect(fallbackReport.diffCoverage).toEqual(pinnedReport.diffCoverage);
 }
 
-describe("pharn-ci check without --base falls back from origin/main", () => {
+describe("pharn-gate check without --base falls back from origin/main", () => {
   it(
     "AC-7: with no remote, main and master on different commits and HEAD one ahead of main, the base is main",
     async () => {

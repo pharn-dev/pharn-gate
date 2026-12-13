@@ -5,7 +5,7 @@ import type { Report } from "../src/report.js";
 import type { UploadMeta } from "../src/upload/meta.js";
 import { expectValidReport } from "./schema.js";
 
-// buildUploadBundle() and buildUploadMeta() are loaded from @pharn-ci/core, and the fixtures under fixtures/upload/
+// buildUploadBundle() and buildUploadMeta() are loaded from @pharn-gate/core, and the fixtures under fixtures/upload/
 // and schema/upload-meta.v1.json are read, inside the test body: the build writes all of them after this test.
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -55,7 +55,7 @@ const isExcerpt = (path: string) => /^\$\.testIntegrity\.signals\[\d+\]\.(base|h
 // Core's index loads cold, which can take seconds on a loaded host.
 describe("the upload bundle", { timeout: 60_000 }, () => {
   it("AC-2: the bundle of the fixed report and clock equals the goldens byte for byte and validates", async () => {
-    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-ci/core");
+    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-gate/core");
     const report = JSON.parse(read("fixtures/upload/report.json")) as Report;
     const extra = JSON.parse(read("fixtures/upload/extra.json")) as {
       version: string;

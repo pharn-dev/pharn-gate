@@ -19,7 +19,7 @@ const UNCHANGED: Record<string, string> = {
   TI01: "  - Hint: Restore the deleted test file, or move its tests to a test file that still runs them.",
   TI04: "  - Hint: Remove the focused-run marker (.only, fit or fdescribe) so every test in the file runs again.",
   TI11: "  - Hint: Revert the workflow change so CI runs the tests on pull requests as before.",
-  TI14: "  - Hint: Revert the change to the coverage settings of the pharn-ci config so the gate measures the same files as before.",
+  TI14: "  - Hint: Revert the change to the coverage settings of the pharn-gate config so the gate measures the same files as before.",
 };
 const CLAUSE_LEAD = "; a reviewer who is not the PR author can record that sign-off by applying the accept label ";
 
@@ -104,7 +104,7 @@ function inOneCodeSpan(line: string, label: string): boolean {
 
 describe("the TI03, TI10 and TI13 hints name the accept label", () => {
   it("AC-9: the hints name the configured label, or pharn/accepted, keep their words, and hostile labels stay in one code span", async () => {
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     const custom = renderMarkdown(await reportWith(CUSTOM));
     const plain = renderMarkdown(await reportWith(undefined));
 

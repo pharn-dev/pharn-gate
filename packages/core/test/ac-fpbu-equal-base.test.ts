@@ -49,7 +49,7 @@ type Uniting = (
 
 describe("a file: policy whose merge-base copy equals its head copy", { timeout: 60_000 }, () => {
   it("AC-13: the united document is the head copy and the report equals the run without a base", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const policy: ResolvedPolicy = { source: "file", version: null, path: "policy/org.json", document: DOCUMENT };
     const base: PolicyFileBase = { kind: "document", document: structuredClone(DOCUMENT) };

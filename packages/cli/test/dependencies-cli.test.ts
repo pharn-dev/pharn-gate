@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sideFiles } from "../../core/test/dependencies-helpers.js";
 import { expectValidReport } from "../../core/test/schema.js";
 
-// A13 (dependency safety) in the CLI: `pharn-ci check` with its real Node deps on a temporary repository whose feature
+// A13 (dependency safety) in the CLI: `pharn-gate check` with its real Node deps on a temporary repository whose feature
 // branch is the d04-lock-untouched fixture case (a dependency added to package.json, pnpm-lock.yaml left alone) plus a
 // git dependency (D05). The CLI runs D04 and D05 from committed objects and never makes a network call, so `lookup`
 // runs as `auto` and says so on stderr.
@@ -16,7 +16,7 @@ const CASE = new URL("../../../fixtures/dependencies/d04-lock-untouched/", impor
 let dir: string;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-deps-cli-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-deps-cli-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const write = (side: "base" | "head") => {
     for (const file of sideFiles(`${CASE}${side}`)) {
@@ -76,7 +76,7 @@ async function runCli(extra: string[] = []) {
   return { code, report, err };
 }
 
-describe("pharn-ci check: dependency safety", { timeout: 120_000 }, () => {
+describe("pharn-gate check: dependency safety", { timeout: 120_000 }, () => {
   it("reports D04 and D05 from git and fails, with lookups off", async () => {
     const { code, report } = await runCli();
     expect(code).toBe(1);
@@ -92,7 +92,7 @@ describe("pharn-ci check: dependency safety", { timeout: 120_000 }, () => {
     const lookup = await runCli(["--dependencies", "lookup"]);
     expect(lookup.report?.dependencies?.lookups).toBe("off");
     expect(lookup.err).toContain(
-      "pharn-ci: the CLI makes no network call, so dependency registry lookups (D01 to D03) are off",
+      "pharn-gate: the CLI makes no network call, so dependency registry lookups (D01 to D03) are off",
     );
     const never = await runCli(["--dependencies", "never"]);
     expect(never.report?.dependencies).toBeUndefined();

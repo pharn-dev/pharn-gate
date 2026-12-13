@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT, WORKSPACE } from "./harness.js";

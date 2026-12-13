@@ -6,9 +6,9 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
-// Flaky tests (A6) in the CLI: `pharn-ci test -- <command>` with its real Node deps runs a tiny fixture command
+// Flaky tests (A6) in the CLI: `pharn-gate test -- <command>` with its real Node deps runs a tiny fixture command
 // (fixtures/junit/command.mjs, run with process.execPath) that copies a JUnit fixture and exits with a given code; and
-// `pharn-ci check --junit` fills the report's flaky object. No network call is ever made.
+// `pharn-gate check --junit` fills the report's flaky object. No network call is ever made.
 
 const FIXTURES = fileURLToPath(new URL("../../../fixtures/junit/", import.meta.url));
 const COMMAND = join(FIXTURES, "command.mjs");
@@ -18,7 +18,7 @@ const QUARANTINE = join(FIXTURES, "quarantine.json");
 let dir: string;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-test-cmd-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-test-cmd-")));
   writeFileSync(join(dir, "partial.json"), JSON.stringify(["api.users::creates a user"]));
   writeFileSync(join(dir, "bad.json"), JSON.stringify({ ids: [] }));
 });
@@ -43,7 +43,7 @@ async function cli(args: string[], cwd = dir) {
   return { code, out, err };
 }
 
-/** `pharn-ci test` running the fixture command that writes `out/<name>` from failing.xml and exits with `exit`. */
+/** `pharn-gate test` running the fixture command that writes `out/<name>` from failing.xml and exits with `exit`. */
 const withJunit = (name: string, exit: number, options: string[]) =>
   cli([
     "test",
@@ -59,7 +59,7 @@ const withJunit = (name: string, exit: number, options: string[]) =>
     String(exit),
   ]);
 
-describe("pharn-ci test", { timeout: 60_000 }, () => {
+describe("pharn-gate test", { timeout: 60_000 }, () => {
   it("passes the command's own exit code through", async () => {
     expect((await cli(["test", "--", process.execPath, COMMAND, "exit", "0"])).code).toBe(0);
     expect((await cli(["test", "--", process.execPath, COMMAND, "exit", "3"])).code).toBe(3);
@@ -75,8 +75,10 @@ describe("pharn-ci test", { timeout: 60_000 }, () => {
   it("exits 0 when the command failed and every failed test is quarantined", async () => {
     const { code, err } = await withJunit("all.xml", 1, ["--quarantine-file", QUARANTINE]);
     expect(code).toBe(0);
-    expect(err).toContain("pharn-ci: JUnit: 3 test(s) in 1 file(s), 2 failed (2 quarantined, 0 not quarantined)");
-    expect(err).toContain("pharn-ci: the command exited 1 and every failed test is quarantined, so pharn-ci exits 0");
+    expect(err).toContain("pharn-gate: JUnit: 3 test(s) in 1 file(s), 2 failed (2 quarantined, 0 not quarantined)");
+    expect(err).toContain(
+      "pharn-gate: the command exited 1 and every failed test is quarantined, so pharn-gate exits 0",
+    );
   });
 
   it("keeps the command's code when a failed test is not quarantined, or there is no list", async () => {
@@ -100,7 +102,7 @@ describe("pharn-ci test", { timeout: 60_000 }, () => {
       "1",
     ]);
     expect(code).toBe(1);
-    expect(err).toContain("pharn-ci: JUNIT_NOT_FOUND:");
+    expect(err).toContain("pharn-gate: JUNIT_NOT_FOUND:");
   });
 
   it("exits 128 + n when a signal stopped the command", async () => {
@@ -125,10 +127,10 @@ describe("pharn-ci test", { timeout: 60_000 }, () => {
       "a b",
     ]);
     expect(code).toBe(0);
-    expect(out).toContain(`pharn-ci test (dry run): would run: ${process.execPath} ${COMMAND} args`);
+    expect(out).toContain(`pharn-gate test (dry run): would run: ${process.execPath} ${COMMAND} args`);
     expect(out).toContain('"a b"');
-    expect(out).toContain("pharn-ci test (dry run): would read JUnit from: out/x.xml");
-    expect(out).toContain("pharn-ci test (dry run): quarantine list: 3 test id(s)");
+    expect(out).toContain("pharn-gate test (dry run): would read JUnit from: out/x.xml");
+    expect(out).toContain("pharn-gate test (dry run): quarantine list: 3 test id(s)");
     expect(() => readFileSync(join(dir, "dry.json"))).toThrow();
   });
 
@@ -143,20 +145,20 @@ describe("pharn-ci test", { timeout: 60_000 }, () => {
     expect((await cli(["test", "--quarantine-file", "nope.json", "--", "x"])).code).toBe(2);
     const missing = await cli(["test", "--", join(dir, "no-such-command")]);
     expect(missing.code).toBe(2);
-    expect(missing.err).toContain("pharn-ci: could not run");
+    expect(missing.err).toContain("pharn-gate: could not run");
   });
 
   it("prints its help", async () => {
     const { code, out } = await cli(["test", "--help"]);
     expect(code).toBe(0);
-    expect(out).toContain("pharn-ci test [options] -- <command> [args...]");
+    expect(out).toContain("pharn-gate test [options] -- <command> [args...]");
   });
 });
 
-describe("pharn-ci check --junit", { timeout: 60_000 }, () => {
+describe("pharn-gate check --junit", { timeout: 60_000 }, () => {
   let repo: string;
   beforeAll(() => {
-    repo = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-check-junit-")));
+    repo = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-check-junit-")));
     const sh = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
     sh("init", "-q", "-b", "main");
     sh("config", "user.email", "test@example.com");

@@ -126,7 +126,7 @@ describe("TI09: touched config files whose text cannot be read", () => {
     }
 
     // 2. A modified playwright.config.ts with its head side unavailable.
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const second = await run(
       diffOf("playwright.config.ts", PLAYWRIGHT_BASE, PLAYWRIGHT_HEAD),
       {

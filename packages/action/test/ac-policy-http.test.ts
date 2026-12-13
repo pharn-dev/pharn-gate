@@ -151,7 +151,7 @@ describe("the pharn.dev client over real HTTP (appRequest, fetchPolicy)", { time
     expect(request?.url).toBe("/api/v1/policy?repo=acme%2Fwidgets");
     expect(request?.headers.authorization).toBe(`Bearer ${TOKEN}`);
     expect(request?.headers.accept).toBe("application/json");
-    expect(request?.headers["user-agent"]).toBe(`pharn-ci/${VERSION}`);
+    expect(request?.headers["user-agent"]).toBe(`pharn-gate/${VERSION}`);
     expect(request?.body.byteLength).toBe(0);
   });
 
@@ -275,7 +275,7 @@ describe("the pharn.dev client over real HTTP (appRequest, fetchPolicy)", { time
 /** A report with run metadata, enough for the upload to build its bundle. */
 const REPORT = {
   schemaVersion: 2,
-  tool: { name: "pharn-ci", version: VERSION },
+  tool: { name: "pharn-gate", version: VERSION },
   verdict: "pass",
   diffCoverage: null,
   agentSetup: { files: [], summary: { byKind: {}, tools: [] } },

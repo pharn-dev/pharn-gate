@@ -13,7 +13,7 @@ import type { TextCheckInput } from "./text-coverage.js";
 const AGENT_PR_DIR = new URL("../../../fixtures/agent-pr/", import.meta.url);
 const META: ReportMeta = {
   event: "pull_request",
-  repository: "pharn-dev/pharn-ci",
+  repository: "pharn-dev/pharn-gate",
   repositoryId: 123,
   prNumber: 68,
   headSha: "b".repeat(40),

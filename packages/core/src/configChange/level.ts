@@ -34,7 +34,7 @@ export interface ConfigChangeFacts {
 }
 
 /**
- * The signals that read a workflow's commands, a test script and the pharn-ci config: TI10, TI11 and TI14. Any of them in
+ * The signals that read a workflow's commands, a test script and the pharn-gate config: TI10, TI11 and TI14. Any of them in
  * the run keeps the warning. Written as one pattern, not a list of ids: the registry (`signals/registry.ts`) is the one
  * place core lists the signal ids.
  */

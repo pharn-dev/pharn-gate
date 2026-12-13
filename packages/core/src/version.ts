@@ -6,5 +6,5 @@
  */
 declare const __PHARN_VERSION__: string;
 
-/** pharn-ci version reported in Report v2 (`tool.version`). */
+/** pharn-gate version reported in Report v2 (`tool.version`). */
 export const VERSION: string = __PHARN_VERSION__;

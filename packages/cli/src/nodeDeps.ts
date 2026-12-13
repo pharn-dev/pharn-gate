@@ -11,7 +11,7 @@ import {
   runGit,
   runGitBatch,
   streamGit,
-} from "@pharn-ci/node-io";
+} from "@pharn-gate/node-io";
 import type { CliDeps } from "./main.js";
 
 export { GIT_TIMEOUT_MS };
@@ -39,7 +39,7 @@ export function nodeDeps(cwd: string = process.cwd(), opts: { gitTimeoutMs?: num
     listDir,
     lstat: lstatPath,
     resolvePath: (...segments) => resolve(...segments),
-    // `pharn-ci test`: the command runs without a shell, so no argument is ever read as shell syntax.
+    // `pharn-gate test`: the command runs without a shell, so no argument is ever read as shell syntax.
     runCommand: (command, args) => runCommand(cwd, command, args),
     fileStamp,
     stdout: (text) => process.stdout.write(text),

@@ -125,7 +125,7 @@ export function parseArgs(argv, env = {}) {
   const cli = values.has("--cli") ? resolve(values.get("--cli")) : join(ROOT, "packages", "cli", "dist", "index.js");
   const envCache =
     typeof env.PHARN_CORPUS_CACHE === "string" && env.PHARN_CORPUS_CACHE !== "" ? env.PHARN_CORPUS_CACHE : null;
-  const cache = resolve(values.get("--cache") ?? envCache ?? join(homedir(), ".cache", "pharn-ci-corpus"));
+  const cache = resolve(values.get("--cache") ?? envCache ?? join(homedir(), ".cache", "pharn-gate-corpus"));
   const out = values.has("--out") ? resolve(values.get("--out")) : join(cache, "corpus-run.csv");
 
   return {

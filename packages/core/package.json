@@ -1,7 +1,7 @@
 {
-  "name": "@pharn-ci/core",
+  "name": "@pharn-gate/core",
   "version": "0.13.0",
-  "description": "Pure functions behind pharn-ci: coverage and diff parsing, diff coverage, agent setup scan, Report v2.",
+  "description": "Pure functions behind pharn-gate: coverage and diff parsing, diff coverage, agent setup scan, Report v2.",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

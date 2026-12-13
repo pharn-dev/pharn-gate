@@ -20,7 +20,7 @@ const PASSING_LCOV = "SF:src/cart.ts\nDA:1,1\nend_of_record\n";
 const TI11 = `${FIXTURES}test-integrity/TI11`;
 const CI = ".github/workflows/ci.yml";
 const TEST_STEP = "A step that runs tests was removed from a workflow.";
-const CHANGED = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 const MATRIX = "A matrix list in a workflow was reduced, so CI covers fewer combinations.";
 
 type Expected = { severity: "block" | "warn"; path: string; line: number; detail: string }[];

@@ -7,10 +7,10 @@ import { fixture, harness } from "./harness.js";
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
 const SHIELD = "\u{1F6E1}️";
 const DOT = "·";
-const HEADING_PREFIX = `## ${SHIELD} pharn-ci ${DOT} `;
+const HEADING_PREFIX = `## ${SHIELD} pharn-gate ${DOT} `;
 /** The fixed logo line (pr-comment-logo-2) that opens the rendering, then an empty line, then the heading. */
 const LOGO =
-  '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
+  '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
 
 /** 50 agent setup files with 2,000-character paths: their table rows push the render past the comment limit. */
 const LONG_SETUP_FILES = Array.from(
@@ -29,7 +29,7 @@ function messageLines(lines: readonly string[]): string[] {
 describe("run(): the new header block in a sticky comment that has to be shortened", () => {
   it("AC-8: a report too long for one comment keeps the heading, the overview sentence, the summary row and every message", async () => {
     const { run, fitMarkdown, COMMENT_MARKER, MAX_COMMENT_LENGTH, commentScopeLine } = await import("../src/run.js");
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
 
     const h = harness({
       inputs: { threshold: "80" },

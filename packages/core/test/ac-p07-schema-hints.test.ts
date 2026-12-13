@@ -26,7 +26,7 @@ describe("the schema sentence and the hint for POLICY_P07", { timeout: 60_000 },
 
     // A report carrying POLICY_P07 validates and renders the hint.
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("./text-coverage.js")).check,
     };
     const report = core.check({

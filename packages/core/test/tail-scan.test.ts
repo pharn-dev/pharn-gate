@@ -220,7 +220,7 @@ describe("F7: the long-line rule", () => {
     expect(lineCutSignalFiles([{ ...cut, textAddedTailClean: true }])).toEqual([]);
   });
 
-  it("decides config before code: a pharn-ci config with a JS name is named as the config, and not as a clean source", () => {
+  it("decides config before code: a pharn-gate config with a JS name is named as the config, and not as a clean source", () => {
     const text = fixture("tail-scan/config-js-name.diff.txt").replace("PLACEHOLDER", "x".repeat(500));
     const parsed = parseUnifiedDiff(text, { keepText });
     expect(parsed[0]?.textAddedTailClean).toBe(true);

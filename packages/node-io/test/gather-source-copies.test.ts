@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { gitDiffArgs, parseUnifiedDiff } from "@pharn-ci/core";
+import { gitDiffArgs, parseUnifiedDiff } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { TestSources } from "../../core/src/testSources.js";
 import { type GatherSourcesOptions, gatherSources } from "../src/gatherSources.js";
@@ -26,7 +26,7 @@ function put(dir: string, path: string, text: string): void {
 
 function makeRepo(name: string, base: (dir: string) => void, head: (dir: string) => void): Repo {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), `pharn-ci-copies-${name}-`)));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), `pharn-gate-copies-${name}-`)));
   repos.push(dir);
   sh(dir, "init", "-q", "-b", "main");
   sh(dir, "config", "user.email", "test@example.com");

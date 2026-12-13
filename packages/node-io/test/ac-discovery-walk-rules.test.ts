@@ -20,7 +20,7 @@ describe("discoverCoverage: node_modules, directories and symbolic links", () =>
   it("AC-7: no file under node_modules, no directory and no symbolic link counts as a candidate", async () => {
     const { discoverCoverage } = await import("../src/discovery.js");
     const { listDir } = await import("../src/io.js");
-    const root = mkdtempSync(join(tmpdir(), "pharn-ci-discovery-rules-"));
+    const root = mkdtempSync(join(tmpdir(), "pharn-gate-discovery-rules-"));
     try {
       const cobertura = fixture("golden-cobertura/coverage.xml");
       write(root, "node_modules/coverage.cobertura.xml", cobertura);

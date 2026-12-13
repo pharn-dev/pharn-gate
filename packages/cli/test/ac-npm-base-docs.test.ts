@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// CORE-418: the docs of the npm package `pharn-ci` and of the CLI's default base. Each test reads the tracked
+// CORE-418: the docs of the npm package `pharn-gate` and of the CLI's default base. Each test reads the tracked
 // Markdown as text; where a sentence may wrap, line breaks are read as spaces (`fold`).
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -55,7 +55,7 @@ function listItems(text: string): string[] {
 }
 
 describe("docs/cli.md", () => {
-  it("AC-12: opens with Run it on your repository: npx pharn-ci@<version> check in at most three lines, then the build from source", () => {
+  it("AC-12: opens with Run it on your repository: npx pharn-gate@<version> check in at most three lines, then the build from source", () => {
     const doc = read("docs/cli.md");
     const lines = doc.split("\n");
     const title = lines.findIndex((line) => line.trim() === "# CLI");
@@ -71,7 +71,7 @@ describe("docs/cli.md", () => {
     const commands = block.filter((line) => line.trim() !== "");
     expect(commands.length).toBeGreaterThan(0);
     expect(block.length).toBeLessThanOrEqual(3);
-    const npx = commands.find((line) => line.includes("npx pharn-ci@<version> check"));
+    const npx = commands.find((line) => line.includes("npx pharn-gate@<version> check"));
     expect(npx, block.join("\n")).toBeDefined();
     expect(
       commands.some((line) => line !== npx && /coverage/i.test(line)),
@@ -124,11 +124,11 @@ describe("docs/RELEASING.md", () => {
     const hand = setup.slice(environment + "npm-publish".length, trusted);
     expect(hand).toMatch(/first\s+`?npm publish\b/i);
     expect(hand).toMatch(/by hand/i);
-    expect(hand).toContain("pharn-ci");
+    expect(hand).toContain("pharn-gate");
     expect(hand).toMatch(/\btag\b/i);
     const publisher = setup.slice(trusted, trusted + 500);
     expect(publisher).toContain("npmjs.com");
-    expect(publisher).toContain("pharn-dev/pharn-ci");
+    expect(publisher).toContain("pharn-dev/pharn-gate");
     expect(publisher).toContain("release.yml");
     expect(publisher).toContain("npm-publish");
   });
@@ -177,11 +177,11 @@ describe("docs/THREAT-MODEL.md", () => {
 });
 
 describe("README.md", () => {
-  it("AC-17: the CLI mention holds npx pharn-ci check and says it works from the first release published to npm", () => {
+  it("AC-17: the CLI mention holds npx pharn-gate check and says it works from the first release published to npm", () => {
     const paragraphs = read("README.md")
       .split(/\n\s*\n/)
       .map(fold);
-    const mention = paragraphs.find((paragraph) => paragraph.includes("npx pharn-ci check"));
+    const mention = paragraphs.find((paragraph) => paragraph.includes("npx pharn-gate check"));
     expect(mention).toBeDefined();
     expect(mention as string).toMatch(/first release published to npm/i);
   });
@@ -227,7 +227,7 @@ describe("CHANGELOG.md", () => {
 });
 
 describe("the docs no longer say the CLI is unpublished", () => {
-  it("AC-19: no tracked doc says not published to npm, and LIMITS Distribution names pharn-ci and the build from source", () => {
+  it("AC-19: no tracked doc says not published to npm, and LIMITS Distribution names pharn-gate and the build from source", () => {
     const docs = execFileSync("git", ["ls-files", "-z", "--", "docs/*.md", "docs/**/*.md"], {
       cwd: fileURLToPath(ROOT),
       encoding: "utf8",
@@ -241,7 +241,7 @@ describe("the docs no longer say the CLI is unpublished", () => {
 
     const distribution = fold(section(read("docs/LIMITS.md"), /^## 6\. Distribution\s*$/));
     expect(distribution).not.toBe("");
-    expect(distribution).toMatch(/npm[^.]{0,60}`?pharn-ci`?(?![\w/@-])|npx pharn-ci\b/i);
+    expect(distribution).toMatch(/npm[^.]{0,60}`?pharn-gate`?(?![\w/@-])|npx pharn-gate\b/i);
     expect(distribution).toMatch(
       /before the first npm release[\s\S]{0,160}(?:built|build) from source|(?:built|build) from source[\s\S]{0,200}before the first npm release/i,
     );

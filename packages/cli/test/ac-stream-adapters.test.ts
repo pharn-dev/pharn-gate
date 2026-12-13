@@ -377,7 +377,7 @@ describe("streamed inputs in the CLI and the Action: early stops and failures", 
       diff: fixture("golden/pr.diff"),
     });
     expect(brokenCli.code).toBe(2);
-    expect(brokenCli.stderr.startsWith("pharn-ci:")).toBe(true);
+    expect(brokenCli.stderr.startsWith("pharn-gate:")).toBe(true);
     expect(brokenCli.stderr).toContain("EIO");
     expect(brokenCli.stdout).toBe("");
 
@@ -388,7 +388,7 @@ describe("streamed inputs in the CLI and the Action: early stops and failures", 
       diff: fixture("golden/pr.diff"),
     });
     expect(directoryCli.code).toBe(2);
-    expect(directoryCli.stderr.startsWith("pharn-ci:")).toBe(true);
+    expect(directoryCli.stderr.startsWith("pharn-gate:")).toBe(true);
     expect(directoryCli.stderr).toContain("EISDIR");
     expect(directoryCli.stdout).toBe("");
 
@@ -400,7 +400,7 @@ describe("streamed inputs in the CLI and the Action: early stops and failures", 
       compare: fixture("golden/pr.diff"),
     });
     expect(brokenAction.failed).toHaveLength(1);
-    expect(brokenAction.failed[0]?.startsWith("pharn-ci:")).toBe(true);
+    expect(brokenAction.failed[0]?.startsWith("pharn-gate:")).toBe(true);
     expect(brokenAction.failed[0]).toContain("EIO");
     expect(brokenAction.outputs["report-path"]).toBeUndefined();
 
@@ -411,7 +411,7 @@ describe("streamed inputs in the CLI and the Action: early stops and failures", 
       compare: fixture("golden/pr.diff"),
     });
     expect(directoryAction.failed).toHaveLength(1);
-    expect(directoryAction.failed[0]?.startsWith("pharn-ci:")).toBe(true);
+    expect(directoryAction.failed[0]?.startsWith("pharn-gate:")).toBe(true);
     expect(directoryAction.failed[0]).toContain("EISDIR");
     expect(directoryAction.outputs["report-path"]).toBeUndefined();
   });

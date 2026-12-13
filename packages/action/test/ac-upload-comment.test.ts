@@ -1,5 +1,5 @@
 import { gunzipSync } from "node:zlib";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { commentScopeLine } from "../src/run.js";
@@ -24,7 +24,7 @@ const UPLOAD_URL_OK = {
   expiresAt: "2026-10-26T12:15:00Z",
 };
 const HINT = "Install the Pharn GitHub App for org policy, history and flaky detection.";
-const MARKER = "<!-- pharn-ci -->";
+const MARKER = "<!-- pharn-gate -->";
 const COMMENT_URL = "https://github.com/acme/widgets/pull/7#issuecomment-5";
 
 const META_CONTEXT = {
@@ -182,10 +182,10 @@ function sentMeta(calls: FetchCall[]): Record<string, unknown> {
   return JSON.parse(entry?.text ?? "{}") as Record<string, unknown>;
 }
 
-/** An own pharn-ci marker comment of this run's scope (ci/check), posted by the token's login. */
+/** An own pharn-gate marker comment of this run's scope (ci/check), posted by the token's login. */
 const own = (id: number, htmlUrl: unknown) => ({
   id,
-  body: `${MARKER}\n${commentScopeLine("ci", "check")}\n## ✅ pharn-ci: pass (an earlier run)`,
+  body: `${MARKER}\n${commentScopeLine("ci", "check")}\n## ✅ pharn-gate: pass (an earlier run)`,
   user: { login: BOT.login },
   html_url: htmlUrl,
 });

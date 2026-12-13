@@ -9,7 +9,7 @@ import {
   type TestSourceDrop,
   type TestSourceFile,
   type TestSourceObject,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { batchCheck, batchRead, firstLine, type GitBatchDeps, StepFailed } from "./gitBlobs.js";
 
 /** The one git call the reader makes: bytes out for a call that is given stdin. */

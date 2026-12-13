@@ -22,7 +22,7 @@ const TIMEOUT_MS = 120_000;
  */
 function makeTree() {
   // realpath: on macOS tmpdir() is behind a symlink.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-coverage-globs-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-coverage-globs-")));
   const coverlet = fixture(`coverage-multi/coverlet/TestResults/${GUID}/coverage.cobertura.xml`);
   mkdirSync(join(dir, "TestResults", GUID), { recursive: true });
   writeFileSync(join(dir, "TestResults", GUID, "coverage.cobertura.xml"), coverlet);
@@ -75,7 +75,7 @@ async function runCli(dir: string, argv: string[]) {
   };
 }
 
-describe("pharn-ci check: the glob walk on a real directory tree", () => {
+describe("pharn-gate check: the glob walk on a real directory tree", () => {
   it(
     "AC-15: the walk follows no symbolic link and skips node_modules and .git unless the pattern names them",
     async () => {

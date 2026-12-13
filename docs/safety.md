@@ -1,6 +1,6 @@
 # Safety model
 
-pharn-ci runs inside other people's CI, on untrusted changes, with their token. It is built for
+pharn-gate runs inside other people's CI, on untrusted changes, with their token. It is built for
 that:
 
 - **Stateless.** No backend of its own, no telemetry, and no network calls except these, all made by the Action (the
@@ -45,7 +45,7 @@ that:
   CodeQL, gitleaks and Socket checks run on every PR, and release tags are never moved.
 
 Each claim is mapped to the test or check that enforces it in
-[`docs/THREAT-MODEL.md`](THREAT-MODEL.md). pharn-ci cannot measure a `pull_request_target`
+[`docs/THREAT-MODEL.md`](THREAT-MODEL.md). pharn-gate cannot measure a `pull_request_target`
 run safely and reports the diff as unavailable: run it on `pull_request` instead, and use the
 [`workflow_run` pattern](action.md#fork-prs-comment-from-workflow_run) for a comment on fork PRs
 ([`SECURITY.md`](../SECURITY.md)).

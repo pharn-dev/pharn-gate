@@ -5,7 +5,7 @@ import { expectValidReport } from "./schema.js";
 
 // upload-drop-changes-2, AC-2: withUploadOutcome() with an `ok` outcome that carries `changesOmitted: true` adds one
 // UPLOAD_CHANGES_OMITTED info message at the end of the job's report's messages, keeps its `changes` and its verdict,
-// sets meta.upload as for any ok outcome, and with `junit: true` also sets flaky.uploaded. @pharn-ci/core and check()
+// sets meta.upload as for any ok outcome, and with `junit: true` also sets flaky.uploaded. @pharn-gate/core and check()
 // (through text-coverage.ts) are loaded inside the test body: the test is written before the build adds the member.
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -40,7 +40,7 @@ describe("the job's report when the upload left the changed-files list out (uplo
   timeout: 60_000,
 }, () => {
   it("AC-2: an ok outcome with changesOmitted sets meta.upload, keeps changes and the pass verdict, appends exactly one UPLOAD_CHANGES_OMITTED info message, leaves the input unchanged, and does the same with junit and flaky", async () => {
-    const { withUploadOutcome } = await import("@pharn-ci/core");
+    const { withUploadOutcome } = await import("@pharn-gate/core");
     const { check } = await import("./text-coverage.js");
     type Outcome = Parameters<typeof withUploadOutcome>[1];
 

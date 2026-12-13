@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { fixture, foldCallout, foldCoverageBar, foldIntegrityColumn } from "./helpers.js";
+import { fixture, foldCallout, foldCoverageBar, foldIntegrityColumn, foldRenameToBase } from "./helpers.js";
 import { foldHintsToBase } from "./hints-at-base.js";
 import { expectValidReport } from "./schema.js";
 
@@ -9,10 +9,10 @@ import { expectValidReport } from "./schema.js";
 
 /** The one fixed logo line, written here so the test does not reuse the renderer's own constant. */
 const LOGO =
-  '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
+  '<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">';
 
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
-const HEADING = "## \u{1F6E1}\u{FE0F} pharn-ci · ❌ Fail";
+const HEADING = "## \u{1F6E1}\u{FE0F} pharn-gate · ❌ Fail";
 
 /** sha256 of fixtures/golden/report.md as committed before this increment (no logo line), pinned here. */
 const GOLDEN_MD_BEFORE_SHA256 = "a92f89d7fd9fa8c81d2a6de24df49b686becb8e4d3f84868a63ef2cde04511c9";
@@ -62,7 +62,8 @@ describe("renderMarkdown(): the golden report opens with the logo line", () => {
       foldCallout(foldTestIntegrity(foldIntegrityColumn(foldCoverageBar(lines.slice(2).join("\n"))))),
     );
     expect(rendered).toContain("· report schema v2");
-    const rest = rendered.replace("· report schema v2", "· report schema v1");
+    // CORE-788 renamed `pharn-ci` to `pharn-gate` on purpose; fold the name back so every other byte stays pinned.
+    const rest = foldRenameToBase(rendered.replace("· report schema v2", "· report schema v1"));
     expect(createHash("sha256").update(rest).digest("hex")).toBe(GOLDEN_MD_BEFORE_SHA256);
   });
 });

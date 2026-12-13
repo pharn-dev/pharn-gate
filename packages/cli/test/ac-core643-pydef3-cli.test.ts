@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -61,7 +61,7 @@ let baseId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core643-cli-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core643-cli-")));
   const sh = (...args: string[]) =>
     execFileSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1" } });
   const put = (path: string, body: string) => {
@@ -90,7 +90,7 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("pharn-ci check: TI12 reads the changed Python source file at HEAD", () => {
+describe("pharn-gate check: TI12 reads the changed Python source file at HEAD", () => {
   it("AC-20: of a patch of the unchanged prompt and a patch of the edited run, only the run patch gives a warn TI12", async () => {
     requirePython();
     const changed = execFileSync("git", ["diff", "--name-only", baseId, "HEAD"], { cwd: dir, encoding: "utf8" });

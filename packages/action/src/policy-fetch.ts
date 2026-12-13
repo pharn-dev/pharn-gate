@@ -1,4 +1,4 @@
-import { type PolicyUnavailableReason, type ResolvedPolicy, validatePolicyResponse } from "@pharn-ci/core";
+import { type PolicyUnavailableReason, type ResolvedPolicy, validatePolicyResponse } from "@pharn-gate/core";
 import { type AppClientDeps, appRequest, oidcOffered, requestAppToken } from "./app-client.js";
 
 /** What `fetchAppPolicy` reads from the Action's deps: the app client's, and the clock. */
@@ -53,7 +53,7 @@ export async function fetchAppPolicy(
     extra: { status?: number; requestId?: string; noApp?: boolean; noInstallation?: boolean } = {},
   ): AppPolicyResult => {
     if (extra.requestId !== undefined)
-      deps.info(`pharn-ci: the org policy request failed (request id ${extra.requestId})`);
+      deps.info(`pharn-gate: the org policy request failed (request id ${extra.requestId})`);
     const policy: ResolvedPolicy = {
       source: "none",
       version: null,

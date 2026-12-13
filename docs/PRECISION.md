@@ -1,4 +1,4 @@
-# pharn-ci — Precision
+# pharn-gate — Precision
 
 How often the test-integrity signals fire on real pull requests, and how often they are right.
 Measured before the signals are built, so their design follows the data. Every number here can be
@@ -262,7 +262,7 @@ ref), adds a detached worktree at the head sha, runs
 `check --base <baseSha> --test-integrity block --format json` there, writes one row per signal of the report,
 and removes the worktree. `--jobs` runs several PRs at once; the CSV is the same whatever its value.
 
-- **Cache:** `~/.cache/pharn-ci-corpus` by default, or the directory in `PHARN_CORPUS_CACHE`, or `--cache`.
+- **Cache:** `~/.cache/pharn-gate-corpus` by default, or the directory in `PHARN_CORPUS_CACHE`, or `--cache`.
   Without `--out` the CSV is `corpus-run.csv` in the cache, not in the repository.
 - **Safety:** the script reaches github.com only through git, with no GitHub API call. Git hooks and LFS
   smudge are off. It installs nothing, runs nothing from a cloned repository and writes none of its
@@ -988,7 +988,7 @@ number, the signal, the severity, the verdict and a one-line reason. To reproduc
 
 One row per signal that reads Python. Findings are CSV rows (one per finding) and, in brackets, the PRs that have one;
 blocks and false blocks likewise. The rate is the PRs with a false `block` row over all 600 PRs, as above.
-TI04 and TI10 have no Python path, and TI14 reads the pharn-ci config, not test code.
+TI04 and TI10 have no Python path, and TI14 reads the pharn-gate config, not test code.
 
 | Signal | Findings | Blocks | False blocks | False-block rate | Level in `block` mode |
 |---|---:|---:|---:|---:|---|
@@ -1099,7 +1099,7 @@ Each with its one-line reason; the same reason is in the CSV's `note` column.
   test kept under a new name with a rewritten body counts as a false one.
 - **The CSV is stripped.** Paths and test names are not committed, so a reader checks a verdict by rerunning the PR.
 
-## 3. Skylos nine: what pharn-ci catches
+## 3. Skylos nine: what pharn-gate catches
 
 Skylos publishes a list of nine ways to hide a failing test. The same nine are reproduced as small changes in two
 places: `fixtures/skylos-nine/` for vitest (with `fixtures/skylos-nine-sources/` holding the base and head text of the

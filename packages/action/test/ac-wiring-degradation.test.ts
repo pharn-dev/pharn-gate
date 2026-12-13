@@ -34,7 +34,7 @@ describe("action run() degradation paths", () => {
     expect(report).toBeDefined();
     expect(h.warnings.join("\n")).toContain("could not write job summary");
     expect(h.outputs.verdict).toBe(report?.verdict);
-    expect(h.outputs["report-path"]).toBe("/tmp/runner/pharn-ci/report.json");
+    expect(h.outputs["report-path"]).toBe("/tmp/runner/pharn-gate/report.json");
     expect(h.apiCalls).toContain("create 7");
     expect(h.comments).toHaveLength(1);
   });
@@ -81,7 +81,7 @@ describe("action run() degradation paths", () => {
   it("AC-1: fails the step with the config path and the parser's message when .pharn/ci.yml does not parse", async () => {
     const { run } = await import("../src/run.js");
     const { harness, WORKSPACE } = await import("./harness.js");
-    const { parseConfig } = await import("@pharn-ci/core");
+    const { parseConfig } = await import("@pharn-gate/core");
     const text = "coverage:\n\tthreshold: 90\n";
 
     let parserMessage: string | undefined;
@@ -95,7 +95,7 @@ describe("action run() degradation paths", () => {
     const h = harness({ files: { [`${WORKSPACE}/.pharn/ci.yml`]: text } });
 
     expect(await run(h.deps)).toBeUndefined();
-    // run() labels every step failure "pharn-ci: "; the message after that label starts with the config path.
-    expect(h.failed).toEqual([`pharn-ci: .pharn/ci.yml: ${parserMessage}`]);
+    // run() labels every step failure "pharn-gate: "; the message after that label starts with the config path.
+    expect(h.failed).toEqual([`pharn-gate: .pharn/ci.yml: ${parserMessage}`]);
   });
 });

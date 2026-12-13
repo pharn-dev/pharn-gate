@@ -1,7 +1,7 @@
 {
-  "name": "@pharn-ci/node-io",
+  "name": "@pharn-gate/node-io",
   "version": "0.13.0",
-  "description": "Node I/O shared by the pharn-ci CLI and Action: git, file reads, directory listing, coverage-file reading.",
+  "description": "Node I/O shared by the pharn-gate CLI and Action: git, file reads, directory listing, coverage-file reading.",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -19,6 +19,6 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json"
   },
   "devDependencies": {
-    "@pharn-ci/core": "workspace:*"
+    "@pharn-gate/core": "workspace:*"
   }
 }

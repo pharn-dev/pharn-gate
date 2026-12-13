@@ -32,7 +32,7 @@ Policy file — the pull request can edit this file, so it can only tighten the 
 
 </details>
 
-- ⚠️ Settings: P02–P06 could not fully use these agent settings files: \`.claude/settings.json\` line 6 (\`unknown-rule-syntax\`). Claude Code skips an unparseable file or entry; pharn-ci never guesses what it meant, and a file it could not read counts against the policy.
+- ⚠️ Settings: P02–P06 could not fully use these agent settings files: \`.claude/settings.json\` line 6 (\`unknown-rule-syntax\`). Claude Code skips an unparseable file or entry; pharn-gate never guesses what it meant, and a file it could not read counts against the policy.
   - Hint: Check that the agent settings files the report names are valid JSON and regular files under 512 KiB, on a checkout of the pull request head.
 - ⚠️ Ignored: The policy file sets policy.rules.P02 lower than the default, so it was not applied.
   - Hint: Check that the workflow inputs and the config only make the org policy stricter.

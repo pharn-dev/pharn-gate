@@ -5,7 +5,7 @@ import {
   pythonTestIndexFromRun,
   pythonTestSourceFiles,
   type TestSources,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { indexPythonTests } from "./pythonIndex.js";
 
 /**
@@ -25,7 +25,7 @@ export const defaultPythonIndexer: PythonIndexer = (files, changed) => indexPyth
  * `check()` the plain-data result, the changed Python source files (`changed`, at HEAD) indexed in the same run. Undefined,
  * and `index` never called, when the sources hold no `.py` test file. `index(testFiles)` is called with one argument when
  * `changed` is empty and `index(testFiles, changed)` otherwise. A failed run is the run's own `{ available: false, … }`;
- * a throw from `index` is pharn-ci's own failure and rejects this function, so the caller's top-level handler fails the
+ * a throw from `index` is pharn-gate's own failure and rejects this function, so the caller's top-level handler fails the
  * run. The run's `detail` is dropped; nothing is logged here.
  */
 export async function indexPythonSources(

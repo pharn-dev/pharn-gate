@@ -3,7 +3,7 @@ import type { CheckInput } from "../src/check.js";
 import { dependencyCase, run } from "./dependencies-helpers.js";
 
 // d05-private-registry-allowlist, AC-2: with no allowed-hosts setting, a lockfile entry resolved from a private
-// registry host is reported exactly as pharn-ci 0.9.1 reports it. The change is the fixtures/dependencies/d05-lockfile
+// registry host is reported exactly as pharn-gate 0.9.1 reports it. The change is the fixtures/dependencies/d05-lockfile
 // case with its head package-lock.json rewritten in memory (left-pad from https://npm.corp.example/..., the git entry
 // removed). The pinned signal and message are the 0.9.1 output for that change; the same change with the host allowed
 // shows that the missing setting is what keeps the finding.

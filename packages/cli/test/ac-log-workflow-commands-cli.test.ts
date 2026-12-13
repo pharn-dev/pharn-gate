@@ -16,7 +16,7 @@ const COBERTURA = readFileSync(new URL("../../../fixtures/golden-cobertura/cover
 
 function makeRepo(files: Record<string, string>) {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-log-escape-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-log-escape-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -72,7 +72,7 @@ const CASES = [
   },
 ] as const;
 
-describe("pharn-ci check: a tracked path that holds a workflow command after a newline", () => {
+describe("pharn-gate check: a tracked path that holds a workflow command after a newline", () => {
   it.each(CASES)(
     "writes no stderr line that starts a command, with $spelling in the path",
     async ({ dir, shown }) => {

@@ -38,7 +38,7 @@ const file = (testIntegrity: PolicyTestIntegrity): ResolvedPolicy => ({
 /** check() on the signals fixture, with the input mode given and the policy applied through applyPolicy(). */
 async function signalsRun(policy: ResolvedPolicy | undefined, inputMode: string | undefined): Promise<Report> {
   const core = {
-    ...(await import("@pharn-ci/core")),
+    ...(await import("@pharn-gate/core")),
     check: (await import("./text-coverage.js")).check,
   };
   const raw: RawInputs = {
@@ -129,7 +129,7 @@ describe("per-signal severities from a policy", () => {
     expect(off.testIntegrity.signals).toEqual([]);
 
     // Mode block and the accept label honoured: the label downgrades the raised block last.
-    const { acceptTestIntegrity } = await import("@pharn-ci/core");
+    const { acceptTestIntegrity } = await import("@pharn-gate/core");
     const blocked = await signalsRun(app({ mode: "block", signals: { TI06: "block" } }), undefined);
     expect(severities(blocked, "TI06")).toEqual(Array(ti06Count).fill("block"));
     const accepted = acceptTestIntegrity(blocked, { label: "pharn/accepted", by: "Reviewer-1" });

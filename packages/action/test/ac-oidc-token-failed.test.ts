@@ -1,4 +1,4 @@
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { run } from "../src/run.js";
@@ -164,7 +164,7 @@ describe("CORE-122: an offered OIDC token request that fails is reported", () =>
       }
       const failedLine = r.h.infos.filter((line) => line.includes("OIDC token request for the org policy failed"));
       expect(failedLine, policy).toEqual([
-        "pharn-ci: the job grants `id-token: write`, but the OIDC token request for the org policy failed (TypeError)",
+        "pharn-gate: the job grants `id-token: write`, but the OIDC token request for the org policy failed (TypeError)",
       ]);
     }
   });

@@ -14,8 +14,8 @@
  * Nothing here quotes what the app answered: the status, the content type and a sanitized request id are all that
  * come back besides the body, and the callers decide what to say.
  */
-import { VERSION } from "@pharn-ci/core";
-import { readCapped } from "@pharn-ci/node-io";
+import { VERSION } from "@pharn-gate/core";
+import { readCapped } from "@pharn-gate/node-io";
 
 /** The audience of the OIDC token. Fixed: the `app-url` input never changes it. */
 export const APP_AUDIENCE = "pharn.dev";
@@ -84,7 +84,7 @@ export function parseAppUrl(value: string): URL {
 }
 
 const NO_TOKEN_LINE =
-  "pharn-ci: no OIDC token is available for the org policy; grant the job `permissions: id-token: write` to use it";
+  "pharn-gate: no OIDC token is available for the org policy; grant the job `permissions: id-token: write` to use it";
 
 /** Whether the runner offers an OIDC token and the deps can ask for one and mask it. */
 export function oidcOffered(deps: AppClientDeps): boolean {
@@ -129,7 +129,7 @@ export function errorClassOf(error: unknown): string {
 
 /** The default info line of a failed request: it names the error class and nothing else of the error. */
 function tokenFailedLine(errorClass: string): string {
-  return `pharn-ci: the job grants \`id-token: write\`, but the OIDC token request for the org policy failed (${errorClass})`;
+  return `pharn-gate: the job grants \`id-token: write\`, but the OIDC token request for the org policy failed (${errorClass})`;
 }
 
 /**
@@ -235,7 +235,7 @@ async function attempt(deps: AppClientDeps, request: AppRequest): Promise<AppRes
         Accept: "application/json",
         Authorization: `Bearer ${request.token}`,
         ...(post ? { "Content-Type": "application/json" } : {}),
-        "User-Agent": `pharn-ci/${VERSION}`,
+        "User-Agent": `pharn-gate/${VERSION}`,
       },
       ...(post && request.body !== undefined ? { body: request.body } : {}),
       redirect: "error",

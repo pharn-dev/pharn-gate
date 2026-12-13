@@ -4,7 +4,7 @@ import { findComment, stripComment } from "../src/signals/yamlLines.js";
 import { fixture } from "./helpers.js";
 import { expectValidReport } from "./schema.js";
 
-// The pharn-ci config reader and TI14 read the same `threshold:` line. They used to disagree on where a comment
+// The pharn-gate config reader and TI14 read the same `threshold:` line. They used to disagree on where a comment
 // starts: the config opened one after any \s character, TI14 only after a space or a tab, so
 // `threshold: 50<U+00A0># lowered` set the gate to 50 while TI14 read "50 # lowered", saw no number and stayed silent.
 // Both now call findComment (YAML's rule: space or tab only), and the config refuses a "#" after any other space.

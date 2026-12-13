@@ -25,8 +25,8 @@ makes no call to pharn.dev. To fetch a served policy, grant the job that permiss
 does, and install the Pharn GitHub App for the repository:
 
 ```yaml
-# .github/workflows/pharn-ci.yml
-name: pharn-ci
+# .github/workflows/pharn-gate.yml
+name: pharn-gate
 on:
   pull_request:
   push:
@@ -35,10 +35,10 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  id-token: write # lets pharn-ci fetch the org policy and, with the default upload: auto, upload the redacted run
+  id-token: write # lets pharn-gate fetch the org policy and, with the default upload: auto, upload the redacted run
 
 jobs:
-  pharn-ci:
+  pharn-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,7 +49,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx vitest run --coverage --coverage.reporter=lcov
-      - uses: pharn-dev/pharn-ci@v0.13.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-gate@v0.13.0 # or, better, the tag's full commit SHA
         timeout-minutes: 5
         with:
           coverage-file: coverage/lcov.info
@@ -249,7 +249,7 @@ an edited file that cannot be read at the base commit fails closed. What P14 mis
 
 ## Policy mode
 
-With a policy in force, pharn-ci reads the tracked `.claude/settings.json` and `.claude/settings.local.json` files
+With a policy in force, pharn-gate reads the tracked `.claude/settings.json` and `.claude/settings.local.json` files
 (at the root and in nested directories) and, when the policy lists MCP servers, `.mcp.json`, `.cursor/mcp.json`,
 `.vscode/mcp.json` and `.codex/config.toml` (these too at the root and in nested directories; the three after
 `.mcp.json` are a cross-tool scan), all as committed at HEAD. For an agent pull request, P13 also reads the agent
@@ -285,6 +285,6 @@ A tracked symbolic link is never followed.
 Rules are compared with rules, never with what a command does. In a rule, `/x` is relative to the settings file's
 project directory and `//x` is absolute, so a policy forbids the system `/etc` with `Edit(//etc/**)`. Nothing read from a
 file leaves the job: a finding carries only the rule id, the path, the line, fixed words and the policy's own text. An
-unparseable file is `POLICY_SETTINGS_INVALID` (never a crash), and a file pharn-ci could not read counts against the
+unparseable file is `POLICY_SETTINGS_INVALID` (never a crash), and a file pharn-gate could not read counts against the
 policy. **P02–P06 are text guards, not a security boundary**: a `Bash(curl:*)` deny does not stop
 `/usr/bin/curl` or `sh -c`, and sandboxing is the boundary. What they miss is in [`docs/LIMITS.md`](LIMITS.md).

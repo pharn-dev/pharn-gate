@@ -56,7 +56,7 @@ const modeIgnored = (report: Report) => report.messages.filter((m) => m.code ===
 
 describe("applyPolicy and check(): the test-integrity mode", () => {
   it("AC-21: the app mode is the max of the app and the given values, a file mode only raises, the source is policy when the policy's mode applies, and TEST_INTEGRITY_MODE_IGNORED is as at the base", async () => {
-    const core = await import("@pharn-ci/core");
+    const core = await import("@pharn-gate/core");
     const cases: Array<[string, PharnConfig, string | undefined, ResolvedPolicy, string, string, IgnoredSetting[]]> = [
       [
         "app block over input warn",

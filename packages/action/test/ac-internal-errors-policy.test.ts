@@ -58,7 +58,7 @@ const CHANGE = {
 };
 
 describe("the Action: an exception from our own policy validator", () => {
-  it("AC-3: a fault in the policy validator on a valid app policy response fails the step with a pharn-ci: message, and no report, summary, comment or upload claims the policy was unavailable", async () => {
+  it("AC-3: a fault in the policy validator on a valid app policy response fails the step with a pharn-gate: message, and no report, summary, comment or upload claims the policy was unavailable", async () => {
     const { run } = await import("../src/run.js");
     const h = harness({
       inputs: { policy: "auto", threshold: "80" },
@@ -100,7 +100,7 @@ describe("the Action: an exception from our own policy validator", () => {
 
     expect(fault.calls, "the injected fault was reached through the Action's policy fetch").toBeGreaterThan(0);
     expect(h.failed, "the step failed once").toHaveLength(1);
-    expect(h.failed[0], "with a pharn-ci: message").toMatch(/^pharn-ci: /);
+    expect(h.failed[0], "with a pharn-gate: message").toMatch(/^pharn-gate: /);
     expect(h.failed[0], "naming the validator's own error").toContain(fault.error.message);
     expect(h.failed[0]).not.toMatch(/unavailable/i);
     expect(result, "run() returned no report").toBeUndefined();

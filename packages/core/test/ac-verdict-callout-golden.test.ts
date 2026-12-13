@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { fixture, foldCoverageBar, foldIntegrityColumn } from "./helpers.js";
+import { fixture, foldCoverageBar, foldIntegrityColumn, foldRenameToBase } from "./helpers.js";
 import { foldHintsToBase } from "./hints-at-base.js";
 import { expectValidReport } from "./schema.js";
 
@@ -138,7 +138,8 @@ describe("renderMarkdown(): the golden renderings gain the verdict callout and n
       // Report v2 (report-v2-skeleton) changed the footer's schema version on purpose; map it back before the hash.
       const folded = [...rendered.slice(0, 4), sentence, ...rendered.slice(6)].join("\n");
       expect(folded, `${golden}: footer names report schema v2`).toContain("· report schema v2");
-      const foldedV1 = folded.replace("· report schema v2", "· report schema v1");
+      // CORE-788 renamed `pharn-ci` to `pharn-gate` on purpose; fold the name back so every other byte stays pinned.
+      const foldedV1 = foldRenameToBase(folded.replace("· report schema v2", "· report schema v1"));
       expect(sha256(foldedV1), `${golden}: folded rendering equals the committed file before`).toBe(
         BEFORE_SHA256[golden],
       );

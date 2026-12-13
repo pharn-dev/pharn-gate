@@ -67,7 +67,7 @@ describe("the compare budget", { timeout: 120_000 }, () => {
       {
         level: "error",
         code: "POLICY_SETTINGS_INVALID",
-        text: "P02–P06 could not fully use these agent settings files: the rule comparison (`compare-budget`). Claude Code skips an unparseable file or entry; pharn-ci never guesses what it meant, and a file it could not read counts against the policy.",
+        text: "P02–P06 could not fully use these agent settings files: the rule comparison (`compare-budget`). Claude Code skips an unparseable file or entry; pharn-gate never guesses what it meant, and a file it could not read counts against the policy.",
       },
     ]);
     expect(over.verdict).toBe("fail");

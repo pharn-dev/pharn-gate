@@ -11,8 +11,8 @@ index 5555555..6666666 100644
 --- a/.pharn/ci.yml
 +++ b/.pharn/ci.yml
 @@ -1,2 +1,2 @@
--# pharn-ci config
-+# pharn-ci config for this repository
+-# pharn-gate config
++# pharn-gate config for this repository
  coverage:
 diff --git a/policy/org.json b/policy/org.json
 index 7777777..8888888 100644

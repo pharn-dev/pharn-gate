@@ -9,7 +9,7 @@ import { expectValidReport } from "./schema.js";
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
 const SHIELD = "\u{1F6E1}️";
 const DOT = "·";
-const HEADING_PREFIX = `## ${SHIELD} pharn-ci ${DOT} `;
+const HEADING_PREFIX = `## ${SHIELD} pharn-gate ${DOT} `;
 
 interface Hostile {
   repoFiles: string[];
@@ -155,7 +155,7 @@ describe("renderMarkdown(): the new header, summaries and footer with hostile pa
       ).toHaveLength(2);
       const nonEmpty = lines.filter((line) => line.trim() !== "");
       const footer = nonEmpty[nonEmpty.length - 1] ?? "";
-      expect(footer.startsWith("<sub>pharn-ci "), `${label}: the footer: ${footer}`).toBe(true);
+      expect(footer.startsWith("<sub>pharn-gate "), `${label}: the footer: ${footer}`).toBe(true);
       expect(nonEmpty[nonEmpty.length - 2], `${label}: the thematic break before the footer`).toBe("---");
       const summaries = lines.filter((line) => line.includes("<summary>"));
       expect(summaries.length, `${label}: the agent setup files block has a summary`).toBeGreaterThan(0);

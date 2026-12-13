@@ -1,5 +1,5 @@
 import { gunzipSync } from "node:zlib";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { fixture, harness, WORKSPACE } from "./harness.js";
@@ -147,7 +147,7 @@ describe("action: JUnit results", { timeout: 120_000 }, () => {
       unquarantined: ["api.orders::cancels an order", "api.users::creates a user"],
     });
     expect(h.failed).toEqual([]);
-    expect(h.infos).toContain("pharn-ci: read 1 JUnit XML file(s) with 3 test case(s)");
+    expect(h.infos).toContain("pharn-gate: read 1 JUnit XML file(s) with 3 test case(s)");
     expect(h.summary[0]).toContain("### 🧫 Flaky\n\n3 tests · 2 failed · 0 of 2 failures quarantined");
   });
 

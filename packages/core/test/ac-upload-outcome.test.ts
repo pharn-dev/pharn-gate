@@ -4,13 +4,13 @@ import type { Message, Report, ReportMeta } from "../src/report.js";
 import { expectValidReport } from "./schema.js";
 import { withoutFix } from "./without-fix.js";
 
-// withUploadOutcome() and UPLOAD_REPORT_MAX_BYTES are loaded from @pharn-ci/core inside each test body: the AC tests
+// withUploadOutcome() and UPLOAD_REPORT_MAX_BYTES are loaded from @pharn-gate/core inside each test body: the AC tests
 // are written before the upload module exists, so nothing the build adds may run while this file loads.
 
 const ROOT = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, ROOT), "utf8");
 
-const load = async () => await import("@pharn-ci/core");
+const load = async () => await import("@pharn-gate/core");
 
 const TOO_LARGE_TEXT =
   "The run was not uploaded to pharn.dev: the report is larger than the upload limit. The check ran in full; only the history on pharn.dev misses this run.";

@@ -9,7 +9,7 @@ function summaryBlock(md: string): string {
   const lines = md.split("\n");
   const first = lines.findIndex((l) => l.startsWith("## "));
   const diffSection = lines.indexOf("### 🧪 Diff coverage");
-  expect(lines[first]).toMatch(/^## 🛡️ pharn-ci · \S+ (Pass|Warn|Fail)$/);
+  expect(lines[first]).toMatch(/^## 🛡️ pharn-gate · \S+ (Pass|Warn|Fail)$/);
   expect(diffSection).toBeGreaterThan(first);
   return lines.slice(first + 1, diffSection).join("\n");
 }

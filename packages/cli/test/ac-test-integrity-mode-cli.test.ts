@@ -50,7 +50,7 @@ function v2Validator() {
 
 const CHECK = ["check", "--coverage", "coverage/lcov.info", "--format", "json"];
 
-describe("pharn-ci check --test-integrity", () => {
+describe("pharn-gate check --test-integrity", () => {
   it("AC-10: --test-integrity block gives mode block from the input, in a report that passes the v2 schema", async () => {
     const { main } = await import("../src/main.js");
     const repo = fakeRepo({ "coverage/lcov.info": fixture("golden/coverage.info") });

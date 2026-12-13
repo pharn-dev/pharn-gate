@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const dirs: string[] = [];
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "pharn-ci-node-io-"));
+  const dir = mkdtempSync(join(tmpdir(), "pharn-gate-node-io-"));
   dirs.push(dir);
   return dir;
 }
@@ -61,7 +61,7 @@ describe("action: Node wiring module", () => {
   it("AC-3: writeFile creates missing parent directories and writes the text", async () => {
     const { createNodeIo } = await import("../src/node-io.js");
     const dir = tempDir();
-    const target = join(dir, "pharn-ci", "nested", "deeper", "report.json");
+    const target = join(dir, "pharn-gate", "nested", "deeper", "report.json");
     await createNodeIo(dir).writeFile(target, '{"verdict":"pass"}\n');
     expect(readFileSync(target, "utf8")).toBe('{"verdict":"pass"}\n');
   });
@@ -71,7 +71,7 @@ describe("action: GitHub API adapter", () => {
   it("AC-3: viewerLogin returns null when GET /user is rejected, and createComment returns the author login", async () => {
     const { createGitHubApi } = await import("../src/api.js");
     const createComment = vi.fn(async () => ({
-      data: { id: 77, body: "<!-- pharn-ci -->", user: { login: "pharn-app[bot]", type: "Bot" } },
+      data: { id: 77, body: "<!-- pharn-gate -->", user: { login: "pharn-app[bot]", type: "Bot" } },
     }));
     const octokit = {
       rest: {
@@ -90,10 +90,10 @@ describe("action: GitHub API adapter", () => {
     } as never);
 
     expect(await api.viewerLogin()).toBeNull();
-    expect(await api.createComment(7, "<!-- pharn-ci -->\nbody")).toBe("pharn-app[bot]");
+    expect(await api.createComment(7, "<!-- pharn-gate -->\nbody")).toBe("pharn-app[bot]");
     expect(createComment).toHaveBeenCalledTimes(1);
     expect(createComment).toHaveBeenCalledWith(
-      expect.objectContaining({ owner: "acme", repo: "demo", issue_number: 7, body: "<!-- pharn-ci -->\nbody" }),
+      expect.objectContaining({ owner: "acme", repo: "demo", issue_number: 7, body: "<!-- pharn-gate -->\nbody" }),
     );
   });
 });

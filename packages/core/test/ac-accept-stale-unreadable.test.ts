@@ -74,7 +74,7 @@ const CASES: Array<{ name: string; events: unknown[]; push?: { at?: unknown } }>
 describe("a time the accept label's rules need and cannot read", () => {
   for (const c of CASES) {
     it(`AC-3: ${c.name} is unreadable`, async () => {
-      const core = await import("@pharn-ci/core");
+      const core = await import("@pharn-gate/core");
       const decide = core.decideAcceptLabel as unknown as Decide;
       const input = { label: LABEL, authorLogin: AUTHOR, events: c.events, ...(c.push ? { push: c.push } : {}) };
       expect(decide(input)).toEqual({ honoured: false, reason: "unreadable" });

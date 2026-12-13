@@ -12,7 +12,7 @@ describe("parserLoadFailure", () => {
     const h = harness();
     const report = await run({ ...h.deps, parserLoadFailure: () => REASON });
     expect(report).toBeUndefined();
-    expect(h.failed).toEqual([`pharn-ci: ${REASON}`]);
+    expect(h.failed).toEqual([`pharn-gate: ${REASON}`]);
     expect(h.written).toEqual({});
     expect(h.summary).toEqual([]);
     expect(h.outputs).toEqual({});

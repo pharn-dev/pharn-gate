@@ -21,7 +21,7 @@ describe("indexPythonTests: modules planted on the parent's path", () => {
       const text = fixture("test_functions.py.txt");
       const golden = JSON.parse(fixture("test_functions.index.json")) as unknown;
 
-      const dir = mkdtempSync(join(tmpdir(), "pharn-ci-planted-"));
+      const dir = mkdtempSync(join(tmpdir(), "pharn-gate-planted-"));
       const cwd = process.cwd();
       const pythonPath = process.env.PYTHONPATH;
       try {

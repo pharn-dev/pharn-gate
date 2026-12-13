@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { listDir, readFile, runGit, runGitBatch } from "../../node-io/src/index.js";
@@ -50,7 +50,7 @@ function repository(
   worktree: Record<string, string> = {},
 ): Repo {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ti14-constraints-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ti14-constraints-")));
   dirs.push(dir);
   const sh = (...args: string[]) =>
     execFileSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1" } });
@@ -224,7 +224,7 @@ describe("CORE-426: the two constraints, through the CLI and the Action", () => 
   });
 });
 
-// CORE-426 follow-up: pharn-ci reads only `.pharn/ci.yml`, so a config renamed to `ci.yaml`, `CI.yml` or another directory
+// CORE-426 follow-up: pharn-gate reads only `.pharn/ci.yml`, so a config renamed to `ci.yaml`, `CI.yml` or another directory
 // leaves the repository with no threshold once merged. A rename with no edits shows no diff line, so only the committed
 // copies (the base copy, and no entry at HEAD) can say what it removed.
 const NO_THRESHOLD_CONFIG = ["coverage:", "  file: coverage/lcov.info", "  format: lcov", ""].join("\n");

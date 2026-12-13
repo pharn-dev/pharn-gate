@@ -43,7 +43,7 @@ type Uniting = (
 
 describe("a file: policy's head copy cannot loosen dependencies or flaky", { timeout: 60_000 }, () => {
   it("AC-9: the dependency settings resolve to lookup with the base's floors, the quarantine list is not applied, and each lowered setting is recorded looser", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const base: PolicyFileBase = { kind: "document", document: BASE_DOCUMENT };
     const raw: RawInputs = { coverageFile: "coverage/lcov.info" };

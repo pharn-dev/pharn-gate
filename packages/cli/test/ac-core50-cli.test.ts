@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -36,7 +36,7 @@ const git = (...args: string[]) => execFileSync("git", args, { cwd: dir, encodin
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core50-binary-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core50-binary-")));
   git("init", "-q", "-b", "main");
   git("config", "user.email", "test@example.com");
   git("config", "user.name", "test");
@@ -60,7 +60,7 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("pharn-ci check: a test file deleted under a `-diff` attribute is not hidden", () => {
+describe("pharn-gate check: a test file deleted under a `-diff` attribute is not hidden", () => {
   it("AC-15: the built CLI on a temporary repository whose head adds `*.test.ts -diff` and deletes src/cart.test.ts exits 1 with the TI01 block in block, and exits 0 with a TI01 warn in warn", async () => {
     expect(
       git("diff", "--no-color", `${baseId}...HEAD`).split("\n"),

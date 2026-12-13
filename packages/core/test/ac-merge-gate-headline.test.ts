@@ -46,9 +46,9 @@ describe("the README leads with the merge gate", () => {
     const readmeText = read("README.md");
     const readme = readmeText.split("\n");
 
-    // (1) The first non-blank line after `# Pharn CI` is the headline.
-    const title = readme.findIndex((line) => /^#\s+Pharn CI\s*$/.test(line));
-    expect(title, "README.md: the `# Pharn CI` title").toBeGreaterThanOrEqual(0);
+    // (1) The first non-blank line after `# Pharn Gate` is the headline.
+    const title = readme.findIndex((line) => /^#\s+Pharn Gate\s*$/.test(line));
+    expect(title, "README.md: the `# Pharn Gate` title").toBeGreaterThanOrEqual(0);
     let at = title + 1;
     while (at < readme.length && (readme[at] as string).trim() === "") at++;
     expect(readme[at], "README.md: the headline").toBe(`**${HEADLINE}**`);

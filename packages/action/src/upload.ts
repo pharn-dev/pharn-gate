@@ -14,7 +14,7 @@ import {
   type UploadRefusal,
   type UploadRefusalCode,
   VERSION,
-} from "@pharn-ci/core";
+} from "@pharn-gate/core";
 import { type AppResult, appRequest, errorClassOf, requestAppToken } from "./app-client.js";
 import type { ActionDeps, IssueComment } from "./run.js";
 import type { UploadChoice } from "./upload-input.js";
@@ -23,14 +23,14 @@ import type { UploadChoice } from "./upload-input.js";
  * The info line when the run cannot be uploaded for lack of an OIDC token. It is the line `requestAppToken` logs, so
  * the one line a run that reached the token request prints about its upload.
  */
-export const UPLOAD_NO_TOKEN_LINE = "pharn-ci: the run is not uploaded to pharn.dev: no OIDC token is available";
+export const UPLOAD_NO_TOKEN_LINE = "pharn-gate: the run is not uploaded to pharn.dev: no OIDC token is available";
 
 const NO_INSTALLATION_LINE =
-  "pharn-ci: the run is not uploaded to pharn.dev: the Pharn GitHub App is not installed for this repository";
+  "pharn-gate: the run is not uploaded to pharn.dev: the Pharn GitHub App is not installed for this repository";
 /** The info line of a `pull_request_target` run, which never uploads. */
 export const PULL_REQUEST_TARGET_LINE =
-  "pharn-ci: the run is not uploaded to pharn.dev: a pull_request_target run is never uploaded";
-const NO_COMMENT_LINE = "pharn-ci: could not read the pull request comments, so the upload carries no comment link";
+  "pharn-gate: the run is not uploaded to pharn.dev: a pull_request_target run is never uploaded";
+const NO_COMMENT_LINE = "pharn-gate: could not read the pull request comments, so the upload carries no comment link";
 
 /** The PUT of the bundle is cut off after this long when `deps.timeoutMs` is not set. */
 const PUT_TIMEOUT_MS = 120_000;
@@ -151,7 +151,7 @@ function logOutcome(deps: UploadDeps, step: Step): void {
   const { outcome } = step;
   const id = step.requestId;
   if (outcome.status === "ok") {
-    deps.info(`pharn-ci: the run was uploaded to pharn.dev${id === undefined ? "" : ` (request id ${id})`}`);
+    deps.info(`pharn-gate: the run was uploaded to pharn.dev${id === undefined ? "" : ` (request id ${id})`}`);
   } else if (outcome.status === "skipped") {
     if (outcome.reason === "no-installation") deps.info(NO_INSTALLATION_LINE);
     else if (outcome.reason === "pull-request-target") deps.info(PULL_REQUEST_TARGET_LINE);
@@ -159,17 +159,17 @@ function logOutcome(deps: UploadDeps, step: Step): void {
     const detail =
       (step.errorClass === undefined ? "" : `, ${step.errorClass}`) + (id === undefined ? "" : `, request id ${id}`);
     deps.warning(
-      `pharn-ci: the run was not uploaded to pharn.dev (failed: ${outcome.reason}${detail}); the check is not affected`,
+      `pharn-gate: the run was not uploaded to pharn.dev (failed: ${outcome.reason}${detail}); the check is not affected`,
     );
     if (outcome.refusal !== undefined) {
       const { code, url } = outcome.refusal;
-      deps.info(`pharn-ci: pharn.dev refused the run with ${code}: ${REFUSAL_LOG_REASON[code]} ${url}`);
+      deps.info(`pharn-gate: pharn.dev refused the run with ${code}: ${REFUSAL_LOG_REASON[code]} ${url}`);
     }
     if (step.limit !== undefined) {
-      deps.info(`pharn-ci: pharn.dev refused the run with ${step.limit}: ${LIMIT_LOG_REASON[step.limit]}`);
+      deps.info(`pharn-gate: pharn.dev refused the run with ${step.limit}: ${LIMIT_LOG_REASON[step.limit]}`);
     }
   } else {
-    deps.warning("pharn-ci: the run was not uploaded to pharn.dev (too_large); the check is not affected");
+    deps.warning("pharn-gate: the run was not uploaded to pharn.dev (too_large); the check is not affected");
   }
 }
 
@@ -495,7 +495,7 @@ async function putBundle(
   try {
     response = await deps.fetch(url, {
       method: "PUT",
-      headers: { "Content-Type": "application/gzip", "User-Agent": `pharn-ci/${VERSION}` },
+      headers: { "Content-Type": "application/gzip", "User-Agent": `pharn-gate/${VERSION}` },
       body: bytes as unknown as NonNullable<RequestInit["body"]>,
       redirect: "error",
       signal,

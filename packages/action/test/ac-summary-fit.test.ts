@@ -100,7 +100,7 @@ describe("action: job summary fitted under GitHub's 1 MiB limit (f16-comment-tru
     const huge = await runAction(inputs, longSkillPaths(25_000));
     expect(huge.report.messages.length).toBeGreaterThan(0);
     expect(Buffer.byteLength(huge.summary, "utf8")).toBeLessThan(ONE_MIB);
-    expect(huge.summary).toContain(`## 🛡️ pharn-ci · ${HEADING[huge.report.verdict]}`);
+    expect(huge.summary).toContain(`## 🛡️ pharn-gate · ${HEADING[huge.report.verdict]}`);
     for (const message of huge.report.messages) {
       expect(huge.summary, message.code).toContain(`\`${message.code}\``);
     }

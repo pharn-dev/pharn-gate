@@ -19,7 +19,7 @@ const deps = {
 const read = (patterns: string[]) => readJunitFiles(deps, { patterns, label: "junit-paths", baseDir: dir });
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-junit-io-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-junit-io-")));
   mkdirSync(join(dir, "reports/unit"), { recursive: true });
   mkdirSync(join(dir, "outside"));
   writeFileSync(join(dir, "reports/unit/b.xml"), "<testsuite/>");

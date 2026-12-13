@@ -10,7 +10,7 @@ import {
   runGit,
   runGitBatch,
   streamGit,
-} from "@pharn-ci/node-io";
+} from "@pharn-gate/node-io";
 import type { ActionDeps } from "./run.js";
 
 export { GIT_TIMEOUT_MS };

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Report, TestSourceFile as SourceFile } from "@pharn-ci/core";
+import type { Report, TestSourceFile as SourceFile } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { TestMatch as Match, MatchedPair as Pair } from "../../core/src/signals/testMatch.js";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -214,7 +214,7 @@ async function runFixture(name: string): Promise<{ match: Match; report: Report 
     expect(pythonTestIndex?.available, "the Python index ran with the real interpreter").toBe(true);
   }
 
-  const core = await import("@pharn-ci/core");
+  const core = await import("@pharn-gate/core");
   const pairsModule = await import("../../core/src/signals/testPairs.js");
   const matchModule = await import("../../core/src/signals/testMatch.js");
   const touched = pairsModule.indexTouchedTestFiles(core.parseUnifiedDiff(diffText), sources, pythonTestIndex);

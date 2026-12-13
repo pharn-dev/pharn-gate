@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "tool": {
-    "name": "pharn-ci",
+    "name": "pharn-gate",
     "version": "0.3.0"
   },
   "verdict": "fail",
@@ -42,7 +42,7 @@
     {
       "level": "warn",
       "code": "AGENT_PR_DETECTION_INCOMPLETE",
-      "text": "This pull request counts as an agent PR because pharn-ci could not read all of its evidence (`commits-unreadable`), so the org policy's protected paths apply to it."
+      "text": "This pull request counts as an agent PR because pharn-gate could not read all of its evidence (`commits-unreadable`), so the org policy's protected paths apply to it."
     }
   ],
   "testIntegrity": {

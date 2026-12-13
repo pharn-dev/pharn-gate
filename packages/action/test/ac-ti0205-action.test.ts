@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PythonSourceFile as PyFile, Report, TestIndexResult } from "@pharn-ci/core";
+import type { PythonSourceFile as PyFile, Report, TestIndexResult } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { TestBlock } from "../../core/src/testIndex/types.js";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -32,7 +32,7 @@ const repos: Repo[] = [];
 /** A repository whose main commit holds the base files and whose feature commit writes the head files. */
 function makeRepo(base: Record<string, string>, head: Record<string, string>): Repo {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ti0205-action-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ti0205-action-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const write = (files: Record<string, string>) => {
     for (const [path, text] of Object.entries(files)) {

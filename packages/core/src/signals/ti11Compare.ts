@@ -228,7 +228,7 @@ export const DISABLING_IF =
 
 export const SENTENCES = {
   testStep: "A step that runs tests was removed from a workflow.",
-  changed: "A step's test command was changed to one pharn-ci cannot read as the same test run.",
+  changed: "A step's test command was changed to one pharn-gate cannot read as the same test run.",
   trigger: "The pull_request trigger was removed from a workflow, so it no longer runs on pull requests.",
   triggerTarget:
     "The pull_request_target trigger was removed from a workflow, so it no longer runs on pull_request_target events.",

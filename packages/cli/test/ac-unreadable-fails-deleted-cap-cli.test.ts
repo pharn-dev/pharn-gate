@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -37,7 +37,7 @@ let baseId: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-core69-deleted-cap-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-core69-deleted-cap-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -66,7 +66,7 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("pharn-ci check: deleted test files cannot push a modified one past the read cap at the merge base", () => {
+describe("pharn-gate check: deleted test files cannot push a modified one past the read cap at the merge base", () => {
   it(`AC-7: with ${FIXTURE_COUNT} .json files under tests/__fixtures__/ deleted, the removed test in ${TEST_PATH} is a TI02 block and block exits 1`, async () => {
     const { main } = await import("../src/main.js");
     const { nodeDeps } = await import("../src/nodeDeps.js");

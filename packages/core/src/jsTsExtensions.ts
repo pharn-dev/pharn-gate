@@ -1,5 +1,5 @@
 /**
- * The JavaScript and TypeScript module extensions pharn-ci reads, in one list. Every site that decides "is this a
+ * The JavaScript and TypeScript module extensions pharn-gate reads, in one list. Every site that decides "is this a
  * JS/TS file" derives its answer from here, so a ninth extension is one edit and the sites cannot drift apart.
  */
 export const JS_TS_EXTENSIONS = Object.freeze(["js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts"] as const);

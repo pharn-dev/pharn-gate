@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Report } from "../src/report.js";
 import { expectValidReport } from "./schema.js";
 
-// ti11-changed-in-place (CORE-412), AC-6, AC-7, AC-8, AC-9 and AC-13: a test command replaced in place by one pharn-ci
+// ti11-changed-in-place (CORE-412), AC-6, AC-7, AC-8, AC-9 and AC-13: a test command replaced in place by one pharn-gate
 // cannot read as the same test run keeps failing at the mode's level, with the changed-command sentence. check() is
 // loaded inside the test body: the tests are written before TI11 judges a test command changed in place, so nothing
 // the build adds may run while this file loads.
@@ -10,7 +10,7 @@ import { expectValidReport } from "./schema.js";
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const CI = ".github/workflows/ci.yml";
 const PASSING_LCOV = "SF:src/cart.ts\nDA:1,1\nend_of_record\n";
-const CHANGED = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 const REMOVED = "A step that runs tests was removed from a workflow.";
 const CONTINUE_ON_ERROR = "continue-on-error: true was added in a workflow, so a failing step no longer fails the job.";
 const IF_DISABLES = "An if: condition was added in a workflow that disables a step or job, or skips pull requests.";
@@ -108,7 +108,7 @@ const ti11 = (report: Report) =>
 
 const messages = (report: Report) => report.messages.filter((m) => String(m.code) === "TEST_INTEGRITY_TI11");
 
-describe("TI11: a test command changed in place to one pharn-ci cannot read as the same run (CORE-412)", () => {
+describe("TI11: a test command changed in place to one pharn-gate cannot read as the same run (CORE-412)", () => {
   it("AC-6: a block that inserts a line before the new command gives the changed-command block; a removed line with no added line at its position keeps the removed-step block", async () => {
     const inserted = change(
       workflow(["      - run: npm test"]),

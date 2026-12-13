@@ -6,7 +6,7 @@ import { expectValidReport } from "./schema.js";
 
 // upload-drop-changes-2, AC-1: buildUploadBundle() with the new option `omitChanges: true` uploads a copy of the report
 // without its top-level `changes` and with one UPLOAD_CHANGES_OMITTED info message added at the end of `messages`; the
-// verdict does not move and the input keeps its `changes`. @pharn-ci/core and check() (through text-coverage.ts) are
+// verdict does not move and the input keeps its `changes`. @pharn-gate/core and check() (through text-coverage.ts) are
 // loaded inside the test body: the test is written before the build adds the option.
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -31,7 +31,7 @@ const fixtureMeta = (): ReportMeta => (JSON.parse(read("fixtures/upload/report.j
 // Core's index loads cold, which can take seconds on a loaded host.
 describe("the upload bundle without the changed-files list (upload-drop-changes-2)", { timeout: 60_000 }, () => {
   it("AC-1: buildUploadBundle with omitChanges uploads the report without changes, with UPLOAD_CHANGES_OMITTED after the no-option messages, the same verdict, a valid report, and the input keeps its changes", async () => {
-    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-ci/core");
+    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-gate/core");
     const { check } = await import("./text-coverage.js");
 
     const report = check({

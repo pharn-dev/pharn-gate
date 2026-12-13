@@ -6,4 +6,4 @@
 
 ### Added
 
-- GitHub Action and `pharn-ci check` CLI.
+- GitHub Action and `pharn-gate check` CLI.

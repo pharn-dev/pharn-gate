@@ -67,7 +67,7 @@ const MAX_UNCOVERED_RANGES = 20;
 const LEVEL_ICON = { info: "ℹ️", warn: "⚠️", error: "❌" } as const;
 /** Where the full file list lives when the diff coverage table is cut short. */
 const FULL_REPORT_NOTE =
-  "_Full list in report.json: the Action's `report-path` output, or `pharn-ci check --format json`._";
+  "_Full list in report.json: the Action's `report-path` output, or `pharn-gate check --format json`._";
 
 /** The accept label a report was made with: the configured name, or the default one. */
 function acceptLabelOf(report: Report): string {
@@ -728,7 +728,7 @@ export function renderMarkdown(report: Report, options: RenderMarkdownOptions = 
 
   const logo = logoMarkup();
   if (logo !== "") out.push(logo, "");
-  out.push(`## ${BRAND} pharn-ci · ${VERDICT_ICON[report.verdict]} ${VERDICT_LABEL[report.verdict]}`, "");
+  out.push(`## ${BRAND} pharn-gate · ${VERDICT_ICON[report.verdict]} ${VERDICT_LABEL[report.verdict]}`, "");
   out.push(VERDICT_ALERT[report.verdict], `> **${VERDICT_LABEL[report.verdict]}** · ${overviewLine(report)}`, "");
   out.push(...summaryLines(report));
 
@@ -870,7 +870,7 @@ export function renderMarkdown(report: Report, options: RenderMarkdownOptions = 
     out.push("Install the Pharn GitHub App for org policy, history and flaky detection.", "");
   }
   out.push("---", "");
-  out.push(`<sub>pharn-ci ${report.tool.version} · report schema v${report.schemaVersion}${formatNote}</sub>`);
+  out.push(`<sub>pharn-gate ${report.tool.version} · report schema v${report.schemaVersion}${formatNote}</sub>`);
   return `${out.join("\n")}\n`;
 }
 

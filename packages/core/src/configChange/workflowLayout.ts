@@ -50,7 +50,7 @@ export interface WorkflowRunLine {
   text: string;
 }
 
-/** One step of a job: its first line, the line of a one-line `run:`, and whether it runs tests or uses pharn-ci. */
+/** One step of a job: its first line, the line of a one-line `run:`, and whether it runs tests or uses pharn-gate. */
 export interface WorkflowStep {
   firstLine: number;
   /** The line of a one-line `run:` value, else null. */
@@ -59,8 +59,8 @@ export interface WorkflowStep {
   runBlock: boolean;
   /** The one-line `run:` or a line of the `run:` block is read as a test command by TI11. */
   test: boolean;
-  /** The step's `uses:` names a local copy of the pharn-ci action or a repository called `pharn-ci`. */
-  pharnCi: boolean;
+  /** The step's `uses:` names a local copy of the pharn-gate action or a repository called `pharn-gate` (or `pharn-ci`). */
+  pharnGate: boolean;
   /** The step's `uses:` is `actions/setup-<name>@<ref>` (see `setupAction`), else null. */
   setup: SetupAction | null;
   /** Each step-level key (`id`, `name`, `run`, `if`, ...) with its value and line. */
@@ -119,8 +119,8 @@ const MAX_LINE = 400;
 const GUARDED: WorkflowLineLocation = { kind: "guarded" };
 const WORKFLOW: WorkflowLineLocation = { kind: "workflow" };
 
-/** Whether a `uses:` value (unquoted, any case) names the pharn-ci action: a local copy, or a repository `pharn-ci`. */
-export function usesPharnCi(value: string): boolean {
+/** Whether a `uses:` value (unquoted, any case) names the pharn-gate action: a local copy, or a repository `pharn-gate` (or `pharn-ci`). */
+export function usesPharnGate(value: string): boolean {
   const text = value.trim().toLowerCase();
   if (text.startsWith("./")) return true;
   const slash = text.indexOf("/");
@@ -129,7 +129,8 @@ export function usesPharnCi(value: string): boolean {
   if (owner.includes("@") || owner.includes(" ")) return false;
   const rest = text.slice(slash + 1);
   const end = rest.search(/[@/]/);
-  return (end === -1 ? rest : rest.slice(0, end)) === "pharn-ci";
+  const repo = end === -1 ? rest : rest.slice(0, end);
+  return repo === "pharn-gate" || repo === "pharn-ci";
 }
 
 /**
@@ -508,7 +509,7 @@ function read(text: string, wholeLines: boolean): WorkflowLayout | null {
         runLine: null,
         runBlock: false,
         test: false,
-        pharnCi: false,
+        pharnGate: false,
         setup: null,
         keys: new Map(),
         runLines: [],
@@ -550,7 +551,7 @@ function read(text: string, wholeLines: boolean): WorkflowLayout | null {
         // YAML's escapes are wider than the JSON decoding `scalarText` uses.
         if (stepKv.value.startsWith('"') && stepKv.value.includes("\\")) return null;
         const used = scalarText(stepKv.value);
-        step.pharnCi = usesPharnCi(used);
+        step.pharnGate = usesPharnGate(used);
         step.setup = setupAction(used);
       }
     }

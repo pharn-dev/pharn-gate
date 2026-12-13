@@ -23,7 +23,7 @@ vi.mock("../src/signals/ti11Keys.ts", async (importOriginal) => {
 const NAMED_TEST_FILES =
   "A workflow step was added that runs only named test files, so it may stand in for the full test run.";
 // CORE-412: a test command changed in place (an added line at its position) gets the changed-command sentence.
-const CHANGED_COMMAND = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED_COMMAND = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 
 /** A modified workflow with one hunk that removes `removed` and adds `added`. */
 function section(path: string, removed: readonly string[], added: readonly string[]): string {

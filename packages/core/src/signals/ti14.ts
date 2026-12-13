@@ -189,7 +189,7 @@ function copyThresholdLine(text: string | null): number | null {
 }
 
 /**
- * TI14, the diff-coverage exclusions widened or the threshold lowered in the pharn-ci config in use. When
+ * TI14, the diff-coverage exclusions widened or the threshold lowered in the pharn-gate config in use. When
  * `options.committed` gives the config's committed text at the merge base and at HEAD and both parse (CORE-426), the two
  * parsed copies decide: a threshold the head copy lowers or drops, and a `coverage.exclude` pattern only the head copy has
  * (normalized), are the findings, whatever the length or the form of the lines that wrote them. The diff lines then only

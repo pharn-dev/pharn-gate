@@ -26,7 +26,7 @@ describe("the committed action dist carries the same-stem details and is fresh",
     const committed = readFileSync(join(ROOT, "packages/action/dist/index.js"), "utf8");
     for (const detail of DETAILS) expect(committed.includes(detail), `the dist holds "${detail}"`).toBe(true);
 
-    const out = mkdtempSync(join(tmpdir(), "pharn-ci-name-only-bundle-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-gate-name-only-bundle-"));
     try {
       const outfile = join(out, "index.js");
       execFileSync(process.execPath, ["../../scripts/bundle.mjs", "src/index.ts", outfile], {

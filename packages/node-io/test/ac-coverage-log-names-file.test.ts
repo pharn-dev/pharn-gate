@@ -26,7 +26,7 @@ async function read(baseDir: string, entries: string | string[], format: "auto" 
 
 function withTree(build: (dir: string) => void, body: (dir: string) => Promise<void>) {
   // realpath: on macOS tmpdir() is behind a symlink.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-log-names-file-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-log-names-file-")));
   return (async () => {
     try {
       build(dir);

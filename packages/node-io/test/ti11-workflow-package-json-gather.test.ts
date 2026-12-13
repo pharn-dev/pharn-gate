@@ -24,7 +24,7 @@ const dirs: string[] = [];
 
 function repo(name: string, baseFiles: Record<string, string>, headFiles: Record<string, string>): Repo {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), `pharn-ci-ti11-pkg-${name}-`)));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), `pharn-gate-ti11-pkg-${name}-`)));
   dirs.push(dir);
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const put = (files: Record<string, string>) => {

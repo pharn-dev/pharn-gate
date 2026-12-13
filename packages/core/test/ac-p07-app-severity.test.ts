@@ -10,7 +10,7 @@ import { expectValidReport } from "./schema.js";
 // fixtures, so nothing the build adds may run while this file loads.
 
 /** Core's index with the check() that takes coverage as text, as the test body builds it. */
-type Core = Omit<typeof import("@pharn-ci/core"), "check"> & { check: typeof import("./text-coverage.js")["check"] };
+type Core = Omit<typeof import("@pharn-gate/core"), "check"> & { check: typeof import("./text-coverage.js")["check"] };
 
 const REPO_ROOT = "/home/runner/work/demo/demo";
 
@@ -51,7 +51,7 @@ const withCode = (report: Report, code: string) => report.messages.filter((m) =>
 describe("org policy rule P07: severity under an app policy", { timeout: 60_000 }, () => {
   it("AC-9: setup.consistency block blocks, P07 off or consistency off removes the rule, the stricter of the two applies, and P07 info alone gives info; no POLICY_OVERRIDE_IGNORED", async () => {
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("./text-coverage.js")).check,
     };
     expect(typeof core.consistencySeverity).toBe("function");

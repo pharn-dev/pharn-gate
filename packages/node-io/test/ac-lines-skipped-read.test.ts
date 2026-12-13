@@ -61,7 +61,7 @@ describe("readCoverageFiles + check(): skipped records summed across streamed fi
     const { listDir, readFileStream } = await import("../src/io.js");
     const { check } = await import("../../core/src/check.js");
 
-    const dir = mkdtempSync(join(tmpdir(), "pharn-ci-lines-skipped-"));
+    const dir = mkdtempSync(join(tmpdir(), "pharn-gate-lines-skipped-"));
     try {
       mkdirSync(join(dir, "coverage"));
       writeFileSync(join(dir, "coverage", "lcov.info"), LCOV);

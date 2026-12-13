@@ -1,4 +1,4 @@
-import type { ReportMeta, ReportMetaEvent } from "@pharn-ci/core";
+import type { ReportMeta, ReportMetaEvent } from "@pharn-gate/core";
 import { COMMIT_SHA } from "./pr-number.js";
 
 /** The parts of the GitHub run context the report's `meta` is built from (a subset of `github.context`). */

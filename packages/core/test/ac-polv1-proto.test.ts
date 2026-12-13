@@ -8,7 +8,7 @@ const TEXT =
 
 describe("parsePolicyJson and prototype keys", () => {
   it("AC-7: __proto__ and constructor keys are unknown-key errors and pollute nothing", async () => {
-    const { parsePolicyJson } = await import("@pharn-ci/core");
+    const { parsePolicyJson } = await import("@pharn-gate/core");
 
     const result = parsePolicyJson(TEXT);
     expect(result.ok).toBe(false);

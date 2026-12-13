@@ -115,7 +115,7 @@ describe("gatherSources: when the files at HEAD are read", () => {
     // The read failed, so the reason is git's, said once in the log channel; never "may not be the head".
     expect(out.agentConfigSources).toHaveProperty("unavailable");
     expect(JSON.stringify(out.agentConfigSources)).not.toContain("may not be the pull request head");
-    expect(o.lines.some((line) => line.startsWith("pharn-ci: could not read the agent config files from git"))).toBe(
+    expect(o.lines.some((line) => line.startsWith("pharn-gate: could not read the agent config files from git"))).toBe(
       true,
     );
     expect(out.testSources).toEqual({
@@ -139,7 +139,7 @@ describe("gatherSources: when the files at HEAD are read", () => {
     );
     expect(out.repoFileBytes).toBeUndefined();
     expect(o.lines).toContain(
-      "warn pharn-ci: git ls-tree failed, so empty agent setup files are not reported: fatal: not a tree",
+      "warn pharn-gate: git ls-tree failed, so empty agent setup files are not reported: fatal: not a tree",
     );
   });
 });

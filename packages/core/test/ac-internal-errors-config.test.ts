@@ -7,7 +7,7 @@ import type { TextCheckInput } from "./text-coverage.js";
 // reader calls after the parse (testConfig/value.ts normalizeOpaque, reached through a value that is not a literal):
 // while armed, the mock throws the armed error for any source text holding the marker identifier.
 
-const MARKER = "pharnCiFaultMarker";
+const MARKER = "pharnGateFaultMarker";
 
 const fault = vi.hoisted(() => ({ error: null as Error | null, calls: 0 }));
 
@@ -16,7 +16,7 @@ vi.mock("../src/testConfig/value.ts", async (importOriginal) => {
   return {
     ...real,
     normalizeOpaque: (source: string) => {
-      if (fault.error !== null && source.includes("pharnCiFaultMarker")) {
+      if (fault.error !== null && source.includes("pharnGateFaultMarker")) {
         fault.calls++;
         throw fault.error;
       }

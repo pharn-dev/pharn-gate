@@ -11,7 +11,7 @@ type IndexFn = typeof import("../src/testIndex/indexTestFile.js")["indexTestFile
 
 async function loadIndexTestFile(): Promise<IndexFn> {
   const core = await import("../src/testIndex/indexTestFile.js");
-  if (typeof core.indexTestFile !== "function") throw new Error("indexTestFile is not exported from @pharn-ci/core");
+  if (typeof core.indexTestFile !== "function") throw new Error("indexTestFile is not exported from @pharn-gate/core");
   return core.indexTestFile;
 }
 

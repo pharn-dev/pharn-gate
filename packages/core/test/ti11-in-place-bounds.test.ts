@@ -42,7 +42,7 @@ vi.mock("../src/signals/packageScripts.ts", async (importOriginal) => {
 });
 
 const CI = ".github/workflows/ci.yml";
-const CHANGED = "A step's test command was changed to one pharn-ci cannot read as the same test run.";
+const CHANGED = "A step's test command was changed to one pharn-gate cannot read as the same test run.";
 const REMOVED = "A step that runs tests was removed from a workflow.";
 const NAMED_TEST_FILES =
   "A workflow step was added that runs only named test files, so it may stand in for the full test run.";

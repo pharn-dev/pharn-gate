@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { TestSourceFile as SourceFile } from "@pharn-ci/core";
+import type { TestSourceFile as SourceFile } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import type { TextCheckInput } from "../../core/test/text-coverage.js";
@@ -100,7 +100,7 @@ describe("Skylos nine for pytest: the two misses run cleanly and give no signal"
           expect(pythonTestIndex?.available, `${name}: the Python index ran`).toBe(true);
         }
 
-        const { renderMarkdown } = await import("@pharn-ci/core");
+        const { renderMarkdown } = await import("@pharn-gate/core");
         const { check } = await import("../../core/test/text-coverage.js");
         const input: TextCheckInput = {
           version: "0.1.0",

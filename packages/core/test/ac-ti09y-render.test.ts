@@ -105,7 +105,7 @@ describe("renderMarkdown(): TI09 in the Test integrity section", () => {
       "the report holds the TEST_INTEGRITY_TI09 message",
     ).toBe(true);
 
-    const { renderMarkdown, withAcceptLabel } = await import("@pharn-ci/core");
+    const { renderMarkdown, withAcceptLabel } = await import("@pharn-gate/core");
     const labelled = withAcceptLabel(report as never, CUSTOM_LABEL);
     expectValidReport(labelled);
 

@@ -55,7 +55,7 @@ const item = (p: Problem) =>
     : `\`${p.path}\`${p.line === null ? "" : ` line ${p.line}`} (\`${p.reason}\`)`;
 /** The binding POLICY_SETTINGS_INVALID text for these problems (at most 20 here). */
 const textOf = (problems: Problem[]) =>
-  `P02–P06 could not fully use these agent settings files: ${[...problems].sort(byProblem).map(item).join(", ")}. Claude Code skips an unparseable file or entry; pharn-ci never guesses what it meant, and a file it could not read counts against the policy.`;
+  `P02–P06 could not fully use these agent settings files: ${[...problems].sort(byProblem).map(item).join(", ")}. Claude Code skips an unparseable file or entry; pharn-gate never guesses what it meant, and a file it could not read counts against the policy.`;
 
 function doc(lines: string[]) {
   return {

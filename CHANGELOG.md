@@ -22,6 +22,19 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   archived `pharn-oss` and `pharn-cli`, reword the README's standalone note so it names no agent tool, mention the
   planned `npx pharn-loop fix` command next to the manual fix steps, and update `docs/agent-skills.md` to match
   `pharn-dev/skills` 0.5.1 (CORE-785).
+- Renamed the product, Action, CLI, npm package and private workspace packages from `pharn-ci` to `pharn-gate`
+  (CORE-788):
+  - **Report & upload schemas:** `schema/report.v2.json` and `schema/upload-meta.v1.json` accept both `"pharn-ci"` and
+    `"pharn-gate"` in `tool.name` (so `pharn-app` and downstream validators accept uploads from both old and new
+    releases), and reports and `meta.json` now write `tool.name: "pharn-gate"`. `schema/report.v1.json` and the schema
+    `$id` URIs under `https://pharn.dev/schemas/ci/` are unchanged.
+  - **npm & CLI:** the CLI package is now `pharn-gate` with the `pharn-gate` command and keeps the `pharn-ci` command
+    alias until 1.0; the old `pharn-ci` npm package is deprecated with its published versions intact.
+  - **Sticky PR comments:** the Action now writes `<!-- pharn-gate -->` / `<!-- pharn-gate scope: ... -->` markers and
+    also matches existing `<!-- pharn-ci -->` / `<!-- pharn-ci scope: ... -->` comments so open pull requests keep one
+    comment across the rename.
+  - **Unchanged:** `.pharn/ci.yml`, every Action input and output, every CLI flag, every report message code and signal
+    id, and all check behaviour.
 - pharn-ci is no longer listed on the GitHub Marketplace (CORE-787). Nothing in the Action changed because of this:
   workflows keep using `uses: pharn-dev/pharn-ci@<version>`, and no tag or release was moved or deleted.
 - The repository no longer tracks the maintainer's PHARN workflow install again (`pharn/`, `pharn.config.json`,
@@ -91,6 +104,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   reports "A coverage exclusion was added" (CORE-426).
 
 ### Security
+
+- The YAML `key: value` reader of the test-integrity signals and the TI11 `&&`/`;` split of a run line no
+  longer backtrack quadratically on a long run of whitespace (CodeQL js/polynomial-redos); what they read is
+  unchanged.
 
 ## [0.13.0] - 2026-12-09
 

@@ -4,14 +4,15 @@
 
 ```bash
 npx vitest run --coverage --coverage.reporter=lcov
-npx pharn-ci@<version> check --coverage coverage/lcov.info --threshold 80
+npx pharn-gate@<version> check --coverage coverage/lcov.info --threshold 80
 ```
 
-`<version>` is a version published to npm (from the first release published to npm; the npm package is `pharn-ci`).
+`<version>` is a version published to npm (from the first release published to npm; the npm package is `pharn-gate`).
 The CLI needs Node 24 or later. `npx` fetches the package from the npm registry, which is npm's request, not the CLI's:
 the CLI itself makes no network call. `npm audit signatures` checks only the packages installed in the project it runs
-in, so to verify a copy, install the same version in a project (`npm install --save-dev pharn-ci@<version>`) and run
-`npm audit signatures` there ([SECURITY.md](../SECURITY.md#security-surface)).
+in, so to verify a copy, install the same version in a project (`npm install --save-dev pharn-gate@<version>`) and run
+`npm audit signatures` there ([SECURITY.md](../SECURITY.md#security-surface)). The `pharn-gate` package also keeps the
+`pharn-ci` command alias until 1.0; the old `pharn-ci` npm package is deprecated with its published versions left on npm.
 
 ## Build from source
 
@@ -23,13 +24,13 @@ node packages/cli/dist/index.js check --coverage coverage/lcov.info --threshold 
 ## Usage
 
 ```text
-pharn-ci check [--coverage <file|glob>]... [--coverage-format lcov|cobertura|auto] [--coverage-root <dir>]
+pharn-gate check [--coverage <file|glob>]... [--coverage-format lcov|cobertura|auto] [--coverage-root <dir>]
                [--base <ref>] [--threshold <n>] [--format md|json] [--config <path>]
                [--exclude <glob>]... [--require-agent-setup] [--expect-agent-setup <tool>]...
                [--test-integrity block|warn|off] [--dependencies auto|lookup|never]
                [--dependency-allowed-host <host>]... [--policy-file <path>]
                [--no-policy] [--junit <file|glob>]... [--quarantine-file <path>] [-h|--help] [-v|--version]
-pharn-ci test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
+pharn-gate test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
 ```
 
 - `--coverage <file|glob>` is repeatable. A glob (`*`, `**`, `?`) is relative to the current
@@ -82,7 +83,7 @@ pharn-ci test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run] --
 - `--junit <file|glob>` is repeatable and reads JUnit XML relative to the current directory into the report's `flaky`
   object and the Flaky section; `--quarantine-file <path>` names a JSON array of test ids treated as quarantined. A
   pattern outside the current directory, or a quarantine file that is missing, over 1 MiB or not such an array, exits
-  `2`. `pharn-ci test` wraps a test command with the same two flags. It exits `0` for a failed command only when
+  `2`. `pharn-gate test` wraps a test command with the same two flags. It exits `0` for a failed command only when
   every failed test is quarantined and every matched JUnit file was written by this run: a file whose modification
   time and sha256 are both unchanged since before the command started is stale, and keeps the command's code, with
   one stderr line naming it. A quarantined failure next to an unrelated one keeps the command's code too. See

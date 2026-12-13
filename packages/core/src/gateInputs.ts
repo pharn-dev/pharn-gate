@@ -8,7 +8,7 @@ const DEFAULT_CONFIG_PATH = ".pharn/ci.yml";
 const WORKFLOWS_DIR = ".github/workflows/";
 
 /**
- * The repo-relative path of the pharn-ci config in use (`.pharn/ci.yml` when none is named), or null when the
+ * The repo-relative path of the pharn-gate config in use (`.pharn/ci.yml` when none is named), or null when the
  * configured path is outside the repository, so it can match no diff path.
  */
 export function configRepoPath(configPath: string | undefined, repoRoot: string | undefined): string | null {
@@ -18,7 +18,7 @@ export function configRepoPath(configPath: string | undefined, repoRoot: string 
 }
 
 /**
- * The diff paths that edit the inputs of this check's own grade: the pharn-ci config in use (added, changed,
+ * The diff paths that edit the inputs of this check's own grade: the pharn-gate config in use (added, changed,
  * renamed from or to, or deleted) and anything under `.github/workflows/`. A config outside the repo can match
  * no diff path, so then only workflows count. Distinct, sorted in code-unit order.
  */
@@ -38,7 +38,7 @@ export function changedConfigPaths(
 }
 
 /**
- * How the change under review touches the pharn-ci config in use (CORE-95): `modified` when the file is there before
+ * How the change under review touches the pharn-gate config in use (CORE-95): `modified` when the file is there before
  * and after the change, `added` when it is there only after (added, or renamed to the config's path), `deleted` when it
  * is there only before (deleted, or renamed away), `untouched` when the diff does not name it (a config outside the
  * repository included).
@@ -46,13 +46,13 @@ export function changedConfigPaths(
 export type ConfigDiffState = "untouched" | "modified" | "added" | "deleted";
 
 /**
- * Where an adapter read the pharn-ci config in use from, when the change touches it (CORE-95): `merge-base` (its copy
+ * Where an adapter read the pharn-gate config in use from, when the change touches it (CORE-95): `merge-base` (its copy
  * at the merge base, because the change modifies or deletes it), `absent` (no config, because the change adds it) or
  * `unreadable` (no config, because the copy at the merge base could not be read).
  */
 export type ConfigSource = "merge-base" | "absent" | "unreadable";
 
-/** How `diff` touches the pharn-ci config in use; see `ConfigDiffState`. */
+/** How `diff` touches the pharn-gate config in use; see `ConfigDiffState`. */
 export function configDiffState(
   diff: readonly DiffFile[],
   configPath: string | undefined,

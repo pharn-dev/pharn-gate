@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import type { PythonIndexFile } from "@pharn-ci/core";
+import type { PythonIndexFile } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 
 // CORE-356 (AC-9). The Python index reports, per parsed file, the alias bindings of the module's top-level `import`

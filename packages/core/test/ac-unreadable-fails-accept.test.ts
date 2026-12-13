@@ -75,7 +75,7 @@ const one = (report: Report, code: string, name: string): Message => {
 describe("CORE-69: the accept label lowers the per-file and truncation errors, never a whole-run one", () => {
   it("AC-16: acceptTestIntegrity lowers the AC-1 and AC-5 errors to warn and adds TEST_INTEGRITY_ACCEPTED; every whole-run TEST_INTEGRITY_INDEX_UNAVAILABLE stays an error and its verdict stays fail", async () => {
     const { acceptTestIntegrity } = await import("../src/acceptLabel.js");
-    const { unavailableTestSources } = await import("@pharn-ci/core");
+    const { unavailableTestSources } = await import("@pharn-gate/core");
     // Each report is accepted as a copy, so a lowered level can never leak into a report a later case reads.
     const accept = (report: Report) => {
       const accepted = acceptTestIntegrity(structuredClone(report) as never, ACCEPT);

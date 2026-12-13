@@ -124,7 +124,7 @@ interface Repository {
 /** A repository whose `main` holds src/math.js and whose `feature` commit creates NOTES.md and grows src/math.js. */
 function repository(): Repository {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-changes-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-changes-")));
   dirs.push(dir);
   git(dir, "init", "-q", "-b", "main");
   git(dir, "config", "user.email", "test@example.com");

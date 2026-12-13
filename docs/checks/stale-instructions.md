@@ -1,9 +1,9 @@
 # Stale agent instructions
 
 Agents follow their instruction files literally, so an instruction that names a script, path or file the repository no
-longer has produces a confidently wrong PR. pharn-ci checks the agent instruction files the inventory finds (the
+longer has produces a confidently wrong PR. pharn-gate checks the agent instruction files the inventory finds (the
 instruction kinds: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules`, `.claude/rules`,
-`.github/copilot-instructions.md`, `CONVENTIONS.md` and the others in [the table](../how-it-works.md#what-pharn-ci-is); at most 50 files):
+`.github/copilot-instructions.md`, `CONVENTIONS.md` and the others in [the table](../how-it-works.md#what-pharn-gate-is); at most 50 files):
 
 - **SI01** (`warn`): a command in an inline code span or a shell block whose script is not in the root `package.json`
   (`npm run x`, `pnpm x`, `pnpm run x`, `yarn x`, `yarn run x`, `bun run x`) or whose target is not in the root

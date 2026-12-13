@@ -9,7 +9,7 @@ import { expectValidReport } from "./schema.js";
 // fixtures, so nothing the build adds may run while this file loads.
 
 /** Core's index with the check() that takes coverage as text, as the test body builds it. */
-type Core = Omit<typeof import("@pharn-ci/core"), "check"> & { check: typeof import("./text-coverage.js")["check"] };
+type Core = Omit<typeof import("@pharn-gate/core"), "check"> & { check: typeof import("./text-coverage.js")["check"] };
 
 const REPO_ROOT = "/home/runner/work/demo/demo";
 const APP: ResolvedPolicy = {
@@ -57,7 +57,7 @@ const p07Messages = (report: Report) => report.messages.filter((m) => m.code ===
 describe("org policy rule P07: policy mode only", { timeout: 60_000 }, () => {
   it("AC-11: with no policy, a none policy or an unavailable one, instruction sources change no byte of the report; an app policy with no sources adds nothing; consistencySeverity is null for none and unavailable", async () => {
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("./text-coverage.js")).check,
     };
 

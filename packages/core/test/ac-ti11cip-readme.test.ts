@@ -15,7 +15,7 @@ const PASSING_LCOV = "SF:src/cart.ts\nDA:1,1\nend_of_record\n";
 
 const text = (lines: readonly string[]) => `${lines.join("\n")}\n`;
 
-/** The test step line and the pharn-ci step lines of the yaml fence under `## Quick start` in README.md. */
+/** The test step line and the pharn-gate step lines of the yaml fence under `## Quick start` in README.md. */
 function quickStartLines(): { testStep: string; pharnStep: string[] } {
   const lines = readFileSync(`${ROOT}README.md`, "utf8").split("\n");
   const section = lines.findIndex((line) => line.startsWith("## Quick start"));
@@ -27,8 +27,8 @@ function quickStartLines(): { testStep: string; pharnStep: string[] } {
   const fence = lines.slice(open + 1, close);
   const testSteps = fence.filter((line) => /^\s*- run:.*\bvitest\b/.test(line));
   if (testSteps.length !== 1) throw new Error(`README.md: ${testSteps.length} vitest run steps, expected 1`);
-  const uses = fence.findIndex((line) => /^\s*- uses: pharn-dev\/pharn-ci@/.test(line));
-  if (uses === -1) throw new Error("README.md: no pharn-dev/pharn-ci step in the quick start");
+  const uses = fence.findIndex((line) => /^\s*- uses: pharn-dev\/pharn-gate@/.test(line));
+  if (uses === -1) throw new Error("README.md: no pharn-dev/pharn-gate step in the quick start");
   const indent = /^(\s*)/.exec(fence[uses] as string)?.[1]?.length ?? 0;
   const pharnStep = [fence[uses] as string];
   for (const line of fence.slice(uses + 1)) {
@@ -40,11 +40,11 @@ function quickStartLines(): { testStep: string; pharnStep: string[] } {
 }
 
 describe("TI11: the README quick start edit is a test command changed in place to the same run", () => {
-  it("AC-1: npm test replaced by the quick start's vitest step and pharn-ci step gives no TI11 and a passing test-integrity verdict in block", async () => {
+  it("AC-1: npm test replaced by the quick start's vitest step and pharn-gate step gives no TI11 and a passing test-integrity verdict in block", async () => {
     const { testStep, pharnStep } = quickStartLines();
     expect(testStep, "the quick start test step is a one-line run step").toMatch(/^ {6}- run: \S/);
-    expect(pharnStep.length, "the pharn-ci step has its indented lines").toBeGreaterThan(1);
-    expect(pharnStep[0], "the pharn-ci step sits at the step indentation").toMatch(/^ {6}- uses: /);
+    expect(pharnStep.length, "the pharn-gate step has its indented lines").toBeGreaterThan(1);
+    expect(pharnStep[0], "the pharn-gate step sits at the step indentation").toMatch(/^ {6}- uses: /);
 
     const base = [
       "name: CI",

@@ -3,7 +3,7 @@ import { configOnlyTightens } from "../src/configChange/configTightening.js";
 import { copiesMatchDiff, modifiedInPlace } from "../src/configChange/diffCopies.js";
 import { type ConfigChangeFacts, configChangeIsInfo } from "../src/configChange/level.js";
 import { workflowEditIsHarmless } from "../src/configChange/workflowEdit.js";
-import { readWorkflowLayout, usesPharnCi } from "../src/configChange/workflowLayout.js";
+import { readWorkflowLayout, usesPharnGate } from "../src/configChange/workflowLayout.js";
 import { type DiffFile, parseUnifiedDiff } from "../src/diff/unified.js";
 
 // CORE-415: the readers behind the level of CONFIG_CHANGED_IN_DIFF, one by one. Workflow W is the one of the SPEC's Data.
@@ -32,7 +32,7 @@ const W = [
   "          node-version: 22",
   "      - run: npm ci",
   "      - run: npx vitest run",
-  "      - uses: pharn-dev/pharn-ci@v0.12.0",
+  "      - uses: pharn-dev/pharn-gate@v0.12.0",
   "        with:",
   "          coverage-file: coverage/lcov.info",
   "          threshold: 80",
@@ -57,7 +57,7 @@ const header = (path: string) =>
   [`diff --git a/${path} b/${path}`, "index 1111111..2222222 100644", `--- a/${path}`, `+++ b/${path}`].join("\n");
 
 describe("readWorkflowLayout", () => {
-  it("places the lines of W and finds its test step and its pharn-ci step", () => {
+  it("places the lines of W and finds its test step and its pharn-gate step", () => {
     const layout = readWorkflowLayout(text(W));
     expect(layout).not.toBeNull();
     const at = (line: number) => layout?.locations[line - 1];
@@ -74,9 +74,9 @@ describe("readWorkflowLayout", () => {
     expect(at(26)).toEqual({ kind: "step", job: "test", step: 4, key: "with", header: false });
     const steps = layout?.jobs.get("test")?.steps ?? [];
     expect(steps.map((s) => s.test)).toEqual([false, false, false, true, false]);
-    expect(steps.map((s) => s.pharnCi)).toEqual([false, false, false, false, true]);
+    expect(steps.map((s) => s.pharnGate)).toEqual([false, false, false, false, true]);
     expect(steps[3]?.runLine).toBe(22);
-    expect(layout?.jobs.get("lint")?.steps.some((s) => s.test || s.pharnCi)).toBe(false);
+    expect(layout?.jobs.get("lint")?.steps.some((s) => s.test || s.pharnGate)).toBe(false);
   });
 
   it("returns null for each shape it does not read, beside a readable control", () => {
@@ -141,29 +141,30 @@ describe("readWorkflowLayout", () => {
     expect(layout?.locations[7]).toEqual({ kind: "job", job: "a" });
   });
 
-  it("recognises the pharn-ci action under any owner and refuses a similar name", () => {
+  it("recognises the pharn-gate action under any owner and refuses a similar name", () => {
     for (const value of [
-      "pharn-dev/pharn-ci@v0.12.0",
-      "my-org/pharn-ci@abc123",
-      "o/pharn-ci/sub@v1",
+      "pharn-dev/pharn-gate@v0.12.0",
+      "pharn-dev/pharn-ci@v0.13.0",
+      "my-org/pharn-gate@abc123",
+      "o/pharn-gate/sub@v1",
       "./",
       "./.github/a",
     ]) {
-      expect(usesPharnCi(value), value).toBe(true);
+      expect(usesPharnGate(value), value).toBe(true);
     }
     for (const value of [
       "actions/checkout@v4",
-      "pharn-dev/pharn-ci-x@v1",
-      "@a/pharn-ci",
-      "pharn-ci",
-      "a b/pharn-ci@v1",
+      "pharn-dev/pharn-gate-x@v1",
+      "@a/pharn-gate",
+      "pharn-gate",
+      "a b/pharn-gate@v1",
     ]) {
-      expect(usesPharnCi(value), value).toBe(false);
+      expect(usesPharnGate(value), value).toBe(false);
     }
     const quoted = readWorkflowLayout(
-      text(["jobs:", "  a:", "    steps:", '      - uses: "pharn-dev/pharn-ci@v0.12.0"']),
+      text(["jobs:", "  a:", "    steps:", '      - uses: "pharn-dev/pharn-gate@v0.12.0"']),
     );
-    expect(quoted?.jobs.get("a")?.steps[0]?.pharnCi).toBe(true);
+    expect(quoted?.jobs.get("a")?.steps[0]?.pharnGate).toBe(true);
   });
 });
 
@@ -291,7 +292,7 @@ describe("two separated edits of one workflow file (git's --unified=0 form and w
     }
   });
 
-  it("is not harmless when the second hunk edits the pharn-ci step, and does not match disagreeing copies", () => {
+  it("is not harmless when the second hunk edits the pharn-gate step, and does not match disagreeing copies", () => {
     const guarded = `${header(CI)}\n@@ -9 +9 @@\n-${lint30}\n+    timeout-minutes: 20\n@@ -26 +26 @@\n-          threshold: 80\n+          threshold: 10\n`;
     const guardedHead = replaceLine(replaceLine(W, lint30, ["    timeout-minutes: 20"]), "          threshold: 80", [
       "          threshold: 10",

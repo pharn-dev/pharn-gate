@@ -91,7 +91,7 @@ describe("buildJunitResultsXml", () => {
     expect(buildJunitResultsXml(results)).toBe(fixture("junit/results.golden.xml"));
   });
 
-  it("is itself JUnit pharn-ci reads back to the same ids and statuses", () => {
+  it("is itself JUnit pharn-gate reads back to the same ids and statuses", () => {
     const results = parseJunitSources({
       files: [
         { path: "basic.xml", text: fixture("junit/basic.xml") },

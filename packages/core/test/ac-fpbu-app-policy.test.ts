@@ -54,7 +54,7 @@ type Uniting = (
 
 describe("an app policy is never united with a merge-base copy", { timeout: 60_000 }, () => {
   it("AC-12: an app policy with a base document gives the application and the report of the run without a base", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const raw: RawInputs = { coverageFile: "coverage/lcov.info", testIntegrity: "block" };
     const resolved = core.resolveInputs({}, raw, TEXT);

@@ -1,5 +1,5 @@
 /**
- * The rule for a test file the change makes unreadable to pharn-ci, kept in one place. Everything here is plain data
+ * The rule for a test file the change makes unreadable to pharn-gate, kept in one place. Everything here is plain data
  * and pure functions: no imports, no I/O.
  */
 

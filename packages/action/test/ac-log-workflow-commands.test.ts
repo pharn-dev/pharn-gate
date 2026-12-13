@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { getOctokit } from "@actions/github";
-import type { DirEntry } from "@pharn-ci/core";
+import type { DirEntry } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { requiredDeps, type StreamedFake } from "../../node-io/test/required-deps.js";
 import { createGitHubApi } from "../src/api.js";

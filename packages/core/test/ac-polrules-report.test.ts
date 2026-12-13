@@ -15,7 +15,7 @@ const REPO_ROOT = "/home/runner/work/demo/demo";
 const FETCHED_AT = "2026-10-26T12:00:00.000Z";
 const META: ReportMeta = {
   event: "pull_request",
-  repository: "pharn-dev/pharn-ci",
+  repository: "pharn-dev/pharn-gate",
   prNumber: 68,
   headSha: "b".repeat(40),
   baseSha: "a".repeat(40),

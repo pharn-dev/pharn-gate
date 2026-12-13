@@ -14,7 +14,7 @@ const REPOS = "https://pharn.dev/acme-team/repos";
 // Core's index loads cold, which can take seconds on a loaded host.
 describe("the refused-upload line in the rendering", { timeout: 60_000 }, () => {
   it("puts one line and an empty line before the footer's ---, and nothing else moves", async () => {
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     const report = golden();
     const plain = renderMarkdown(report);
 
@@ -29,7 +29,7 @@ describe("the refused-upload line in the rendering", { timeout: 60_000 }, () => 
   });
 
   it("has fixed words for each code and links pharn.dev's root as such", async () => {
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     const report = golden();
     expect(renderMarkdown(report, { uploadRefusal: { code: "repo_over_plan_limit", url: REPOS } })).toContain(
       `this repository is over the workspace plan's repository limit (\`repo_over_plan_limit\`). [Open the workspace's repository list](${REPOS}).`,
@@ -42,7 +42,7 @@ describe("the refused-upload line in the rendering", { timeout: 60_000 }, () => 
   });
 
   it("drops a link that is not an https origin with / or /<slug>/repos, and renders nothing for an unknown code", async () => {
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     const report = golden();
     for (const url of [
       "http://pharn.dev/acme/repos",

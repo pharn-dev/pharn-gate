@@ -40,7 +40,7 @@ describe("the typescript5 dependency and the dists", () => {
     const cliDist = join(REPO, "packages/cli/dist/index.js");
     if (existsSync(cliDist)) expectParser("packages/cli/dist/index.js", readFileSync(cliDist), DIST_LIMIT);
 
-    const out = mkdtempSync(join(tmpdir(), "pharn-ci-ts-index-bundle-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-gate-ts-index-bundle-"));
     try {
       const bundles: [label: string, entry: string, limit: number][] = [
         ["a fresh action bundle", "packages/action/src/index.ts", DIST_LIMIT],

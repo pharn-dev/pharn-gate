@@ -1,5 +1,5 @@
 import { gunzipSync } from "node:zlib";
-import type { UploadOutcome as Outcome, Report } from "@pharn-ci/core";
+import type { UploadOutcome as Outcome, Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { VERSION } from "../../core/src/version.js";
 import { expectValidReport } from "../../core/test/schema.js";
@@ -224,7 +224,7 @@ describe("the signed PUT", { timeout: 60_000 }, () => {
     expect(put.method).toBe("PUT");
     expect(put.headers).toEqual([
       ["content-type", "application/gzip"],
-      ["user-agent", `pharn-ci/${VERSION}`],
+      ["user-agent", `pharn-gate/${VERSION}`],
     ]);
     expect(put.redirect).toBe("error");
     expect(put.signal).toBeInstanceOf(AbortSignal);
@@ -244,7 +244,7 @@ describe("the signed PUT", { timeout: 60_000 }, () => {
     expect(entries.map((e) => e.name)).toEqual(["report.json", "meta.json"]);
 
     // The bundle texts of this run's report: the written report.json carries the same report with meta.upload ok.
-    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-ci/core");
+    const { buildUploadBundle, buildUploadMeta } = await import("@pharn-gate/core");
     const meta = buildUploadMeta(r.report, { version: VERSION, createdAt: NOW.toISOString(), commentUrl: null });
     // This run's report carries run metadata, so its upload metadata is not null.
     const bundle = buildUploadBundle(r.report, meta as NonNullable<typeof meta>);

@@ -27,7 +27,7 @@ describe("the dists carry the TypeScript parser", () => {
       readFileSync(join(REPO, "packages/action/dist/index.js")),
     );
 
-    const out = mkdtempSync(join(tmpdir(), "pharn-ci-ti0205-bundle-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-gate-ti0205-bundle-"));
     try {
       for (const [label, entry] of [
         ["a fresh action bundle", "packages/action/src/index.ts"],

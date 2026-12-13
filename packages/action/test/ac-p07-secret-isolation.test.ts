@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import type { TextCheckInput } from "../../core/test/text-coverage.js";
@@ -44,7 +44,7 @@ let dir: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-p07-secrets-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-p07-secrets-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -102,7 +102,7 @@ function checkInput(configText: string): TextCheckInput {
 describe("P07's instruction text never reaches check A7's secret scan", { timeout: 180_000 }, () => {
   it("AC-17: with A7 and P07 both active, no AGENT_CONFIG_SECRET_* message names CLAUDE.md, the scan's input holds only agentConfigSecretPaths, and the instruction text is never read with the agent config sources", async () => {
     const core = {
-      ...(await import("@pharn-ci/core")),
+      ...(await import("@pharn-gate/core")),
       check: (await import("../../core/test/text-coverage.js")).check,
     };
     const selected = core.agentConfigSecretPaths(core.scanAgentSetup(TRACKED));

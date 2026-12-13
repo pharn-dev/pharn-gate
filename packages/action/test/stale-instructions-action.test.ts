@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { withoutFix } from "../../core/test/without-fix.js";
@@ -20,12 +20,12 @@ const GOLDEN_ROOT = "/home/runner/work/demo/demo";
 const AGENTS = "# Agents\n\nThe old helpers are in `src/legacy.ts`; read [the old module](src/old-name.ts).\n";
 const TRACKED = ["AGENTS.md", "README.md", "src/math.ts", "src/new.ts", "src/utils/new-name.ts"];
 const LOG_PREFIX =
-  "pharn-ci: could not read the agent instruction files from git, so stale instructions are not checked: ";
+  "pharn-gate: could not read the agent instruction files from git, so stale instructions are not checked: ";
 
 let dir: string;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-stale-action-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-stale-action-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");

@@ -4,7 +4,7 @@
  *
  * Each request is a GET to one of `REGISTRY_LOOKUP_HOSTS` (registry.npmjs.org, api.npmjs.org, pypi.org) with the package
  * name in the path and nothing else: no query, no body, no credentials, no repository name, only the headers `Accept`
- * and `User-Agent: pharn-ci`. A 5 s timeout per request, no redirect, no retry, a 2 MiB cap on the body read, at most 4
+ * and `User-Agent: pharn-gate`. A 5 s timeout per request, no redirect, no retry, a 2 MiB cap on the body read, at most 4
  * requests at once and 60 s for the whole run. Every failure is fail-open: the package's result is `unavailable`, and
  * check() says so in one DEPENDENCY_LOOKUP_UNAVAILABLE warning. Nothing the registry answers is logged.
  */
@@ -17,8 +17,8 @@ import {
   type RegistryAnswer,
   registryLookupUrls,
   weeklyDownloads,
-} from "@pharn-ci/core";
-import { readCapped } from "@pharn-ci/node-io";
+} from "@pharn-gate/core";
+import { readCapped } from "@pharn-gate/node-io";
 
 /** One request is cut off after this long, body included. */
 export const REGISTRY_TIMEOUT_MS = 5000;
@@ -27,7 +27,7 @@ export const REGISTRY_DEADLINE_MS = 60_000;
 /** Requests in flight at once. */
 export const REGISTRY_CONCURRENCY = 4;
 /** The fixed User-Agent: the product name, nothing about the repository or the runner. */
-export const REGISTRY_USER_AGENT = "pharn-ci";
+export const REGISTRY_USER_AGENT = "pharn-gate";
 
 export interface RegistryDeps {
   fetch(input: string, init: RequestInit): Promise<Response>;

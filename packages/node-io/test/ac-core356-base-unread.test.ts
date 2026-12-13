@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { TestSourceDrop } from "@pharn-ci/core";
+import type { TestSourceDrop } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { Report } from "../../core/src/report.js";
 import { expectValidReport } from "../../core/test/schema.js";

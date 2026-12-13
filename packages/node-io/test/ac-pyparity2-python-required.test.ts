@@ -28,8 +28,8 @@ interface JsonReport {
 
 describe("the python3-dependent tests fail, never skip, without python3", () => {
   it("AC-11: with no python3 on PATH, vitest reports every python3-dependent test of ac-ti0205-python.test.ts and ac-ti0205-cli.test.ts failed with a message naming python3 and 3.8, and zero skipped tests", () => {
-    const bin = mkdtempSync(join(tmpdir(), "pharn-ci-no-python-"));
-    const out = join(mkdtempSync(join(tmpdir(), "pharn-ci-no-python-out-")), "report.json");
+    const bin = mkdtempSync(join(tmpdir(), "pharn-gate-no-python-"));
+    const out = join(mkdtempSync(join(tmpdir(), "pharn-gate-no-python-out-")), "report.json");
     try {
       symlinkSync(process.execPath, join(bin, "node"));
       const git = join(execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim(), "git");

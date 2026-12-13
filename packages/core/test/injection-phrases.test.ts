@@ -14,7 +14,7 @@ import {
 } from "../src/injection/phrases.js";
 
 // The versioned phrase list of PI02 and PI03: stable ids, normalized matching with word boundaries, the org policy's
-// phrases as PX ids, and no source file of pharn-ci holding a phrase as one run of text (so the scan does not flag its
+// phrases as PX ids, and no source file of pharn-gate holding a phrase as one run of text (so the scan does not flag its
 // own code when a later change touches it).
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -34,7 +34,7 @@ describe("the phrase list", () => {
     expect(INJECTION_PHRASES.filter((p) => p.scope === "line-start").map((p) => p.id)).toEqual(["PH22"]);
   });
 
-  it("is never written as one run of text in pharn-ci's own sources", () => {
+  it("is never written as one run of text in pharn-gate's own sources", () => {
     const files: string[] = [];
     for (const pkg of ["core", "cli", "action", "node-io"]) {
       const walk = (dir: string) => {

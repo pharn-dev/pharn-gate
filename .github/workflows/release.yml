@@ -279,7 +279,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          TARBALL="$RUNNER_TEMP/npm-pkg/pharn-ci-${VERSION}.tgz"
+          TARBALL="$RUNNER_TEMP/npm-pkg/pharn-gate-${VERSION}.tgz"
           [ -f "$TARBALL" ] || { echo "::error::npm pack did not write $TARBALL"; exit 1; }
           PACKED="$(tar -xzOf "$TARBALL" package/package.json | node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf8')).version")"
           [ "$PACKED" = "$VERSION" ] || { echo "::error::the tarball is version $PACKED, not $VERSION"; exit 1; }
@@ -288,12 +288,12 @@ jobs:
           [ "$FILES" = "$EXPECTED" ] || { echo "::error::the tarball holds: $FILES"; exit 1; }
           PRINTED="$(node "$RUNNER_TEMP/npm-stage/index.js" --version)"
           [ "$PRINTED" = "$VERSION" ] || { echo "::error::the staged bundle prints \"$PRINTED\", not $VERSION"; exit 1; }
-          echo "### npm package pharn-ci $VERSION ($FILES)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### npm package pharn-gate $VERSION ($FILES)" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-tarball
-          path: ${{ runner.temp }}/npm-pkg/pharn-ci-${{ inputs.version }}.tgz
+          path: ${{ runner.temp }}/npm-pkg/pharn-gate-${{ inputs.version }}.tgz
           if-no-files-found: error
           retention-days: 1
 
@@ -350,7 +350,7 @@ jobs:
       - name: Registry check
         id: registry
         env:
-          VERSION_URL: https://registry.npmjs.org/pharn-ci/${{ inputs.version }}
+          VERSION_URL: https://registry.npmjs.org/pharn-gate/${{ inputs.version }}
         run: |
           node --input-type=module -e '
             import { appendFileSync } from "node:fs";
@@ -385,4 +385,4 @@ jobs:
         if: steps.registry.outputs.published == 'false'
         env:
           VERSION: ${{ inputs.version }}
-        run: npm publish "./pkg/pharn-ci-${VERSION}.tgz" --provenance --access public --ignore-scripts
+        run: npm publish "./pkg/pharn-gate-${VERSION}.tgz" --provenance --access public --ignore-scripts

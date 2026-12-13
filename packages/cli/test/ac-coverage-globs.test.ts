@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import type { DirEntry, Report } from "@pharn-ci/core";
+import type { DirEntry, Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { requiredDeps, type StreamedFake } from "../../node-io/test/required-deps.js";
 
@@ -110,7 +110,7 @@ const MONOREPO_MEASURED = [
   { path: "packages/b/src/index.ts", coveredLines: 2, coverableLines: 2 },
 ];
 
-describe("pharn-ci check: several coverage files and globs", () => {
+describe("pharn-gate check: several coverage files and globs", () => {
   it("AC-11: a repeated --coverage reads both files, merges them and logs one format line per file in order", async () => {
     const { EXIT_OK } = await import("../src/main.js");
     const run = await runCli(["check", "--coverage", "a.info", "--coverage", "b.info", "--format", "json"], {

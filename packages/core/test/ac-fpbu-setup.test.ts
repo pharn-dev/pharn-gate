@@ -56,7 +56,7 @@ const withCode = (report: Report, code: string) => report.messages.filter((m) =>
 
 describe("a file: policy's head copy cannot drop the base copy's setup settings", { timeout: 60_000 }, () => {
   it("AC-6: setup stays required, cursor stays expected, the tracked CLAUDE.local.md keeps its P08, P07 runs at block, and each dropped setting is named", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const base: PolicyFileBase = { kind: "document", document: BASE_DOCUMENT };
     const raw: RawInputs = { coverageFile: "coverage/lcov.info" };

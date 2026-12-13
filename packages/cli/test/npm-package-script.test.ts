@@ -47,7 +47,7 @@ const emptyDir = () => {
 };
 
 beforeAll(() => {
-  tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-npm-script-")));
+  tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-npm-script-")));
   standIn = join(tmp, "stand-in.js");
   writeFileSync(standIn, "#!/usr/bin/env node\n");
 });

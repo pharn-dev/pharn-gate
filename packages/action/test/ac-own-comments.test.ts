@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
-import type { AgentPrFacts } from "@pharn-ci/core";
+import type { AgentPrFacts } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { requiredDeps, type StreamedFake } from "../../node-io/test/required-deps.js";
 import { commentScopeLine, type IssueComment, ownComments, prWriterLogins, run } from "../src/run.js";
 
-// CORE-120: with an unknown viewer (the default GITHUB_TOKEN or an App token), pharn-ci does not adopt a marker comment
+// CORE-120: with an unknown viewer (the default GITHUB_TOKEN or an App token), pharn-gate does not adopt a marker comment
 // written by a bot that wrote the pull request (its author, or the author or committer of one of its commits), except
-// `github-actions[bot]`, the login pharn-ci itself comments as on the default token. A known viewer is unchanged.
+// `github-actions[bot]`, the login pharn-gate itself comments as on the default token. A known viewer is unchanged.
 
 const FIXTURES = new URL("../../../fixtures/", import.meta.url);
 const fixture = (p: string) => readFileSync(new URL(p, FIXTURES), "utf8");
 
 const WORKSPACE = "/home/runner/work/demo/demo";
-const MARKER = "<!-- pharn-ci -->";
+const MARKER = "<!-- pharn-gate -->";
 const SCOPE = commentScopeLine("CI", "pharn");
 const TOKEN_BOT = "github-actions[bot]";
 const AGENT_BOT = "coding-agent[bot]";
@@ -23,12 +23,12 @@ const KNOWN_VIEWER = "release-bot";
 
 const scoped = (id: number, login: string): IssueComment => ({
   id,
-  body: `${MARKER}\n${SCOPE}\n## pharn-ci: pass (an earlier run)`,
+  body: `${MARKER}\n${SCOPE}\n## pharn-gate: pass (an earlier run)`,
   user: { login },
 });
 const legacy = (id: number, login: string): IssueComment => ({
   id,
-  body: `${MARKER}\n## pharn-ci: pass (an earlier version)`,
+  body: `${MARKER}\n## pharn-gate: pass (an earlier version)`,
   user: { login },
 });
 
@@ -212,7 +212,7 @@ const AGENT_COMMITS = [{ author: { login: COMMIT_BOT }, committer: { login: "web
 const thisRun = (body: string | null | undefined) => (body ?? "").startsWith(`${MARKER}\n${SCOPE}\n`);
 
 describe("CORE-120: the action does not adopt the agent's comment", () => {
-  it("unknown viewer: a marker comment by the PR author's bot is not adopted; pharn-ci posts its own", async () => {
+  it("unknown viewer: a marker comment by the PR author's bot is not adopted; pharn-gate posts its own", async () => {
     const agentComment = scoped(5, AGENT_BOT);
     const store = [{ ...agentComment }];
     const calls = await runOnce(store, { viewer: null, author: AGENT_AUTHOR, commits: AGENT_COMMITS });

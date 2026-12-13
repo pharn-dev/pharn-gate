@@ -39,7 +39,7 @@ in `.pharn/ci.yml`, or an org policy's `dependencies.lookup: true`) the Action l
 added: one `GET https://registry.npmjs.org/<name>` (the full document: the abbreviated one has no publish times) and
 one `GET https://api.npmjs.org/downloads/point/last-week/<name>` per npm package, one
 `GET https://pypi.org/pypi/<name>/json` per PyPI package. Only the name is sent: no token, no repository name, no
-query, `User-Agent: pharn-ci`, no redirect, 5 s per request, at most 50 packages and 60 s per run. Scoped npm names
+query, `User-Agent: pharn-gate`, no redirect, 5 s per request, at most 50 packages and 60 s per run. Scoped npm names
 (`@org/x`), `workspace:` packages, git, URL and path specs and names a touched lockfile resolves off the registries are
 never looked up, and a version change of a package already there is not looked up either. An added `package.json`
 override names a package already in the tree, so it is looked up only when its value is an `npm:` alias (the alias

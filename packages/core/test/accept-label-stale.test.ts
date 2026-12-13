@@ -1,4 +1,4 @@
-import { decideAcceptLabel, ignoreAcceptLabel, withAcceptLabel } from "@pharn-ci/core";
+import { decideAcceptLabel, ignoreAcceptLabel, withAcceptLabel } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { fixture } from "./helpers.js";
 import { expectValidReport } from "./schema.js";

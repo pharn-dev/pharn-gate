@@ -1,12 +1,12 @@
 # Flaky tests and JUnit results
 
-pharn-ci reads the JUnit XML your test step writes, reports what failed in a **🧫 Flaky** section, and applies the
+pharn-gate reads the JUnit XML your test step writes, reports what failed in a **🧫 Flaky** section, and applies the
 organization's quarantine list from pharn.dev. It never fails a check because a test failed: the test step does that.
 What it adds is a view of which failures are known to be flaky, and, with an upload, the results for the app's history.
 
 ```yaml
       - run: npm test -- --reporters=default --reporters=jest-junit   # writes junit.xml
-      - name: pharn-ci            # the pharn-ci step of the Quick start, with:
+      - name: pharn-gate            # the pharn-gate step of the Quick start, with:
         if: ${{ !cancelled() }}   # also after a failed test step
         with:
           junit-paths: junit.xml
@@ -35,16 +35,16 @@ then a count of the rest; the id shown is the one to put on a quarantine list. T
 counts, up to 200 quarantined ids that failed and up to 200 ids of the other failed tests (`flaky.unquarantined`).
 
 **Upload.** When the run is [uploaded](../upload.md), the archive also holds `junit/results.xml`: a
-minimal JUnit document pharn-ci rebuilds from what it read (suite, class name, name, id, time, status, and for a failure
+minimal JUnit document pharn-gate rebuilds from what it read (suite, class name, name, id, time, status, and for a failure
 its message redacted and cut to 2 KB), never the file itself, never `system-out` or `system-err`. The org's
 `settings.uploadJunit: false` keeps it out; then, and without an upload, `flaky.uploaded` is `false`.
 `junit-include-output` is not shipped.
 
-**`pharn-ci test`.** The CLI can wrap the test command, so a failure that only quarantined tests caused does not fail
+**`pharn-gate test`.** The CLI can wrap the test command, so a failure that only quarantined tests caused does not fail
 the job:
 
 ```bash
-pharn-ci test --junit 'reports/*.xml' --quarantine-file quarantine.json -- npx vitest run
+pharn-gate test --junit 'reports/*.xml' --quarantine-file quarantine.json -- npx vitest run
 ```
 
 It runs the command without a shell (each argument is passed as it is), with the terminal's input and output, then reads
@@ -53,7 +53,7 @@ least one failed test, every failed test on the `--quarantine-file` list (a JSON
 read whole, and every matched file written by this run; otherwise it exits with the command's own code (`128 + n` when
 signal `n` stopped it).
 
-Only a JUnit file this run wrote counts. Before the command starts, `pharn-ci test` records the modification time and
+Only a JUnit file this run wrote counts. Before the command starts, `pharn-gate test` records the modification time and
 the sha256 of every file the `--junit` patterns match. After a non-zero exit, a matched file whose time and bytes are
 both unchanged is stale: an earlier run, a cache or a commit left it, so it cannot turn the failure into `0`. Then the
 command's own code is kept and one stderr line names the stale files (up to 10, then a count). A file that was not there

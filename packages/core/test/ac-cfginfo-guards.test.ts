@@ -63,7 +63,7 @@ const W = [
   "          node-version: 22",
   "      - run: npm ci",
   "      - run: npx vitest run",
-  "      - uses: pharn-dev/pharn-ci@v0.12.0",
+  "      - uses: pharn-dev/pharn-gate@v0.12.0",
   "        with:",
   "          coverage-file: coverage/lcov.info",
   "          threshold: 80",

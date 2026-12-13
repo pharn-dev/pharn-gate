@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { gitDiffArgs, parseUnifiedDiff, selectTestSourcePaths } from "@pharn-ci/core";
+import { gitDiffArgs, parseUnifiedDiff, selectTestSourcePaths } from "@pharn-gate/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Report } from "../../core/src/report.js";
 import { fixture } from "../../core/test/helpers.js";
@@ -47,7 +47,7 @@ function put(path: string, text: string): void {
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ti09cov-gather-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ti09cov-gather-")));
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
   sh("config", "user.name", "test");

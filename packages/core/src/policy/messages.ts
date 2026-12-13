@@ -38,7 +38,7 @@ export function policyKeysUnknownMessage(unknown: UnknownNames): Message {
   return {
     level: "warn",
     code: "POLICY_KEYS_UNKNOWN",
-    text: `The org policy holds keys this version of pharn-ci does not know, so they were skipped and the rest of the policy applies: ${list}. Update the pharn-ci pin to apply them.`,
+    text: `The org policy holds keys this version of pharn-gate does not know, so they were skipped and the rest of the policy applies: ${list}. Update the pharn-gate pin to apply them.`,
   };
 }
 
@@ -51,7 +51,7 @@ export function agentPrIncompleteMessage(reason: AgentPrIncomplete): Message {
   return {
     level: "warn",
     code: "AGENT_PR_DETECTION_INCOMPLETE",
-    text: `This pull request counts as an agent PR because pharn-ci could not read all of its evidence (\`${reason}\`), so the org policy's protected paths apply to it.`,
+    text: `This pull request counts as an agent PR because pharn-gate could not read all of its evidence (\`${reason}\`), so the org policy's protected paths apply to it.`,
   };
 }
 

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { withCore95Ti14Before } from "../../core/test/core95-ti14.js";
-import { foldCoverageBar, foldLogoPin } from "../../core/test/helpers.js";
+import { foldCoverageBar, foldLogoPin, foldRenameToBase, foldToolNameJsonToBase } from "../../core/test/helpers.js";
 import { foldHintsToBase } from "../../core/test/hints-at-base.js";
 import { withoutChangesJson } from "../../core/test/without-changes.js";
 import { withoutFix, withoutFixJson } from "../../core/test/without-fix.js";
@@ -294,7 +294,7 @@ const UNCHANGED_HINTS: Record<string, string> = {
   TI01: "  - Hint: Restore the deleted test file, or move its tests to a test file that still runs them.",
   TI04: "  - Hint: Remove the focused-run marker (.only, fit or fdescribe) so every test in the file runs again.",
   TI11: "  - Hint: Revert the workflow change so CI runs the tests on pull requests as before.",
-  TI14: "  - Hint: Revert the change to the coverage settings of the pharn-ci config so the gate measures the same files as before.",
+  TI14: "  - Hint: Revert the change to the coverage settings of the pharn-gate config so the gate measures the same files as before.",
 };
 
 /** CORE-50: the detail of a deleted test file that git shows as binary, and the sentence its hint gains. */
@@ -360,7 +360,7 @@ describe("the accept label leaves the existing signals, hints, golden outputs an
     const committed = read("packages/action/dist/index.js");
     expect(committed).toContain("accept-label");
     expect(committed).toContain("TEST_INTEGRITY_ACCEPT_IGNORED");
-    const out = mkdtempSync(join(tmpdir(), "pharn-ci-bundle-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-gate-bundle-"));
     try {
       const outfile = join(out, "index.js");
       execFileSync(process.execPath, ["../../scripts/bundle.mjs", "src/index.ts", outfile], { cwd: actionDir });
@@ -380,18 +380,19 @@ describe("the accept label leaves the existing signals, hints, golden outputs an
       // fix-hints (H6): report.json now carries a `fix` on each message; it is taken out too, so its base bytes stay pinned.
       // CORE-124 pinned the logo line's raw URL to a commit SHA instead of `main` on purpose: it is folded back too.
       // CORE-140 made each hint its code's fix.hint on purpose: the hint lines are folded back too.
+      // CORE-788 renamed `pharn-ci` to `pharn-gate` on purpose: fold the name back so every other byte stays pinned.
       const asAtBase =
         name === "report.md"
-          ? foldHintsToBase(foldIntegrityColumn(foldCoverageBar(foldLogoPin(bytes.toString("utf8")))))
+          ? foldRenameToBase(foldHintsToBase(foldIntegrityColumn(foldCoverageBar(foldLogoPin(bytes.toString("utf8"))))))
           : name === "report.json"
             ? // CORE-466: report.json also gained the top-level `changes`; it is taken out as well.
-              withoutFixJson(withoutChangesJson(bytes.toString("utf8")))
+              foldToolNameJsonToBase(withoutFixJson(withoutChangesJson(bytes.toString("utf8"))))
             : bytes;
       expect(sha256(asAtBase), name).toBe(GOLDEN_AT_BASE[name]);
     }
 
     // Every test-integrity fixture gives the signals and messages it gave, with the same TI01/TI04/TI11/TI14 hints.
-    const { renderMarkdown } = await import("@pharn-ci/core");
+    const { renderMarkdown } = await import("@pharn-gate/core");
     const { check } = await import("../../core/test/text-coverage.js");
     const records: unknown[] = [];
     for (const dir of readdirSync(new URL("fixtures/test-integrity/", ROOT)).sort()) {

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness, PR_CONTEXT } from "./harness.js";
@@ -126,7 +126,7 @@ function expectHumanAndAgent(human: Report, agent: Report, label: string) {
 
 describe("action: Enterprise Managed User logins", { timeout: 120_000 }, () => {
   it("a file: policy with agents.extra_logins ['dev_acme'] applies; a PR by mona-lisa_acme is not an agent PR, so P11, P13 and P14 do not apply", async () => {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-emu-logins-")));
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-emu-logins-")));
     try {
       mkdirSync(join(dir, "coverage"), { recursive: true });
       writeFileSync(

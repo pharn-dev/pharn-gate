@@ -1,5 +1,5 @@
 import { gunzipSync } from "node:zlib";
-import { buildUploadBundle, buildUploadMeta, type Report, VERSION } from "@pharn-ci/core";
+import { buildUploadBundle, buildUploadMeta, type Report, VERSION } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import type { ActionContext, GitHubApi } from "../src/run.js";
@@ -165,7 +165,7 @@ describe("a run on the default branch (push)", { timeout: 120_000 }, () => {
     expect(codes(report)).toContain("error DIFF_COVERAGE_BELOW_THRESHOLD");
     expect(h.outputs.verdict).toBe("fail");
     expect(h.failed).toHaveLength(1);
-    expect(h.failed[0]).toMatch(/^pharn-ci: /);
+    expect(h.failed[0]).toMatch(/^pharn-gate: /);
   });
 
   it("AC-5: with fail-on-verdict false, what the documented expression gives on push, the same fail report does not fail the step", async () => {

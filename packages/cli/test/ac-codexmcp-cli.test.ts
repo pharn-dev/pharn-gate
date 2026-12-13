@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 
@@ -21,7 +21,7 @@ afterAll(() => {
 /** A repository whose base commit holds `files` and the policy, a feature commit, and an lcov file. */
 function repo(files: Record<string, string>): string {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-codexmcp-cli-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-codexmcp-cli-")));
   dirs.push(dir);
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   const put = (path: string, text: string) => {
@@ -45,7 +45,7 @@ function repo(files: Record<string, string>): string {
   return dir;
 }
 
-describe("pharn-ci check: policy mode reads the committed .codex/config.toml", () => {
+describe("pharn-gate check: policy mode reads the committed .codex/config.toml", () => {
   it("AC-14: a forbidden server in the tracked .codex/config.toml fails the check with exactly one P05 block at that path, and the look-alike codex/config.toml gives none", async () => {
     const dir = repo({ ".codex/config.toml": CODEX_TEXT, "codex/config.toml": CODEX_TEXT });
     const { main } = await import("../src/main.js");

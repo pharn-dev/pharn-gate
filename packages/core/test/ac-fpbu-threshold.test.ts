@@ -30,7 +30,7 @@ type Uniting = (
 
 describe("a file: policy's head copy cannot lower the threshold its merge-base copy set", { timeout: 60_000 }, () => {
   it("AC-4: base 90, head 50 / key deleted / coverage deleted: the threshold is 90 and coverage.threshold is recorded looser; head 95: 95 and no record", async () => {
-    const core = { ...(await import("@pharn-ci/core")), check: (await import("./text-coverage.js")).check };
+    const core = { ...(await import("@pharn-gate/core")), check: (await import("./text-coverage.js")).check };
     const applyPolicy: Uniting = core.applyPolicy;
     const base: PolicyFileBase = { kind: "document", document: { version: 1, coverage: { threshold: 90 } } };
     const raw: RawInputs = { coverageFile: "coverage/lcov.info" };

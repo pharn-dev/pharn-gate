@@ -1,8 +1,8 @@
-# How pharn-ci works
+# How pharn-gate works
 
-## What pharn-ci is
+## What pharn-gate is
 
-pharn-ci runs in your CI on every pull request and reports:
+pharn-gate runs in your CI on every pull request and reports:
 
 - **Diff coverage**: the share of lines **added** in the PR that your tests execute, with an
   optional threshold gate. It reads the lcov or Cobertura XML file your own test run already writes
@@ -73,7 +73,7 @@ the cheap, mechanical questions should be answered before a person opens the PR:
 - Does the repo tell agents how to work in it at all, and where?
 - Can a script or another agent read the answer without parsing prose?
 
-pharn-ci answers those on every PR, with numbers and stable message codes rather than judgment. It
+pharn-gate answers those on every PR, with numbers and stable message codes rather than judgment. It
 is a floor, not a verdict on quality: it says what was measured and, just as plainly, what was not
 ([What it proves](what-it-proves.md)).
 
@@ -103,9 +103,9 @@ see [Runs on the default branch](action.md#runs-on-the-default-branch).
 
 ## Example PR comment
 
-> <img src="https://raw.githubusercontent.com/pharn-dev/pharn-ci/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
+> <img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/515998146a22a1886341d94236e4138e1777c13a/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">
 >
-> ## 🛡️ pharn-ci · ❌ Fail
+> ## 🛡️ pharn-gate · ❌ Fail
 >
 > > [!CAUTION]
 > > **Fail** · Diff coverage of this change is 71.43% against a threshold of 80%; 8 agent setup files found.
@@ -164,10 +164,10 @@ see [Runs on the default branch](action.md#runs-on-the-default-branch).
 >
 > ---
 >
-> <sub>pharn-ci X.Y.Z · report schema v2 · coverage format lcov</sub>
+> <sub>pharn-gate X.Y.Z · report schema v2 · coverage format lcov</sub>
 
-On PRs from forks the token cannot comment; pharn-ci then warns and uses the job summary only.
+On PRs from forks the token cannot comment; pharn-gate then warns and uses the job summary only.
 
-Each workflow and job keeps its own comment, marked by a hidden `<!-- pharn-ci scope: <workflow>/<job> -->`
+Each workflow and job keeps its own comment, marked by a hidden `<!-- pharn-gate scope: <workflow>/<job> -->`
 line. Matrix legs of one job share that scope, and so one comment: the leg that finishes last replaces the other
 legs' findings in it. Each leg's job summary and `report.json` keep its own.

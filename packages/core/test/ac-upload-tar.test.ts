@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-// buildUploadTar() is loaded from @pharn-ci/core inside each test body: the AC tests are written before the upload
+// buildUploadTar() is loaded from @pharn-gate/core inside each test body: the AC tests are written before the upload
 // module exists, so nothing the build adds may run while this file loads. The archive is read back by this file's own
 // ustar parser, and the expected contents are Node's own UTF-8 encoding of each text (Buffer.from), which writes a
 // lone surrogate as U+FFFD (EF BF BD).
 
-const load = async () => await import("@pharn-ci/core");
+const load = async () => await import("@pharn-gate/core");
 
 const LONE_SURROGATE = "\uD800";
 const ENTRIES = [

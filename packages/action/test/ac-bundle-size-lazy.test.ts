@@ -40,7 +40,7 @@ function git(cwd: string, ...args: string[]): void {
     "git",
     [
       "-c",
-      "user.name=pharn-ci-ac",
+      "user.name=pharn-gate-ac",
       "-c",
       "user.email=ac@invalid",
       "-c",
@@ -105,7 +105,7 @@ function runBundle(bundle: string, repo: string, dir: string): BundleRun {
       RUNNER_TEMP: runnerTemp,
     },
   });
-  const reportPath = join(runnerTemp, "pharn-ci/report.json");
+  const reportPath = join(runnerTemp, "pharn-gate/report.json");
   return {
     status: run.status,
     output: `${run.stdout ?? ""}${run.stderr ?? ""}`,
@@ -128,7 +128,7 @@ function verdictOf(outputs: string): string | undefined {
 
 describe("action-bundle-size: a run that parses no test file never loads the vendored TypeScript file", () => {
   it("AC-3: with test-integrity off and a pull request that touches no test file, the built Action exits 0 with packages/action/dist/typescript.js removed and with one of its bytes changed, and writes the same report.json as with the file intact", () => {
-    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-ac-bundle-size-lazy-")));
+    const tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-ac-bundle-size-lazy-")));
     try {
       const repo = join(tmp, "repo");
       buildRepository(repo);

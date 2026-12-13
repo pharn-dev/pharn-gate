@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-ci/core";
+import type { Report } from "@pharn-gate/core";
 import { describe, expect, it } from "vitest";
 import type { Message } from "../../core/src/report.js";
 import { expectValidReport } from "../../core/test/schema.js";

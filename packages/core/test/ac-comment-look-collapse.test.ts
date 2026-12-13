@@ -82,7 +82,7 @@ describe("PR comment look: section order and collapsed long tables (pr-comment-r
     const { lines } = s;
 
     // Order: verdict header, summary block, Diff coverage, Messages, Agent setup.
-    expect(lines[s.heading]).toBe("## 🛡️ pharn-ci · ❌ Fail");
+    expect(lines[s.heading]).toBe("## 🛡️ pharn-gate · ❌ Fail");
     expect(s.diff).toBeGreaterThan(s.heading);
     const summary = lines.slice(s.heading + 1, s.diff).filter((l) => l.trim() !== "");
     expect(summary.length, "summary block between the header and Diff coverage").toBeGreaterThan(0);

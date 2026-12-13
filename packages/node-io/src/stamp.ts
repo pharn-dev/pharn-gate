@@ -22,7 +22,7 @@ function isMissing(err: unknown): boolean {
  * The stamp of a regular file, without following a symbolic link: its modification time and the sha256 of its bytes
  * (read as a stream, never held whole). A file larger than `maxHashBytes` bytes, or one that grows past it while it is
  * read, gets `sha256: null`. Resolves null when the path does not exist or is not a regular file; any other failure
- * rejects. Used by `pharn-ci test` to tell a JUnit file the wrapped command wrote from one an earlier run left.
+ * rejects. Used by `pharn-gate test` to tell a JUnit file the wrapped command wrote from one an earlier run left.
  */
 export async function fileStamp(path: string, maxHashBytes: number): Promise<FileStamp | null> {
   let stat: Awaited<ReturnType<typeof lstat>> & { mtimeNs: bigint; size: bigint };

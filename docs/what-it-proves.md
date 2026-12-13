@@ -11,7 +11,7 @@ inclusive threshold (79.995% fails at 80); which known agent setup files are tra
   lower diff coverage.
 - **Files missing from the coverage report are invisible.** Configure your coverage tool to include
   all source files if untested files should count.
-- **The inventory is not a review.** pharn-ci lists agent setup files (the inventory reads none of them); check A7 reads only the
+- **The inventory is not a review.** pharn-gate lists agent setup files (the inventory reads none of them); check A7 reads only the
   machine-readable kinds, for committed secrets (never the Markdown kinds), and policy mode reads the agent settings and
   MCP files for the org policy rules; no file is reviewed for
   what it tells an agent. Under an org policy, P07 reads the inline code and shell blocks of the instruction files for
@@ -38,7 +38,7 @@ inclusive threshold (79.995% fails at 80); which known agent setup files are tra
   `if (false)` (TI06)
   ([Test integrity](checks/test-integrity.md),
   [`docs/LIMITS.md`](LIMITS.md#what-test-integrity-does-not-catch)).
-- **pharn-ci trusts the coverage file.** The PR's own tests write it in the same job; a PR that
+- **pharn-gate trusts the coverage file.** The PR's own tests write it in the same job; a PR that
   alters its test setup can produce a favorable one.
 - **Exclusions come from the workflow and the merge base's config.** A PR's edit to `coverage.exclude` applies after
   merge, but the `exclude` input lives in the workflow file the PR can edit ([Excluding files](config.md#excluding-files)).
@@ -57,7 +57,7 @@ inclusive threshold (79.995% fails at 80); which known agent setup files are tra
 ## Policy mode: agent instruction files
 
 Under an org policy with P07 in effect (`policy: auto`, `required` or `file:<path>`, and the CLI's `--policy-file`),
-pharn-ci reads the committed text of the agent instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules`,
+pharn-gate reads the committed text of the agent instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules`,
 `.claude/rules`, `.github/copilot-instructions.md` and the other instruction kinds of the inventory) in directories that
 hold at least two of them. It reads them at `HEAD` (`git cat-file`), never the working tree and never a file a symlink
 points to, with the same caps as A7: 200 files, 512 KiB each, 16 MiB in all. P07 reads nothing without such a policy

@@ -71,7 +71,7 @@ describe("renderMarkdown(): the heading and the overview sentence", () => {
     const report = await build({});
     expect(report.verdict).toBe("pass");
     const { heading, overview } = await header(report);
-    expect(heading).toBe(`## ${SHIELD} pharn-ci ${DOT} ✅ Pass`);
+    expect(heading).toBe(`## ${SHIELD} pharn-gate ${DOT} ✅ Pass`);
     expect(overview).toBe("Diff coverage of this change is 100% against a threshold of 80%; 1 agent setup file found.");
   });
 
@@ -83,7 +83,7 @@ describe("renderMarkdown(): the heading and the overview sentence", () => {
     });
     expect(report.verdict).toBe("warn");
     const { heading } = await header(report);
-    expect(heading).toBe(`## ${SHIELD} pharn-ci ${DOT} ${WARN} Warn`);
+    expect(heading).toBe(`## ${SHIELD} pharn-gate ${DOT} ${WARN} Warn`);
   });
 
   it("AC-2: diff coverage not computed starts the sentence with 'Diff coverage was not computed;'", async () => {

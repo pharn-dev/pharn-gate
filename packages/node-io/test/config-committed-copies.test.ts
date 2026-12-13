@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { gitDiffArgs, parseUnifiedDiff } from "@pharn-ci/core";
+import { gitDiffArgs, parseUnifiedDiff } from "@pharn-gate/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { check } from "../../core/test/text-coverage.js";
 import { CONFIG_FILE_MAX_BYTES, loadConfigInUse } from "../src/configFile.js";
@@ -29,7 +29,7 @@ interface Repo {
 }
 
 function makeRepo(base: (repo: Repo) => void, head: (repo: Repo) => void): Repo {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-ci-committed-copies-")));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-committed-copies-")));
   dirs.push(dir);
   const repo: Repo = {
     dir,

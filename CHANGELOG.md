@@ -9,10 +9,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 **pharn-ci is now pharn-gate** (CORE-788). What a user of pharn-ci changes:
 
-- **Workflow:** `uses: pharn-dev/pharn-ci@<SHA>` becomes `uses: pharn-dev/pharn-gate@<SHA>`, pinned to this release's
-  commit. A workflow that still names `pharn-dev/pharn-ci` runs today through GitHub's redirect from the renamed
-  repository, but that redirect stops working if a repository of the old name is ever created, so rename the pin when
-  you bump it.
+- **Workflow:** change the repository now: `uses: pharn-dev/pharn-ci@<SHA>` becomes `uses: pharn-dev/pharn-gate@<SHA>`.
+  The commits are the same under the new name, so you can keep your SHA and upgrade to this release separately. GitHub
+  documents that it does not redirect an action of a renamed repository (such a workflow fails with
+  `repository not found`), so do not rely on the old name still resolving.
 - **CLI:** `npx pharn-ci` and `npm install -D pharn-ci` become `npx pharn-gate` and `npm install -D pharn-gate`. The
   `pharn-gate` package also installs a `pharn-ci` command that runs the same CLI until 1.0, so a script that calls
   `pharn-ci` after installing `pharn-gate` keeps working. The `pharn-ci` npm package stays at 0.13.0, deprecated, and

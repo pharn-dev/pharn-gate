@@ -129,7 +129,11 @@ describe("docs/RELEASING.md", () => {
     expect(hand).toContain("`0.0.0`");
     expect(hand).toMatch(/no provenance/i);
     expect(hand).toMatch(/no `bin`, no `main` and no scripts/);
-    expect(setup.slice(Math.max(0, trusted - 200), trusted)).toMatch(/before the first release/i);
+    // npm expires a Trusted Publisher that has not published within 2 days, so it is added on the release day.
+    expect(setup.slice(Math.max(0, trusted - 200), trusted)).toMatch(
+      /on the day of the first release[\s\S]{0,60}before the release run/i,
+    );
+    expect(setup.slice(trusted)).toMatch(/within 2 days[^.]*expires[^.]*deleted and created again/i);
     const publisher = setup.slice(trusted, trusted + 500);
     expect(publisher).toContain("npmjs.com");
     expect(publisher).toContain("pharn-dev/pharn-gate");

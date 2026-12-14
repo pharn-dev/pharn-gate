@@ -142,7 +142,8 @@ that worked on the previous release. Before 1.0 the rules are:
      keeps no npm token, and it is skipped when the version is already on npm. It needs the Trusted Publisher of
      [One-time setup](#one-time-setup): without it npm refuses the publish with a 403. Then add the Trusted Publisher and
      re-run the failed job within a day, while the tarball artifact is kept; the tag and the draft release stay as they
-     are.
+     are. A Trusted Publisher that has not published within 2 days of its creation has expired and a re-run cannot use
+     it: delete it on npmjs.com, create it again, and re-run.
 4. **Publish the draft.** Only after `Release smoke` is green: immutable releases lock a release once it is
    published.
 
@@ -210,12 +211,14 @@ For the npm package `pharn-gate` (CORE-418, renamed in CORE-788), the owner does
    npm deprecate pharn-gate@0.0.0-stage "placeholder with nothing to run; use pharn-gate 0.14.0 or later"
    ```
 
-3. Before the first release that publishes, add the Trusted Publisher on npmjs.com for the package: repository
-   `pharn-dev/pharn-gate`, workflow `release.yml`, environment `npm-publish`. Under its allowed actions, tick
-   `npm publish` as well as `npm stage publish`, which is always allowed: a Trusted Publisher created after 2026-09-03
-   allows only `npm stage publish` by default, and the `Release npm publish` job runs a direct `npm publish`, which npm
-   refuses with a 403 otherwise. From then on every release version is published by `Release npm publish`, with
-   provenance; the first is 0.14.0.
+3. On the day of the first release that publishes, before the release run, add the Trusted Publisher on npmjs.com for
+   the package: repository `pharn-dev/pharn-gate`, workflow `release.yml`, environment `npm-publish`. Under its allowed
+   actions, tick `npm publish` as well as `npm stage publish`, which is always allowed: a Trusted Publisher created
+   after 2026-09-03 allows only `npm stage publish` by default, and the `Release npm publish` job runs a direct
+   `npm publish`, which npm refuses with a 403 otherwise. A new Trusted Publisher must complete its first publish within
+   2 days, or it expires and must be deleted and created again; an existing one cannot be edited, only deleted and
+   created again. npm does not check the fields when they are saved, so a typo shows only as a refused publish. From
+   then on every release version is published by `Release npm publish`, with provenance; the first is 0.14.0.
 4. In the package's settings on npmjs.com, set its publishing access to require two-factor authentication and
    disallow tokens. From then on no npm token, the owner's included, can publish a version, and the Trusted Publisher
    of step 3 still can. This is a setting on npmjs.com that nothing in this repository enforces or checks, and it does

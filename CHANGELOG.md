@@ -13,6 +13,13 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Security
 
+- `pharn-gate@0.14.0` on npm has no provenance attestation. npm's Trusted Publishing rejected the release workflow's
+  token three times, because this repository's OIDC tokens use GitHub's immutable subject, which npm's token exchange
+  does not accept yet ([npm/cli#9969](https://github.com/npm/cli/issues/9969)). The owner published the tarball the
+  workflow built by hand; its shasum `c799d6dd20c9b22ab83edaff26117afa613b4d62` equals the `Release npm pack` log.
+  `docs/RELEASING.md`, `SECURITY.md`, `docs/THREAT-MODEL.md` (residual 50) and the npm README say so, and RELEASING
+  gives the steps for the next release while the bug is open.
+
 ## [0.14.0] - 2026-12-14
 
 **pharn-ci is now pharn-gate** (CORE-788). What a user of pharn-ci changes:

@@ -140,10 +140,28 @@ that worked on the previous release. Before 1.0 the rules are:
      environment `npm-publish`, and it does no checkout and no install. It runs
      `npm publish <tarball> --provenance --access public --ignore-scripts` with Trusted Publishing, so `release.yml`
      keeps no npm token, and it is skipped when the version is already on npm. It needs the Trusted Publisher of
-     [One-time setup](#one-time-setup): without it npm refuses the publish with a 403. Then add the Trusted Publisher and
-     re-run the failed job within a day, while the tarball artifact is kept; the tag and the draft release stay as they
-     are. A Trusted Publisher that has not published within 2 days of its creation has expired and a re-run cannot use
-     it: delete it on npmjs.com, create it again, and re-run.
+     [One-time setup](#one-time-setup): without it npm refuses the publish with
+     `E404 Not Found - PUT https://registry.npmjs.org/pharn-gate`, after signing the provenance statement. Then add the
+     Trusted Publisher and re-run the failed job within a day, while the tarball artifact is kept; the tag and the draft
+     release stay as they are. A Trusted Publisher that has not published within 2 days of its creation has expired and
+     a re-run cannot use it: delete it on npmjs.com, create it again, and re-run.
+
+     **Until npm fixes [npm/cli#9969](https://github.com/npm/cli/issues/9969), this job cannot publish.** This
+     repository was created after 2026-07-15, so GitHub gives it OIDC tokens with an immutable subject
+     (`repo:pharn-dev@282059132/pharn-gate@1415506954:…`), which cannot be switched off. npm's token exchange rejects
+     that subject with "package not found", and the job fails with the same `E404` however the Trusted Publisher is
+     set. The 0.14.0 run failed this way three times. Until then the owner publishes the tarball the job could not, by
+     hand and within a day, while the artifact is kept:
+
+     ```bash
+     gh run download <run-id> -n npm-tarball -D ~/pharn-gate-X.Y.Z-tgz
+     shasum ~/pharn-gate-X.Y.Z-tgz/pharn-gate-X.Y.Z.tgz
+     npm publish ~/pharn-gate-X.Y.Z-tgz/pharn-gate-X.Y.Z.tgz --access public --ignore-scripts
+     ```
+
+     The `shasum` must equal the `npm notice shasum:` line of the `Release npm pack` job's log, and `npm whoami` must
+     name the account that owns the package; npm asks for the second factor in the browser. A version published this way
+     has no provenance attestation; 0.14.0 is one.
 4. **Publish the draft.** Only after `Release smoke` is green: immutable releases lock a release once it is
    published.
 
@@ -215,10 +233,12 @@ For the npm package `pharn-gate` (CORE-418, renamed in CORE-788), the owner does
    the package: repository `pharn-dev/pharn-gate`, workflow `release.yml`, environment `npm-publish`. Under its allowed
    actions, tick `npm publish` as well as `npm stage publish`, which is always allowed: a Trusted Publisher created
    after 2026-09-03 allows only `npm stage publish` by default, and the `Release npm publish` job runs a direct
-   `npm publish`, which npm refuses with a 403 otherwise. A new Trusted Publisher must complete its first publish within
+   `npm publish`, which npm refuses with a 404 otherwise. A new Trusted Publisher must complete its first publish within
    2 days, or it expires and must be deleted and created again; an existing one cannot be edited, only deleted and
    created again. npm does not check the fields when they are saved, so a typo shows only as a refused publish. From
-   then on every release version is published by `Release npm publish`, with provenance; the first is 0.14.0.
+   then on every release version is published by `Release npm publish`, with provenance, except while npm/cli#9969
+   is open: until then the owner publishes the workflow's tarball by hand (step 3 of the release), and 0.14.0 was
+   published that way, without provenance.
 4. In the package's settings on npmjs.com, set its publishing access to require two-factor authentication and
    disallow tokens. From then on no npm token, the owner's included, can publish a version, and the Trusted Publisher
    of step 3 still can. This is a setting on npmjs.com that nothing in this repository enforces or checks, and it does

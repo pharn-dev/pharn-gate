@@ -657,7 +657,11 @@ and the tests cite them.
     in a job with the dev dependencies installed, so a compromised dev dependency can alter what the build emits (as
     item 4 says for the Action bundle). Second, the placeholder versions `0.0.0-stage` and `0.0.0` that hold the name
     were published by hand from the owner's npm account and carry no provenance attestation; they have no `bin`, `main`
-    or scripts, so nothing in them runs, and every release version is published by the workflow with provenance. Third,
+    or scripts, so nothing in them runs. A release version is published by the workflow with provenance, except while
+    npm's token exchange rejects this repository's immutable OIDC subject (npm/cli#9969): 0.14.0 was published by hand
+    from the owner's account, with the tarball the workflow built (its shasum checked against the `Release npm pack`
+    log), and has no provenance, so a copy of it can be checked against that shasum but not against an attestation.
+    Third,
     Trusted Publishing keeps `release.yml` free of an npm token, but it does not stop npm from accepting a publish from
     the owner's own npm account with its second factor, and an npm token can publish until the package's publishing
     access is set to require two-factor authentication and disallow tokens (`docs/RELEASING.md`, One-time setup, step

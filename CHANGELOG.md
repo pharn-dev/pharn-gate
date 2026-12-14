@@ -1,11 +1,27 @@
 # Changelog
 
-All notable changes to pharn-ci are recorded here. The format follows
+All notable changes to pharn-gate (named pharn-ci through v0.13.0) are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, a breaking change bumps the minor version.
 Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md).
 
 ## [Unreleased]
+
+**pharn-ci is now pharn-gate** (CORE-788). What a user of pharn-ci changes:
+
+- **Workflow:** `uses: pharn-dev/pharn-ci@<SHA>` becomes `uses: pharn-dev/pharn-gate@<SHA>`, pinned to this release's
+  commit. A workflow that still names `pharn-dev/pharn-ci` runs today through GitHub's redirect from the renamed
+  repository, but that redirect stops working if a repository of the old name is ever created, so rename the pin when
+  you bump it.
+- **CLI:** `npx pharn-ci` and `npm install -D pharn-ci` become `npx pharn-gate` and `npm install -D pharn-gate`. The
+  `pharn-gate` package also installs a `pharn-ci` command that runs the same CLI until 1.0, so a script that calls
+  `pharn-ci` after installing `pharn-gate` keeps working. The `pharn-ci` npm package stays at 0.13.0, deprecated, and
+  gets no new version.
+- **Reports:** `report.json` and the upload's `meta.json` say `tool.name: "pharn-gate"`. A tool that compares
+  `tool.name` with `"pharn-ci"` has to accept both names; `schema/report.v2.json` already does.
+- **Nothing else:** `.pharn/ci.yml`, every Action input and output, every CLI flag, every message code and signal id,
+  and every check stay as they were. An open pull request keeps its one comment: the Action takes over the comment
+  pharn-ci posted.
 
 ### Added
 
@@ -38,11 +54,11 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
     comment across the rename.
   - **Unchanged:** `.pharn/ci.yml`, every Action input and output, every CLI flag, every report message code and signal
     id, and all check behaviour.
-- pharn-ci is no longer listed on the GitHub Marketplace (CORE-787). Nothing in the Action changed because of this:
-  workflows keep using `uses: pharn-dev/pharn-ci@<version>`, and no tag or release was moved or deleted.
+- The Action is no longer listed on the GitHub Marketplace (CORE-787). Nothing in the Action changed because of this:
+  workflows keep pinning a release by its tag or commit SHA, and no tag or release was moved or deleted.
 - The repository no longer tracks the maintainer's PHARN workflow install again (`pharn/`, `pharn.config.json`,
   `pharn.records.json` and the PHARN Claude Code commands, agents, hooks and settings), so
-  `uses: pharn-dev/pharn-ci@...` downloads about 6.8 MB less (a 12.7 MB archive becomes 5.9 MB). No Action, CLI or
+  `uses: pharn-dev/pharn-gate@...` downloads about 6.8 MB less (a 12.7 MB archive becomes 5.9 MB). No Action, CLI or
   report behavior changed; `.pharn/ci.yml` stays as this repository's own check config.
 - TI13 counts the coverage-ignore hints in the text of the changed JS/TS and Python source files at the merge base and at
   HEAD (CORE-426), read from git in a read of its own with the test files' caps, instead of reading the diff lines

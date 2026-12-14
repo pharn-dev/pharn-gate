@@ -27,11 +27,16 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   value bent next to a source edit (`toBe(5)` to `toBe(6)`) gave no TI07, and one dropped assertion gave no TI05, because
   both compared the bodies as written; the same edit in place gives a TI07 block and a TI05 warn. For a pair whose base
   and head files have different test stems, both now compare the bodies a second time with the two stems folded to one
-  spelling: every whole-part kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`) or upper-snake
-  (`PHARN_CI`) spelling of the old or the new stem becomes the new stem's spelling of its case. The second comparison can
-  only add a finding, it reads no stem but the pair's two, and a pair that keeps its stem is not folded. pharn-loop#28's
-  rename, whose tests change only by the stem, still gives neither signal. Found by the second review of
-  pharn-dev/pharn-gate#382. Same message codes, severities and detail text.
+  spelling. Each stem's kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`) and upper-snake
+  (`PHARN_CI`) spellings, and the stem as written in the file name (`HTMLParser`), are read as whole parts of a word: a
+  lower-case spelling (kebab, camel or snake) becomes the new stem's camel spelling, a Pascal one its Pascal spelling, an
+  upper-snake one its upper-snake spelling. In that second comparison TI07 also reads an expected string or regex
+  literal that differs only by either stem's words, in any case and spacing or plural (`"# Pharn CI"` to
+  `"# Pharn Gate"`, `"2 carts"` to `"2 baskets"`), as unchanged, so a rebrand that renames its test files is not
+  blocked where the same rebrand in place is not. The second comparison can only add a finding, it reads no stem but the
+  pair's two, and a pair that keeps its stem is not folded. pharn-loop#28's rename, whose tests change only by the
+  stem, still gives neither signal. Found by the second review of pharn-dev/pharn-gate#382. Same message codes,
+  severities and detail text.
 
 ### Security
 

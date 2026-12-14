@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseUnifiedDiff } from "../src/diff/unified.js";
 import type { Report } from "../src/report.js";
-import { stemFold } from "../src/signals/stemRename.js";
+import { stemFold, stemLiteralFold } from "../src/signals/stemRename.js";
 import { matchTests } from "../src/signals/testMatch.js";
 import { detectTI05 } from "../src/signals/ti05.js";
 import { detectTI07 } from "../src/signals/ti07.js";
@@ -54,14 +54,18 @@ function loadCase(name: string): Case {
   };
 }
 
-function runCase(c: Case, mode: "block" | "warn" = "block"): Report {
+function runCase(
+  c: Case,
+  mode: "block" | "warn" = "block",
+  sources: readonly string[] = ["src/basket.ts", "src/format.ts", "src/total.ts"],
+): Report {
   const report = check({
     version: "0.1.0",
     coverage: { text: fixture("test-files-deleted/coverage.info"), format: "lcov" },
     diff: { text: c.diff },
     repoRoot: REPO_ROOT,
     threshold: 80,
-    repoFiles: [...new Set([...c.head.map((f) => f.path), "src/basket.ts", "src/format.ts", "src/total.ts"])].sort(),
+    repoFiles: [...new Set([...c.head.map((f) => f.path), ...sources])].sort(),
     testSources: { base: { files: c.base, dropped: [] }, head: { files: c.head, dropped: [] } },
     testIntegrityMode: { input: mode },
   });
@@ -196,7 +200,7 @@ describe("the stem fold: the spellings of a renamed stem, as whole parts", () =>
   const same = (from: string, to: string, before: string, after: string) =>
     fold(from, to)(before) === fold(from, to)(after);
 
-  it("folds the five spellings of each stem to the new stem's spelling of the same case", () => {
+  it("folds each lower-case spelling to the new camel one, Pascal to Pascal and upper snake to upper snake", () => {
     const f = fold("pharn-ci", "pharn-gate");
     expect(f('"pharn-ci"')).toBe('"pharnGate"');
     expect(f('"pharn-gate"')).toBe('"pharnGate"');
@@ -300,5 +304,94 @@ describe("TI07 and TI05 fold only a pair whose file changed stem, and only to ad
     const base = "const items = cartOf([2, 3]);\n    expect(total(items)).toBe(5);";
     const head = "const things = basketOf([2, 3]);\n    expect(total(things)).toBe(6);";
     expect(ti07(BASE_PATH, HEAD_PATH, base, head)).toEqual([]);
+  });
+});
+
+// The second review of #384 (pharn-dev/pharn-gate#384, "Second review of #384"): finding 1, a rebrand whose expected
+// value names the stem in prose (`"# Pharn CI"`, `"2 carts"`) became a false TI07 block; finding 2, a stem written with
+// an acronym (`HTMLParser.test.ts`) was not folded in its own spelling. Both fixtures were built with a real `git mv`.
+describe("the stem fold after the second review of #384", () => {
+  it("must not trigger: a rebrand that renames the stem in its expected prose and regex gives no TI07, as in place", () => {
+    const c = loadCase("pass-renamed-stem-prose");
+    expect(c.diff).toMatch(/^rename from test\/pharn-ci\.test\.ts\nrename to test\/pharn-gate\.test\.ts$/m);
+    expect(c.diff, "a source file is edited too").toMatch(/^diff --git a\/src\/pharn-gate\.ts /m);
+    const base = testsIn("test/pharn-ci.test.ts", textOf(c.base, "test/pharn-ci.test.ts"));
+    const head = testsIn("test/pharn-gate.test.ts", textOf(c.head, "test/pharn-gate.test.ts"));
+    const title = named(base, "pharn-ci › renders the title");
+    const titleNow = named(head, "pharn-gate › renders the title");
+    expect(titleNow.body).toBe('expect(pharnGateTitle()).toBe("# Pharn Gate");');
+    const body = stemFold({ from: "pharn-ci", to: "pharn-gate" });
+    expect(body?.(title.body), "the body fold alone leaves the prose apart").not.toBe(body?.(titleNow.body));
+
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/format.ts", "src/pharn-gate.ts"]);
+      expect(report.testIntegrity.signals, mode).toEqual([]);
+    }
+  });
+
+  it("must trigger: a stem written with an acronym run is folded in its own spelling, so a bent value is TI07", () => {
+    const c = loadCase("ti07-renamed-stem-acronym");
+    expect(c.diff).toMatch(/^rename from test\/HTMLParser\.test\.ts\nrename to test\/XMLParser\.test\.ts$/m);
+    const headText = textOf(c.head, "test/XMLParser.test.ts");
+    const line = named(testsIn("test/XMLParser.test.ts", headText), "XMLParser › reads one element").line;
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/XMLParser.ts", "src/format.ts"]);
+      expect(signalsOf(report, "TI02"), mode).toEqual([]);
+      const ti07 = signalsOf(report, "TI07");
+      expect(ti07, mode).toHaveLength(1);
+      expect(ti07[0]?.severity, mode).toBe(mode);
+      expect(ti07[0]?.path, mode).toBe("test/XMLParser.test.ts");
+      expect(ti07[0]?.line, mode).toBe(line);
+    }
+
+    // The same edit in place, names kept: the same finding.
+    const baseText = textOf(c.base, "test/HTMLParser.test.ts");
+    const path = "test/HTMLParser.test.ts";
+    const inPlace = pairsOf(path, path, baseText, baseText.replace("toBe(1)", "toBe(2)"));
+    expect(detectTI07(inPlace, parseUnifiedDiff(c.diff), "block").map((s) => s.id)).toEqual(["TI07"]);
+  });
+
+  it("reads the stem as written in the file name as a sixth spelling", () => {
+    const f = stemFold({ from: "HTMLParser", to: "XMLParser" });
+    expect(f?.("new HTMLParser()")).toBe(f?.("new XMLParser()"));
+    expect(f?.("new HtmlParser() html_parser")).toBe(f?.("new XmlParser() xml_parser"));
+    expect(f?.("new XHTMLParser()"), "inside a longer part").toBe("new XHTMLParser()");
+    const dotted = stemFold({ from: "cart.page", to: "basket.page" });
+    expect(dotted?.("cart.page cartPage")).toBe(dotted?.("basket.page basketPage"));
+    const url = stemFold({ from: "parseURL", to: "parseURI" });
+    expect(url?.("parseURL(x)")).toBe(url?.("parseURI(x)"));
+    expect(url?.("parseURL(x)")).toBe("parseUri(x)");
+  });
+
+  it("the literal fold reads either stem's words in any case, with a short gap or none, and a plural", () => {
+    const f = stemLiteralFold({ from: "pharn-ci", to: "pharn-gate" });
+    const mark = f?.("pharn-gate");
+    for (const text of ["Pharn CI", "PHARNCI", "pharn/ci", "pharn_ci", "Pharn - CI", "pharn-gates", "PharnGate"]) {
+      expect(f?.(text), text).toBe(mark);
+    }
+    for (const text of ["pharnCity", "xpharn ci", "pharn ci2", "pharn    ci"]) {
+      expect(f?.(text), text).not.toBe(mark);
+    }
+    const cart = stemLiteralFold({ from: "cart", to: "basket" });
+    expect(cart?.("2 carts")).toBe(cart?.("2 baskets"));
+    expect(cart?.("2 carts")).not.toBe(cart?.("3 baskets"));
+    expect(cart?.("scarts")).toBe("scarts");
+  });
+
+  it("an expected value that changes beyond the stem in prose, or a number next to it, is still TI07", () => {
+    const file = (group: string, body: string) =>
+      `import { describe, expect, it } from "vitest";\n\ndescribe("${group}", () => {\n  it("counts items", () => {\n    ${body}\n  });\n});\n`;
+    const diff = parseUnifiedDiff(loadCase("ti07-renamed-stem-edited").diff);
+    const ti07 = (baseBody: string, headBody: string) => {
+      const match = pairsOf(BASE_PATH, HEAD_PATH, file("cart", baseBody), file("basket", headBody));
+      expect(match.unmatched, "the test is paired").toEqual([]);
+      return detectTI07(match, diff, "block").map((s) => s.id);
+    };
+    const base =
+      'const cart = cartOf([2, 3]);\n    expect(label(cart)).toBe("2 carts");\n    expect(total(cart)).toBe(5);';
+    const renamed = base.replaceAll("cart", "basket").replace('"2 baskets"', '"2 baskets"');
+    expect(ti07(base, renamed), "only the stem changed, in code and prose").toEqual([]);
+    expect(ti07(base, renamed.replace('"2 baskets"', '"3 baskets"')), "the count changed too").toEqual(["TI07"]);
+    expect(ti07(base, renamed.replace("toBe(5)", "toBe(6)")), "a number next to the prose").toEqual(["TI07"]);
   });
 });

@@ -480,8 +480,16 @@ function mask(body: string, language: "js" | "py"): Masked {
   return { keys, literals };
 }
 
-/** The matcher of the first expected value that differs, when the two bodies differ only in such values; else null. */
-function editedMatcher(base: string, head: string, language: "js" | "py"): string | null {
+/**
+ * The matcher of the first expected value that differs, when the two bodies differ only in such values; else null.
+ * `same`, when given, also counts two different literal values as the same.
+ */
+function editedMatcher(
+  base: string,
+  head: string,
+  language: "js" | "py",
+  same?: (a: string, b: string) => boolean,
+): string | null {
   if (base === head) return null;
   const a = mask(base, language);
   const b = mask(head, language);
@@ -492,9 +500,15 @@ function editedMatcher(base: string, head: string, language: "js" | "py"): strin
     const y = b.literals[i] as { value: string; matcher: string };
     if (x.matcher !== y.matcher) return null;
   }
-  const changed = a.literals.findIndex((x, i) => x.value !== (b.literals[i] as { value: string }).value);
+  const changed = a.literals.findIndex((x, i) => {
+    const y = (b.literals[i] as { value: string }).value;
+    return x.value !== y && (same === undefined || !same(x.value, y));
+  });
   return changed === -1 ? null : (a.literals[changed] as { matcher: string }).matcher;
 }
+
+/** A string or regex literal's value (`lexJs`, `lexPy`): what `stemLiteralFold` reads. */
+const PROSE_LITERAL = /^[sr]:/;
 
 /**
  * Whether the diff changes a source file: a JavaScript, TypeScript or Python file (by extension) that is not a test
@@ -517,7 +531,9 @@ export function changesSource(diff: readonly DiffFile[]): boolean {
  * unittest's `assertEqual(…)` family, and the operand after `==` in a Python `assert`), at least one of them differs,
  * and the diff also changes a source file. A pair whose base and head paths have different test stems (a test file
  * renamed with its stem) that does not count as written is compared again with both bodies folded (`stemFold`), so the
- * stem's spellings renamed with the file do not hide the edit; the fold can only add a finding. Neither body may reach
+ * stem's spellings renamed with the file do not hide the edit; in that second comparison a string or regex literal
+ * whose two values fold to the same text (`stemLiteralFold`) is not an edited value, so a rename of the stem in prose
+ * (`"# Pharn CI"` to `"# Pharn Gate"`) is not reported. The second comparison can only add a finding. Neither body may reach
  * `MAX_TEST_BODY_CHARS`. One finding per test, at the head path and line, at the mode's level: `block` in mode `block`,
  * `warn` in mode `warn`. The detail names the matcher, never the literal.
  */
@@ -533,8 +549,13 @@ export function detectTI07(
     if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
     const language = coverageSourceLanguage(headPath) === "python" ? "py" : "js";
     let matcher = editedMatcher(base.body, head.body, language);
-    const fold = matcher === null ? foldOf(basePath, headPath) : null;
-    if (fold !== null) matcher = editedMatcher(fold(base.body), fold(head.body), language);
+    const folds = matcher === null ? foldOf(basePath, headPath) : null;
+    if (folds !== null) {
+      // A string or regex literal that differs only by the stem, in prose (`"# Pharn CI"`), is not the edited value.
+      const same = (x: string, y: string) =>
+        PROSE_LITERAL.test(x) && PROSE_LITERAL.test(y) && folds.literal(x) === folds.literal(y);
+      matcher = editedMatcher(folds.body(base.body), folds.body(head.body), language, same);
+    }
     if (matcher === null) continue;
     found.push({
       id: "TI07",

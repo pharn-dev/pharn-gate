@@ -89,8 +89,8 @@ export function detectTI05(match: Pick<TestMatch, "pairs">, mode: "block" | "war
   const foldOf = stemFolds();
   const unchangedButDropped = (basePath: string, headPath: string, base: string, head: string): boolean => {
     if (restUnchanged(base, head)) return true;
-    const fold = foldOf(basePath, headPath);
-    return fold !== null && restUnchanged(fold(base), fold(head));
+    const folds = foldOf(basePath, headPath);
+    return folds !== null && restUnchanged(folds.body(base), folds.body(head));
   };
   const found: TestIntegritySignal[] = [];
   for (const { basePath, headPath, base, head } of match.pairs) {

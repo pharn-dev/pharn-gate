@@ -11,6 +11,7 @@ import {
 } from "./bodyTokens.js";
 import { fullNameWords } from "./nameWords.js";
 import { answersWithEnoughRows, eachReplacements, holdsBody, renameInPlace } from "./sameGroupRules.js";
+import { stemRenameOf, stemRenames } from "./stemRename.js";
 import { fullTestName } from "./testName.js";
 import type { TouchedTests } from "./testPairs.js";
 import { assertionChains, holdsEveryChain } from "./testSubjects.js";
@@ -321,6 +322,11 @@ function matchDeletedFiles(
  *    held. That is listed in `replaced`, not `pairs`; the `.each` test counts as used from then on. In a `.py` file a
  *    parametrized test keeps its answers only when its literal tables have at least as many counted rows (`tableRows`)
  *    as the candidates it answers; otherwise none of them is cleared here (`answersWithEnoughRows`).
+ * 3b. R4, the renamed stem, per file the diff renames with its test stem (`stemRenameOf`): a candidate whose full name,
+ *    with the old stem replaced by the new one as a whole word in its names, is the full name of an unused new-at-head
+ *    test of its file, is a pair with the first of the first 256 of them whose body has a token Jaccard of at least 1/2,
+ *    holds at least 3/4 of the old body's distinct tokens and holds every assertion chain the old one held
+ *    (`stemRenames`). A file that keeps its path or its stem is not read by this rule.
  * 4. Phase 2, over what is left, each candidate takes the first unused new-at-head test of another touched file (head
  *    path, then line) with the same body hash, or with the same leaf name and a body that holds it: the first of the
  *    first 256 entries of that leaf's list with a body-token Jaccard of at least 4/5, or a body that holds at least 4/5
@@ -457,7 +463,28 @@ export function matchTests(touched: Pick<TouchedTests, "pairs" | "added">, delet
       });
     }
     for (const entry of clearing) entry.used = true;
-    for (const candidate of afterRename) if (!cleared.has(candidate.block)) left.push(candidate);
+    const afterEach = afterRename.filter((candidate) => !cleared.has(candidate.block));
+    // R4: in a file the diff renames, a test whose names carry the old stem, kept under the new stem.
+    const stem = stemRenameOf(file.basePath, file.headPath);
+    const stemmed = new Set<TestBlock>();
+    if (stem !== null) {
+      for (const answer of stemRenames(
+        afterEach.map((candidate) => candidate.block),
+        entries,
+        stem,
+        tokensOf,
+      )) {
+        answer.fresh.used = true;
+        stemmed.add(answer.candidate);
+        pairs.push({
+          basePath: file.basePath,
+          headPath: file.headPath,
+          base: answer.candidate,
+          head: answer.fresh.block,
+        });
+      }
+    }
+    for (const candidate of afterEach) if (!stemmed.has(candidate.block)) left.push(candidate);
   }
   for (const file of [...touched.added].sort((a, b) => byCodeUnit(a.headPath, b.headPath))) {
     const index = fileIndex++;

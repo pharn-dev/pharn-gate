@@ -11,6 +11,17 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+### Fixed
+
+- TI02 no longer reports a test as removed when the change renames its test file (`git mv`) along with the file's stem
+  and the test carries the new stem: `the pinned pharn-ci › answers the pinned version` in `pharn-ci.test.ts`, kept as
+  `the pinned pharn-gate › answers the pinned version` in `pharn-gate.test.ts`, its body's identifiers renamed too. Such
+  a test is now paired with its new self when its full name, with the old stem replaced by the new one as a whole word,
+  is the new test's full name, and the body passes the rename-in-place thresholds and keeps every assertion chain; TI05,
+  TI06 and TI07 judge the pair. A test deleted from the renamed file, or kept under its new name over a body that fails
+  those checks, is still reported. Files that keep their path or stem are not affected. This blocked
+  pharn-dev/pharn-loop#28, which renamed pharn-ci to pharn-gate. Same message code, severities and detail text.
+
 ### Security
 
 - `pharn-gate@0.14.0` on npm has no provenance attestation. npm's Trusted Publishing rejected the release workflow's

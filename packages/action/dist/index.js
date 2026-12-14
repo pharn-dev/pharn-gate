@@ -43729,6 +43729,64 @@ function answersWithEnoughRows(answers) {
   });
 }
 
+// ../core/src/signals/stemRename.ts
+function stemRenameOf(basePath, headPath) {
+  if (basePath === headPath) return null;
+  const from = testStem(basePath);
+  const to = testStem(headPath);
+  if (from === "" || to === "" || from === to) return null;
+  return { from, to };
+}
+var SYNTAX = /[\\^$.*+?()[\]{}|/]/g;
+function stemPattern(stem) {
+  return new RegExp(`(?<![\\p{L}\\p{N}])${stem.replace(SYNTAX, "\\$&")}(?![\\p{L}\\p{N}])`, "gu");
+}
+function renamedFullName(block, pattern, to) {
+  let changed = false;
+  const names = block.path.map((name) => {
+    const renamed = name.replace(pattern, () => to);
+    if (renamed !== name) changed = true;
+    return renamed;
+  });
+  return changed ? fullTestName({ ...block, path: names }) : null;
+}
+function holdsRenamedBody(before, after, tokensOf) {
+  const old = tokensOf(before);
+  const fresh = tokensOf(after);
+  return jaccardAtLeast(old, fresh, HALF) && containsAtLeast(old, fresh, THREE_QUARTERS) && holdsEveryChain(assertionChains(before), assertionChains(after));
+}
+function stemRenames(candidates, fresh, rename2, tokensOf) {
+  const byName = /* @__PURE__ */ new Map();
+  for (const entry of fresh) {
+    if (entry.used || entry.block.nameDynamic) continue;
+    const name = fullTestName(entry.block);
+    const list = byName.get(name);
+    if (list === void 0) byName.set(name, [entry]);
+    else list.push(entry);
+  }
+  if (byName.size === 0) return [];
+  const pattern = stemPattern(rename2.from);
+  const taken = /* @__PURE__ */ new Set();
+  const answers = [];
+  for (const candidate of candidates) {
+    if (candidate.nameDynamic) continue;
+    const name = renamedFullName(candidate, pattern, rename2.to);
+    if (name === null) continue;
+    const sameName2 = byName.get(name);
+    if (sameName2 === void 0) continue;
+    const scan2 = Math.min(sameName2.length, MAX_SIMILARITY_PROBES);
+    for (let at = 0; at < scan2; at++) {
+      const entry = sameName2[at];
+      if (!taken.has(entry) && holdsRenamedBody(candidate, entry.block, tokensOf)) {
+        taken.add(entry);
+        answers.push({ candidate, fresh: entry });
+        break;
+      }
+    }
+  }
+  return answers;
+}
+
 // ../core/src/signals/testMatch.ts
 var byLine = (a, b) => a.line - b.line;
 var leafName = (block) => block.path[block.path.length - 1] ?? "";
@@ -43985,7 +44043,27 @@ function matchTests(touched, deleted) {
       });
     }
     for (const entry of clearing) entry.used = true;
-    for (const candidate of afterRename) if (!cleared.has(candidate.block)) left.push(candidate);
+    const afterEach = afterRename.filter((candidate) => !cleared.has(candidate.block));
+    const stem = stemRenameOf(file.basePath, file.headPath);
+    const stemmed = /* @__PURE__ */ new Set();
+    if (stem !== null) {
+      for (const answer of stemRenames(
+        afterEach.map((candidate) => candidate.block),
+        entries,
+        stem,
+        tokensOf
+      )) {
+        answer.fresh.used = true;
+        stemmed.add(answer.candidate);
+        pairs.push({
+          basePath: file.basePath,
+          headPath: file.headPath,
+          base: answer.candidate,
+          head: answer.fresh.block
+        });
+      }
+    }
+    for (const candidate of afterEach) if (!stemmed.has(candidate.block)) left.push(candidate);
   }
   for (const file of [...touched.added].sort((a, b) => byCodeUnit(a.headPath, b.headPath))) {
     const index = fileIndex++;

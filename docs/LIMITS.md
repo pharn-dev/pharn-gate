@@ -483,6 +483,17 @@ whether a test is still good.
   body's distinct tokens. A test replaced in the same slot by a different test with mostly shared setup is a pair too, and
   its changed assertion is TI06's, not TI02's. Groups with more or fewer new tests than removed ones are not paired by
   slot.
+- **A test file renamed with its stem.** When the diff renames a test file and its stem changes with it
+  (`pharn-ci.test.ts` to `pharn-gate.test.ts`, `test_cart.py` to `test_basket.py`), a removed test whose names hold the
+  old stem as a whole word (exact case, not inside a longer word) can pair with an unused new test of the file whose
+  full name is its own with that stem replaced by the new one. Of the first 256 such tests in line order it takes the
+  first whose body tokens have a Jaccard of at least 1/2 with its own, and whose body holds at least 3/4 of its
+  distinct tokens and every assertion chain it held. TI05, TI06 and TI07 then judge the pair. The rule reads the stem only where it is written as in
+  the file name: a test name that spells it another way (`PharnCi`, `pharn_ci`, `the pharn CI`) or changes beyond the
+  stem is not paired by it, and the later rules decide. Because the pull request controls both the file name and the
+  test names, the rule gives a renamed test nothing a test that keeps its name does not get, and it needs the body
+  evidence besides: a test deleted from the renamed file is still reported, and so is one kept under its new name over
+  a body that fails those checks.
 - **An `.each` table replacing hand-written tests.** A removed test with at least one assertion is cleared by the first
   of the first 256 unpaired new `.each` tests of its file and group (line order) that shares a subject (the function
   called first inside `expect(`, or right after a Python `assert`) and holds every assertion chain the removed test
@@ -554,8 +565,8 @@ whether a test is still good.
   is an error, which the accept label lowers (section 2).
 - **Caps.** At most 20 findings per file; the matching compares each removed test with at most 256 not-yet-paired new
   tests per rule (section 8).
-- **Order of the rules.** Name pairs and phase 1 (4/5), then the rename in place, the `.each` replacement, the exact
-  cross-file body hash or leaf name with a body that holds the old one (body evidence) and, last, the cross-file
+- **Order of the rules.** Name pairs and phase 1 (4/5), then the rename in place, the `.each` replacement, the renamed
+  stem (renamed files only), the exact cross-file body hash or leaf name with a body that holds the old one (body evidence) and, last, the cross-file
   similarity. Every threshold is an integer comparison.
 
 ### What TI03 misses

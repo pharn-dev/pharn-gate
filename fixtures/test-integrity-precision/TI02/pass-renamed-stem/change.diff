@@ -1,0 +1,143 @@
+diff --git a/src/gate/pharn-ci.ts b/src/gate/pharn-ci.ts
+deleted file mode 100644
+index dc52ae8..0000000
+--- a/src/gate/pharn-ci.ts
++++ /dev/null
+@@ -1,7 +0,0 @@
+-// The pinned pharn-ci the check port runs.
+-export const PHARN_CI_PACKAGE = "pharn-ci";
+-export const PHARN_CI_VERSION = "0.13.0";
+-
+-export function pharnCiArgv(): [string, ...string[]] {
+-  return ["npx", "--yes", `${PHARN_CI_PACKAGE}@${PHARN_CI_VERSION}`];
+-}
+diff --git a/src/gate/pharn-gate.ts b/src/gate/pharn-gate.ts
+new file mode 100644
+index 0000000..24c96a4
+--- /dev/null
++++ b/src/gate/pharn-gate.ts
+@@ -0,0 +1,7 @@
++// The pinned pharn-gate the check port runs.
++export const PHARN_GATE_PACKAGE = "pharn-gate";
++export const PHARN_GATE_VERSION = "0.13.0";
++
++export function pharnGateArgv(): [string, ...string[]] {
++  return ["npx", "--yes", `${PHARN_GATE_PACKAGE}@${PHARN_GATE_VERSION}`];
++}
+diff --git a/test/fixtures/pharn-ci.test.ts b/test/fixtures/pharn-gate.test.ts
+similarity index 75%
+rename from test/fixtures/pharn-ci.test.ts
+rename to test/fixtures/pharn-gate.test.ts
+index 9890599..b52ee3c 100644
+--- a/test/fixtures/pharn-ci.test.ts
++++ b/test/fixtures/pharn-gate.test.ts
+@@ -1,31 +1,31 @@
+-// The check port with the real pinned pharn-ci, in a fixture repository: the version it answers, and the three exit
+-// codes the driver decides from. Driver tests use a fake pharn-ci (test/support/fake-pharn-ci.mjs); this file proves the
++// The check port with the real pinned pharn-gate, in a fixture repository: the version it answers, and the three exit
++// codes the driver decides from. Driver tests use a fake pharn-gate (test/support/fake-pharn-gate.mjs); this file proves the
+ // fake answers as the real one does.
+ import { readFileSync, statSync } from "node:fs";
+ import { describe, expect, test } from "vitest";
+ import {
+   installedVersion,
+-  PHARN_CI_VERSION,
+-  pharnCiArgv,
+-} from "../../src/gate/pharn-ci.js";
++  PHARN_GATE_VERSION,
++  pharnGateArgv,
++} from "../../src/gate/pharn-gate.js";
+ import { changedRepo, check, COVERED, UNCOVERED } from "../support/check-repo.js";
+ 
+-describe("the pinned pharn-ci", () => {
++describe("the pinned pharn-gate", () => {
+   test("reports the JUnit files it is given in its flaky section, and only warns about one that is missing", async () => {
+     const { repo, base } = changedRepo({ "README.md": "r\n" }, COVERED);
+-    const found = await check(repo, base, pharnCiArgv(), ["reports/junit.xml"]);
++    const found = await check(repo, base, pharnGateArgv(), ["reports/junit.xml"]);
+     expect(found.result).toMatchObject({ exitCode: 0 });
+     const report = JSON.parse(readFileSync(found.reportPath, "utf8")) as { flaky: { testCount: number } };
+     expect(report.flaky.testCount).toBe(2);
+ 
+-    const missing = await check(repo, base, pharnCiArgv(), ["reports/missing.xml"]);
++    const missing = await check(repo, base, pharnGateArgv(), ["reports/missing.xml"]);
+     expect(missing.result).toMatchObject({ exitCode: 0 });
+     const warned = JSON.parse(readFileSync(missing.reportPath, "utf8")) as { messages: { code: string }[] };
+     expect(warned.messages.map((message) => message.code)).toContain("JUNIT_NOT_FOUND");
+   });
+ 
+   test("answers the pinned version", () => {
+-    expect(installedVersion(pharnCiArgv(), process.env)).toBe(PHARN_CI_VERSION);
++    expect(installedVersion(pharnGateArgv(), process.env)).toBe(PHARN_GATE_VERSION);
+   });
+ 
+   test("exits 0 on a covered change, and its JSON report goes to the report file only, readable by the user alone", async () => {
+@@ -33,7 +33,7 @@ describe("the pinned pharn-ci", () => {
+     const { result, reportPath, output } = await check(repo, base);
+     expect(result).toMatchObject({ exitCode: 0, timedOut: false, report: reportPath });
+     const report = JSON.parse(readFileSync(reportPath, "utf8")) as { tool: { name: string; version: string } };
+-    expect(report.tool).toEqual({ name: "pharn-ci", version: PHARN_CI_VERSION });
++    expect(report.tool).toEqual({ name: "pharn-gate", version: PHARN_GATE_VERSION });
+     expect(statSync(reportPath).mode & 0o777).toBe(0o600);
+     expect(output).not.toContain('"schemaVersion"');
+   });
+diff --git a/test/unit/pharn-ci.test.ts b/test/unit/pharn-gate.test.ts
+similarity index 59%
+rename from test/unit/pharn-ci.test.ts
+rename to test/unit/pharn-gate.test.ts
+index 27b5db8..696ea6d 100644
+--- a/test/unit/pharn-ci.test.ts
++++ b/test/unit/pharn-gate.test.ts
+@@ -1,18 +1,24 @@
+-// pharn-ci is pinned: one exact version in package.json, the same in the code, and named in every check's command.
++// pharn-gate is pinned: one exact version in package.json, the same in the code, and named in every check's command.
+ import { readFileSync } from "node:fs";
+ import { describe, expect, test } from "vitest";
+-import { checkArgs, checkCommand, PHARN_CI_PACKAGE, PHARN_CI_VERSION } from "../../src/gate/pharn-ci.js";
++import { checkArgs, checkCommand, PHARN_GATE_PACKAGE, PHARN_GATE_VERSION } from "../../src/gate/pharn-gate.js";
+ 
+ const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as {
+   dependencies?: Record<string, string>;
++  devDependencies?: Record<string, string>;
+ };
+ const BASE = "0123456789abcdef0123456789abcdef01234567";
+ 
+ describe("the pin", () => {
+-  test("package.json depends on pharn-ci at an exact version, the one the code calls", () => {
+-    const pinned = manifest.dependencies?.[PHARN_CI_PACKAGE];
++  test("package.json depends on pharn-gate at an exact version, the one the code calls", () => {
++    expect(PHARN_GATE_PACKAGE).toBe("pharn-gate");
++    const pinned = manifest.dependencies?.[PHARN_GATE_PACKAGE];
+     expect(pinned).toMatch(/^\d+\.\d+\.\d+$/);
+-    expect(pinned).toBe(PHARN_CI_VERSION);
++    expect(pinned).toBe(PHARN_GATE_VERSION);
++  });
++
++  test("package.json does not depend on pharn-ci, the gate's old name", () => {
++    expect(Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })).not.toContain("pharn-ci");
+   });
+ });
+ 
+@@ -43,19 +49,19 @@ describe("checkArgs", () => {
+ describe("checkCommand", () => {
+   test("names the pinned version, as npx runs it", () => {
+     expect(checkCommand(BASE, "coverage/lcov.info", [])).toBe(
+-      `pharn-ci@${PHARN_CI_VERSION} check --base ${BASE} --format json --coverage coverage/lcov.info`,
++      `pharn-gate@${PHARN_GATE_VERSION} check --base ${BASE} --format json --coverage coverage/lcov.info`,
+     );
+   });
+ 
+   test("quotes a coverage path sh would split or expand", () => {
+     expect(checkCommand(BASE, "my cov/it's $HOME.info", [])).toBe(
+-      `pharn-ci@${PHARN_CI_VERSION} check --base ${BASE} --format json --coverage 'my cov/it'\\''s $HOME.info'`,
++      `pharn-gate@${PHARN_GATE_VERSION} check --base ${BASE} --format json --coverage 'my cov/it'\\''s $HOME.info'`,
+     );
+   });
+ 
+   test("names each JUnit file, quoted as sh needs", () => {
+     expect(checkCommand(BASE, "c.info", ["reports/junit.xml", "my reports/j.xml"])).toBe(
+-      `pharn-ci@${PHARN_CI_VERSION} check --base ${BASE} --format json --coverage c.info --junit reports/junit.xml ` +
++      `pharn-gate@${PHARN_GATE_VERSION} check --base ${BASE} --format json --coverage c.info --junit reports/junit.xml ` +
+         `--junit 'my reports/j.xml'`,
+     );
+   });

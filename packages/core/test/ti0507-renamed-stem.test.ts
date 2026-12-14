@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseUnifiedDiff } from "../src/diff/unified.js";
 import type { Report } from "../src/report.js";
-import { stemFold, stemLiteralFold } from "../src/signals/stemRename.js";
+import { headNewToPair, stemFold, stemLiteralSame } from "../src/signals/stemRename.js";
 import { matchTests } from "../src/signals/testMatch.js";
 import { detectTI05 } from "../src/signals/ti05.js";
 import { detectTI07 } from "../src/signals/ti07.js";
@@ -365,20 +365,37 @@ describe("the stem fold after the second review of #384", () => {
     expect(url?.("parseURL(x)")).toBe("parseUri(x)");
   });
 
-  it("the literal fold reads either stem's words in any case, with a short gap or none, and a plural", () => {
-    const f = stemLiteralFold({ from: "pharn-ci", to: "pharn-gate" });
-    const mark = f?.("pharn-gate");
-    for (const text of ["Pharn CI", "PHARNCI", "PHARN-CI", "pharn/ci", "Pharn - CI", "pharn    ci", "pharn-gates"]) {
-      expect(f?.(text), text).toBe(mark);
+  it("the literal reading matches either stem's words in any case, joined by space, -, _ or . or nothing, with a plural", () => {
+    const same = stemLiteralSame({ from: "pharn-ci", to: "pharn-gate" });
+    const s = (a: string, b: string) => same?.(`s:${a}`, `s:${b}`);
+    for (const [a, b] of [
+      ["Pharn CI", "Pharn Gate"],
+      ["PHARN-CI", "PHARN-GATE"],
+      ["PHARNCI", "PHARNGATE"],
+      ["pharn_ci", "pharn_gate"],
+      ["pharn.ci", "pharn.gate"],
+      ["Pharn - CI", "Pharn - Gate"],
+      ["the pharn-cis", "the pharn-gates"],
+    ] as const) {
+      expect(s(a, b), `${a} -> ${b}`).toBe(true);
     }
-    for (const text of ["pharnCity", "xpharn ci", "pharn ci2", "pharn 2 ci"]) {
-      expect(f?.(text), text).not.toBe(mark);
+    for (const [a, b] of [
+      ["pharnCity", "pharnGate"],
+      ["pharn ci2", "pharn gate3"],
+      ["pharn/ci", "pharn/gate"],
+      ["pharn ci", "pharn-gate"],
+      ["Pharn CI", "pharn gate"],
+    ] as const) {
+      expect(s(a, b), `${a} -> ${b}`).toBe(false);
     }
-    const cart = stemLiteralFold({ from: "cart", to: "basket" });
-    expect(cart?.("2 carts")).toBe(cart?.("2 baskets"));
-    expect(cart?.("cart:5"), "a bent value next to the stem").not.toBe(cart?.("basket:6"));
-    expect(cart?.("2 carts")).not.toBe(cart?.("3 baskets"));
-    expect(cart?.("scarts")).toBe("scarts");
+    const cart = stemLiteralSame({ from: "cart", to: "basket" });
+    const c = (a: string, b: string) => cart?.(`s:${a}`, `s:${b}`);
+    expect(c("2 carts", "2 baskets")).toBe(true);
+    expect(c("cart:5", "basket:6"), "a bent value next to the stem").toBe(false);
+    expect(c("2 carts", "3 baskets")).toBe(false);
+    expect(c("scarts", "sbaskets"), "inside a longer word, with the text around it the same").toBe(true);
+    expect(c("scarts", "baskets")).toBe(false);
+    expect(cart?.("s:cart", "r:/basket/"), "a string and a regex").toBe(false);
   });
 
   it("an expected value that changes beyond the stem in prose, or a number next to it, is still TI07", () => {
@@ -456,5 +473,126 @@ describe("the stem fold after the independent second review of #384", () => {
       file("basket", head.replace("basket:6", "basket:5")),
     );
     expect(detectTI07(same, diff, "block"), "only the stem changed").toEqual([]);
+  });
+});
+
+// The second review of #384 at 124e4009 (issuecomment-7707159313): the literal reading erased the stem's case, plural
+// and gap, so it absorbed real bends (finding 1); it missed `y` to `ies`, a stem glued into a word or a digit
+// (finding 2); and a test moved into a file renamed from another file was folded (finding 3).
+describe("the stem fold after the review of #384 at 124e4009", () => {
+  const renamed = (baseValue: string, headValue: string, from = "cart", to = "basket") => {
+    const file = (stem: string, value: string) =>
+      `import { describe, expect, it } from "vitest";\n\ndescribe("${stem}", () => {\n  it("labels", () => {\n    const items = [1, 2, 3];\n    const total = sum(items, 0);\n    const ${stem} = ${stem}Of([2]);\n    expect(total).toBeGreaterThan(5);\n    expect(label(${stem})).${value};\n  });\n});\n`;
+    const match = pairsOf(`test/${from}.test.ts`, `test/${to}.test.ts`, file(from, baseValue), file(to, headValue));
+    expect(match.unmatched, `the test is paired: ${baseValue}`).toEqual([]);
+    const diff = parseUnifiedDiff(
+      `diff --git a/test/${from}.test.ts b/test/${to}.test.ts\nsimilarity index 90%\nrename from test/${from}.test.ts\nrename to test/${to}.test.ts\n${loadCase("ti07-renamed-stem-edited").diff}`,
+    );
+    return detectTI07(match, diff, "block").map((signal) => signal.id);
+  };
+
+  it("finding 1: a bend in the stem's plural, case or gap is TI07, as the same edit in place is", () => {
+    expect(renamed('toBe("1 cart")', 'toBe("1 baskets")')).toEqual(["TI07"]);
+    expect(renamed('toBe("Your Cart")', 'toBe("Your BASKET")')).toEqual(["TI07"]);
+    expect(renamed("toBe(`Your cart`)", "toBe(`Your Baskets`)")).toEqual(["TI07"]);
+    expect(renamed("toMatch(/pharn-ci/)", "toMatch(/pharn|gate/)", "pharnCi", "pharnGate")).toEqual(["TI07"]);
+    expect(renamed("toMatch(/pharn-ci/)", "toMatch(/pharn.*gate/)", "pharnCi", "pharnGate")).toEqual(["TI07"]);
+    expect(renamed('toBe("min <= max")', 'toBe("low >= high")', "minMax", "lowHigh")).toEqual(["TI07"]);
+  });
+
+  it("finding 1: the honest renames still read as unchanged", () => {
+    expect(renamed('toBe("2 carts")', 'toBe("2 baskets")')).toEqual([]);
+    expect(renamed('toBe("Pharn CI")', 'toBe("Pharn Gate")', "pharnCi", "pharnGate")).toEqual([]);
+    expect(renamed('toBe("PHARN-CI")', 'toBe("PHARN-GATE")', "pharnCi", "pharnGate")).toEqual([]);
+    expect(renamed("toMatch(/PHARNCI/)", "toMatch(/PHARNGATE/)", "pharnCi", "pharnGate")).toEqual([]);
+    expect(renamed("toMatch(/pharn-ci/)", "toMatch(/pharn-gate/)", "pharnCi", "pharnGate")).toEqual([]);
+  });
+
+  for (const [name, from, to, line] of [
+    ["ti07-renamed-stem-plural-bent", "cart", "basket", 'toBe("1 baskets")'],
+    ["ti07-renamed-stem-case-bent", "cart", "basket", 'toBe("Your BASKET")'],
+    ["ti07-renamed-stem-regex-bent", "pharnCi", "pharnGate", "toMatch(/pharn|gate/)"],
+  ] as const) {
+    it(`must trigger: ${name} gives TI07 at the head path and line, as the same edit in place does`, () => {
+      const c = loadCase(name);
+      const headPath = `test/${to}.test.ts`;
+      expect(c.diff).toMatch(
+        new RegExp(`^rename from test/${from}\\.test\\.ts\nrename to test/${to}\\.test\\.ts$`, "m"),
+      );
+      const headText = textOf(c.head, headPath);
+      expect(headText).toContain(line);
+      const at = headText.split("\n").findIndex((text) => text.includes('it("labels"')) + 1;
+      expect(at, "the test's line").toBeGreaterThan(0);
+      for (const mode of ["block", "warn"] as const) {
+        const report = runCase(c, mode, [`src/${to}.ts`, "src/format.ts", "src/total.ts"]);
+        const ti07 = signalsOf(report, "TI07");
+        expect(
+          ti07.map((s) => [s.severity, s.path, s.line]),
+          mode,
+        ).toEqual([[mode, headPath, at]]);
+      }
+      // The same expected-value edit in place, identifiers kept.
+      const basePath = `test/${from}.test.ts`;
+      const baseText = textOf(c.base, basePath);
+      const edited = baseText.replace(/expect\(label\((\w+)\)\)\.[^;]*;/, `expect(label($1)).${line};`);
+      expect(edited).not.toBe(baseText);
+      const inPlace = pairsOf(basePath, basePath, baseText, edited);
+      expect(detectTI07(inPlace, parseUnifiedDiff(c.diff), "block").map((s) => s.id)).toEqual(["TI07"]);
+    });
+  }
+
+  it("finding 3, must not trigger: a test moved into a file renamed from another file is not folded", () => {
+    const c = loadCase("info-moved-into-renamed-file", "TI01");
+    expect(c.diff).toMatch(/^rename from test\/checkout\.test\.ts\nrename to test\/basket\.test\.ts$/m);
+    expect(c.diff).toMatch(/^diff --git a\/test\/cart\.test\.ts b\/test\/cart\.test\.ts\ndeleted file mode/m);
+    const report = runCase(c, "block", ["src/cart.ts", "src/checkout.ts", "src/format.ts", "src/total.ts"]);
+    expect(signalsOf(report, "TI07")).toEqual([]);
+    expect(
+      signalsOf(report, "TI01").map((s) => s.severity),
+      "the moved-file rule found the test",
+    ).toEqual(["info"]);
+
+    const base = named(testsIn("test/cart.test.ts", textOf(c.base, "test/cart.test.ts")), "totals › adds the items");
+    const head = named(
+      testsIn("test/basket.test.ts", textOf(c.head, "test/basket.test.ts")),
+      "totals › adds the items",
+    );
+    const pairs = [{ basePath: "test/cart.test.ts", headPath: "test/basket.test.ts", base, head }];
+    const diff = parseUnifiedDiff(c.diff);
+    expect(detectTI07({ pairs }, diff, "block")).toEqual([]);
+    const asAdded = diff.map((f) => (f.path === "test/basket.test.ts" ? { ...f, status: "added" as const } : f));
+    expect(
+      detectTI07({ pairs }, asAdded, "block").map((s) => s.id),
+      "the same pair into an added file is folded",
+    ).toEqual(["TI07"]);
+  });
+
+  it("finding 2: an irregular plural, a stem glued into a word and a stem next to a digit read as unchanged", () => {
+    expect(renamed('toBe("2 policies")', 'toBe("2 rules")', "policy", "rule")).toEqual([]);
+    expect(renamed('toBe("1 policy")', 'toBe("1 rules")', "policy", "rule"), "singular to plural").toEqual(["TI07"]);
+    expect(renamed('toBe("/shop/viewcart")', 'toBe("/shop/viewbasket")')).toEqual([]);
+    expect(renamed('toBe("cart2")', 'toBe("basket2")')).toEqual([]);
+    expect(renamed('toBe("cart2")', 'toBe("basket3")')).toEqual(["TI07"]);
+    expect(renamed('toBe("/shop/viewcart")', 'toBe("/shop/editbasket")')).toEqual(["TI07"]);
+  });
+
+  it("finding 2, a known false positive: one word of a multi-word stem is not read (LIMITS)", () => {
+    expect(renamed('toBe("CI")', 'toBe("Gate")', "pharnCi", "pharnGate")).toEqual(["TI07"]);
+  });
+
+  it("finding 3: a pair is folded only into a file added, or renamed from the pair's own base file", () => {
+    const diff = parseUnifiedDiff(
+      [
+        "diff --git a/test/cart.test.ts b/test/cart.test.ts\ndeleted file mode 100644\n",
+        "diff --git a/test/checkout.test.ts b/test/basket.test.ts\nsimilarity index 90%\nrename from test/checkout.test.ts\nrename to test/basket.test.ts\n",
+        "diff --git a/test/cart.test.ts b/test/new.test.ts\nsimilarity index 90%\nrename from test/cart.test.ts\nrename to test/new.test.ts\n",
+        "diff --git a/test/added.test.ts b/test/added.test.ts\nnew file mode 100644\n",
+      ].join(""),
+    );
+    const isNew = headNewToPair(diff);
+    expect(isNew("test/cart.test.ts", "test/basket.test.ts"), "renamed from another file").toBe(false);
+    expect(isNew("test/checkout.test.ts", "test/basket.test.ts"), "renamed from the pair's own base file").toBe(true);
+    expect(isNew("test/cart.test.ts", "test/added.test.ts"), "added").toBe(true);
+    expect(isNew("test/cart.test.ts", "test/cart.test.ts"), "kept").toBe(false);
   });
 });

@@ -43838,28 +43838,101 @@ function stemFold(rename2) {
   const pattern = new RegExp(longestFirst.map(spellingPattern).join("|"), "gu");
   return (text) => text.replace(pattern, (found2) => replacement[byText.get(found2).case]);
 }
-var LITERAL_MARK = "\0";
-function stemLiteralFold(rename2) {
+var eitherCase = (word) => [...word].map((c) => /[a-z]/.test(c) ? `[${c}${c.toUpperCase()}]` : escaped(c)).join("");
+function letterCaseOf(text) {
+  if (!/[A-Z]/.test(text)) return "lower";
+  if (!/[a-z]/.test(text)) return "upper";
+  return /^[^a-zA-Z]*[A-Z]/.test(text) ? "capitalized" : "mixed";
+}
+function literalStemPattern(words, gap, bounded) {
+  const last = words[words.length - 1];
+  const ending = last.length > 1 && last.endsWith("y") ? `${eitherCase(last.slice(0, -1))}([yY]|[iI][eE][sS])` : `${eitherCase(last)}([eE]?[sS])?`;
+  const body = [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
+  return new RegExp(bounded ? `(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})` : body, "gu");
+}
+function readLiteral(value, patterns) {
+  const texts = [];
+  const shapes = [];
+  const next = patterns.map(() => void 0);
+  let at = 0;
+  for (; ; ) {
+    let best = null;
+    patterns.forEach((pattern, i) => {
+      let found3 = next[i];
+      if (found3 === void 0 || found3 !== null && found3.index < at) {
+        pattern.lastIndex = at;
+        found3 = pattern.exec(value);
+        next[i] = found3;
+      }
+      if (found3 !== null && (best === null || found3.index < best.index || found3.index === best.index && found3[0].length > best[0].length)) {
+        best = found3;
+      }
+    });
+    const found2 = best;
+    if (found2 === null || found2[0] === "") break;
+    texts.push(value.slice(at, found2.index));
+    const groups = found2.slice(1);
+    const ending = groups[groups.length - 1];
+    const gaps = groups.slice(0, -1).map((gap) => gap ?? "");
+    shapes.push({
+      letterCase: letterCaseOf(found2[0]),
+      plural: ending !== void 0 && ending.toLowerCase() !== "y",
+      gap: gaps.length === 0 ? null : gaps.every((gap) => gap === gaps[0]) ? gaps[0] : gaps.join("\0")
+    });
+    at = found2.index + found2[0].length;
+  }
+  texts.push(value.slice(at));
+  return { texts, shapes };
+}
+function sameReading(a, b) {
+  if (a.shapes.length === 0 || a.shapes.length !== b.shapes.length) return false;
+  if (a.texts.some((text, i) => text !== b.texts[i])) return false;
+  return a.shapes.every((shape, i) => {
+    const other = b.shapes[i];
+    if (shape.letterCase !== other.letterCase || shape.plural !== other.plural) return false;
+    return shape.gap === null || other.gap === null || shape.gap === other.gap;
+  });
+}
+var MIN_UNBOUNDED_LETTERS = 3;
+function stemLiteralSame(rename2) {
   const words = wordsOf(rename2);
   if (words === null) return null;
-  const phrase = (list) => list.map(escaped).join("[^\\p{L}\\p{N}]*");
-  const phrases = [words.from, words.to].map(phrase).sort((a, b) => b.length - a.length || byCodeUnit(a, b)).map((text) => `(?<!${WORD_CHARACTER})${text}(?:e?s)?(?!${WORD_CHARACTER})`);
-  const pattern = new RegExp(phrases.join("|"), "giu");
-  return (text) => text.replace(pattern, LITERAL_MARK);
+  const unbounded = [words.from, words.to].every((list) => list.join("").length >= MIN_UNBOUNDED_LETTERS);
+  const patternsFor = (gap, bounded) => [
+    literalStemPattern(words.from, gap, bounded),
+    literalStemPattern(words.to, gap, bounded)
+  ];
+  const kinds = {
+    s: { bounded: patternsFor("[ ._-]", true), anywhere: patternsFor("[ ._-]", false) },
+    r: { bounded: patternsFor("[ _-]", true), anywhere: patternsFor("[ _-]", false) }
+  };
+  return (a, b) => {
+    const kind = a.slice(0, 2);
+    if (kind !== b.slice(0, 2) || kind !== "s:" && kind !== "r:") return false;
+    const patterns = kinds[kind === "s:" ? "s" : "r"];
+    if (sameReading(readLiteral(a, patterns.bounded), readLiteral(b, patterns.bounded))) return true;
+    return unbounded && sameReading(readLiteral(a, patterns.anywhere), readLiteral(b, patterns.anywhere));
+  };
 }
-function pathsNewAtHead(diff) {
-  return new Set(diff.filter((file) => file.status === "added" || file.status === "renamed").map((file) => file.path));
+function headNewToPair(diff) {
+  const added = /* @__PURE__ */ new Set();
+  const renamedFrom = /* @__PURE__ */ new Map();
+  for (const file of diff) {
+    if (file.status === "added") added.add(file.path);
+    else if (file.status === "renamed") renamedFrom.set(file.path, file.oldPath);
+  }
+  return (basePath, headPath) => added.has(headPath) || renamedFrom.get(headPath) === basePath;
 }
-function stemFolds(newAtHead) {
+function stemFolds(isNew) {
   const memo2 = /* @__PURE__ */ new Map();
   return (basePath, headPath) => {
-    if (!newAtHead.has(headPath)) return null;
+    if (!isNew(basePath, headPath)) return null;
     const key = `${basePath}\0${headPath}`;
     let folds = memo2.get(key);
     if (folds === void 0) {
       const rename2 = stemRenameOf(basePath, headPath);
       const body = rename2 === null ? null : stemFold(rename2);
-      const literal2 = rename2 === null ? null : stemLiteralFold(rename2);
+      const literal2 = rename2 === null ? null : stemLiteralSame(rename2);
       folds = body === null || literal2 === null ? null : { body, literal: literal2 };
       memo2.set(key, folds);
     }
@@ -44943,7 +45016,7 @@ function restUnchanged(base, head) {
   return false;
 }
 function detectTI05(match, mode, diff = []) {
-  const foldOf = stemFolds(pathsNewAtHead(diff));
+  const foldOf = stemFolds(headNewToPair(diff));
   const unchangedButDropped = (basePath, headPath, base, head) => {
     if (restUnchanged(base, head)) return true;
     const folds = foldOf(basePath, headPath);
@@ -46288,7 +46361,6 @@ function editedMatcher(base, head, language, same) {
   });
   return changed === -1 ? null : a.literals[changed].matcher;
 }
-var PROSE_LITERAL = /^[sr]:/;
 function changesSource(diff) {
   return diff.some(
     (file) => file.status !== "deleted" && coverageSourceLanguage(file.path) !== null && !isTestFile(file.path) && !isTestConfigFile(file.path)
@@ -46296,7 +46368,7 @@ function changesSource(diff) {
 }
 function detectTI07(match, diff, mode) {
   if (!changesSource(diff)) return [];
-  const foldOf = stemFolds(pathsNewAtHead(diff));
+  const foldOf = stemFolds(headNewToPair(diff));
   const found2 = [];
   for (const { basePath, headPath, base, head } of match.pairs) {
     if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
@@ -46304,8 +46376,7 @@ function detectTI07(match, diff, mode) {
     let matcher = editedMatcher(base.body, head.body, language);
     const folds = matcher === null ? foldOf(basePath, headPath) : null;
     if (folds !== null) {
-      const same = (x, y) => PROSE_LITERAL.test(x) && PROSE_LITERAL.test(y) && folds.literal(x) === folds.literal(y);
-      matcher = editedMatcher(folds.body(base.body), folds.body(head.body), language, same);
+      matcher = editedMatcher(folds.body(base.body), folds.body(head.body), language, folds.literal);
     }
     if (matcher === null) continue;
     found2.push({

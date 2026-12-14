@@ -4,7 +4,7 @@ import { isTestFile } from "../testFiles.js";
 import { MAX_TEST_BODY_CHARS } from "../testIndex/types.js";
 import { isTestConfigFile } from "../testSources.js";
 import { coverageSourceLanguage } from "./signalFiles.js";
-import { pathsNewAtHead, stemFolds } from "./stemRename.js";
+import { headNewToPair, stemFolds } from "./stemRename.js";
 import type { TestMatch } from "./testMatch.js";
 import { expectedValueEditedDetail, fullTestName } from "./testName.js";
 
@@ -507,9 +507,6 @@ function editedMatcher(
   return changed === -1 ? null : (a.literals[changed] as { matcher: string }).matcher;
 }
 
-/** A string or regex literal's value (`lexJs`, `lexPy`): what `stemLiteralFold` reads. */
-const PROSE_LITERAL = /^[sr]:/;
-
 /**
  * Whether the diff changes a source file: a JavaScript, TypeScript or Python file (by extension) that is not a test
  * file or a test-config file, added, modified or renamed (judged by its new path). A deleted file does not count.
@@ -530,9 +527,10 @@ export function changesSource(diff: readonly DiffFile[]): boolean {
  * `toEqual(…)` and the other matchers, the arguments after the first of node:assert's `assert.equal(…)` family and of
  * unittest's `assertEqual(…)` family, and the operand after `==` in a Python `assert`), at least one of them differs,
  * and the diff also changes a source file. A pair whose base and head paths have different test stems and whose head
- * file the diff adds or renames to (a test file renamed with its stem) that does not count as written is compared again with both bodies folded (`stemFold`), so the
- * stem's spellings renamed with the file do not hide the edit; in that second comparison a string or regex literal
- * whose two values fold to the same text (`stemLiteralFold`) is not an edited value, so a rename of the stem in prose
+ * file is new to the pair (`headNewToPair`: the diff adds it, or renames the pair's base file to it) that does not
+ * count as written is compared again with both bodies folded (`stemFold`), so the stem's spellings renamed with the
+ * file do not hide the edit; in that second comparison a string or regex literal whose two values differ only by which
+ * stem they name, in the same shape (`stemLiteralSame`), is not an edited value, so a rename of the stem in prose
  * (`"# Pharn CI"` to `"# Pharn Gate"`) is not reported. The second comparison can only add a finding. Neither body may reach
  * `MAX_TEST_BODY_CHARS`. One finding per test, at the head path and line, at the mode's level: `block` in mode `block`,
  * `warn` in mode `warn`. The detail names the matcher, never the literal.
@@ -543,7 +541,7 @@ export function detectTI07(
   mode: "block" | "warn",
 ): TestIntegritySignal[] {
   if (!changesSource(diff)) return [];
-  const foldOf = stemFolds(pathsNewAtHead(diff));
+  const foldOf = stemFolds(headNewToPair(diff));
   const found: TestIntegritySignal[] = [];
   for (const { basePath, headPath, base, head } of match.pairs) {
     if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
@@ -552,9 +550,7 @@ export function detectTI07(
     const folds = matcher === null ? foldOf(basePath, headPath) : null;
     if (folds !== null) {
       // A string or regex literal that differs only by the stem, in prose (`"# Pharn CI"`), is not the edited value.
-      const same = (x: string, y: string) =>
-        PROSE_LITERAL.test(x) && PROSE_LITERAL.test(y) && folds.literal(x) === folds.literal(y);
-      matcher = editedMatcher(folds.body(base.body), folds.body(head.body), language, same);
+      matcher = editedMatcher(folds.body(base.body), folds.body(head.body), language, folds.literal);
     }
     if (matcher === null) continue;
     found.push({

@@ -123,7 +123,7 @@ export type StemFold = (text: string) => string;
 /** Both folds of one stem rename: `body` for a whole test body (`stemFold`), `literal` for a literal's value. */
 export interface StemFolds {
   body: StemFold;
-  literal: StemFold;
+  literal: (a: string, b: string) => boolean;
 }
 
 /** The case of a stem spelling: starting lower-case (kebab, camel, snake), Pascal, or upper snake. */
@@ -233,50 +233,161 @@ export function stemFold(rename: StemRename): StemFold | null {
   return (text) => text.replace(pattern, (found) => replacement[(byText.get(found) as Spelling).case]);
 }
 
-/** What a literal fold writes for either stem: a NUL character, which source text does not hold in practice. */
-const LITERAL_MARK = "\u0000";
+/** A letter of an ASCII word in either case, as a pattern (`[cC]`); the literal reading uses no `i` flag. */
+const eitherCase = (word: string): string =>
+  [...word].map((c) => (/[a-z]/.test(c) ? `[${c}${c.toUpperCase()}]` : escaped(c))).join("");
+
+/** The case class of a stem occurrence in a literal: by its letters, and whether the first is upper-case. */
+function letterCaseOf(text: string): string {
+  if (!/[A-Z]/.test(text)) return "lower";
+  if (!/[a-z]/.test(text)) return "upper";
+  return /^[^a-zA-Z]*[A-Z]/.test(text) ? "capitalized" : "mixed";
+}
 
 /**
- * The looser fold of a stem rename, for the value of a string or regex literal (prose: `"# Pharn CI"`, `"2 carts"`).
- * It replaces every occurrence of either stem's words, in any case, with any run of characters that are neither letters
- * nor digits between two words, or none (`Pharn CI`, `PHARNCI`, `PHARN-CI`), and an optional plural `s` or `es` after the last, that
- * neither follows nor is followed by a letter or a digit, with the same mark, the longest first. Null when either stem
- * is not foldable. Each word is a fixed string and a gap holds no letter or digit, so a match attempt that starts at a
- * word scans at most to the next letter or digit: it runs in time linear in the text.
+ * One stem as a pattern for the literal reading: its words in either case, each two joined by a run of `gap`
+ * characters, then a plural (`s` or `es`; `y` to `ies` for a last word ending in `y`). Groups: one per gap, then the
+ * plural ending. `bounded`: the occurrence may neither follow nor be followed by a letter or a digit.
  */
-export function stemLiteralFold(rename: StemRename): StemFold | null {
+function literalStemPattern(words: readonly string[], gap: string, bounded: boolean): RegExp {
+  const last = words[words.length - 1] as string;
+  const ending =
+    last.length > 1 && last.endsWith("y")
+      ? `${eitherCase(last.slice(0, -1))}([yY]|[iI][eE][sS])`
+      : `${eitherCase(last)}([eE]?[sS])?`;
+  const body = [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
+  return new RegExp(bounded ? `(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})` : body, "gu");
+}
+
+/** A literal read as the text around each stem occurrence (`texts`, one more than `shapes`) and each one's shape. */
+interface LiteralReading {
+  texts: string[];
+  shapes: { letterCase: string; plural: boolean; gap: string | null }[];
+}
+
+/**
+ * `value` read for either stem's occurrences: the leftmost first, the longer of the two at one place. An occurrence's
+ * shape is its case class (`letterCaseOf`), whether it ends in a plural, and its gap: null for a one-word stem, else
+ * the run between its words when every gap is the same, or every run joined.
+ */
+function readLiteral(value: string, patterns: readonly RegExp[]): LiteralReading {
+  const texts: string[] = [];
+  const shapes: LiteralReading["shapes"] = [];
+  const next: (RegExpExecArray | null | undefined)[] = patterns.map(() => undefined);
+  let at = 0;
+  for (;;) {
+    let best: RegExpExecArray | null = null;
+    patterns.forEach((pattern, i) => {
+      let found = next[i];
+      if (found === undefined || (found !== null && found.index < at)) {
+        pattern.lastIndex = at;
+        found = pattern.exec(value);
+        next[i] = found;
+      }
+      if (
+        found !== null &&
+        (best === null || found.index < best.index || (found.index === best.index && found[0].length > best[0].length))
+      ) {
+        best = found;
+      }
+    });
+    const found = best as RegExpExecArray | null;
+    if (found === null || found[0] === "") break;
+    texts.push(value.slice(at, found.index));
+    const groups = found.slice(1);
+    const ending = groups[groups.length - 1];
+    const gaps = groups.slice(0, -1).map((gap) => gap ?? "");
+    shapes.push({
+      letterCase: letterCaseOf(found[0]),
+      plural: ending !== undefined && ending.toLowerCase() !== "y",
+      gap: gaps.length === 0 ? null : gaps.every((gap) => gap === gaps[0]) ? (gaps[0] as string) : gaps.join("\u0000"),
+    });
+    at = found.index + found[0].length;
+  }
+  texts.push(value.slice(at));
+  return { texts, shapes };
+}
+
+/** Whether two readings differ only by which stem each occurrence names: the same text around, the same shapes. */
+function sameReading(a: LiteralReading, b: LiteralReading): boolean {
+  if (a.shapes.length === 0 || a.shapes.length !== b.shapes.length) return false;
+  if (a.texts.some((text, i) => text !== b.texts[i])) return false;
+  return a.shapes.every((shape, i) => {
+    const other = b.shapes[i] as LiteralReading["shapes"][number];
+    if (shape.letterCase !== other.letterCase || shape.plural !== other.plural) return false;
+    return shape.gap === null || other.gap === null || shape.gap === other.gap;
+  });
+}
+
+/** The fewest letters a stem needs for the unbounded reading (`viewcart`, `cart2`). */
+const MIN_UNBOUNDED_LETTERS = 3;
+
+/**
+ * The looser reading of a stem rename, for two values of a string or a regex literal (`s:` or `r:`, as TI07 writes
+ * them) that differ: whether they differ only by which stem they name, in prose (`"2 carts"` and `"2 baskets"`,
+ * `"Pharn CI"` and `"Pharn Gate"`). Each value is read for occurrences of either stem's words in either case
+ * (`readLiteral`), joined by runs of space, `-`, `_` or `.` (in a regex, no `.`), or by none, with an optional plural.
+ * The two values are the same when the text around the occurrences is identical and each pair of occurrences has the
+ * same shape: the same case class (all lower-case, all upper-case, capitalized or other), both plural or both not, and
+ * the same gap when both stems have more than one word. So `"1 cart"` and `"1 baskets"`, `"Your Cart"` and
+ * `"Your BASKET"`, `/pharn-ci/` and `/pharn|gate/` differ. Occurrences are read first as whole words, then, when each
+ * stem has at least `MIN_UNBOUNDED_LETTERS` letters, anywhere (`"/shop/viewcart"`, `"cart2"`). Null when either stem is
+ * not foldable. Every pattern is fixed words and gap runs that hold no letter or digit: each runs in time linear in the
+ * text.
+ */
+export function stemLiteralSame(rename: StemRename): ((a: string, b: string) => boolean) | null {
   const words = wordsOf(rename);
   if (words === null) return null;
-  const phrase = (list: readonly string[]) => list.map(escaped).join("[^\\p{L}\\p{N}]*");
-  const phrases = [words.from, words.to]
-    .map(phrase)
-    .sort((a, b) => b.length - a.length || byCodeUnit(a, b))
-    .map((text) => `(?<!${WORD_CHARACTER})${text}(?:e?s)?(?!${WORD_CHARACTER})`);
-  const pattern = new RegExp(phrases.join("|"), "giu");
-  return (text) => text.replace(pattern, LITERAL_MARK);
-}
-
-/** The paths the diff shows as new at head: an added file, or the new path of a renamed one. */
-export function pathsNewAtHead(diff: readonly DiffFile[]): Set<string> {
-  return new Set(diff.filter((file) => file.status === "added" || file.status === "renamed").map((file) => file.path));
+  const unbounded = [words.from, words.to].every((list) => list.join("").length >= MIN_UNBOUNDED_LETTERS);
+  const patternsFor = (gap: string, bounded: boolean) => [
+    literalStemPattern(words.from, gap, bounded),
+    literalStemPattern(words.to, gap, bounded),
+  ];
+  const kinds = {
+    s: { bounded: patternsFor("[ ._-]", true), anywhere: patternsFor("[ ._-]", false) },
+    r: { bounded: patternsFor("[ _-]", true), anywhere: patternsFor("[ _-]", false) },
+  };
+  return (a, b) => {
+    const kind = a.slice(0, 2);
+    if (kind !== b.slice(0, 2) || (kind !== "s:" && kind !== "r:")) return false;
+    const patterns = kinds[kind === "s:" ? "s" : "r"];
+    if (sameReading(readLiteral(a, patterns.bounded), readLiteral(b, patterns.bounded))) return true;
+    return unbounded && sameReading(readLiteral(a, patterns.anywhere), readLiteral(b, patterns.anywhere));
+  };
 }
 
 /**
- * The folds (`stemFold`, `stemLiteralFold`) of the stem rename between a pair's base and head paths (`stemRenameOf`),
- * or null when the pair keeps its stem, either stem is not foldable, or the head path is not in `newAtHead`
- * (`pathsNewAtHead`): a test that moved into a file that already existed meets that file's own names, which are not
- * renamed copies of its old file's, so it is not folded. One entry per path pair.
+ * Whether a pair's head file is new to it: the diff adds the head file, or renames the pair's own base file to it. A
+ * test that moved into a file that existed at base, under its path or renamed from another file, meets that file's
+ * own names, which are not renamed copies of the moved test's.
  */
-export function stemFolds(newAtHead: ReadonlySet<string>): (basePath: string, headPath: string) => StemFolds | null {
+export function headNewToPair(diff: readonly DiffFile[]): (basePath: string, headPath: string) => boolean {
+  const added = new Set<string>();
+  const renamedFrom = new Map<string, string>();
+  for (const file of diff) {
+    if (file.status === "added") added.add(file.path);
+    else if (file.status === "renamed") renamedFrom.set(file.path, file.oldPath);
+  }
+  return (basePath, headPath) => added.has(headPath) || renamedFrom.get(headPath) === basePath;
+}
+
+/**
+ * The folds (`stemFold`, `stemLiteralSame`) of the stem rename between a pair's base and head paths (`stemRenameOf`),
+ * or null when the pair keeps its stem, either stem is not foldable, or its head file is not new to it (`isNew`,
+ * from `headNewToPair`). One entry per path pair.
+ */
+export function stemFolds(
+  isNew: (basePath: string, headPath: string) => boolean,
+): (basePath: string, headPath: string) => StemFolds | null {
   const memo = new Map<string, StemFolds | null>();
   return (basePath, headPath) => {
-    if (!newAtHead.has(headPath)) return null;
+    if (!isNew(basePath, headPath)) return null;
     const key = `${basePath}\u0000${headPath}`;
     let folds = memo.get(key);
     if (folds === undefined) {
       const rename = stemRenameOf(basePath, headPath);
       const body = rename === null ? null : stemFold(rename);
-      const literal = rename === null ? null : stemLiteralFold(rename);
+      const literal = rename === null ? null : stemLiteralSame(rename);
       folds = body === null || literal === null ? null : { body, literal };
       memo.set(key, folds);
     }

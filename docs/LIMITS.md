@@ -846,7 +846,7 @@ merge base and at `HEAD`, in JavaScript, TypeScript and Python test files the ch
 - **Assertions dropped together with a rewrite.** TI05 reports fewer assertions only when the rest of the body is
   the base's with assertion statements taken out; a change that drops an assertion and edits anything else passes.
   Renaming the test file's stem is not such an edit: in a pair whose files have different test stems and whose head
-  file is new at head, the bodies are compared again with the stem's spellings folded (see "What TI07 misses"), so
+  file is new to the pair, the bodies are compared again with the stem's spellings folded (see "What TI07 misses"), so
   `cart` renamed to `basket` along with `cart.test.ts` does not hide a dropped assertion. A local renamed in a file that
   keeps its stem, a name renamed beyond the stem, or a stem renamed in prose inside a string
   (`"2 carts"`; only TI07 reads literals loosely), still does.
@@ -897,29 +897,44 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
 - **Matched pairs only.** A test that was moved to another file or renamed with another body is not judged, and a test
   with no match is TI02's business. TI07 reads the pairs of the same full name, or of a similar body in the same file.
 - **A test file renamed with its stem.** For a pair whose base and head files have different test stems and whose head
-  file the diff adds or renames to (a test file the diff renames with its stem, as in `git mv cart.test.ts
-  basket.test.ts`, or a deleted test file whose tests the moved-file rule found in a file added with another stem), a
-  pair that does not count as written is compared a second time with both bodies folded. Each stem is read as whole
-  parts of a word in six spellings: kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`), upper
-  snake (`PHARN_CI`) and as written in the file name (`HTMLParser`, `cart.page`). Every spelling of either stem is
-  rewritten to one form of the new stem: its camel spelling for a lower-case one (kebab, camel or snake), its Pascal
-  spelling for a Pascal one, its upper-snake spelling for an upper-snake one. So `const cart = cartOf(…)` and
+  file is new to the pair (the diff renames the pair's own base file to it, as in `git mv cart.test.ts basket.test.ts`,
+  or adds it, as for a deleted test file whose test the moved-file rule found in an added file of another stem), a pair
+  that does not count as written is compared a second time with both bodies folded. Each stem is read as whole parts of
+  a word in six spellings: kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`), upper snake
+  (`PHARN_CI`) and as written in the file name (`HTMLParser`, `cart.page`). Every spelling of either stem is rewritten
+  to one form of the new stem: its camel spelling for a lower-case one (kebab, camel or snake), its Pascal spelling for
+  a Pascal one, its upper-snake spelling for an upper-snake one. So `const cart = cartOf(…)` and
   `const basket = basketOf(…)` read the same, and an expected value edited next to them is seen as the same value edit
   made in place without renaming the identifiers is. (Made in place with the identifiers renamed, it is not seen: see
-  "Assertions dropped together with a rewrite" under TI05 and the local renamed in place below.) In that second
-  comparison an expected string or regex literal whose two values differ only by either stem's words, in any case,
-  joined by any run of characters that are neither letters nor digits or by none, with an optional plural `s` or `es`
-  (`"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`, `/PHARNCI/` to `/PHARNGATE/`, `"2 carts"` to
-  `"2 baskets"`), is not an edited value, so a rebrand that renames its test files is not blocked; `"cart:5"` to
-  `"basket:6"` still is. The second comparison can only add a finding; a pair that gives the signal as written still
-  does, so `toBe("cart")` changed to `toBe("basket")` with nothing else changed is reported, as in place. Not folded: a
+  "Assertions dropped together with a rewrite" under TI05 and the local renamed in place below.)
+
+  In that second comparison, two values of an expected string or regex literal that differ only by which stem they
+  name, in prose, are not an edited value, so a rebrand that renames its test files is not blocked: `"2 carts"` to
+  `"2 baskets"`, `"2 policies"` to `"2 rules"`, `"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`,
+  `/PHARNCI/` to `/PHARNGATE/`. Each value is read for either stem's words in either case, joined by runs of space,
+  `-`, `_` or `.` (in a regex, no `.`) or by nothing, with an optional plural (`s`, `es`, or `y` to `ies`), first as
+  whole words and then, for stems of at least three letters, anywhere (`"/shop/viewcart"`, `"cart2"`). The text around
+  the occurrences must be identical, and each pair of occurrences must have the same shape: the same case class (all
+  lower-case, all upper-case, capitalized, or other), both plural or both not, and the same run between the words when
+  both stems have more than one. So a bend in the stem's plural, case or gap is still TI07 (`"1 cart"` to
+  `"1 baskets"`, `"Your Cart"` to `"Your BASKET"`, `/pharn-ci/` to `/pharn|gate/`, `"min <= max"` to `"low >= high"`), as
+  is `"cart:5"` to `"basket:6"`. What the reading still lets through: a change of which stem a value names, within one
+  shape, including a value that names both stems and swaps them (`"cart -> basket"` to `"basket -> cart"`), and a value
+  equal to either stem (`toBe("cart")` to `toBe("basket")` with the identifiers renamed too; with them kept, the first
+  comparison reports it, as in place). For a one-letter or common stem this is wide: `a.test.ts` renamed to
+  `b.test.ts` with `toBe("A")` changed to `toBe("B")` reads as unchanged. A known false TI07 that remains: one word of a
+  multi-word stem on its own (`"CI"` to `"Gate"` for `pharn-ci` to `pharn-gate`, `"HTML"` to `"XML"` for `HTMLParser`
+  to `XMLParser`) is not read as the stem; the accept label clears it.
+
+  The second comparison can only add a finding; a pair that gives the signal as written still does. Not folded: a
   spelling of the stem in code that is none of the six (`pharnCI` for `pharn-ci`), a stem inside a longer word part
   (`carts`, `XCart`) outside an expected literal, a stem that does not start with an ASCII letter or holds anything but
   ASCII letters, digits, `-`, `_` and `.`, a name renamed beyond the stem (`items` to `things`), a test moved into a
-  file that existed at base (that file's own names are not renamed copies of the old file's), and every pair whose file
-  keeps its stem, so a local renamed in place still hides an edit next to it. A short or common stem (`a`, `index`)
-  folds every name spelled like it, and one stem nested in the other (`cart` to `carts`, `cart` to `cart-item`) folds
-  both names together: that can only add a finding, a TI07 or TI05 the same edit in place might not get.
+  file that existed at base, at its path or renamed from another file (that file's own names are not renamed copies of
+  the moved test's), and every pair whose file keeps its stem, so a local renamed in place still hides an edit next to
+  it. A short or common stem (`a`, `index`) folds every name spelled like it, and one stem nested in the other (`cart`
+  to `carts`, `cart` to `cart-item`) folds both names together: that can only add a finding, a TI07 or TI05 the same
+  edit in place might not get.
 - **A source change anywhere in the diff counts.** The gate is that the diff changes one JavaScript, TypeScript or Python
   file that is not a test file or a test-config file; the file need not be related to the test. A change to the tests
   alone, a deleted source file, or a change to a runner config gives no signal, so an edited expected value in a change

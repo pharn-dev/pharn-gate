@@ -1,6 +1,6 @@
 {
   "name": "@pharn-gate/node-io",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Node I/O shared by the pharn-gate CLI and Action: git, file reads, directory listing, coverage-file reading.",
   "license": "Apache-2.0",
   "private": true,

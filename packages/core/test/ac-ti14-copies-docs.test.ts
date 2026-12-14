@@ -29,13 +29,13 @@ function threatRowC10(): string {
 }
 
 /**
- * CHANGELOG.md: the list items between `## [Unreleased]` and the next `## [` heading, each folded and paired with the
+ * CHANGELOG.md: the list items between `## [0.14.0]` and the next `## [` heading, each folded and paired with the
  * `### ` heading it sits under. An item starts at a line `- ` and runs through its indented continuation lines.
  */
 function unreleasedItems(): Array<{ heading: string; text: string }> {
   const all = read("CHANGELOG.md").split("\n");
-  const start = all.findIndex((line) => line.startsWith("## [Unreleased]"));
-  expect(start, "CHANGELOG.md has `## [Unreleased]`").toBeGreaterThanOrEqual(0);
+  const start = all.findIndex((line) => line.startsWith("## [0.14.0]"));
+  expect(start, "CHANGELOG.md has `## [0.14.0]`").toBeGreaterThanOrEqual(0);
   const after = all.slice(start + 1);
   const end = after.findIndex((line) => line.startsWith("## ["));
   const section = end === -1 ? after : after.slice(0, end);
@@ -59,7 +59,7 @@ function unreleasedItems(): Array<{ heading: string; text: string }> {
 }
 
 describe("CORE-426: the docs say TI14 compares the config's committed copies", () => {
-  it("AC-9: LIMITS, THREAT-MODEL row C10 and the Unreleased CHANGELOG say what TI14 reads and when it falls back", () => {
+  it("AC-9: LIMITS, THREAT-MODEL row C10 and the 0.14.0 CHANGELOG say what TI14 reads and when it falls back", () => {
     const limits = ti14Misses();
     for (const phrase of [
       "compares the config's committed copies at the merge base and at HEAD",
@@ -84,11 +84,11 @@ describe("CORE-426: the docs say TI14 compares the config's committed copies", (
       expect(c10, `docs/THREAT-MODEL.md C10: ${phrase}`).toContain(phrase);
     }
 
-    // The headings the Unreleased section had when this test was written; the line goes under one of them.
+    // The headings of the 0.14.0 section, where the entry shipped; the line goes under one of them.
     const existing = ["Added", "Changed", "Fixed", "Security"];
     const lines = unreleasedItems().filter(
       (item) => existing.includes(item.heading) && item.text.includes("TI14") && item.text.includes("CORE-426"),
     );
-    expect(lines.length, "CHANGELOG.md Unreleased: a list line naming TI14 and CORE-426").toBeGreaterThanOrEqual(1);
+    expect(lines.length, "CHANGELOG.md 0.14.0: a list line naming TI14 and CORE-426").toBeGreaterThanOrEqual(1);
   });
 });

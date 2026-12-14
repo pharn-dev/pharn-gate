@@ -66,11 +66,11 @@ function residual16(): string {
   return fold(all.slice(start, end).join("\n"));
 }
 
-/** CHANGELOG.md: the entries of `## [Unreleased]` under `### Added`, `### Changed`, `### Fixed` and `### Security`. */
+/** CHANGELOG.md: the entries of `## [0.14.0]` under `### Added`, `### Changed`, `### Fixed` and `### Security`. */
 function unreleasedEntries(): string[] {
   const all = read("CHANGELOG.md").split("\n");
-  const start = all.findIndex((line) => line.startsWith("## [Unreleased]"));
-  expect(start, "CHANGELOG.md has `## [Unreleased]`").toBeGreaterThanOrEqual(0);
+  const start = all.findIndex((line) => line.startsWith("## [0.14.0]"));
+  expect(start, "CHANGELOG.md has `## [0.14.0]`").toBeGreaterThanOrEqual(0);
   const after = all.slice(start + 1);
   const end = after.findIndex((line) => line.startsWith("## "));
   const section = end === -1 ? after : after.slice(0, end);
@@ -167,9 +167,9 @@ describe("CORE-426: the docs say what TI13 reads from the source copies", () => 
     expect(residual).toContain("kept diff lines only for a file whose copy is unknown");
   });
 
-  it("AC-17: CHANGELOG.md's Unreleased section has one entry naming TI13, the source files at the merge base and HEAD, and CORE-426", () => {
+  it("AC-17: CHANGELOG.md's 0.14.0 section has one entry naming TI13, the source files at the merge base and HEAD, and CORE-426", () => {
     const entries = unreleasedEntries().filter((text) => text.includes("TI13") && text.includes("CORE-426"));
-    expect(entries, "exactly one Unreleased entry names TI13 and CORE-426").toHaveLength(1);
+    expect(entries, "exactly one 0.14.0 entry names TI13 and CORE-426").toHaveLength(1);
     const entry = entries[0] as string;
     for (const phrase of ["merge base", "HEAD", "source files"]) {
       expect(entry, `the entry holds "${phrase}"`).toContain(phrase);

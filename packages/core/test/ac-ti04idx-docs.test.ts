@@ -81,11 +81,11 @@ describe("CORE-426: the docs say TI04 decides from the test index", () => {
     ]);
   });
 
-  it("AC-15: CHANGELOG.md holds exactly one Unreleased entry under Added, Changed or Security naming TI04, the test index and CORE-426", () => {
+  it("AC-15: CHANGELOG.md holds exactly one 0.14.0 entry under Added, Changed or Security naming TI04, the test index and CORE-426", () => {
     const lines = read("CHANGELOG.md").split("\n");
     const unreleased = between(
       lines,
-      (l) => l.startsWith("## [Unreleased]"),
+      (l) => l.startsWith("## [0.14.0]"),
       (l) => l.startsWith("## "),
     );
     expect(unreleased.length).toBeGreaterThan(0);

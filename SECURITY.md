@@ -30,8 +30,9 @@ coordinated disclosure of any vulnerability in this repository.
   The release workflow publishes it with Trusted Publishing, so `release.yml` keeps no npm token. Verify a copy with
   `npm audit signatures` run in a project where it is installed, and with the provenance attestation on its npm page, which links the
   release workflow run and the commit. The tarball holds only the bundle (`index.js`), `LICENSE`, `README.md` and a
-  `package.json` with no install scripts (no scripts at all) and no dependencies. The version published by hand, the
-  first one, carries no provenance attestation. `npx` fetching the package from the npm registry is npm's request, not
+  `package.json` with no install scripts (no scripts at all) and no dependencies. The placeholder versions `0.0.0-stage`
+  and `0.0.0`, published by hand to hold the name, have nothing to run and carry no provenance attestation; every release
+  version is published by the workflow. `npx` fetching the package from the npm registry is npm's request, not
   the CLI's: the CLI still makes no network call of its own. The setup steps that keep the package safe are in
   [`docs/RELEASING.md`](./docs/RELEASING.md#one-time-setup), and what they leave open is row G3 of
   [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md).

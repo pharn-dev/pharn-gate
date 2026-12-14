@@ -31,8 +31,8 @@ name: release
 #     required reviewer, like `release`). It runs after `publish`, so the tag exists first, and never on a dry run. It
 #     checks out nothing and installs nothing: it publishes the tarball `npm-pack` built, with
 #     `--provenance --access public --ignore-scripts`, through npm Trusted Publishing, so this workflow keeps no npm
-#     token. It skips the publish when the registry already has the version, so a re-run after a later failure, and the
-#     re-run after the owner's first hand publish, are safe (docs/RELEASING.md, One-time setup).
+#     token. It skips the publish when the registry already has the version, so a re-run after a later failure is safe
+#     (docs/RELEASING.md, One-time setup).
 #
 # Job names must not collide with the required check names in ci.yml. This workflow never runs on a
 # pull request, so it is not a required check.
@@ -344,7 +344,7 @@ jobs:
             console.log(`npm floor OK: npm ${found.trim()} >= ${floor}`);
           ' "$(npm --version)" 11.5.1
 
-      # Idempotency: a re-run, and the re-run after the owner's first hand publish, must not publish the version
+      # Idempotency: a re-run, or a run for a version already on npm, must not publish the version
       # again. Only the HTTP status is read: 200 (already on npm) skips the publish, 404 publishes, anything else
       # or no answer fails the run. Node built-ins only.
       - name: Registry check

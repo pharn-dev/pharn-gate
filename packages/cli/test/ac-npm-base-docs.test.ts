@@ -114,23 +114,33 @@ describe("docs/RELEASING.md", () => {
 
     const setup = fold(section(doc, /^## One-time setup\s*$/));
     expect(setup).not.toBe("");
+    // CORE-816: the name is held by the placeholder the owner published by hand (0.0.0), not by a hand publish of the
+    // first release, and the Trusted Publisher is set before the first release, which the workflow publishes.
     const environment = setup.indexOf("npm-publish");
-    const stage = setup.indexOf("scripts/npm-package.mjs");
+    const placeholder = setup.search(/placeholder/i);
     const trusted = setup.indexOf("Trusted Publisher");
     expect(environment, "the setup creates the environment npm-publish").toBeGreaterThanOrEqual(0);
     expect(setup.slice(Math.max(0, environment - 200), environment)).toMatch(/environment/i);
-    expect(stage, "the hand publish comes after the environment").toBeGreaterThan(environment);
-    expect(trusted, "the Trusted Publisher comes after the hand publish").toBeGreaterThan(stage);
+    expect(placeholder, "the placeholder that holds the name comes after the environment").toBeGreaterThan(environment);
+    expect(trusted, "the Trusted Publisher comes after the placeholder").toBeGreaterThan(placeholder);
     const hand = setup.slice(environment + "npm-publish".length, trusted);
-    expect(hand).toMatch(/first\s+`?npm publish\b/i);
     expect(hand).toMatch(/by hand/i);
     expect(hand).toContain("pharn-gate");
-    expect(hand).toMatch(/\btag\b/i);
+    expect(hand).toContain("`0.0.0`");
+    expect(hand).toMatch(/no provenance/i);
+    expect(hand).toMatch(/no `bin`, no `main` and no scripts/);
+    // npm expires a Trusted Publisher that has not published within 2 days, so it is added on the release day.
+    expect(setup.slice(Math.max(0, trusted - 200), trusted)).toMatch(
+      /on the day of the first release[\s\S]{0,60}before the release run/i,
+    );
+    expect(setup.slice(trusted)).toMatch(/within 2 days[^.]*expires[^.]*deleted and created again/i);
     const publisher = setup.slice(trusted, trusted + 500);
     expect(publisher).toContain("npmjs.com");
     expect(publisher).toContain("pharn-dev/pharn-gate");
     expect(publisher).toContain("release.yml");
     expect(publisher).toContain("npm-publish");
+    // The old package names the new one when it is deprecated.
+    expect(setup).toMatch(/npm deprecate pharn-ci "[^"]*\bpharn-gate\b[^"]*"/);
   });
 });
 

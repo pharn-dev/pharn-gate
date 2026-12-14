@@ -139,10 +139,11 @@ that worked on the previous release. Before 1.0 the rules are:
      runs after `Release publish`, and not on a dry run. It is the only job with `id-token: write`, it runs in the
      environment `npm-publish`, and it does no checkout and no install. It runs
      `npm publish <tarball> --provenance --access public --ignore-scripts` with Trusted Publishing, so `release.yml`
-     keeps no npm token, and it is skipped when the version is already on npm. The first release that carries these
-     jobs cannot publish: the package does not exist on npm yet and no Trusted Publisher is set up, so reject that
-     `Release npm publish` deployment or let it fail, then follow the npm block of
-     [One-time setup](#one-time-setup).
+     keeps no npm token, and it is skipped when the version is already on npm. It needs the Trusted Publisher of
+     [One-time setup](#one-time-setup): without it npm refuses the publish with a 403. Then add the Trusted Publisher and
+     re-run the failed job within a day, while the tarball artifact is kept; the tag and the draft release stay as they
+     are. A Trusted Publisher that has not published within 2 days of its creation has expired and a re-run cannot use
+     it: delete it on npmjs.com, create it again, and re-run.
 4. **Publish the draft.** Only after `Release smoke` is green: immutable releases lock a release once it is
    published.
 
@@ -196,28 +197,45 @@ These repository settings are already applied by an admin and must stay on; see
 - immutable releases, so a published release's tag and assets cannot be changed;
 - the `release-tags` ruleset.
 
-For the npm package `pharn-gate` (CORE-418), the owner does these steps once, in this order:
+For the npm package `pharn-gate` (CORE-418, renamed in CORE-788), the owner does these steps once, in this order:
 
 1. Create the GitHub environment `npm-publish`, protected like `release`: a required reviewer, deployable from `main`
    only.
-2. After the first release run that carries the npm jobs has created the tag (its `Release npm publish` deployment is
-   rejected, or fails, because the package does not exist on npm yet), check out the released tag, run
-   `pnpm install --frozen-lockfile && pnpm build && node scripts/npm-package.mjs <dir>`, and run the first
-   `npm publish --access public` of `pharn-gate` by hand from that directory. That version carries no provenance
-   attestation.
-3. Add the Trusted Publisher on npmjs.com for the package: repository `pharn-dev/pharn-gate`, workflow `release.yml`,
-   environment `npm-publish`. Under its allowed actions, tick `npm publish` as well as `npm stage publish`, which is
-   always allowed: a Trusted Publisher created after 2026-09-03 allows only `npm stage publish` by default, and the
-   `Release npm publish` job runs a direct `npm publish`, which npm refuses with a 403 otherwise. Later releases
-   publish themselves, and a re-run for the version published by hand skips it as already on npm.
+2. Hold the name before any doc on `main` tells readers to run `npx pharn-gate`. The owner did this by hand from their
+   own npm account on 2026-12-11, publishing the placeholder versions `0.0.0-stage` and `0.0.0` of `pharn-gate`. Their
+   `package.json` has no `bin`, no `main` and no scripts, so neither `npm install` nor `npx` runs anything from them, and
+   they carry no provenance attestation. Once a release is on npm, deprecate both, so a pin to them says where to go:
+
+   ```bash
+   npm deprecate pharn-gate@0.0.0 "placeholder with nothing to run; use pharn-gate 0.14.0 or later"
+   npm deprecate pharn-gate@0.0.0-stage "placeholder with nothing to run; use pharn-gate 0.14.0 or later"
+   ```
+
+3. On the day of the first release that publishes, before the release run, add the Trusted Publisher on npmjs.com for
+   the package: repository `pharn-dev/pharn-gate`, workflow `release.yml`, environment `npm-publish`. Under its allowed
+   actions, tick `npm publish` as well as `npm stage publish`, which is always allowed: a Trusted Publisher created
+   after 2026-09-03 allows only `npm stage publish` by default, and the `Release npm publish` job runs a direct
+   `npm publish`, which npm refuses with a 403 otherwise. A new Trusted Publisher must complete its first publish within
+   2 days, or it expires and must be deleted and created again; an existing one cannot be edited, only deleted and
+   created again. npm does not check the fields when they are saved, so a typo shows only as a refused publish. From
+   then on every release version is published by `Release npm publish`, with provenance; the first is 0.14.0.
 4. In the package's settings on npmjs.com, set its publishing access to require two-factor authentication and
    disallow tokens. From then on no npm token, the owner's included, can publish a version, and the Trusted Publisher
    of step 3 still can. This is a setting on npmjs.com that nothing in this repository enforces or checks, and it does
    not stop a publish from the owner's own npm account with its second factor
    ([`THREAT-MODEL.md`](THREAT-MODEL.md), row G3).
 
-The unscoped name `pharn-gate` is not held by this project until step 2's hand publish. The docs on `main` already tell
-readers to run `npx pharn-gate` from the merge of the npm change, so until then anyone who publishes `pharn-gate` first
-would have their code run by readers who follow them. Cut the release that carries the npm jobs, and do step 2,
-directly after that merge, and do not leave a release gap between them. The window is a stated residual of
-[`THREAT-MODEL.md`](THREAT-MODEL.md) row G3.
+The unscoped name `pharn-gate` has been held by this project since step 2's placeholder (2026-12-11), before the rename
+(CORE-788, merged 2026-12-13) made the docs on `main` say `npx pharn-gate`, so no one else could publish under it in
+between ([`THREAT-MODEL.md`](THREAT-MODEL.md), row G3).
+
+For the old npm package `pharn-ci` (versions up to 0.13.0, published before the rename), once `pharn-gate` has a release
+on npm: it gets no new version, its versions stay installable, and the owner deprecates all of them with a message that
+names the new package:
+
+```bash
+npm deprecate pharn-ci "pharn-ci is now pharn-gate: use npx pharn-gate (the pharn-ci command keeps working in pharn-gate until 1.0)"
+```
+
+`npm view pharn-ci deprecated` then prints that message. Running `npm deprecate` again replaces the message; an empty
+message removes the deprecation, so never pass one.

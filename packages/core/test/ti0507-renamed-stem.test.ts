@@ -45,8 +45,8 @@ function sideFiles(dir: string): SourceFile[] {
     .sort(byPath);
 }
 
-function loadCase(name: string): Case {
-  const root = `${FIXTURES}test-integrity-precision/TI02/${name}/`;
+function loadCase(name: string, dir = "TI02"): Case {
+  const root = `${FIXTURES}test-integrity-precision/${dir}/${name}/`;
   return {
     diff: readFileSync(`${root}change.diff`, "utf8"),
     base: sideFiles(`${root}base`),
@@ -174,7 +174,9 @@ describe("TI07 and TI05 read a renamed-stem pair through the stem rename", () =>
     );
     const renamed = pairsOf(BASE_PATH, HEAD_PATH, baseText, textOf(c.head, HEAD_PATH));
     const strip = (signals: ReturnType<typeof detectTI05>) => signals.map(({ id, severity }) => ({ id, severity }));
-    expect(strip(detectTI05(renamed, "block"))).toEqual(strip(detectTI05(inPlace, "block")));
+    const diff = parseUnifiedDiff(c.diff);
+    expect(strip(detectTI05(renamed, "block", diff))).toEqual(strip(detectTI05(inPlace, "block", diff)));
+    expect(detectTI05(renamed, "block"), "with no diff, no head file is new, so no pair is folded").toEqual([]);
     expect(strip(detectTI05(inPlace, "block"))).toEqual([{ id: "TI05", severity: "warn" }]);
   });
 
@@ -366,14 +368,15 @@ describe("the stem fold after the second review of #384", () => {
   it("the literal fold reads either stem's words in any case, with a short gap or none, and a plural", () => {
     const f = stemLiteralFold({ from: "pharn-ci", to: "pharn-gate" });
     const mark = f?.("pharn-gate");
-    for (const text of ["Pharn CI", "PHARNCI", "pharn/ci", "pharn_ci", "Pharn - CI", "pharn-gates", "PharnGate"]) {
+    for (const text of ["Pharn CI", "PHARNCI", "PHARN-CI", "pharn/ci", "Pharn - CI", "pharn    ci", "pharn-gates"]) {
       expect(f?.(text), text).toBe(mark);
     }
-    for (const text of ["pharnCity", "xpharn ci", "pharn ci2", "pharn    ci"]) {
+    for (const text of ["pharnCity", "xpharn ci", "pharn ci2", "pharn 2 ci"]) {
       expect(f?.(text), text).not.toBe(mark);
     }
     const cart = stemLiteralFold({ from: "cart", to: "basket" });
     expect(cart?.("2 carts")).toBe(cart?.("2 baskets"));
+    expect(cart?.("cart:5"), "a bent value next to the stem").not.toBe(cart?.("basket:6"));
     expect(cart?.("2 carts")).not.toBe(cart?.("3 baskets"));
     expect(cart?.("scarts")).toBe("scarts");
   });
@@ -393,5 +396,65 @@ describe("the stem fold after the second review of #384", () => {
     expect(ti07(base, renamed), "only the stem changed, in code and prose").toEqual([]);
     expect(ti07(base, renamed.replace('"2 baskets"', '"3 baskets"')), "the count changed too").toEqual(["TI07"]);
     expect(ti07(base, renamed.replace("toBe(5)", "toBe(6)")), "a number next to the prose").toEqual(["TI07"]);
+  });
+});
+
+// The independent second review of #384 (issuecomment-7705592457): finding 1, a plural or a spaced display name renamed
+// with the stem was a false TI07 block; finding 2, a test moved into a file that already existed was folded against that
+// file's own names, also a false TI07 block. Both fixtures were built from real git commits.
+describe("the stem fold after the independent second review of #384", () => {
+  it("must not trigger: a plural renamed with the stem in an expected label gives no TI07, as before #384 and in place", () => {
+    const c = loadCase("pass-renamed-stem-plural");
+    expect(c.diff).toMatch(/^rename from test\/cart\.test\.ts\nrename to test\/basket\.test\.ts$/m);
+    expect(c.diff, "a source file is edited too").toMatch(/^diff --git a\/src\/basket\.ts /m);
+    expect(textOf(c.head, HEAD_PATH)).toContain('expect(label([basket, basket])).toBe("2 baskets");');
+    for (const mode of ["block", "warn"] as const) {
+      expect(runCase(c, mode, ["src/basket.ts", "src/format.ts"]).testIntegrity.signals, mode).toEqual([]);
+    }
+  });
+
+  it("must not trigger: a test moved into a file that existed at base is not folded against that file's names", () => {
+    const c = loadCase("info-moved-into-existing-file", "TI01");
+    expect(c.diff).toMatch(/^deleted file mode/m);
+    const report = runCase(c, "block", ["src/cart.ts", "src/checkout.ts", "src/format.ts", "src/total.ts"]);
+    expect(signalsOf(report, "TI07")).toEqual([]);
+    expect(
+      signalsOf(report, "TI01").map((s) => s.severity),
+      "the moved-file rule found the test",
+    ).toEqual(["info"]);
+
+    // The pair the moved-file rule makes: folded, it would read as only the expected value changed.
+    const base = named(testsIn("test/cart.test.ts", textOf(c.base, "test/cart.test.ts")), "totals › adds the items");
+    const head = named(
+      testsIn("test/checkout.test.ts", textOf(c.head, "test/checkout.test.ts")),
+      "totals › adds the items",
+    );
+    const pairs = [{ basePath: "test/cart.test.ts", headPath: "test/checkout.test.ts", base, head }];
+    const diff = parseUnifiedDiff(c.diff);
+    expect(diff.find((f) => f.path === "test/checkout.test.ts")?.status).toBe("modified");
+    expect(detectTI07({ pairs }, diff, "block")).toEqual([]);
+    const asAdded = diff.map((f) => (f.path === "test/checkout.test.ts" ? { ...f, status: "added" as const } : f));
+    expect(
+      detectTI07({ pairs }, asAdded, "block").map((s) => s.id),
+      "the same pair into a new file is folded",
+    ).toEqual(["TI07"]);
+  });
+
+  it('an expected value bent next to the stem is still TI07: `"cart:5"` to `"basket:6"`', () => {
+    const file = (group: string, body: string) =>
+      `import { describe, expect, it } from "vitest";\n\ndescribe("${group}", () => {\n  it("keys items", () => {\n    ${body}\n  });\n});\n`;
+    const base = 'const cart = cartOf([2, 3]);\n    expect(key(cart)).toBe("cart:5");';
+    const head = 'const basket = basketOf([2, 3]);\n    expect(key(basket)).toBe("basket:6");';
+    const match = pairsOf(BASE_PATH, HEAD_PATH, file("cart", base), file("basket", head));
+    expect(match.unmatched).toEqual([]);
+    const diff = parseUnifiedDiff(loadCase("ti07-renamed-stem-edited").diff);
+    expect(detectTI07(match, diff, "block").map((s) => s.id)).toEqual(["TI07"]);
+    const same = pairsOf(
+      BASE_PATH,
+      HEAD_PATH,
+      file("cart", base),
+      file("basket", head.replace("basket:6", "basket:5")),
+    );
+    expect(detectTI07(same, diff, "block"), "only the stem changed").toEqual([]);
   });
 });

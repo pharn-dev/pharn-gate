@@ -4,7 +4,7 @@ import { isTestFile } from "../testFiles.js";
 import { MAX_TEST_BODY_CHARS } from "../testIndex/types.js";
 import { isTestConfigFile } from "../testSources.js";
 import { coverageSourceLanguage } from "./signalFiles.js";
-import { stemFolds } from "./stemRename.js";
+import { pathsNewAtHead, stemFolds } from "./stemRename.js";
 import type { TestMatch } from "./testMatch.js";
 import { expectedValueEditedDetail, fullTestName } from "./testName.js";
 
@@ -529,8 +529,8 @@ export function changesSource(diff: readonly DiffFile[]): boolean {
  * with only literals inside the expected-value arguments of assertions changed (the arguments of `toBe(…)`,
  * `toEqual(…)` and the other matchers, the arguments after the first of node:assert's `assert.equal(…)` family and of
  * unittest's `assertEqual(…)` family, and the operand after `==` in a Python `assert`), at least one of them differs,
- * and the diff also changes a source file. A pair whose base and head paths have different test stems (a test file
- * renamed with its stem) that does not count as written is compared again with both bodies folded (`stemFold`), so the
+ * and the diff also changes a source file. A pair whose base and head paths have different test stems and whose head
+ * file the diff adds or renames to (a test file renamed with its stem) that does not count as written is compared again with both bodies folded (`stemFold`), so the
  * stem's spellings renamed with the file do not hide the edit; in that second comparison a string or regex literal
  * whose two values fold to the same text (`stemLiteralFold`) is not an edited value, so a rename of the stem in prose
  * (`"# Pharn CI"` to `"# Pharn Gate"`) is not reported. The second comparison can only add a finding. Neither body may reach
@@ -543,7 +543,7 @@ export function detectTI07(
   mode: "block" | "warn",
 ): TestIntegritySignal[] {
   if (!changesSource(diff)) return [];
-  const foldOf = stemFolds();
+  const foldOf = stemFolds(pathsNewAtHead(diff));
   const found: TestIntegritySignal[] = [];
   for (const { basePath, headPath, base, head } of match.pairs) {
     if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;

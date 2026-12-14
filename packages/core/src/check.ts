@@ -556,7 +556,7 @@ export function check(input: CheckInput): Report {
             subjectSources: input.subjectSources,
           }),
         ),
-        ...detectTI05(judged, comparedMode),
+        ...detectTI05(judged, comparedMode, signalDiff),
         ...detectTI06(judged, comparedMode),
         ...detectTI07(judged, signalDiff, comparedMode),
         ...detectTI12(

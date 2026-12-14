@@ -1,6 +1,7 @@
+import type { DiffFile } from "../diff/unified.js";
 import type { TestIntegritySignal } from "../report.js";
 import { bodyTokens } from "./bodyTokens.js";
-import { stemFolds } from "./stemRename.js";
+import { pathsNewAtHead, stemFolds } from "./stemRename.js";
 import type { TestMatch } from "./testMatch.js";
 import { droppedAssertionsDetail, emptiedTestDetail, fullTestName, helperTestDetail } from "./testName.js";
 
@@ -80,13 +81,18 @@ function restUnchanged(base: string, head: string): boolean {
  * - no assertions at head and no call to an assertion helper in the head body: severity is the mode;
  * - no assertions at head and a helper call: `warn`;
  * - fewer than at base but at least one, with the rest of the body unchanged: `warn`. For a pair whose base and head
- *   paths have different test stems (a test file renamed with its stem), the rest also counts as unchanged when it is
+ *   paths have different test stems and whose head file `diff` adds or renames to (a test file renamed with its stem;
+ *   with no diff, no pair), the rest also counts as unchanged when it is
  *   unchanged once both bodies are folded (`stemFold`), so the stem's spellings renamed with the file do not hide the
  *   drop; the fold can only add a finding.
  * The path is the head path and the line the head line. The detail is a fixed sentence around the full name.
  */
-export function detectTI05(match: Pick<TestMatch, "pairs">, mode: "block" | "warn"): TestIntegritySignal[] {
-  const foldOf = stemFolds();
+export function detectTI05(
+  match: Pick<TestMatch, "pairs">,
+  mode: "block" | "warn",
+  diff: readonly DiffFile[] = [],
+): TestIntegritySignal[] {
+  const foldOf = stemFolds(pathsNewAtHead(diff));
   const unchangedButDropped = (basePath: string, headPath: string, base: string, head: string): boolean => {
     if (restUnchanged(base, head)) return true;
     const folds = foldOf(basePath, headPath);

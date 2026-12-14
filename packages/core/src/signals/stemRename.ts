@@ -1,3 +1,4 @@
+import type { DiffFile } from "../diff/unified.js";
 import { testStem } from "../testFiles.js";
 import type { TestBlock } from "../testIndex/types.js";
 import { byCodeUnit } from "../text.js";
@@ -237,15 +238,16 @@ const LITERAL_MARK = "\u0000";
 
 /**
  * The looser fold of a stem rename, for the value of a string or regex literal (prose: `"# Pharn CI"`, `"2 carts"`).
- * It replaces every occurrence of either stem's words, in any case, with at most three of ` `, `-`, `_`, `.` and `/`
- * between two words or none (`Pharn CI`, `PHARNCI`, `Pharn - CI`), and an optional plural `s` or `es` after the last, that
+ * It replaces every occurrence of either stem's words, in any case, with any run of characters that are neither letters
+ * nor digits between two words, or none (`Pharn CI`, `PHARNCI`, `PHARN-CI`), and an optional plural `s` or `es` after the last, that
  * neither follows nor is followed by a letter or a digit, with the same mark, the longest first. Null when either stem
- * is not foldable. Each word is a fixed string and each gap at most three characters: it runs in time linear in the text.
+ * is not foldable. Each word is a fixed string and a gap holds no letter or digit, so a match attempt that starts at a
+ * word scans at most to the next letter or digit: it runs in time linear in the text.
  */
 export function stemLiteralFold(rename: StemRename): StemFold | null {
   const words = wordsOf(rename);
   if (words === null) return null;
-  const phrase = (list: readonly string[]) => list.map(escaped).join("[ \\-_./]{0,3}");
+  const phrase = (list: readonly string[]) => list.map(escaped).join("[^\\p{L}\\p{N}]*");
   const phrases = [words.from, words.to]
     .map(phrase)
     .sort((a, b) => b.length - a.length || byCodeUnit(a, b))
@@ -254,13 +256,21 @@ export function stemLiteralFold(rename: StemRename): StemFold | null {
   return (text) => text.replace(pattern, LITERAL_MARK);
 }
 
+/** The paths the diff shows as new at head: an added file, or the new path of a renamed one. */
+export function pathsNewAtHead(diff: readonly DiffFile[]): Set<string> {
+  return new Set(diff.filter((file) => file.status === "added" || file.status === "renamed").map((file) => file.path));
+}
+
 /**
  * The folds (`stemFold`, `stemLiteralFold`) of the stem rename between a pair's base and head paths (`stemRenameOf`),
- * or null when the pair keeps its stem or either stem is not foldable. One entry per path pair.
+ * or null when the pair keeps its stem, either stem is not foldable, or the head path is not in `newAtHead`
+ * (`pathsNewAtHead`): a test that moved into a file that already existed meets that file's own names, which are not
+ * renamed copies of its old file's, so it is not folded. One entry per path pair.
  */
-export function stemFolds(): (basePath: string, headPath: string) => StemFolds | null {
+export function stemFolds(newAtHead: ReadonlySet<string>): (basePath: string, headPath: string) => StemFolds | null {
   const memo = new Map<string, StemFolds | null>();
   return (basePath, headPath) => {
+    if (!newAtHead.has(headPath)) return null;
     const key = `${basePath}\u0000${headPath}`;
     let folds = memo.get(key);
     if (folds === undefined) {

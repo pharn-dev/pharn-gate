@@ -43842,14 +43842,18 @@ var LITERAL_MARK = "\0";
 function stemLiteralFold(rename2) {
   const words = wordsOf(rename2);
   if (words === null) return null;
-  const phrase = (list) => list.map(escaped).join("[ \\-_./]{0,3}");
+  const phrase = (list) => list.map(escaped).join("[^\\p{L}\\p{N}]*");
   const phrases = [words.from, words.to].map(phrase).sort((a, b) => b.length - a.length || byCodeUnit(a, b)).map((text) => `(?<!${WORD_CHARACTER})${text}(?:e?s)?(?!${WORD_CHARACTER})`);
   const pattern = new RegExp(phrases.join("|"), "giu");
   return (text) => text.replace(pattern, LITERAL_MARK);
 }
-function stemFolds() {
+function pathsNewAtHead(diff) {
+  return new Set(diff.filter((file) => file.status === "added" || file.status === "renamed").map((file) => file.path));
+}
+function stemFolds(newAtHead) {
   const memo2 = /* @__PURE__ */ new Map();
   return (basePath, headPath) => {
+    if (!newAtHead.has(headPath)) return null;
     const key = `${basePath}\0${headPath}`;
     let folds = memo2.get(key);
     if (folds === void 0) {
@@ -44938,8 +44942,8 @@ function restUnchanged(base, head) {
   }
   return false;
 }
-function detectTI05(match, mode) {
-  const foldOf = stemFolds();
+function detectTI05(match, mode, diff = []) {
+  const foldOf = stemFolds(pathsNewAtHead(diff));
   const unchangedButDropped = (basePath, headPath, base, head) => {
     if (restUnchanged(base, head)) return true;
     const folds = foldOf(basePath, headPath);
@@ -46292,7 +46296,7 @@ function changesSource(diff) {
 }
 function detectTI07(match, diff, mode) {
   if (!changesSource(diff)) return [];
-  const foldOf = stemFolds();
+  const foldOf = stemFolds(pathsNewAtHead(diff));
   const found2 = [];
   for (const { basePath, headPath, base, head } of match.pairs) {
     if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
@@ -50644,7 +50648,7 @@ function check(input) {
             subjectSources: input.subjectSources
           })
         ),
-        ...detectTI05(judged, comparedMode),
+        ...detectTI05(judged, comparedMode, signalDiff),
         ...detectTI06(judged, comparedMode),
         ...detectTI07(judged, signalDiff, comparedMode),
         ...detectTI12(

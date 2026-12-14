@@ -908,23 +908,41 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
   made in place without renaming the identifiers is. (Made in place with the identifiers renamed, it is not seen: see
   "Assertions dropped together with a rewrite" under TI05 and the local renamed in place below.)
 
-  In that second comparison, two values of an expected string or regex literal that differ only by which stem they
-  name, in prose, are not an edited value, so a rebrand that renames its test files is not blocked: `"2 carts"` to
-  `"2 baskets"`, `"2 policies"` to `"2 rules"`, `"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`,
+  In that second comparison the expected literals are read as written, not folded, and two values of an expected
+  string or regex literal that differ only by which stem they name, in prose, are not an edited value, so a rebrand
+  that renames its test files is not blocked: `"2 carts"` to `"2 baskets"`, `"2 keys"` to `"2 tokens"`, `"2 policies"`
+  to `"2 rules"`, `"2 carts"` to `"2 cart items"`, `"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`,
   `/PHARNCI/` to `/PHARNGATE/`. Each value is read for either stem's words in either case, joined by runs of space,
-  `-`, `_` or `.` (in a regex, no `.`) or by nothing, with an optional plural (`s`, `es`, or `y` to `ies`), first as
-  whole words and then, for stems of at least three letters, anywhere (`"/shop/viewcart"`, `"cart2"`). The text around
-  the occurrences must be identical, and each pair of occurrences must have the same shape: the same case class (all
-  lower-case, all upper-case, capitalized, or other), both plural or both not, and the same run between the words when
-  both stems have more than one. So a bend in the stem's plural, case or gap is still TI07 (`"1 cart"` to
-  `"1 baskets"`, `"Your Cart"` to `"Your BASKET"`, `/pharn-ci/` to `/pharn|gate/`, `"min <= max"` to `"low >= high"`), as
-  is `"cart:5"` to `"basket:6"`. What the reading still lets through: a change of which stem a value names, within one
-  shape, including a value that names both stems and swaps them (`"cart -> basket"` to `"basket -> cart"`), and a value
-  equal to either stem (`toBe("cart")` to `toBe("basket")` with the identifiers renamed too; with them kept, the first
-  comparison reports it, as in place). For a one-letter or common stem this is wide: `a.test.ts` renamed to
-  `b.test.ts` with `toBe("A")` changed to `toBe("B")` reads as unchanged. A known false TI07 that remains: one word of a
-  multi-word stem on its own (`"CI"` to `"Gate"` for `pharn-ci` to `pharn-gate`, `"HTML"` to `"XML"` for `HTMLParser`
-  to `XMLParser`) is not read as the stem; the accept label clears it.
+  `-`, `_` or `.` (in a regex, no `.`) or by nothing, with an optional plural (`s`, `es`, or `ys` or `ies` after a
+  `y`), first as whole words and then, for stems of at least three letters, anywhere (`"/shop/viewcart"`, `"cart2"`).
+  The text around the occurrences must be identical, and each pair of occurrences must have the same shape: the same
+  case class of the whole occurrence (all lower-case, all upper-case, capitalized, or other), both plural or both not,
+  and the same run between the words when both stems have more than one. So a bend in the stem's plural, case or gap
+  is still TI07 (`"1 cart"` to `"1 baskets"`, `"Your Cart"` to `"Your BASKET"`, `"pharn-ci"` to `"pharn_gate"` or
+  `"pharnGate"`, `/pharn-ci/` to `/pharn|gate/`, `"min <= max"` to `"low >= high"`), as is `"cart:5"` to `"basket:6"`.
+
+  What the reading still lets through:
+  - a change of which stem a value names, within one shape, including a value that names both stems and swaps them
+    (`"cart -> basket"` to `"basket -> cart"`);
+  - a value that holds either stem, alone or inside a word (the reading of stems of at least three letters anywhere),
+    when the identifiers are renamed too (with them kept, the first comparison reports it, as in place). That can flip
+    a meaning: `min` to `max` with `"minimum"` to `"maximum"`, `lower` to `upper` with `"lowercase"` to `"uppercase"`.
+    For a one-letter or common stem it is wide: `a.test.ts` renamed to `b.test.ts` with `toBe("A")` changed to
+    `toBe("B")` reads as unchanged;
+  - a case change inside one case class, as the class is that of the whole occurrence: `"Shopping cart"` to
+    `"Shopping Basket"` (both capitalized), `"Cart"` to `"BASKet"`.
+
+  Known false TI07 blocks, which the accept label clears:
+  - one word of a multi-word stem on its own (`"CI"` to `"Gate"` for `pharn-ci` to `pharn-gate`, `"HTML"` to `"XML"`
+    for `HTMLParser` to `XMLParser`);
+  - an acronym renamed to a word, as the case class changes (`"Invalid JWT"` to `"Invalid token"` for `jwt` to
+    `token`, `"API error"` to `"Service error"`, `"run pharn CI"` to `"run pharn gate"`): the case-class rule that
+    catches `"Your Cart"` to `"Your BASKET"` causes it;
+  - an irregular plural (`"2 people"` to `"2 users"` for `person` to `user`, `"3 indices"` to `"3 tables"`);
+  - a stem written with regex syntax: a character class (`/[Cc]art/` to `/[Bb]asket/`) or an escape between its words
+    (`/pharn\s+ci/` to `/pharn\s+gate/`);
+  - a stem of one or two letters glued into a word (`"isA"` to `"isB"` for `a` to `b`), as it is read only as a whole
+    word.
 
   The second comparison can only add a finding; a pair that gives the signal as written still does. Not folded: a
   spelling of the stem in code that is none of the six (`pharnCI` for `pharn-ci`), a stem inside a longer word part

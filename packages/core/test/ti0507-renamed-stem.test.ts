@@ -512,6 +512,7 @@ describe("the stem fold after the review of #384 at 124e4009", () => {
     ["ti07-renamed-stem-plural-bent", "cart", "basket", 'toBe("1 baskets")'],
     ["ti07-renamed-stem-case-bent", "cart", "basket", 'toBe("Your BASKET")'],
     ["ti07-renamed-stem-regex-bent", "pharnCi", "pharnGate", "toMatch(/pharn|gate/)"],
+    ["ti07-renamed-stem-gap-bent", "pharn-ci", "pharn-gate", 'toBe("pharn_gate")'],
   ] as const) {
     it(`must trigger: ${name} gives TI07 at the head path and line, as the same edit in place does`, () => {
       const c = loadCase(name);
@@ -538,6 +539,23 @@ describe("the stem fold after the review of #384 at 124e4009", () => {
       expect(edited).not.toBe(baseText);
       const inPlace = pairsOf(basePath, basePath, baseText, edited);
       expect(detectTI07(inPlace, parseUnifiedDiff(c.diff), "block").map((s) => s.id)).toEqual(["TI07"]);
+    });
+  }
+
+  for (const [name, from, to, line] of [
+    ["pass-renamed-stem-y-plural", "key", "token", 'toBe("2 tokens")'],
+    ["pass-renamed-stem-nested", "cart", "cart-item", 'toBe("2 cart items")'],
+  ] as const) {
+    it(`must not trigger: ${name} gives no signal, as before #384 and in place`, () => {
+      const c = loadCase(name);
+      expect(c.diff).toMatch(
+        new RegExp(`^rename from test/${from}\\.test\\.ts\nrename to test/${to}\\.test\\.ts$`, "m"),
+      );
+      expect(textOf(c.head, `test/${to}.test.ts`)).toContain(line);
+      for (const mode of ["block", "warn"] as const) {
+        const report = runCase(c, mode, [`src/${to}.ts`, "src/format.ts", "src/total.ts"]);
+        expect(report.testIntegrity.signals, mode).toEqual([]);
+      }
     });
   }
 
@@ -578,6 +596,34 @@ describe("the stem fold after the review of #384 at 124e4009", () => {
 
   it("finding 2, a known false positive: one word of a multi-word stem is not read (LIMITS)", () => {
     expect(renamed('toBe("CI")', 'toBe("Gate")', "pharnCi", "pharnGate")).toEqual(["TI07"]);
+  });
+
+  it("third review, finding 1: a stem ending in a vowel and y keeps its plural (`keys`), as `policies` does", () => {
+    expect(renamed('toBe("2 keys")', 'toBe("2 tokens")', "key", "token")).toEqual([]);
+    expect(renamed('toBe("2 carts")', 'toBe("2 gateways")', "cart", "gateway")).toEqual([]);
+    expect(renamed('toBe("3 days")', 'toBe("3 weeks")', "day", "week")).toEqual([]);
+    expect(renamed('toBe("2 policies")', 'toBe("2 rules")', "policy", "rule")).toEqual([]);
+    expect(renamed('toBe("1 key")', 'toBe("1 tokens")', "key", "token"), "singular to plural").toEqual(["TI07"]);
+  });
+
+  it("third review, finding 2a: the expected literals are read as written, so a gap bend is TI07", () => {
+    expect(renamed('toBe("pharn-ci")', 'toBe("pharn_gate")', "pharnCi", "pharnGate")).toEqual(["TI07"]);
+    expect(renamed('toBe("pharn-ci")', 'toBe("pharnGate")', "pharnCi", "pharnGate")).toEqual(["TI07"]);
+    expect(renamed('toBe("see pharn-ci docs")', 'toBe("see pharn_gate docs")', "pharnCi", "pharnGate")).toEqual([
+      "TI07",
+    ]);
+    expect(renamed("toMatch(/pharn-ci/)", "toMatch(/pharn_gate/)", "pharnCi", "pharnGate")).toEqual(["TI07"]);
+    expect(renamed('toBe("pharn-ci")', 'toBe("pharn-gate")', "pharnCi", "pharnGate"), "the same gap").toEqual([]);
+    expect(renamed('toBe("pharnCi")', 'toBe("pharnGate")', "pharnCi", "pharnGate"), "the same gap").toEqual([]);
+  });
+
+  it("third review, finding 2b: a nested stem in prose is read as written, so it gives no TI07", () => {
+    expect(renamed('toBe("2 carts")', 'toBe("2 cart items")', "cart", "cartItem")).toEqual([]);
+    expect(renamed('toBe("Your cart")', 'toBe("Your shopping cart")', "cart", "shoppingCart")).toEqual([]);
+  });
+
+  it("third review, finding 2, side effect: a one-letter stem glued into a literal is TI07 (LIMITS)", () => {
+    expect(renamed('toBe("isA")', 'toBe("isB")', "a", "b")).toEqual(["TI07"]);
   });
 
   it("finding 3: a pair is folded only into a file added, or renamed from the pair's own base file", () => {

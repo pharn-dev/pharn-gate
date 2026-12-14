@@ -482,27 +482,32 @@ function mask(body: string, language: "js" | "py"): Masked {
 
 /**
  * The matcher of the first expected value that differs, when the two bodies differ only in such values; else null.
- * `same`, when given, also counts two different literal values as the same.
+ * `folded`, when given, holds the two bodies folded (`stemFold`): their keys and matchers must match instead, the
+ * values are still read from `base` and `head`, and `folded.same` also counts two different values as the same.
  */
 function editedMatcher(
   base: string,
   head: string,
   language: "js" | "py",
-  same?: (a: string, b: string) => boolean,
+  folded?: { base: string; head: string; same: (a: string, b: string) => boolean },
 ): string | null {
   if (base === head) return null;
   const a = mask(base, language);
   const b = mask(head, language);
-  if (a.keys.length !== b.keys.length || a.literals.length !== b.literals.length) return null;
-  for (let i = 0; i < a.keys.length; i++) if (a.keys[i] !== b.keys[i]) return null;
-  for (let i = 0; i < a.literals.length; i++) {
-    const x = a.literals[i] as { value: string; matcher: string };
-    const y = b.literals[i] as { value: string; matcher: string };
+  // The fold never rewrites an expected value before `folded.same` reads it.
+  const ka = folded === undefined ? a : mask(folded.base, language);
+  const kb = folded === undefined ? b : mask(folded.head, language);
+  if (ka.keys.length !== kb.keys.length || a.literals.length !== b.literals.length) return null;
+  if (ka.literals.length !== a.literals.length || kb.literals.length !== b.literals.length) return null;
+  for (let i = 0; i < ka.keys.length; i++) if (ka.keys[i] !== kb.keys[i]) return null;
+  for (let i = 0; i < ka.literals.length; i++) {
+    const x = ka.literals[i] as { value: string; matcher: string };
+    const y = kb.literals[i] as { value: string; matcher: string };
     if (x.matcher !== y.matcher) return null;
   }
   const changed = a.literals.findIndex((x, i) => {
     const y = (b.literals[i] as { value: string }).value;
-    return x.value !== y && (same === undefined || !same(x.value, y));
+    return x.value !== y && (folded === undefined || !folded.same(x.value, y));
   });
   return changed === -1 ? null : (a.literals[changed] as { matcher: string }).matcher;
 }
@@ -529,8 +534,8 @@ export function changesSource(diff: readonly DiffFile[]): boolean {
  * and the diff also changes a source file. A pair whose base and head paths have different test stems and whose head
  * file is new to the pair (`headNewToPair`: the diff adds it, or renames the pair's base file to it) that does not
  * count as written is compared again with both bodies folded (`stemFold`), so the stem's spellings renamed with the
- * file do not hide the edit; in that second comparison a string or regex literal whose two values differ only by which
- * stem they name, in the same shape (`stemLiteralSame`), is not an edited value, so a rename of the stem in prose
+ * file do not hide the edit. In that second comparison the expected literals are read as written, not folded, and one
+ * whose two values differ only by which stem they name, in the same shape (`stemLiteralSame`), is not an edited value, so a rename of the stem in prose
  * (`"# Pharn CI"` to `"# Pharn Gate"`) is not reported. The second comparison can only add a finding. Neither body may reach
  * `MAX_TEST_BODY_CHARS`. One finding per test, at the head path and line, at the mode's level: `block` in mode `block`,
  * `warn` in mode `warn`. The detail names the matcher, never the literal.
@@ -550,7 +555,11 @@ export function detectTI07(
     const folds = matcher === null ? foldOf(basePath, headPath) : null;
     if (folds !== null) {
       // A string or regex literal that differs only by the stem, in prose (`"# Pharn CI"`), is not the edited value.
-      matcher = editedMatcher(folds.body(base.body), folds.body(head.body), language, folds.literal);
+      matcher = editedMatcher(base.body, head.body, language, {
+        base: folds.body(base.body),
+        head: folds.body(head.body),
+        same: folds.literal,
+      });
     }
     if (matcher === null) continue;
     found.push({

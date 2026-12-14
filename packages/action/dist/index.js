@@ -43846,7 +43846,7 @@ function letterCaseOf(text) {
 }
 function literalStemPattern(words, gap, bounded) {
   const last = words[words.length - 1];
-  const ending = last.length > 1 && last.endsWith("y") ? `${eitherCase(last.slice(0, -1))}([yY]|[iI][eE][sS])` : `${eitherCase(last)}([eE]?[sS])?`;
+  const ending = last.length > 1 && last.endsWith("y") ? `${eitherCase(last.slice(0, -1))}([yY][sS]?|[iI][eE][sS])` : `${eitherCase(last)}([eE]?[sS])?`;
   const body = [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
   return new RegExp(bounded ? `(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})` : body, "gu");
 }
@@ -46344,20 +46344,23 @@ function mask(body, language) {
   }
   return { keys, literals };
 }
-function editedMatcher(base, head, language, same) {
+function editedMatcher(base, head, language, folded) {
   if (base === head) return null;
   const a = mask(base, language);
   const b = mask(head, language);
-  if (a.keys.length !== b.keys.length || a.literals.length !== b.literals.length) return null;
-  for (let i = 0; i < a.keys.length; i++) if (a.keys[i] !== b.keys[i]) return null;
-  for (let i = 0; i < a.literals.length; i++) {
-    const x = a.literals[i];
-    const y = b.literals[i];
+  const ka = folded === void 0 ? a : mask(folded.base, language);
+  const kb = folded === void 0 ? b : mask(folded.head, language);
+  if (ka.keys.length !== kb.keys.length || a.literals.length !== b.literals.length) return null;
+  if (ka.literals.length !== a.literals.length || kb.literals.length !== b.literals.length) return null;
+  for (let i = 0; i < ka.keys.length; i++) if (ka.keys[i] !== kb.keys[i]) return null;
+  for (let i = 0; i < ka.literals.length; i++) {
+    const x = ka.literals[i];
+    const y = kb.literals[i];
     if (x.matcher !== y.matcher) return null;
   }
   const changed = a.literals.findIndex((x, i) => {
     const y = b.literals[i].value;
-    return x.value !== y && (same === void 0 || !same(x.value, y));
+    return x.value !== y && (folded === void 0 || !folded.same(x.value, y));
   });
   return changed === -1 ? null : a.literals[changed].matcher;
 }
@@ -46376,7 +46379,11 @@ function detectTI07(match, diff, mode) {
     let matcher = editedMatcher(base.body, head.body, language);
     const folds = matcher === null ? foldOf(basePath, headPath) : null;
     if (folds !== null) {
-      matcher = editedMatcher(folds.body(base.body), folds.body(head.body), language, folds.literal);
+      matcher = editedMatcher(base.body, head.body, language, {
+        base: folds.body(base.body),
+        head: folds.body(head.body),
+        same: folds.literal
+      });
     }
     if (matcher === null) continue;
     found2.push({

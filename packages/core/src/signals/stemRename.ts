@@ -246,14 +246,14 @@ function letterCaseOf(text: string): string {
 
 /**
  * One stem as a pattern for the literal reading: its words in either case, each two joined by a run of `gap`
- * characters, then a plural (`s` or `es`; `y` to `ies` for a last word ending in `y`). Groups: one per gap, then the
+ * characters, then a plural (`s` or `es`; `ys` or `ies` for a last word ending in `y`: `keys`, `policies`). Groups: one per gap, then the
  * plural ending. `bounded`: the occurrence may neither follow nor be followed by a letter or a digit.
  */
 function literalStemPattern(words: readonly string[], gap: string, bounded: boolean): RegExp {
   const last = words[words.length - 1] as string;
   const ending =
     last.length > 1 && last.endsWith("y")
-      ? `${eitherCase(last.slice(0, -1))}([yY]|[iI][eE][sS])`
+      ? `${eitherCase(last.slice(0, -1))}([yY][sS]?|[iI][eE][sS])`
       : `${eitherCase(last)}([eE]?[sS])?`;
   const body = [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
   return new RegExp(bounded ? `(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})` : body, "gu");

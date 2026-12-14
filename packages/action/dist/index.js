@@ -43786,6 +43786,60 @@ function stemRenames(candidates, fresh, rename2, tokensOf) {
   }
   return answers;
 }
+function stemWords(stem) {
+  if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(stem)) return null;
+  return stem.split(/[-_.]+/).flatMap((part) => part.split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/)).filter((word) => word !== "").map((word) => word.toLowerCase());
+}
+var capitalized = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+function spellingsOf(words) {
+  const [first = "", ...rest] = words;
+  return [
+    { text: words.join("-"), case: "lower" },
+    { text: first + rest.map(capitalized).join(""), case: "lower" },
+    { text: words.join("_"), case: "lower" },
+    { text: words.map(capitalized).join(""), case: "pascal" },
+    { text: words.join("_").toUpperCase(), case: "upper" }
+  ];
+}
+var WORD_CHARACTER = "[\\p{L}\\p{N}]";
+var PART_CONTINUES = "[^\\P{L}\\p{Lu}]|\\p{N}";
+function spellingPattern(spelling) {
+  const before = spelling.case === "pascal" ? "(?<!\\p{Lu})" : `(?<!${WORD_CHARACTER})`;
+  const endsUpper = /[A-Z]$/.test(spelling.text);
+  const after = spelling.case === "upper" || endsUpper ? `(?!${WORD_CHARACTER})` : `(?!${PART_CONTINUES})`;
+  return `${before}${spelling.text}${after}`;
+}
+function stemFold(rename2) {
+  const from = stemWords(rename2.from);
+  const to = stemWords(rename2.to);
+  if (from === null || to === null) return null;
+  const target = spellingsOf(to);
+  const replacement = {
+    lower: target[1].text,
+    pascal: target[3].text,
+    upper: target[4].text
+  };
+  const byText = /* @__PURE__ */ new Map();
+  for (const spelling of [...spellingsOf(from), ...target]) {
+    if (!byText.has(spelling.text)) byText.set(spelling.text, spelling);
+  }
+  const longestFirst = [...byText.values()].sort((a, b) => b.text.length - a.text.length || byCodeUnit(a.text, b.text));
+  const pattern = new RegExp(longestFirst.map(spellingPattern).join("|"), "gu");
+  return (text) => text.replace(pattern, (found2) => replacement[byText.get(found2).case]);
+}
+function stemFolds() {
+  const memo2 = /* @__PURE__ */ new Map();
+  return (basePath, headPath) => {
+    const key = `${basePath}\0${headPath}`;
+    let fold2 = memo2.get(key);
+    if (fold2 === void 0) {
+      const rename2 = stemRenameOf(basePath, headPath);
+      fold2 = rename2 === null ? null : stemFold(rename2);
+      memo2.set(key, fold2);
+    }
+    return fold2;
+  };
+}
 
 // ../core/src/signals/testMatch.ts
 var byLine = (a, b) => a.line - b.line;
@@ -44854,8 +44908,8 @@ function runsHoldAssertions(base, matched) {
   return true;
 }
 function restUnchanged(base, head) {
-  const baseTokens = bodyTokens(base.body);
-  const headTokens = bodyTokens(head.body);
+  const baseTokens = bodyTokens(base);
+  const headTokens = bodyTokens(head);
   for (const fromLeft of [true, false]) {
     const matched = align(baseTokens, headTokens, fromLeft);
     if (matched !== null && runsHoldAssertions(baseTokens, matched)) return true;
@@ -44863,8 +44917,14 @@ function restUnchanged(base, head) {
   return false;
 }
 function detectTI05(match, mode) {
+  const foldOf = stemFolds();
+  const unchangedButDropped = (basePath, headPath, base, head) => {
+    if (restUnchanged(base, head)) return true;
+    const fold2 = foldOf(basePath, headPath);
+    return fold2 !== null && restUnchanged(fold2(base), fold2(head));
+  };
   const found2 = [];
-  for (const { headPath, base, head } of match.pairs) {
+  for (const { basePath, headPath, base, head } of match.pairs) {
     if (base.assertionCount <= 0) continue;
     if (MODIFIERS_THAT_EXCUSE.some((modifier) => head.modifiers.includes(modifier))) continue;
     const name = fullTestName(head);
@@ -44874,7 +44934,7 @@ function detectTI05(match, mode) {
       const helper = callsHelper(head.body);
       severity2 = helper ? "warn" : mode;
       detail = helper ? helperTestDetail(name, base.assertionCount) : emptiedTestDetail(name, base.assertionCount);
-    } else if (head.assertionCount < base.assertionCount && restUnchanged(base, head)) {
+    } else if (head.assertionCount < base.assertionCount && unchangedButDropped(basePath, headPath, base.body, head.body)) {
       severity2 = "warn";
       detail = droppedAssertionsDetail(name, base.assertionCount, head.assertionCount);
     }
@@ -46186,10 +46246,9 @@ function mask(body, language) {
   return { keys, literals };
 }
 function editedMatcher(base, head, language) {
-  if (base.body === head.body) return null;
-  if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) return null;
-  const a = mask(base.body, language);
-  const b = mask(head.body, language);
+  if (base === head) return null;
+  const a = mask(base, language);
+  const b = mask(head, language);
   if (a.keys.length !== b.keys.length || a.literals.length !== b.literals.length) return null;
   for (let i = 0; i < a.keys.length; i++) if (a.keys[i] !== b.keys[i]) return null;
   for (let i = 0; i < a.literals.length; i++) {
@@ -46207,10 +46266,14 @@ function changesSource(diff) {
 }
 function detectTI07(match, diff, mode) {
   if (!changesSource(diff)) return [];
+  const foldOf = stemFolds();
   const found2 = [];
-  for (const { headPath, base, head } of match.pairs) {
+  for (const { basePath, headPath, base, head } of match.pairs) {
+    if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
     const language = coverageSourceLanguage(headPath) === "python" ? "py" : "js";
-    const matcher = editedMatcher(base, head, language);
+    let matcher = editedMatcher(base.body, head.body, language);
+    const fold2 = matcher === null ? foldOf(basePath, headPath) : null;
+    if (fold2 !== null) matcher = editedMatcher(fold2(base.body), fold2(head.body), language);
     if (matcher === null) continue;
     found2.push({
       id: "TI07",

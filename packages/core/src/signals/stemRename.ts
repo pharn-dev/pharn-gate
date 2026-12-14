@@ -1,5 +1,6 @@
 import { testStem } from "../testFiles.js";
 import type { TestBlock } from "../testIndex/types.js";
+import { byCodeUnit } from "../text.js";
 import { containsAtLeast, HALF, jaccardAtLeast, MAX_SIMILARITY_PROBES, THREE_QUARTERS } from "./bodyTokens.js";
 import type { Answer, FreshTest, TokensOf } from "./sameGroupRules.js";
 import { fullTestName } from "./testName.js";
@@ -110,4 +111,112 @@ export function stemRenames<F extends FreshTest>(
     }
   }
   return answers;
+}
+
+/**
+ * A function that writes both stems of a stem rename one way: each whole-part spelling of the old or the new stem
+ * becomes the new stem's spelling of the same case (`stemFold`).
+ */
+export type StemFold = (text: string) => string;
+
+/** The case of a stem spelling: starting lower-case (kebab, camel, snake), Pascal, or upper snake. */
+type SpellingCase = "lower" | "pascal" | "upper";
+
+interface Spelling {
+  text: string;
+  case: SpellingCase;
+}
+
+/**
+ * The words of a test stem, lower-cased: split at `-`, `_` and `.`, where a lower-case letter or a digit meets an
+ * upper-case letter (`cartTotal`), and where an upper-case run meets a capitalized word (`HTMLParser`). Null when the
+ * stem holds anything but ASCII letters, digits and those three separators, or does not start with a letter, so the
+ * fold never reads a number literal or a stem written with regex or other syntax.
+ */
+function stemWords(stem: string): string[] | null {
+  if (!/^[A-Za-z][A-Za-z0-9._-]*$/.test(stem)) return null;
+  return stem
+    .split(/[-_.]+/)
+    .flatMap((part) => part.split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/))
+    .filter((word) => word !== "")
+    .map((word) => word.toLowerCase());
+}
+
+const capitalized = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** The five spellings of a stem's words, in this order: kebab, camel, snake, Pascal, upper snake. */
+function spellingsOf(words: readonly string[]): Spelling[] {
+  const [first = "", ...rest] = words;
+  return [
+    { text: words.join("-"), case: "lower" },
+    { text: first + rest.map(capitalized).join(""), case: "lower" },
+    { text: words.join("_"), case: "lower" },
+    { text: words.map(capitalized).join(""), case: "pascal" },
+    { text: words.join("_").toUpperCase(), case: "upper" },
+  ];
+}
+
+/** A letter or a digit. */
+const WORD_CHARACTER = "[\\p{L}\\p{N}]";
+/** A letter that is not upper-case, or a digit: what continues a word part that ends in a lower-case letter. */
+const PART_CONTINUES = "[^\\P{L}\\p{Lu}]|\\p{N}";
+
+/**
+ * One spelling as a whole part of a word. Before it: a lower-case or upper-snake spelling may not follow a letter or a
+ * digit, a Pascal spelling may not follow an upper-case letter (`myCart` holds `Cart`, `XCart` does not). After it: an
+ * upper-snake spelling, or one that ends in an upper-case letter, may not be followed by a letter or a digit; any other
+ * may not be followed by a digit or a letter that is not upper-case (`cartOf` holds `cart`, `carts` does not).
+ */
+function spellingPattern(spelling: Spelling): string {
+  const before = spelling.case === "pascal" ? "(?<!\\p{Lu})" : `(?<!${WORD_CHARACTER})`;
+  const endsUpper = /[A-Z]$/.test(spelling.text);
+  const after = spelling.case === "upper" || endsUpper ? `(?!${WORD_CHARACTER})` : `(?!${PART_CONTINUES})`;
+  return `${before}${spelling.text}${after}`;
+}
+
+/**
+ * The fold of a stem rename, for comparing a body before and after it. Each stem gives five spellings of its words
+ * (`stemWords`): kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`) and upper snake
+ * (`PHARN_CI`). The fold replaces every whole-part occurrence (`spellingPattern`) of any spelling of either stem, the
+ * longest first, with the new stem's spelling of its case: a lower-case one with the new camel spelling, a Pascal one
+ * with the new Pascal spelling, an upper-snake one with the new upper-snake spelling. A body that only renamed the stem
+ * therefore folds to the same text as its old self, whichever of its names kept the old stem. Null when `stemWords`
+ * reads no words in either stem. Each spelling holds only ASCII letters, digits, `-` and `_`, so the pattern needs no
+ * escaping, and it is at most ten fixed strings: it runs in time linear in the text.
+ */
+export function stemFold(rename: StemRename): StemFold | null {
+  const from = stemWords(rename.from);
+  const to = stemWords(rename.to);
+  if (from === null || to === null) return null;
+  const target = spellingsOf(to);
+  const replacement: Record<SpellingCase, string> = {
+    lower: (target[1] as Spelling).text,
+    pascal: (target[3] as Spelling).text,
+    upper: (target[4] as Spelling).text,
+  };
+  const byText = new Map<string, Spelling>();
+  for (const spelling of [...spellingsOf(from), ...target]) {
+    if (!byText.has(spelling.text)) byText.set(spelling.text, spelling);
+  }
+  const longestFirst = [...byText.values()].sort((a, b) => b.text.length - a.text.length || byCodeUnit(a.text, b.text));
+  const pattern = new RegExp(longestFirst.map(spellingPattern).join("|"), "gu");
+  return (text) => text.replace(pattern, (found) => replacement[(byText.get(found) as Spelling).case]);
+}
+
+/**
+ * The fold (`stemFold`) of the stem rename between a pair's base and head paths (`stemRenameOf`), or null when the
+ * pair keeps its stem. One fold per path pair.
+ */
+export function stemFolds(): (basePath: string, headPath: string) => StemFold | null {
+  const memo = new Map<string, StemFold | null>();
+  return (basePath, headPath) => {
+    const key = `${basePath}\u0000${headPath}`;
+    let fold = memo.get(key);
+    if (fold === undefined) {
+      const rename = stemRenameOf(basePath, headPath);
+      fold = rename === null ? null : stemFold(rename);
+      memo.set(key, fold);
+    }
+    return fold;
+  };
 }

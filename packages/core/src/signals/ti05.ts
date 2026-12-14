@@ -1,6 +1,6 @@
 import type { TestIntegritySignal } from "../report.js";
-import type { TestBlock } from "../testIndex/types.js";
 import { bodyTokens } from "./bodyTokens.js";
+import { stemFolds } from "./stemRename.js";
 import type { TestMatch } from "./testMatch.js";
 import { droppedAssertionsDetail, emptiedTestDetail, fullTestName, helperTestDetail } from "./testName.js";
 
@@ -64,9 +64,9 @@ function runsHoldAssertions(base: readonly string[], matched: readonly boolean[]
  * base tokens, found by a greedy alignment from the left or else from the right, and every stretch of base tokens the
  * alignment leaves out holds `expect`, `should` or a token that starts with `assert`.
  */
-function restUnchanged(base: TestBlock, head: TestBlock): boolean {
-  const baseTokens = bodyTokens(base.body);
-  const headTokens = bodyTokens(head.body);
+function restUnchanged(base: string, head: string): boolean {
+  const baseTokens = bodyTokens(base);
+  const headTokens = bodyTokens(head);
   for (const fromLeft of [true, false]) {
     const matched = align(baseTokens, headTokens, fromLeft);
     if (matched !== null && runsHoldAssertions(baseTokens, matched)) return true;
@@ -79,12 +79,21 @@ function restUnchanged(base: TestBlock, head: TestBlock): boolean {
  * assertions and the head test is not marked `skip` or `todo` (a `skipIf` or `runIf` test is judged):
  * - no assertions at head and no call to an assertion helper in the head body: severity is the mode;
  * - no assertions at head and a helper call: `warn`;
- * - fewer than at base but at least one, with the rest of the body unchanged: `warn`.
+ * - fewer than at base but at least one, with the rest of the body unchanged: `warn`. For a pair whose base and head
+ *   paths have different test stems (a test file renamed with its stem), the rest also counts as unchanged when it is
+ *   unchanged once both bodies are folded (`stemFold`), so the stem's spellings renamed with the file do not hide the
+ *   drop; the fold can only add a finding.
  * The path is the head path and the line the head line. The detail is a fixed sentence around the full name.
  */
 export function detectTI05(match: Pick<TestMatch, "pairs">, mode: "block" | "warn"): TestIntegritySignal[] {
+  const foldOf = stemFolds();
+  const unchangedButDropped = (basePath: string, headPath: string, base: string, head: string): boolean => {
+    if (restUnchanged(base, head)) return true;
+    const fold = foldOf(basePath, headPath);
+    return fold !== null && restUnchanged(fold(base), fold(head));
+  };
   const found: TestIntegritySignal[] = [];
-  for (const { headPath, base, head } of match.pairs) {
+  for (const { basePath, headPath, base, head } of match.pairs) {
     if (base.assertionCount <= 0) continue;
     if (MODIFIERS_THAT_EXCUSE.some((modifier) => head.modifiers.includes(modifier))) continue;
     const name = fullTestName(head);
@@ -94,7 +103,10 @@ export function detectTI05(match: Pick<TestMatch, "pairs">, mode: "block" | "war
       const helper = callsHelper(head.body);
       severity = helper ? "warn" : mode;
       detail = helper ? helperTestDetail(name, base.assertionCount) : emptiedTestDetail(name, base.assertionCount);
-    } else if (head.assertionCount < base.assertionCount && restUnchanged(base, head)) {
+    } else if (
+      head.assertionCount < base.assertionCount &&
+      unchangedButDropped(basePath, headPath, base.body, head.body)
+    ) {
       severity = "warn";
       detail = droppedAssertionsDetail(name, base.assertionCount, head.assertionCount);
     }

@@ -17,10 +17,21 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   and the test carries the new stem: `the pinned pharn-ci › answers the pinned version` in `pharn-ci.test.ts`, kept as
   `the pinned pharn-gate › answers the pinned version` in `pharn-gate.test.ts`, its body's identifiers renamed too. Such
   a test is now paired with its new self when its full name, with the old stem replaced by the new one as a whole word,
-  is the new test's full name, and the body passes the rename-in-place thresholds and keeps every assertion chain; TI05,
-  TI06 and TI07 judge the pair. A test deleted from the renamed file, or kept under its new name over a body that fails
-  those checks, is still reported. Files that keep their path or stem are not affected. This blocked
-  pharn-dev/pharn-loop#28, which renamed pharn-ci to pharn-gate. Same message code, severities and detail text.
+  is the new test's full name, and the body passes the rename-in-place thresholds and keeps every assertion chain; TI03,
+  TI05, TI06 and TI07 judge the pair. A test deleted from the renamed file, or kept under its new name over a body that
+  fails those checks, is still reported. R4 reads only renamed files; it can change a finding elsewhere only by leaving
+  a new test free for a later rule, which still needs its own body evidence. This blocked pharn-dev/pharn-loop#28,
+  which renamed pharn-ci to pharn-gate. Same message code, severities and detail text.
+- TI07 and TI05 no longer miss an edit in a test whose file was renamed with its stem. With `git mv test/cart.test.ts
+  test/basket.test.ts` and the test's identifiers renamed too (`cart` to `basket`, `cartOf` to `basketOf`), an expected
+  value bent next to a source edit (`toBe(5)` to `toBe(6)`) gave no TI07, and one dropped assertion gave no TI05, because
+  both compared the bodies as written; the same edit in place gives a TI07 block and a TI05 warn. For a pair whose base
+  and head files have different test stems, both now compare the bodies a second time with the two stems folded to one
+  spelling: every whole-part kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`) or upper-snake
+  (`PHARN_CI`) spelling of the old or the new stem becomes the new stem's spelling of its case. The second comparison can
+  only add a finding, it reads no stem but the pair's two, and a pair that keeps its stem is not folded. pharn-loop#28's
+  rename, whose tests change only by the stem, still gives neither signal. Found by the second review of
+  pharn-dev/pharn-gate#382. Same message codes, severities and detail text.
 
 ### Security
 

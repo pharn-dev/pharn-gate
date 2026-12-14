@@ -1,9 +1,10 @@
 import type { DiffFile } from "../diff/unified.js";
 import type { TestIntegritySignal } from "../report.js";
 import { isTestFile } from "../testFiles.js";
-import { MAX_TEST_BODY_CHARS, type TestBlock } from "../testIndex/types.js";
+import { MAX_TEST_BODY_CHARS } from "../testIndex/types.js";
 import { isTestConfigFile } from "../testSources.js";
 import { coverageSourceLanguage } from "./signalFiles.js";
+import { stemFolds } from "./stemRename.js";
 import type { TestMatch } from "./testMatch.js";
 import { expectedValueEditedDetail, fullTestName } from "./testName.js";
 
@@ -480,11 +481,10 @@ function mask(body: string, language: "js" | "py"): Masked {
 }
 
 /** The matcher of the first expected value that differs, when the two bodies differ only in such values; else null. */
-function editedMatcher(base: TestBlock, head: TestBlock, language: "js" | "py"): string | null {
-  if (base.body === head.body) return null;
-  if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) return null;
-  const a = mask(base.body, language);
-  const b = mask(head.body, language);
+function editedMatcher(base: string, head: string, language: "js" | "py"): string | null {
+  if (base === head) return null;
+  const a = mask(base, language);
+  const b = mask(head, language);
   if (a.keys.length !== b.keys.length || a.literals.length !== b.literals.length) return null;
   for (let i = 0; i < a.keys.length; i++) if (a.keys[i] !== b.keys[i]) return null;
   for (let i = 0; i < a.literals.length; i++) {
@@ -515,8 +515,11 @@ export function changesSource(diff: readonly DiffFile[]): boolean {
  * with only literals inside the expected-value arguments of assertions changed (the arguments of `toBe(…)`,
  * `toEqual(…)` and the other matchers, the arguments after the first of node:assert's `assert.equal(…)` family and of
  * unittest's `assertEqual(…)` family, and the operand after `==` in a Python `assert`), at least one of them differs,
- * and the diff also changes a source file. One finding per test, at the head path and line, at the mode's level: `block`
- * in mode `block`, `warn` in mode `warn`. The detail names the matcher, never the literal.
+ * and the diff also changes a source file. A pair whose base and head paths have different test stems (a test file
+ * renamed with its stem) that does not count as written is compared again with both bodies folded (`stemFold`), so the
+ * stem's spellings renamed with the file do not hide the edit; the fold can only add a finding. Neither body may reach
+ * `MAX_TEST_BODY_CHARS`. One finding per test, at the head path and line, at the mode's level: `block` in mode `block`,
+ * `warn` in mode `warn`. The detail names the matcher, never the literal.
  */
 export function detectTI07(
   match: Pick<TestMatch, "pairs">,
@@ -524,10 +527,14 @@ export function detectTI07(
   mode: "block" | "warn",
 ): TestIntegritySignal[] {
   if (!changesSource(diff)) return [];
+  const foldOf = stemFolds();
   const found: TestIntegritySignal[] = [];
-  for (const { headPath, base, head } of match.pairs) {
+  for (const { basePath, headPath, base, head } of match.pairs) {
+    if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
     const language = coverageSourceLanguage(headPath) === "python" ? "py" : "js";
-    const matcher = editedMatcher(base, head, language);
+    let matcher = editedMatcher(base.body, head.body, language);
+    const fold = matcher === null ? foldOf(basePath, headPath) : null;
+    if (fold !== null) matcher = editedMatcher(fold(base.body), fold(head.body), language);
     if (matcher === null) continue;
     found.push({
       id: "TI07",

@@ -479,18 +479,19 @@ describe("the stem fold after the independent second review of #384", () => {
 // The second review of #384 at 124e4009 (issuecomment-7707159313): the literal reading erased the stem's case, plural
 // and gap, so it absorbed real bends (finding 1); it missed `y` to `ies`, a stem glued into a word or a digit
 // (finding 2); and a test moved into a file renamed from another file was folded (finding 3).
-describe("the stem fold after the review of #384 at 124e4009", () => {
-  const renamed = (baseValue: string, headValue: string, from = "cart", to = "basket") => {
-    const file = (stem: string, value: string) =>
-      `import { describe, expect, it } from "vitest";\n\ndescribe("${stem}", () => {\n  it("labels", () => {\n    const items = [1, 2, 3];\n    const total = sum(items, 0);\n    const ${stem} = ${stem}Of([2]);\n    expect(total).toBeGreaterThan(5);\n    expect(label(${stem})).${value};\n  });\n});\n`;
-    const match = pairsOf(`test/${from}.test.ts`, `test/${to}.test.ts`, file(from, baseValue), file(to, headValue));
-    expect(match.unmatched, `the test is paired: ${baseValue}`).toEqual([]);
-    const diff = parseUnifiedDiff(
-      `diff --git a/test/${from}.test.ts b/test/${to}.test.ts\nsimilarity index 90%\nrename from test/${from}.test.ts\nrename to test/${to}.test.ts\n${loadCase("ti07-renamed-stem-edited").diff}`,
-    );
-    return detectTI07(match, diff, "block").map((signal) => signal.id);
-  };
+/** The TI07 ids of a renamed-stem pair (`from` to `to`) whose labelled expected value changes from one value to another. */
+function renamed(baseValue: string, headValue: string, from = "cart", to = "basket") {
+  const file = (stem: string, value: string) =>
+    `import { describe, expect, it } from "vitest";\n\ndescribe("${stem}", () => {\n  it("labels", () => {\n    const items = [1, 2, 3];\n    const total = sum(items, 0);\n    const ${stem} = ${stem}Of([2]);\n    expect(total).toBeGreaterThan(5);\n    expect(label(${stem})).${value};\n  });\n});\n`;
+  const match = pairsOf(`test/${from}.test.ts`, `test/${to}.test.ts`, file(from, baseValue), file(to, headValue));
+  expect(match.unmatched, `the test is paired: ${baseValue}`).toEqual([]);
+  const diff = parseUnifiedDiff(
+    `diff --git a/test/${from}.test.ts b/test/${to}.test.ts\nsimilarity index 90%\nrename from test/${from}.test.ts\nrename to test/${to}.test.ts\n${loadCase("ti07-renamed-stem-edited").diff}`,
+  );
+  return detectTI07(match, diff, "block").map((signal) => signal.id);
+}
 
+describe("the stem fold after the review of #384 at 124e4009", () => {
   it("finding 1: a bend in the stem's plural, case or gap is TI07, as the same edit in place is", () => {
     expect(renamed('toBe("1 cart")', 'toBe("1 baskets")')).toEqual(["TI07"]);
     expect(renamed('toBe("Your Cart")', 'toBe("Your BASKET")')).toEqual(["TI07"]);
@@ -640,5 +641,93 @@ describe("the stem fold after the review of #384 at 124e4009", () => {
     expect(isNew("test/checkout.test.ts", "test/basket.test.ts"), "renamed from the pair's own base file").toBe(true);
     expect(isNew("test/cart.test.ts", "test/added.test.ts"), "added").toBe(true);
     expect(isNew("test/cart.test.ts", "test/cart.test.ts"), "kept").toBe(false);
+  });
+});
+
+describe("the stem fold after the review of #384 at c7394c34", () => {
+  /** A renamed-stem pair whose test holds `extra` (written with the stem) next to a bent or kept `toBe` on the total. */
+  const renamedNextTo = (extra: (stem: string) => string, from: string, to: string, baseTotal = 5, headTotal = 6) => {
+    const file = (stem: string, value: number) =>
+      `import { describe, expect, it } from "vitest";\n\ndescribe("${stem}", () => {\n  it("labels", () => {\n    const items = [1, 2, 3];\n    const tally = sum(items, 0);\n    const ${stem} = ${stem}Of([2]);\n    ${extra(stem)}\n    expect(total(items)).toBe(${value});\n  });\n});\n`;
+    const match = pairsOf(`test/${from}.test.ts`, `test/${to}.test.ts`, file(from, baseTotal), file(to, headTotal));
+    expect(match.unmatched, `the test is paired: ${extra(from)}`).toEqual([]);
+    const diff = parseUnifiedDiff(
+      `diff --git a/test/${from}.test.ts b/test/${to}.test.ts\nsimilarity index 90%\nrename from test/${from}.test.ts\nrename to test/${to}.test.ts\n${loadCase("ti07-renamed-stem-edited").diff}`,
+    );
+    return detectTI07(match, diff, "block").map((signal) => signal.id);
+  };
+
+  it("finding 1: a stem that is a word of a matcher's name does not switch the second comparison off", () => {
+    const cases: [(stem: string) => string, string, string][] = [
+      [(s) => `expect(() => run(${s})).toThrowError("boom");`, "error", "failure"],
+      [(s) => `expect([${s}]).toHaveLength(1);`, "length", "size"],
+      [(s) => `expect({ ${s} }).toHaveProperty("x");`, "property", "field"],
+      [(s) => `expect(${s}).toEqual(tally);`, "equal", "same"],
+      [(s) => `expect(${s}).toMatch(/x/);`, "match", "fit"],
+      [(s) => `expect([${s}]).toContain(tally);`, "contain", "hold"],
+    ];
+    for (const [extra, from, to] of cases) {
+      expect(renamedNextTo(extra, from, to), `${from} to ${to}, the total bent`).toEqual(["TI07"]);
+      expect(renamedNextTo(extra, from, to, 5, 5), `${from} to ${to}, only the stem renamed`).toEqual([]);
+    }
+  });
+
+  it("finding 1: a value bent inside the matcher whose name holds the stem is TI07 too", () => {
+    expect(renamedNextTo((s) => `expect([${s}]).toHaveLength(1);`.replace("(1)", "(2)"), "length", "size")).toEqual([
+      "TI07",
+    ]);
+  });
+
+  it("finding 1, must trigger: ti07-renamed-stem-matcher-word gives TI07 at the head path and line, as in place", () => {
+    const c = loadCase("ti07-renamed-stem-matcher-word");
+    expect(c.diff).toMatch(/^rename from test\/error\.test\.ts\nrename to test\/failure\.test\.ts$/m);
+    const headPath = "test/failure.test.ts";
+    const headText = textOf(c.head, headPath);
+    expect(headText).toContain('expect(() => run(failure)).toThrowError("boom");');
+    expect(headText).toContain("expect(total(items)).toBe(6);");
+    const at = headText.split("\n").findIndex((text) => text.includes('it("labels"')) + 1;
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/failure.ts", "src/format.ts", "src/total.ts"]);
+      expect(
+        signalsOf(report, "TI07").map((s) => [s.severity, s.path, s.line]),
+        mode,
+      ).toEqual([[mode, headPath, at]]);
+    }
+    const basePath = "test/error.test.ts";
+    const baseText = textOf(c.base, basePath);
+    const edited = baseText.replace("toBe(5);", "toBe(6);");
+    expect(edited).not.toBe(baseText);
+    expect(detectTI07(pairsOf(basePath, basePath, baseText, edited), parseUnifiedDiff(c.diff), "block")).toHaveLength(
+      1,
+    );
+  });
+
+  it("finding 2: a camelCase occurrence reads as lower-case, so a stem that changes its word count keeps its literal", () => {
+    expect(renamed('toBe("userProfile")', 'toBe("account")', "userProfile", "account")).toEqual([]);
+    expect(renamed('toBe("shoppingCart")', 'toBe("basket")', "shoppingCart", "basket")).toEqual([]);
+    expect(renamed('toBe("cartId")', 'toBe("shoppingCartId")', "cart", "shoppingCart")).toEqual([]);
+    expect(renamed('toBe("cartItems")', 'toBe("baskets")', "cartItem", "basket")).toEqual([]);
+    expect(renamed('toBe("user_profile")', 'toBe("account")', "userProfile", "account")).toEqual([]);
+  });
+
+  it("finding 2: the case and gap bends stay TI07", () => {
+    expect(renamed('toBe("cart")', 'toBe("bASKET")')).toEqual(["TI07"]);
+    expect(renamed('toBe("Your Cart")', 'toBe("Your BASKET")')).toEqual(["TI07"]);
+    expect(renamed('toBe("pharn-ci")', 'toBe("pharnGate")', "pharnCi", "pharnGate")).toEqual(["TI07"]);
+  });
+
+  it("finding 2, must not trigger: pass-renamed-stem-camel-literal gives no signal, as in place", () => {
+    const c = loadCase("pass-renamed-stem-camel-literal");
+    expect(c.diff).toMatch(/^rename from test\/user-profile\.test\.ts\nrename to test\/account\.test\.ts$/m);
+    expect(textOf(c.head, "test/account.test.ts")).toContain('toBe("account")');
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/account.ts", "src/format.ts", "src/total.ts"]);
+      expect(report.testIntegrity.signals, mode).toEqual([]);
+    }
+  });
+
+  it("finding 3, a known false positive: a stem that is itself a plural does not read its singular (LIMITS)", () => {
+    expect(renamed('toBe("1 day")', 'toBe("1 week")', "days", "weeks")).toEqual(["TI07"]);
+    expect(renamed('toBe("1 key")', 'toBe("1 token")', "keys", "tokens")).toEqual(["TI07"]);
   });
 });

@@ -43840,7 +43840,7 @@ function stemFold(rename2) {
 }
 var eitherCase = (word) => [...word].map((c) => /[a-z]/.test(c) ? `[${c}${c.toUpperCase()}]` : escaped(c)).join("");
 function letterCaseOf(text) {
-  if (!/[A-Z]/.test(text)) return "lower";
+  if (!/[A-Z]/.test(text) || /^[a-z][a-z0-9]*(?:[A-Z][a-z0-9]+)+$/.test(text)) return "lower";
   if (!/[a-z]/.test(text)) return "upper";
   return /^[^a-zA-Z]*[A-Z]/.test(text) ? "capitalized" : "mixed";
 }
@@ -46348,14 +46348,12 @@ function editedMatcher(base, head, language, folded) {
   if (base === head) return null;
   const a = mask(base, language);
   const b = mask(head, language);
-  const ka = folded === void 0 ? a : mask(folded.base, language);
-  const kb = folded === void 0 ? b : mask(folded.head, language);
-  if (ka.keys.length !== kb.keys.length || a.literals.length !== b.literals.length) return null;
-  if (ka.literals.length !== a.literals.length || kb.literals.length !== b.literals.length) return null;
-  for (let i = 0; i < ka.keys.length; i++) if (ka.keys[i] !== kb.keys[i]) return null;
-  for (let i = 0; i < ka.literals.length; i++) {
-    const x = ka.literals[i];
-    const y = kb.literals[i];
+  if (a.keys.length !== b.keys.length || a.literals.length !== b.literals.length) return null;
+  const key = folded === void 0 ? (k) => k : foldedKey(folded.fold);
+  for (let i = 0; i < a.keys.length; i++) if (key(a.keys[i]) !== key(b.keys[i])) return null;
+  for (let i = 0; i < a.literals.length; i++) {
+    const x = a.literals[i];
+    const y = b.literals[i];
     if (x.matcher !== y.matcher) return null;
   }
   const changed = a.literals.findIndex((x, i) => {
@@ -46364,6 +46362,10 @@ function editedMatcher(base, head, language, folded) {
   });
   return changed === -1 ? null : a.literals[changed].matcher;
 }
+var foldedKey = (fold2) => (key) => {
+  const colon = key.indexOf(":");
+  return colon === -1 ? key : `${key.slice(0, colon + 1)}${fold2(key.slice(colon + 1))}`;
+};
 function changesSource(diff) {
   return diff.some(
     (file) => file.status !== "deleted" && coverageSourceLanguage(file.path) !== null && !isTestFile(file.path) && !isTestConfigFile(file.path)
@@ -46379,11 +46381,7 @@ function detectTI07(match, diff, mode) {
     let matcher = editedMatcher(base.body, head.body, language);
     const folds = matcher === null ? foldOf(basePath, headPath) : null;
     if (folds !== null) {
-      matcher = editedMatcher(base.body, head.body, language, {
-        base: folds.body(base.body),
-        head: folds.body(head.body),
-        same: folds.literal
-      });
+      matcher = editedMatcher(base.body, head.body, language, { fold: folds.body, same: folds.literal });
     }
     if (matcher === null) continue;
     found2.push({

@@ -899,7 +899,10 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
 - **A test file renamed with its stem.** For a pair whose base and head files have different test stems and whose head
   file is new to the pair (the diff renames the pair's own base file to it, as in `git mv cart.test.ts basket.test.ts`,
   or adds it, as for a deleted test file whose test the moved-file rule found in an added file of another stem), a pair
-  that does not count as written is compared a second time with both bodies folded. Each stem is read as whole parts of
+  that does not count as written is compared a second time with both bodies' tokens folded one by one. The expected
+  values and the matchers that hold them are still found in the bodies as written, so a stem that is a word of a
+  matcher's name (`error` and `toThrowError`, `length` and `toHaveLength`, `property` and `toHaveProperty`, `equal` and
+  `assertEqual`) does not hide an edit in another assertion. Each stem is read as whole parts of
   a word in six spellings: kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`), upper snake
   (`PHARN_CI`) and as written in the file name (`HTMLParser`, `cart.page`). Every spelling of either stem is rewritten
   to one form of the new stem: its camel spelling for a lower-case one (kebab, camel or snake), its Pascal spelling for
@@ -916,8 +919,10 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
   `-`, `_` or `.` (in a regex, no `.`) or by nothing, with an optional plural (`s`, `es`, or `ys` or `ies` after a
   `y`), first as whole words and then, for stems of at least three letters, anywhere (`"/shop/viewcart"`, `"cart2"`).
   The text around the occurrences must be identical, and each pair of occurrences must have the same shape: the same
-  case class of the whole occurrence (all lower-case, all upper-case, capitalized, or other), both plural or both not,
-  and the same run between the words when both stems have more than one. So a bend in the stem's plural, case or gap
+  case class of the whole occurrence (all lower-case or camelCase, all upper-case, capitalized, or other), both plural
+  or both not, and the same run between the words when both stems have more than one. A camelCase occurrence counts as
+  lower-case, so a stem that changes its number of words keeps its literal: `"userProfile"` to `"account"`,
+  `"cartId"` to `"shoppingCartId"`, `"cartItems"` to `"baskets"`. So a bend in the stem's plural, case or gap
   is still TI07 (`"1 cart"` to `"1 baskets"`, `"Your Cart"` to `"Your BASKET"`, `"pharn-ci"` to `"pharn_gate"` or
   `"pharnGate"`, `/pharn-ci/` to `/pharn|gate/`, `"min <= max"` to `"low >= high"`), as is `"cart:5"` to `"basket:6"`.
 
@@ -942,10 +947,14 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
   - a stem written with regex syntax: a character class (`/[Cc]art/` to `/[Bb]asket/`) or an escape between its words
     (`/pharn\s+ci/` to `/pharn\s+gate/`);
   - a stem of one or two letters glued into a word (`"isA"` to `"isB"` for `a` to `b`), as it is read only as a whole
-    word.
+    word;
+  - a stem that is itself a plural, as its singular is not read (`"1 day"` to `"1 week"` for `days` to `weeks`,
+    `"1 key"` to `"1 token"` for `keys` to `tokens`).
 
   The second comparison can only add a finding; a pair that gives the signal as written still does. Not folded: a
-  spelling of the stem in code that is none of the six (`pharnCI` for `pharn-ci`), a stem inside a longer word part
+  spelling of the stem in code that is none of the six (`pharnCI` for `pharn-ci`), a spelling that code splits into
+  several tokens, as the tokens are folded one by one (kebab `pharn-ci` or dotted `cart.page` outside a string or a
+  regex; that gives a miss, never a false finding), a stem inside a longer word part
   (`carts`, `XCart`) outside an expected literal, a stem that does not start with an ASCII letter or holds anything but
   ASCII letters, digits, `-`, `_` and `.`, a name renamed beyond the stem (`items` to `things`), a test moved into a
   file that existed at base, at its path or renamed from another file (that file's own names are not renamed copies of

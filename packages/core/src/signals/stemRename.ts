@@ -116,7 +116,7 @@ export function stemRenames<F extends FreshTest>(
 
 /**
  * A function that writes both stems of a stem rename one way: each whole-part spelling of the old or the new stem
- * becomes one spelling of the new stem (`stemFold`, `stemLiteralFold`).
+ * becomes one spelling of the new stem (`stemFold`).
  */
 export type StemFold = (text: string) => string;
 
@@ -237,9 +237,12 @@ export function stemFold(rename: StemRename): StemFold | null {
 const eitherCase = (word: string): string =>
   [...word].map((c) => (/[a-z]/.test(c) ? `[${c}${c.toUpperCase()}]` : escaped(c))).join("");
 
-/** The case class of a stem occurrence in a literal: by its letters, and whether the first is upper-case. */
+/**
+ * The case class of a stem occurrence in a literal: by its letters, and whether the first is upper-case. A camelCase
+ * occurrence (`userProfile`, `shoppingCart`) is lower-case, as the one-word stem it may be renamed to (`account`).
+ */
 function letterCaseOf(text: string): string {
-  if (!/[A-Z]/.test(text)) return "lower";
+  if (!/[A-Z]/.test(text) || /^[a-z][a-z0-9]*(?:[A-Z][a-z0-9]+)+$/.test(text)) return "lower";
   if (!/[a-z]/.test(text)) return "upper";
   return /^[^a-zA-Z]*[A-Z]/.test(text) ? "capitalized" : "mixed";
 }

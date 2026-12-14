@@ -33,7 +33,7 @@ The plugin covers pharn-gate 0.1.x (Report v1) to 0.13.x (Report v2). In Codex t
 with the Skills CLI (`--agent codex`). One run of each in Codex CLI 0.170.0 verified `pharn-ci-explain`,
 `pharn-ci-cover` and `pharn-ci-policy`. `pharn-ci-install` is not verified: when it cannot read the
 repository's visibility, it writes the fork-safe two-workflow pattern. `pharn-ci-fix` is not verified: it
-changed `AGENTS.md` for a `none` hint, which the skill forbids. Codex's default sandbox has no network, so
+changed `AGENTS.md` for a `none` hint in 3 of 6 runs, which the skill forbids. Codex's default sandbox has no network, so
 the skills' optional `gh` steps fail there and the skills read local git or ask you instead; the
 [verification record](https://github.com/pharn-dev/skills/blob/main/plugins/pharn-ci/VERIFICATION.md) has
 the runs. Tested combinations and limits are in the skills repo's

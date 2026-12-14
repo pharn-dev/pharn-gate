@@ -15,7 +15,7 @@ instruction kinds: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.cursor/rules`, `.cla
   matches `packages/core/src/check.ts`).
 - **SI03** (`warn`): a file the instructions tell the agent to read that is not tracked: a relative Markdown link
   `[text](path)` and a Claude-style `@path` import.
-- **Hook commands** (SI01 and SI02, since the release after 0.13.0): the command hooks (`type: "command"`) of the agent
+- **Hook commands** (SI01 and SI02, since 0.14.0): the command hooks (`type: "command"`) of the agent
   settings files the org-policy settings model reads, `.claude/settings.json` and `.claude/settings.local.json` at the
   root or nested (at most 50 files), in the shell form (`command`) and the exec form (`command` plus `args`). A hook
   that runs `npm run x`, `pnpm x`, `pnpm run x`, `yarn x`, `yarn run x`, `bun run x` or `make x` whose script or target

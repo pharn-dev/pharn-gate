@@ -7,6 +7,14 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ## [Unreleased]
 
+### Added
+
+### Changed
+
+### Security
+
+## [0.14.0] - 2026-12-14
+
 **pharn-ci is now pharn-gate** (CORE-788). What a user of pharn-ci changes:
 
 - **Workflow:** change the repository now: `uses: pharn-dev/pharn-ci@<SHA>` becomes `uses: pharn-dev/pharn-gate@<SHA>`.

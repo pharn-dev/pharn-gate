@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // CORE-426 (ti11-parsed-workflow-2), AC-20 and AC-21: docs/LIMITS.md ("What TI11 misses"), residual 14 of
-// docs/THREAT-MODEL.md and the Unreleased section of CHANGELOG.md say that TI11 decides from the parsed copies of a
+// docs/THREAT-MODEL.md and the 0.14.0 section of CHANGELOG.md say that TI11 decides from the parsed copies of a
 // changed workflow, and name what it still misses. Each text is whitespace-folded and lower-cased before the phrases
 // are looked up.
 
@@ -121,7 +121,7 @@ describe("CORE-426 TI11 parsed copies: the docs", () => {
 
     const unreleased = section(
       read("CHANGELOG.md"),
-      (line) => line.startsWith("## [Unreleased]"),
+      (line) => line.startsWith("## [0.14.0]"),
       (line) => line.startsWith("## ["),
     );
     const entries: string[] = [];
@@ -141,6 +141,6 @@ describe("CORE-426 TI11 parsed copies: the docs", () => {
     }
     flush();
     const named = entries.filter((entry) => entry.includes("TI11") && entry.includes("CORE-426"));
-    expect(named, "one Unreleased entry names TI11 and CORE-426").not.toHaveLength(0);
+    expect(named, "one 0.14.0 entry names TI11 and CORE-426").not.toHaveLength(0);
   });
 });

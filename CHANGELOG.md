@@ -18,6 +18,9 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+- `docs/agent-skills.md` says what was verified in Codex CLI 0.170.0, where it said Codex is not verified:
+  `pharn-ci-explain`, `pharn-ci-cover` and `pharn-ci-policy` are verified by one run each, and
+  `pharn-ci-install` and `pharn-ci-fix` are not, with the reason for each (CORE-827).
 - The README and docs name [pharn-loop](https://github.com/pharn-dev/pharn-loop) (planned) where they named the
   archived `pharn-oss` and `pharn-cli`, reword the README's standalone note so it names no agent tool, mention the
   planned `npx pharn-loop fix` command next to the manual fix steps, and update `docs/agent-skills.md` to match

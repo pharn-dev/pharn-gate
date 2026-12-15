@@ -161,8 +161,8 @@ that worked on the previous release. Before 1.0 the rules are:
 
      The `shasum` must equal the `npm notice shasum:` line of the `Release npm pack` job's log, and `npm whoami` must
      name the account that owns the package; npm asks for the second factor in the browser. A version published this way
-     has no provenance attestation; 0.14.0 is one. 0.14.1 was not published to npm at all, as the `pharn-gate` npm
-     package is deprecated (CORE-1210).
+     has no provenance attestation; 0.14.0 is one. 0.14.1 is not on npm at all, as the `pharn-gate` npm package is
+     deprecated (CORE-1210).
 4. **Publish the draft.** Only after `Release smoke` is green: immutable releases lock a release once it is
    published.
 
@@ -239,7 +239,7 @@ For the npm package `pharn-gate` (CORE-418, renamed in CORE-788), the owner does
    created again. npm does not check the fields when they are saved, so a typo shows only as a refused publish. From
    then on every release version is published by `Release npm publish`, with provenance, except while npm/cli#9969
    is open: until then the owner publishes the workflow's tarball by hand (step 3 of the release), and 0.14.0 was
-   published that way, without provenance. 0.14.1 was not published to npm (CORE-1210).
+   published that way, without provenance. 0.14.1 is not on npm (CORE-1210).
 4. In the package's settings on npmjs.com, set its publishing access to require two-factor authentication and
    disallow tokens. From then on no npm token, the owner's included, can publish a version, and the Trusted Publisher
    of step 3 still can. This is a setting on npmjs.com that nothing in this repository enforces or checks, and it does

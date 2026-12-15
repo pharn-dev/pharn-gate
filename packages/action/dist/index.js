@@ -21907,12 +21907,12 @@ function parseParameters(header2, type, index, len, stopFlags) {
         }
         if (index < len && header2.charCodeAt(index) === DQUOTE) {
           const quotedStart = ++index;
-          let escaped = false;
+          let escaped2 = false;
           while (index < len) {
             const code3 = header2.charCodeAt(index);
             if (code3 === DQUOTE) {
               if (parameters[key] === void 0) {
-                parameters[key] = escaped ? unescapeQuotedPairs(header2, quotedStart, index) : header2.slice(quotedStart, index);
+                parameters[key] = escaped2 ? unescapeQuotedPairs(header2, quotedStart, index) : header2.slice(quotedStart, index);
               }
               index++;
               let stop2 = 0;
@@ -21930,7 +21930,7 @@ function parseParameters(header2, type, index, len, stopFlags) {
               continue parameter;
             }
             if (code3 === BSLASH && index + 1 < len) {
-              escaped = true;
+              escaped2 = true;
               index += 2;
               continue;
             }
@@ -28854,9 +28854,9 @@ function scan(value, model) {
       if (c === '"') {
         quote = "";
       } else if (c === BACKSLASH) {
-        const escaped = value.charAt(i + 1);
-        if (escaped === '"' || escaped === BACKSLASH || escaped === "$" || escaped === "`") word += escaped;
-        else if (escaped !== "\n") word += c + escaped;
+        const escaped2 = value.charAt(i + 1);
+        if (escaped2 === '"' || escaped2 === BACKSLASH || escaped2 === "$" || escaped2 === "`") word += escaped2;
+        else if (escaped2 !== "\n") word += c + escaped2;
         i++;
       } else {
         word += c;
@@ -43786,6 +43786,184 @@ function stemRenames(candidates, fresh, rename2, tokensOf) {
   }
   return answers;
 }
+var FOLDABLE_STEM = /^[A-Za-z][A-Za-z0-9._-]*$/;
+function stemWords(stem) {
+  if (!FOLDABLE_STEM.test(stem)) return null;
+  return stem.split(/[-_.]+/).flatMap((part) => part.split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/)).filter((word) => word !== "").map((word) => word.toLowerCase());
+}
+var capitalized = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+function caseOf(text) {
+  if (/^[a-z]/.test(text)) return "lower";
+  return /[a-z]/.test(text) ? "pascal" : "upper";
+}
+function spellingsOf(stem, words) {
+  const [first = "", ...rest] = words;
+  return [
+    { text: words.join("-"), case: "lower" },
+    { text: first + rest.map(capitalized).join(""), case: "lower" },
+    { text: words.join("_"), case: "lower" },
+    { text: words.map(capitalized).join(""), case: "pascal" },
+    { text: words.join("_").toUpperCase(), case: "upper" },
+    { text: stem, case: caseOf(stem) }
+  ];
+}
+var escaped = (text) => text.replace(SYNTAX, "\\$&");
+var WORD_CHARACTER = "[\\p{L}\\p{N}]";
+var PART_CONTINUES = "[^\\P{L}\\p{Lu}]|\\p{N}";
+function spellingPattern(spelling) {
+  const before = spelling.case === "pascal" ? "(?<!\\p{Lu})" : `(?<!${WORD_CHARACTER})`;
+  const endsUpper = /[A-Z]$/.test(spelling.text);
+  const after = spelling.case === "upper" || endsUpper ? `(?!${WORD_CHARACTER})` : `(?!${PART_CONTINUES})`;
+  return `${before}${escaped(spelling.text)}${after}`;
+}
+function wordsOf(rename2) {
+  const from = stemWords(rename2.from);
+  const to = stemWords(rename2.to);
+  return from === null || to === null ? null : { from, to };
+}
+function stemFold(rename2) {
+  const words = wordsOf(rename2);
+  if (words === null) return null;
+  const target = spellingsOf(rename2.to, words.to);
+  const replacement = {
+    lower: target[1].text,
+    pascal: target[3].text,
+    upper: target[4].text
+  };
+  const byText = /* @__PURE__ */ new Map();
+  for (const spelling of [...spellingsOf(rename2.from, words.from), ...target]) {
+    if (!byText.has(spelling.text)) byText.set(spelling.text, spelling);
+  }
+  const longestFirst = [...byText.values()].sort((a, b) => b.text.length - a.text.length || byCodeUnit(a.text, b.text));
+  const pattern = new RegExp(longestFirst.map(spellingPattern).join("|"), "gu");
+  return (text) => text.replace(pattern, (found2) => replacement[byText.get(found2).case]);
+}
+var eitherCase = (word) => [...word].map((c) => /[a-z]/.test(c) ? `[${c}${c.toUpperCase()}]` : escaped(c)).join("");
+function letterCaseOf(text, words, gaps) {
+  if (words.length > 1 && gaps.every((gap) => gap === "")) {
+    let at = 0;
+    const parts = words.map((word, i) => {
+      const part = i === words.length - 1 ? text.slice(at) : text.slice(at, at + word.length);
+      at += word.length;
+      return part;
+    });
+    const [first, ...rest] = parts;
+    if (/^[a-z0-9]+$/.test(first) && rest.every((part) => /^[A-Z][a-z0-9]*$/.test(part))) return "camel";
+  }
+  if (!/[A-Z]/.test(text)) return "lower";
+  if (!/[a-z]/.test(text)) return "upper";
+  return /^[^a-zA-Z]*[A-Z]/.test(text) ? "capitalized" : "mixed";
+}
+function literalStemPattern(words, gap, bounded) {
+  const last = words[words.length - 1];
+  const ending = last.length > 1 && last.endsWith("y") ? `${eitherCase(last.slice(0, -1))}([yY][sS]?|[iI][eE][sS])` : `${eitherCase(last)}([eE]?[sS])?`;
+  const body = String.raw`(?<!\\)` + [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
+  return new RegExp(bounded ? `(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})` : body, "gu");
+}
+function readLiteral(value, patterns) {
+  const texts = [];
+  const shapes = [];
+  const next = patterns.map(() => void 0);
+  let at = 0;
+  for (; ; ) {
+    let best = null;
+    let bestWords = [];
+    patterns.forEach(({ pattern, words }, i) => {
+      let found3 = next[i];
+      if (found3 === void 0 || found3 !== null && found3.index < at) {
+        pattern.lastIndex = at;
+        found3 = pattern.exec(value);
+        next[i] = found3;
+      }
+      if (found3 !== null && (best === null || found3.index < best.index || found3.index === best.index && found3[0].length > best[0].length)) {
+        best = found3;
+        bestWords = words;
+      }
+    });
+    const found2 = best;
+    if (found2 === null || found2[0] === "") break;
+    texts.push(value.slice(at, found2.index));
+    const groups = found2.slice(1);
+    const ending = groups[groups.length - 1];
+    const gaps = groups.slice(0, -1).map((gap) => gap ?? "");
+    shapes.push({
+      letterCase: letterCaseOf(found2[0], bestWords, gaps),
+      plural: ending !== void 0 && ending.toLowerCase() !== "y",
+      gap: gaps.length === 0 ? null : gaps.every((gap) => gap === gaps[0]) ? gaps[0] : gaps.join("\0")
+    });
+    at = found2.index + found2[0].length;
+  }
+  texts.push(value.slice(at));
+  return { texts, shapes };
+}
+function sameReading(a, b) {
+  if (a.shapes.length === 0 || a.shapes.length !== b.shapes.length) return false;
+  if (a.texts.some((text, i) => text !== b.texts[i])) return false;
+  const lowerOrCamel = (letterCase) => letterCase === "lower" || letterCase === "camel";
+  return a.shapes.every((shape, i) => {
+    const other = b.shapes[i];
+    const oneWord = shape.gap === null || other.gap === null;
+    const sameCase = shape.letterCase === other.letterCase || oneWord && lowerOrCamel(shape.letterCase) && lowerOrCamel(other.letterCase);
+    if (!sameCase || shape.plural !== other.plural) return false;
+    return shape.gap === null || other.gap === null || shape.gap === other.gap;
+  });
+}
+var STRING_GAP = String.raw`(?:[ ._-]|\\[nt])`;
+var REGEX_GAP = String.raw`(?:[ _-]|\\[snt][+*]?)`;
+function holds(outer, inner) {
+  const o = outer.map((word) => word.toLowerCase());
+  const i = inner.map((word) => word.toLowerCase());
+  if (i.length >= o.length) return false;
+  for (let at = 0; at + i.length <= o.length; at++) if (i.every((word, k) => o[at + k] === word)) return true;
+  return false;
+}
+var MIN_UNBOUNDED_LETTERS = 3;
+function stemLiteralSame(rename2) {
+  const words = wordsOf(rename2);
+  if (words === null) return null;
+  const unbounded = [words.from, words.to].every((list) => list.join("").length >= MIN_UNBOUNDED_LETTERS);
+  const patternsFor = (gap, bounded) => [words.from, words.to].map((list) => ({ pattern: literalStemPattern(list, gap, bounded), words: list }));
+  const kinds = {
+    s: { bounded: patternsFor(STRING_GAP, true), anywhere: patternsFor(STRING_GAP, false) },
+    r: { bounded: patternsFor(REGEX_GAP, true), anywhere: patternsFor(REGEX_GAP, false) }
+  };
+  const nested2 = holds(words.from, words.to) || holds(words.to, words.from);
+  const directed = (a, b, patterns) => sameReading(readLiteral(a, patterns.slice(0, 1)), readLiteral(b, patterns.slice(1)));
+  return (a, b) => {
+    const kind = a.slice(0, 2);
+    if (kind !== b.slice(0, 2) || kind !== "s:" && kind !== "r:") return false;
+    const patterns = kinds[kind === "s:" ? "s" : "r"];
+    if (sameReading(readLiteral(a, patterns.bounded), readLiteral(b, patterns.bounded))) return true;
+    if (unbounded && sameReading(readLiteral(a, patterns.anywhere), readLiteral(b, patterns.anywhere))) return true;
+    if (!nested2) return false;
+    return directed(a, b, patterns.bounded) || unbounded && directed(a, b, patterns.anywhere);
+  };
+}
+function headNewToPair(diff) {
+  const added = /* @__PURE__ */ new Set();
+  const renamedFrom = /* @__PURE__ */ new Map();
+  for (const file of diff) {
+    if (file.status === "added") added.add(file.path);
+    else if (file.status === "renamed") renamedFrom.set(file.path, file.oldPath);
+  }
+  return (basePath, headPath) => added.has(headPath) || renamedFrom.get(headPath) === basePath;
+}
+function stemFolds(isNew) {
+  const memo2 = /* @__PURE__ */ new Map();
+  return (basePath, headPath) => {
+    if (!isNew(basePath, headPath)) return null;
+    const key = `${basePath}\0${headPath}`;
+    let folds = memo2.get(key);
+    if (folds === void 0) {
+      const rename2 = stemRenameOf(basePath, headPath);
+      const body = rename2 === null ? null : stemFold(rename2);
+      const literal2 = rename2 === null ? null : stemLiteralSame(rename2);
+      folds = body === null || literal2 === null ? null : { body, literal: literal2 };
+      memo2.set(key, folds);
+    }
+    return folds;
+  };
+}
 
 // ../core/src/signals/testMatch.ts
 var byLine = (a, b) => a.line - b.line;
@@ -44121,7 +44299,7 @@ function matchTests(touched, deleted) {
     }
   }
   const afterSimilarity = [];
-  const wordsOf = memoOf((block) => block.nameDynamic ? NO_WORDS : fullNameWords(block));
+  const wordsOf2 = memoOf((block) => block.nameDynamic ? NO_WORDS : fullNameWords(block));
   const chainsOf = memoOf(assertionChains);
   const all = new FreeList(fresh);
   for (const candidate of afterNames) {
@@ -44130,12 +44308,12 @@ function matchTests(touched, deleted) {
       own: candidate.fileIndex,
       test: (entry) => jaccardAtLeast(bodies, tokensOf(entry.block), FOUR_FIFTHS)
     });
-    const words = wordsOf(candidate.block);
+    const words = wordsOf2(candidate.block);
     if (pick === null && words.size > 0) {
       const chains = chainsOf(candidate.block);
       pick = all.walk({
         own: candidate.fileIndex,
-        test: (entry) => jaccardAtLeast(words, wordsOf(entry.block), HALF) && containsAtLeast(bodies, tokensOf(entry.block), FOUR_FIFTHS) && holdsEveryChain(chains, chainsOf(entry.block))
+        test: (entry) => jaccardAtLeast(words, wordsOf2(entry.block), HALF) && containsAtLeast(bodies, tokensOf(entry.block), FOUR_FIFTHS) && holdsEveryChain(chains, chainsOf(entry.block))
       });
     }
     if (pick === null) {
@@ -44853,18 +45031,27 @@ function runsHoldAssertions(base, matched) {
   }
   return true;
 }
-function restUnchanged(base, head) {
-  const baseTokens = bodyTokens(base.body);
-  const headTokens = bodyTokens(head.body);
+function restUnchanged(base, head, fold2) {
+  const baseTokens = bodyTokens(base);
+  const headTokens = bodyTokens(head);
+  const baseKeys = fold2 === void 0 ? baseTokens : baseTokens.map(fold2);
+  const headKeys = fold2 === void 0 ? headTokens : headTokens.map(fold2);
   for (const fromLeft of [true, false]) {
-    const matched = align(baseTokens, headTokens, fromLeft);
+    const matched = align(baseKeys, headKeys, fromLeft);
     if (matched !== null && runsHoldAssertions(baseTokens, matched)) return true;
   }
   return false;
 }
-function detectTI05(match, mode) {
+function detectTI05(match, mode, diff = []) {
+  const foldOf = stemFolds(headNewToPair(diff));
+  const unchangedButDropped = (basePath, headPath, base, head) => {
+    if (restUnchanged(base, head)) return true;
+    const folds = foldOf(basePath, headPath);
+    if (folds === null) return false;
+    return restUnchanged(folds.body(base), folds.body(head)) || restUnchanged(base, head, folds.body);
+  };
   const found2 = [];
-  for (const { headPath, base, head } of match.pairs) {
+  for (const { basePath, headPath, base, head } of match.pairs) {
     if (base.assertionCount <= 0) continue;
     if (MODIFIERS_THAT_EXCUSE.some((modifier) => head.modifiers.includes(modifier))) continue;
     const name = fullTestName(head);
@@ -44874,7 +45061,7 @@ function detectTI05(match, mode) {
       const helper = callsHelper(head.body);
       severity2 = helper ? "warn" : mode;
       detail = helper ? helperTestDetail(name, base.assertionCount) : emptiedTestDetail(name, base.assertionCount);
-    } else if (head.assertionCount < base.assertionCount && restUnchanged(base, head)) {
+    } else if (head.assertionCount < base.assertionCount && unchangedButDropped(basePath, headPath, base.body, head.body)) {
       severity2 = "warn";
       detail = droppedAssertionsDetail(name, base.assertionCount, head.assertionCount);
     }
@@ -46185,21 +46372,28 @@ function mask(body, language) {
   }
   return { keys, literals };
 }
-function editedMatcher(base, head, language) {
-  if (base.body === head.body) return null;
-  if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) return null;
-  const a = mask(base.body, language);
-  const b = mask(head.body, language);
+function editedMatcher(base, head, language, folded) {
+  if (base === head) return null;
+  const a = mask(base, language);
+  const b = mask(head, language);
   if (a.keys.length !== b.keys.length || a.literals.length !== b.literals.length) return null;
-  for (let i = 0; i < a.keys.length; i++) if (a.keys[i] !== b.keys[i]) return null;
+  const key = folded === void 0 ? (k) => k : foldedKey(folded.fold);
+  for (let i = 0; i < a.keys.length; i++) if (key(a.keys[i]) !== key(b.keys[i])) return null;
   for (let i = 0; i < a.literals.length; i++) {
     const x = a.literals[i];
     const y = b.literals[i];
     if (x.matcher !== y.matcher) return null;
   }
-  const changed = a.literals.findIndex((x, i) => x.value !== b.literals[i].value);
+  const changed = a.literals.findIndex((x, i) => {
+    const y = b.literals[i].value;
+    return x.value !== y && (folded === void 0 || !folded.same(x.value, y));
+  });
   return changed === -1 ? null : a.literals[changed].matcher;
 }
+var foldedKey = (fold2) => (key) => {
+  const colon = key.indexOf(":");
+  return colon === -1 ? key : `${key.slice(0, colon + 1)}${fold2(key.slice(colon + 1))}`;
+};
 function changesSource(diff) {
   return diff.some(
     (file) => file.status !== "deleted" && coverageSourceLanguage(file.path) !== null && !isTestFile(file.path) && !isTestConfigFile(file.path)
@@ -46207,10 +46401,16 @@ function changesSource(diff) {
 }
 function detectTI07(match, diff, mode) {
   if (!changesSource(diff)) return [];
+  const foldOf = stemFolds(headNewToPair(diff));
   const found2 = [];
-  for (const { headPath, base, head } of match.pairs) {
+  for (const { basePath, headPath, base, head } of match.pairs) {
+    if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
     const language = coverageSourceLanguage(headPath) === "python" ? "py" : "js";
-    const matcher = editedMatcher(base, head, language);
+    let matcher = editedMatcher(base.body, head.body, language);
+    const folds = matcher === null ? foldOf(basePath, headPath) : null;
+    if (folds !== null) {
+      matcher = editedMatcher(base.body, head.body, language, { fold: folds.body, same: folds.literal });
+    }
     if (matcher === null) continue;
     found2.push({
       id: "TI07",
@@ -48807,9 +49007,9 @@ function describe2(file, base, head) {
 var TRIGGERS = ["pull_request", "pull_request_target"];
 var lowest = (a, b) => a === null ? b : b === null ? a : Math.min(a, b);
 function gainsOf(own, before) {
-  const gained = (name, holds) => {
+  const gained = (name, holds2) => {
     const key = own.get(name);
-    if (key === void 0 || !holds(key.value)) return null;
+    if (key === void 0 || !holds2(key.value)) return null;
     const had = before?.get(name);
     return had !== void 0 && had.value === key.value ? null : key.line;
   };
@@ -50552,7 +50752,7 @@ function check(input) {
             subjectSources: input.subjectSources
           })
         ),
-        ...detectTI05(judged, comparedMode),
+        ...detectTI05(judged, comparedMode, signalDiff),
         ...detectTI06(judged, comparedMode),
         ...detectTI07(judged, signalDiff, comparedMode),
         ...detectTI12(

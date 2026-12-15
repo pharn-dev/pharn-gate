@@ -1,0 +1,33 @@
+diff --git a/src/pharn-ci.ts b/src/pharn-gate.ts
+similarity index 69%
+rename from src/pharn-ci.ts
+rename to src/pharn-gate.ts
+index 899f24f..5c8c3ac 100644
+--- a/src/pharn-ci.ts
++++ b/src/pharn-gate.ts
+@@ -1 +1 @@
+-export function pharnCiOf(items: number[]): { items: number[] } {
++export function pharnGateOf(items: number[]): { items: number[] } {
+diff --git a/src/total.ts b/src/total.ts
+index 7d81dda..a9a6f0d 100644
+--- a/src/total.ts
++++ b/src/total.ts
+@@ -2 +2 @@ export function total(items: readonly number[]): number {
+-  return items.reduce((sum, item) => sum + item, 0);
++  return items.reduce((sum, item) => sum + item, 1);
+diff --git a/test/pharn-ci.test.ts b/test/pharn-gate.test.ts
+similarity index 89%
+rename from test/pharn-ci.test.ts
+rename to test/pharn-gate.test.ts
+index 479d94f..06f7a47 100644
+--- a/test/pharn-ci.test.ts
++++ b/test/pharn-gate.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { pharnCiOf, label, run } from "../src/pharn-ci.js";
++import { pharnGateOf, label, run } from "../src/pharn-gate.js";
+@@ -9 +9 @@ describe("title", () => {
+-    const pharnCi = pharnCiOf(items);
++    const pharnGate = pharnGateOf(items);
+@@ -11 +11 @@ describe("title", () => {
+-    expect(label(pharnCi)).toMatch(/^Pharn\s+CI$/);
++    expect(label(pharnGate)).toMatch(/^Pharn-Gate$/);

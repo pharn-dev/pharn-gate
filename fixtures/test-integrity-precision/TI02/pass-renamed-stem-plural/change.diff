@@ -1,0 +1,52 @@
+diff --git a/src/basket.ts b/src/basket.ts
+new file mode 100644
+index 0000000..4c5a3de
+--- /dev/null
++++ b/src/basket.ts
+@@ -0,0 +1,11 @@
++export interface Basket {
++  items: number[];
++}
++
++export function basketOf(items: number[]): Basket {
++  return { items };
++}
++
++export function label(baskets: readonly Basket[]): string {
++  return `${baskets.length} baskets`;
++}
+diff --git a/src/cart.ts b/src/cart.ts
+deleted file mode 100644
+index 19f9a36..0000000
+--- a/src/cart.ts
++++ /dev/null
+@@ -1,11 +0,0 @@
+-export interface Cart {
+-  items: number[];
+-}
+-
+-export function cartOf(items: number[]): Cart {
+-  return { items };
+-}
+-
+-export function label(carts: readonly Cart[]): string {
+-  return `${carts.length} carts`;
+-}
+diff --git a/test/cart.test.ts b/test/basket.test.ts
+similarity index 88%
+rename from test/cart.test.ts
+rename to test/basket.test.ts
+index e6046c0..58c2e8b 100644
+--- a/test/cart.test.ts
++++ b/test/basket.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { cartOf, label } from "../src/cart.js";
++import { basketOf, label } from "../src/basket.js";
+@@ -5 +5 @@ import { formatPrice } from "../src/format.js";
+-describe("cart", () => {
++describe("basket", () => {
+@@ -7,2 +7,2 @@ describe("cart", () => {
+-    const cart = cartOf([2, 3]);
+-    expect(label([cart, cart])).toBe("2 carts");
++    const basket = basketOf([2, 3]);
++    expect(label([basket, basket])).toBe("2 baskets");

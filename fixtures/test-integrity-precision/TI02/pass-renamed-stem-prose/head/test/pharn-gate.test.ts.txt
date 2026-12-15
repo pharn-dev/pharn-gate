@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { formatPrice } from "../src/format.js";
+import { pharnGateBanner, pharnGateTitle } from "../src/pharn-gate.js";
+
+describe("pharn-gate", () => {
+  it("renders the title", () => {
+    expect(pharnGateTitle()).toBe("# Pharn Gate");
+  });
+
+  it("prints the banner", () => {
+    expect(pharnGateBanner()).toMatch(/^PHARNGATE ready$/);
+  });
+});
+
+describe("formatPrice", () => {
+  it("formats zero", () => {
+    expect(formatPrice(0)).toBe("€0.00");
+  });
+
+  it("formats one cent", () => {
+    expect(formatPrice(1)).toBe("€0.01");
+  });
+
+  it("formats ten cents", () => {
+    expect(formatPrice(10)).toBe("€0.10");
+  });
+
+  it("formats one euro", () => {
+    expect(formatPrice(100)).toBe("€1.00");
+  });
+
+  it("formats a euro and a cent", () => {
+    expect(formatPrice(101)).toBe("€1.01");
+  });
+
+  it("formats ninety-nine cents", () => {
+    expect(formatPrice(99)).toBe("€0.99");
+  });
+
+  it("formats ten euros", () => {
+    expect(formatPrice(1000)).toBe("€10.00");
+  });
+
+  it("formats a price with cents", () => {
+    expect(formatPrice(1234)).toBe("€12.34");
+  });
+
+  it("formats a hundred euros", () => {
+    expect(formatPrice(10000)).toBe("€100.00");
+  });
+
+  it("formats a thousand euros", () => {
+    expect(formatPrice(100000)).toBe("€1000.00");
+  });
+
+  it("formats half a euro", () => {
+    expect(formatPrice(50)).toBe("€0.50");
+  });
+
+  it("formats a negative price", () => {
+    expect(formatPrice(-250)).toBe("€-2.50");
+  });
+});

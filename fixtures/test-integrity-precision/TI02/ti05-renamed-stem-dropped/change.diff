@@ -1,0 +1,32 @@
+diff --git a/src/cart.ts b/src/basket.ts
+similarity index 53%
+rename from src/cart.ts
+rename to src/basket.ts
+index 28ef3aa..fa3dfc6 100644
+--- a/src/cart.ts
++++ b/src/basket.ts
+@@ -1 +1 @@
+-export interface Cart {
++export interface Basket {
+@@ -6 +6 @@ export interface Cart {
+-export function cartOf(items: number[]): Cart {
++export function basketOf(items: number[]): Basket {
+diff --git a/test/cart.test.ts b/test/basket.test.ts
+similarity index 88%
+rename from test/cart.test.ts
+rename to test/basket.test.ts
+index ba62fb2..2e16f2b 100644
+--- a/test/cart.test.ts
++++ b/test/basket.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { cartOf } from "../src/cart.js";
++import { basketOf } from "../src/basket.js";
+@@ -6 +6 @@ import { total } from "../src/total.js";
+-describe("cart", () => {
++describe("basket", () => {
+@@ -8,3 +8,2 @@ describe("cart", () => {
+-    const cart = cartOf([2, 3]);
+-    expect(total(cart.items)).toBe(5);
+-    expect(cart.count()).toBe(2);
++    const basket = basketOf([2, 3]);
++    expect(total(basket.items)).toBe(5);

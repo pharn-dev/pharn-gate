@@ -40,5 +40,5 @@ jobs:
           tool: cargo-llvm-cov
       # Every file compiled into a workspace crate is in the report, an untested one at 0%; no setting needed.
       - run: cargo llvm-cov --lcov --output-path lcov.info
-      - uses: pharn-dev/pharn-gate@8a54419776665de3ce43e6266586c069a7e80fe6 # v0.14.0
+      - uses: pharn-dev/pharn-gate@38f88e7d41eca9b7d0791caf1347826b8b8b02a2 # v0.14.1
         timeout-minutes: 5

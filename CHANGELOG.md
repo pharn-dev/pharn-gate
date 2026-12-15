@@ -11,14 +11,21 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+- The CLI is on npm as `pharn-guard` (`npx pharn-guard check`), the repository's name, in place of `pharn-gate`
+  (CORE-1218). The package also installs the `pharn-gate` and `pharn-ci` commands until 1.0. The CLI's help and
+  messages, the report's `tool.name` (`pharn-gate`, which pharn.dev's upload intake checks) and the Action's
+  `uses: pharn-dev/pharn-gate@…` lines in the docs stay as they are; a workflow may name the Action
+  `pharn-dev/pharn-guard`, and the workflow rule of `CONFIG_CHANGED_IN_DIFF` treats that step as the pharn-gate step.
+  The release workflow packs and publishes `pharn-guard`, and `docs/RELEASING.md` gives its one-time setup and the
+  commands that deprecate `pharn-gate` and `pharn-ci` in its favour.
+
 ### Security
 
 - No release publishes `pharn-gate` to npm again: the owner deprecated every version on 2026-12-15, and npm deprecates
-  versions, not the name, so a new one would be `latest` without the deprecation. `Release npm publish` now fails at a
-  step that refuses the package before it fetches anything, and `docs/RELEASING.md` tells the owner not to publish it
+  versions, not the name, so a new one would be `latest` without the deprecation. `Release npm pack` and
+  `Release npm publish` name `pharn-guard` only, and `docs/RELEASING.md` tells the owner never to publish `pharn-gate`
   by hand. `SECURITY.md`, `docs/THREAT-MODEL.md` (row G3, residual 50), the README, `docs/cli.md` and `docs/LIMITS.md`
-  say that npm stops at 0.14.0, that 0.14.1 and later are built from source, and that the CLI returns to npm as
-  `pharn-guard` (CORE-1210, CORE-1218).
+  say that `pharn-gate` stops at 0.14.0 and that 0.14.1 is built from source (CORE-1210, CORE-1218).
 
 ## [0.14.1] - 2026-12-15
 

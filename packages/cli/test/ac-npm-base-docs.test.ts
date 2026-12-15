@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// CORE-418: the docs of the npm package `pharn-gate` and of the CLI's default base. Each test reads the tracked
+// CORE-418: the docs of the npm package `pharn-guard` (named `pharn-gate` until CORE-1218) and of the CLI's default base. Each test reads the tracked
 // Markdown as text; where a sentence may wrap, line breaks are read as spaces (`fold`).
 
 const ROOT = new URL("../../../", import.meta.url);
@@ -55,7 +55,7 @@ function listItems(text: string): string[] {
 }
 
 describe("docs/cli.md", () => {
-  it("AC-12: opens with Run it on your repository: npx pharn-gate@<version> check in at most three lines, then the build from source", () => {
+  it("AC-12: opens with Run it on your repository: npx pharn-guard@<version> check in at most three lines, then the build from source", () => {
     const doc = read("docs/cli.md");
     const lines = doc.split("\n");
     const title = lines.findIndex((line) => line.trim() === "# CLI");
@@ -71,7 +71,7 @@ describe("docs/cli.md", () => {
     const commands = block.filter((line) => line.trim() !== "");
     expect(commands.length).toBeGreaterThan(0);
     expect(block.length).toBeLessThanOrEqual(3);
-    const npx = commands.find((line) => line.includes("npx pharn-gate@<version> check"));
+    const npx = commands.find((line) => line.includes("npx pharn-guard@<version> check"));
     expect(npx, block.join("\n")).toBeDefined();
     expect(
       commands.some((line) => line !== npx && /coverage/i.test(line)),
@@ -125,7 +125,7 @@ describe("docs/RELEASING.md", () => {
     expect(trusted, "the Trusted Publisher comes after the placeholder").toBeGreaterThan(placeholder);
     const hand = setup.slice(environment + "npm-publish".length, trusted);
     expect(hand).toMatch(/by hand/i);
-    expect(hand).toContain("pharn-gate");
+    expect(hand).toContain("pharn-guard");
     expect(hand).toContain("`0.0.0`");
     expect(hand).toMatch(/no provenance/i);
     expect(hand).toMatch(/no `bin`, no `main` and no scripts/);
@@ -136,11 +136,12 @@ describe("docs/RELEASING.md", () => {
     expect(setup.slice(trusted)).toMatch(/within 2 days[^.]*expires[^.]*deleted and created again/i);
     const publisher = setup.slice(trusted, trusted + 500);
     expect(publisher).toContain("npmjs.com");
-    expect(publisher).toContain("pharn-dev/pharn-gate");
+    expect(publisher).toContain("pharn-dev/pharn-guard");
     expect(publisher).toContain("release.yml");
     expect(publisher).toContain("npm-publish");
-    // The old package names the new one when it is deprecated.
-    expect(setup).toMatch(/npm deprecate pharn-ci "[^"]*\bpharn-gate\b[^"]*"/);
+    // The old packages name the new one when they are deprecated (CORE-1218).
+    expect(setup).toMatch(/npm deprecate pharn-ci "[^"]*\bpharn-guard\b[^"]*"/);
+    expect(setup).toMatch(/npm deprecate pharn-gate "[^"]*\bpharn-guard\b[^"]*"/);
   });
 });
 
@@ -187,11 +188,11 @@ describe("docs/THREAT-MODEL.md", () => {
 });
 
 describe("README.md", () => {
-  it("AC-17: the CLI mention holds npx pharn-gate check and says it works from the first release published to npm", () => {
+  it("AC-17: the CLI mention holds npx pharn-guard check and says it works from the first release published to npm", () => {
     const paragraphs = read("README.md")
       .split(/\n\s*\n/)
       .map(fold);
-    const mention = paragraphs.find((paragraph) => paragraph.includes("npx pharn-gate check"));
+    const mention = paragraphs.find((paragraph) => paragraph.includes("npx pharn-guard check"));
     expect(mention).toBeDefined();
     expect(mention as string).toMatch(/first release published to npm/i);
   });
@@ -239,7 +240,7 @@ describe("CHANGELOG.md", () => {
 describe("the docs no longer say the CLI is unpublished", () => {
   // "Not published to npm" or "not on npm" is allowed only about one version, named in the same sentence just before
   // it ("0.14.1 is not on npm", CORE-1210). Said of the CLI or the package, it is the old "the CLI is unpublished" text.
-  it("AC-19: no tracked doc says not published to npm or not on npm except of a named version, and LIMITS Distribution names pharn-gate and the build from source", () => {
+  it("AC-19: no tracked doc says not published to npm or not on npm except of a named version, and LIMITS Distribution names pharn-guard and the build from source", () => {
     const docs = execFileSync("git", ["ls-files", "-z", "--", "docs/*.md", "docs/**/*.md"], {
       cwd: fileURLToPath(ROOT),
       encoding: "utf8",
@@ -260,7 +261,7 @@ describe("the docs no longer say the CLI is unpublished", () => {
 
     const distribution = fold(section(read("docs/LIMITS.md"), /^## 6\. Distribution\s*$/));
     expect(distribution).not.toBe("");
-    expect(distribution).toMatch(/npm[^.]{0,60}`?pharn-gate`?(?![\w/@-])|npx pharn-gate\b/i);
+    expect(distribution).toMatch(/npm[^.]{0,60}`?pharn-guard`?(?![\w/@-])|npx pharn-guard\b/i);
     expect(distribution).toMatch(
       /before the first npm release[\s\S]{0,160}(?:built|build) from source|(?:built|build) from source[\s\S]{0,200}before the first npm release/i,
     );

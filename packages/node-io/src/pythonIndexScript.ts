@@ -10,7 +10,7 @@ export const PYTHON_BOOTSTRAP = `import sys
 if sys.version_info < (3, 8):
     sys.stderr.write("pharn-guard-python-too-old " + ".".join([str(part) for part in sys.version_info[:3]]) + chr(10))
     sys.exit(3)
-exec(compile(sys.argv[1], "<pharn-guard-python-index>", "exec"), {"__name__": "__pharn_gate__"})
+exec(compile(sys.argv[1], "<pharn-guard-python-index>", "exec"), {"__name__": "__pharn_guard__"})
 `;
 
 /**

@@ -55012,7 +55012,7 @@ var PYTHON_BOOTSTRAP = `import sys
 if sys.version_info < (3, 8):
     sys.stderr.write("pharn-guard-python-too-old " + ".".join([str(part) for part in sys.version_info[:3]]) + chr(10))
     sys.exit(3)
-exec(compile(sys.argv[1], "<pharn-guard-python-index>", "exec"), {"__name__": "__pharn_gate__"})
+exec(compile(sys.argv[1], "<pharn-guard-python-index>", "exec"), {"__name__": "__pharn_guard__"})
 `;
 var PYTHON_INDEX_SCRIPT = `import ast
 import json
@@ -58281,7 +58281,7 @@ async function runUnsafe(deps) {
     fits: (text) => utf8Bytes2(text) <= MAX_SUMMARY_BYTES,
     ...render
   });
-  const reportPath = deps.resolvePath(deps.tempDir, "pharn-guard", "report.json");
+  const reportPath = deps.resolvePath(deps.tempDir, "pharn-gate", "report.json");
   await deps.writeFile(reportPath, `${JSON.stringify(report, null, 2)}
 `);
   deps.setOutput("report-path", reportPath);

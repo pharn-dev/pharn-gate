@@ -17,11 +17,11 @@ describe("action run", () => {
 
     expect(report?.verdict).toBe("fail");
     expect(h.outputs).toEqual({
-      "report-path": "/tmp/runner/pharn-guard/report.json",
+      "report-path": "/tmp/runner/pharn-gate/report.json",
       verdict: "fail",
       "diff-coverage": "71.43",
     });
-    expect(JSON.parse(h.written["/tmp/runner/pharn-guard/report.json"] as string)).toEqual(report);
+    expect(JSON.parse(h.written["/tmp/runner/pharn-gate/report.json"] as string)).toEqual(report);
     expect(h.summary[0]).toContain(`## 🛡️ Pharn Guard · ${HEADING.fail}`);
     expect(h.comments).toHaveLength(1);
     expect(

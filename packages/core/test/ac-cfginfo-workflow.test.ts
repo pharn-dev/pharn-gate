@@ -20,9 +20,9 @@ type Mode = "warn" | "block";
 
 /**
  * Workflow W of the SPEC's Data, with its test step's command `test` (`npx vitest run` in W, `pytest` in P, `npm test`
- * in N) and the `uses:` value of its pharn-guard step (`./` in L).
+ * in N) and the `uses:` value of its pharn-gate step (`./` in L).
  */
-function workflow(test = "npx vitest run", pharnGate = "pharn-dev/pharn-guard@v0.12.0"): string[] {
+function workflow(test = "npx vitest run", pharnGate = "pharn-dev/pharn-gate@v0.12.0"): string[] {
   return [
     "name: CI",
     "on:",
@@ -280,7 +280,7 @@ describe("CONFIG_CHANGED_IN_DIFF is a note for a workflow edit outside the guard
     }
   });
 
-  it("AC-8: node-version alone is info; permissions, a trigger, a line of the pharn-guard step, a job line of the test job, a changed run: step in the test job or a workflow-level key keeps one warn message and the verdict warn", async () => {
+  it("AC-8: node-version alone is info; permissions, a trigger, a line of the pharn-gate step, a job line of the test job, a changed run: step in the test job or a workflow-level key keeps one warn message and the verdict warn", async () => {
     const control = await run(W, NODE_24, "warn");
     expectOneMessage(control, "info", "W: node-version 22 → 24");
 
@@ -293,17 +293,17 @@ describe("CONFIG_CHANGED_IN_DIFF is a note for a workflow edit outside the guard
       ],
       ["W: push added under on:", W, insertAfter(W, "  pull_request:", ["  push:"])],
       [
-        "W: Pharn Guard input threshold 80 → 10",
+        "W: pharn-gate input threshold 80 → 10",
         W,
         replaceLine(W, "          threshold: 80", ["          threshold: 10"]),
       ],
       [
-        "W: Pharn Guard ref v0.12.0 → v0.13.0",
+        "W: pharn-gate ref v0.12.0 → v0.13.0",
         W,
-        replaceLine(W, "      - uses: pharn-dev/pharn-guard@v0.12.0", ["      - uses: pharn-dev/pharn-guard@v0.13.0"]),
+        replaceLine(W, "      - uses: pharn-dev/pharn-gate@v0.12.0", ["      - uses: pharn-dev/pharn-gate@v0.13.0"]),
       ],
       [
-        "W: Pharn Guard input coverage-file removed",
+        "W: pharn-gate input coverage-file removed",
         W,
         replaceLine(W, "          coverage-file: coverage/lcov.info", []),
       ],
@@ -331,9 +331,9 @@ describe("CONFIG_CHANGED_IN_DIFF is a note for a workflow edit outside the guard
 });
 
 // CORE-1218: the repository is now pharn-dev/pharn-guard, so a workflow may name the Action by its new name. A step that
-// uses it is the pharn-guard step, as `pharn-dev/pharn-guard@…` is: in a job that runs no tests, an edit of its inputs
+// uses it is the pharn-gate step, as `pharn-dev/pharn-gate@…` is: in a job that runs no tests, an edit of its inputs
 // keeps the warning, where the same edit of another action's step is a note.
-describe("the pharn-guard step under the repository's new name pharn-guard (CORE-1218)", () => {
+describe("the pharn-gate step under the repository's new name pharn-guard (CORE-1218)", () => {
   /** W with a job `gate` that runs no tests and holds a checkout and a step that uses `uses`, with a `threshold:` input. */
   const withGateJob = (uses: string): string[] => [
     ...W,
@@ -347,7 +347,7 @@ describe("the pharn-guard step under the repository's new name pharn-guard (CORE
   ];
   const lowered = (base: string[]) => replaceLine(base, "          threshold: 80", ["          threshold: 10"], 1);
 
-  it("an input edit of a pharn-dev/pharn-guard step in a job without tests keeps one warn message, as for pharn-dev/pharn-guard, and the same edit of another action's step is a note", async () => {
+  it("an input edit of a pharn-dev/pharn-guard step in a job without tests keeps one warn message, as for pharn-dev/pharn-gate, and the same edit of another action's step is a note", async () => {
     for (const uses of ["pharn-dev/pharn-guard@v0.15.0", "pharn-dev/pharn-gate@v0.14.1"]) {
       const base = withGateJob(uses);
       const report = await run(base, lowered(base), "warn");

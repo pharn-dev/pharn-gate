@@ -34,7 +34,7 @@ describe("action run() degradation paths", () => {
     expect(report).toBeDefined();
     expect(h.warnings.join("\n")).toContain("could not write job summary");
     expect(h.outputs.verdict).toBe(report?.verdict);
-    expect(h.outputs["report-path"]).toBe("/tmp/runner/pharn-guard/report.json");
+    expect(h.outputs["report-path"]).toBe("/tmp/runner/pharn-gate/report.json");
     expect(h.apiCalls).toContain("create 7");
     expect(h.comments).toHaveLength(1);
   });

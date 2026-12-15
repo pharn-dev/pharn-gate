@@ -144,7 +144,7 @@ function runBundle(bundle: string, repo: string, dir: string): BundleRun {
     status: run.status,
     stdout: run.stdout ?? "",
     output: `${run.stdout ?? ""}${run.stderr ?? ""}`,
-    reportPath: join(runnerTemp, "pharn-guard/report.json"),
+    reportPath: join(runnerTemp, "pharn-gate/report.json"),
     summary: readFileSync(summaryPath, "utf8"),
     outputs: readFileSync(outputPath, "utf8"),
   };

@@ -11,9 +11,19 @@ const FIXTURES = new URL("../../../fixtures/", import.meta.url);
 const fixture = (p: string) => readFileSync(new URL(p, FIXTURES), "utf8");
 
 const WORKSPACE = "/home/runner/work/demo/demo";
+/** The marker and scope line this version writes. */
 const MARKER = "<!-- pharn-guard -->";
 const SCOPE = "<!-- pharn-guard scope: CI/pharn -->";
-const OTHER_SCOPE = "<!-- pharn-guard scope: CI/lint -->";
+/**
+ * The markers a stored comment may carry: this version's, and those of the releases before each rename (pharn-gate
+ * 0.14.0 to 0.15.x, pharn-ci 0.13.x and earlier). Every case below runs once with stored comments of each (CORE-1222).
+ */
+const STORED = [
+  { name: "pharn-guard", marker: "<!-- pharn-guard -->", tool: "pharn-guard" },
+  { name: "pharn-gate", marker: "<!-- pharn-gate -->", tool: "pharn-gate" },
+  { name: "pharn-ci", marker: "<!-- pharn-ci -->", tool: "pharn-ci" },
+] as const;
+const SCOPE_PREFIXES = STORED.map((f) => `<!-- ${f.tool} scope:`);
 const TOKEN_BOT = "github-actions[bot]";
 const APP_LOGIN = "pharn-app[bot]";
 
@@ -34,22 +44,34 @@ interface Calls {
   deleted: number[];
 }
 
-const legacy = (id: number, login: string): StoredComment => ({
-  id,
-  body: `${MARKER}\n## ✅ pharn-guard: pass (an earlier version)`,
-  user: { login },
-});
+/** Stored-comment builders for one marker family: an unscoped (legacy) comment and a scoped one. */
+function storedComments(family: (typeof STORED)[number]) {
+  const scope = `<!-- ${family.tool} scope: CI/pharn -->`;
+  const otherScope = `<!-- ${family.tool} scope: CI/lint -->`;
+  const legacy = (id: number, login: string): StoredComment => ({
+    id,
+    body: `${family.marker}\n## ✅ ${family.tool}: pass (an earlier version)`,
+    user: { login },
+  });
+  const scoped = (id: number, login: string, scopeLine = scope): StoredComment => ({
+    id,
+    body: `${family.marker}\n${scopeLine}\n## ✅ ${family.tool}: pass (an earlier run)`,
+    user: { login },
+  });
+  return { legacy, scoped, otherScope };
+}
 
-const scoped = (id: number, login: string, scope = SCOPE): StoredComment => ({
+/** A comment this version wrote: a concurrent run of the same job. */
+const current = (id: number, login: string): StoredComment => ({
   id,
-  body: `${MARKER}\n${scope}\n## ✅ pharn-guard: pass (an earlier run)`,
+  body: `${MARKER}\n${SCOPE}\n## ✅ Pharn Guard · Pass (a concurrent run)`,
   user: { login },
 });
 
 /** The (author login, scope line or "legacy") key of a stored comment, as listed before the run. */
 const keyOf = (c: StoredComment): string => {
   const second = c.body.split("\n")[1] ?? "";
-  return `${c.user.login} | ${second.startsWith("<!-- pharn-guard scope:") ? second : "legacy"}`;
+  return `${c.user.login} | ${SCOPE_PREFIXES.some((prefix) => second.startsWith(prefix)) ? second : "legacy"}`;
 };
 
 function newStore(comments: StoredComment[]): Store {
@@ -141,7 +163,9 @@ async function runOnce(store: Store, opts: RunOptions): Promise<Calls> {
 const updatedWithThisRunsBody = (calls: Calls) =>
   calls.updated.every((u) => u.body.startsWith(`${MARKER}\n${SCOPE}\n`));
 
-describe("action: legacy sticky comments and duplicate deletion", () => {
+describe.each(STORED)("action: legacy sticky comments and duplicate deletion, stored marker $name", (family) => {
+  const { legacy, scoped, otherScope: OTHER_SCOPE } = storedComments(family);
+
   it("AC-2: with an unknown viewer, updates a legacy comment by github-actions[bot] and creates none", async () => {
     const calls = await runOnce(newStore([legacy(21, TOKEN_BOT)]), { viewer: null, createdLogin: APP_LOGIN });
     expect(calls.created).toEqual([]);
@@ -199,7 +223,7 @@ describe("action: legacy sticky comments and duplicate deletion", () => {
   it("AC-2: after a create, deletes only comments with the login create returned and this run's scope", async () => {
     // A concurrent run of the same job created comment 5 first; other comments must survive the clean-up.
     const racing = [
-      scoped(5, APP_LOGIN),
+      current(5, APP_LOGIN),
       scoped(6, "other-app[bot]"),
       legacy(7, APP_LOGIN),
       scoped(8, APP_LOGIN, OTHER_SCOPE),

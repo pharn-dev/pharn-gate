@@ -105,7 +105,7 @@ function runBundle(bundle: string, repo: string, dir: string): BundleRun {
       RUNNER_TEMP: runnerTemp,
     },
   });
-  const reportPath = join(runnerTemp, "pharn-guard/report.json");
+  const reportPath = join(runnerTemp, "pharn-gate/report.json");
   return {
     status: run.status,
     output: `${run.stdout ?? ""}${run.stderr ?? ""}`,

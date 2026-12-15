@@ -213,7 +213,7 @@ function runBundle(repo, dir, extraEnv = {}, nodeArgs = []) {
     /** The parsed report.json, or null when it is missing or not JSON. */
     report: () => {
       try {
-        return JSON.parse(readFileSync(join(runnerTemp, "pharn-guard/report.json"), "utf8"));
+        return JSON.parse(readFileSync(join(runnerTemp, "pharn-gate/report.json"), "utf8"));
       } catch {
         return null;
       }

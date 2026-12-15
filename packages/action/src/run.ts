@@ -608,7 +608,8 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
     ...render,
   });
 
-  const reportPath = deps.resolvePath(deps.tempDir, "pharn-guard", "report.json");
+  // The folder keeps its pre-rename name: `$RUNNER_TEMP/pharn-gate/report.json` is a path workflows read (CORE-1222).
+  const reportPath = deps.resolvePath(deps.tempDir, "pharn-gate", "report.json");
   await deps.writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
   deps.setOutput("report-path", reportPath);
   deps.setOutput("verdict", report.verdict);

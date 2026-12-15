@@ -21,16 +21,26 @@ const OTHER_BOT = "pharn-app[bot]";
 const PERSON = "octocat";
 const KNOWN_VIEWER = "release-bot";
 
-const scoped = (id: number, login: string): IssueComment => ({
-  id,
-  body: `${MARKER}\n${SCOPE}\n## pharn-guard: pass (an earlier run)`,
-  user: { login },
-});
-const legacy = (id: number, login: string): IssueComment => ({
-  id,
-  body: `${MARKER}\n## pharn-guard: pass (an earlier version)`,
-  user: { login },
-});
+/**
+ * The markers a stored comment may carry: this version's, and those of the releases before each rename (pharn-gate
+ * 0.14.0 to 0.15.x, pharn-ci 0.13.x and earlier). The CORE-120 cases run once with stored comments of each (CORE-1222).
+ */
+const STORED = [{ name: "pharn-guard" }, { name: "pharn-gate" }, { name: "pharn-ci" }] as const;
+
+/** Stored-comment builders for one marker family: a scoped comment of this job and an unscoped (legacy) one. */
+function storedComments({ name }: (typeof STORED)[number]) {
+  const scoped = (id: number, login: string): IssueComment => ({
+    id,
+    body: `<!-- ${name} -->\n<!-- ${name} scope: CI/pharn -->\n## ${name}: pass (an earlier run)`,
+    user: { login },
+  });
+  const legacy = (id: number, login: string): IssueComment => ({
+    id,
+    body: `<!-- ${name} -->\n## ${name}: pass (an earlier version)`,
+    user: { login },
+  });
+  return { scoped, legacy };
+}
 
 /** Facts of a pull request by `author` whose commits are listed in full. */
 const facts = (
@@ -72,7 +82,8 @@ describe("CORE-120: prWriterLogins", () => {
   });
 });
 
-describe("CORE-120: ownComments, viewer x comment author", () => {
+describe.each(STORED)("CORE-120: ownComments, viewer x comment author, stored marker $name", (family) => {
+  const { scoped, legacy } = storedComments(family);
   const writers = prWriterLogins(AGENT_PR);
   // [viewer, comment author, adopted]
   const table: [string, string | null, string, boolean][] = [
@@ -211,7 +222,9 @@ const HUMAN_AUTHOR = { login: PERSON, type: "User" };
 const AGENT_COMMITS = [{ author: { login: COMMIT_BOT }, committer: { login: "web-flow" } }];
 const thisRun = (body: string | null | undefined) => (body ?? "").startsWith(`${MARKER}\n${SCOPE}\n`);
 
-describe("CORE-120: the action does not adopt the agent's comment", () => {
+describe.each(STORED)("CORE-120: the action does not adopt the agent's comment, stored marker $name", (family) => {
+  const { scoped } = storedComments(family);
+
   it("unknown viewer: a marker comment by the PR author's bot is not adopted; Pharn Guard posts its own", async () => {
     const agentComment = scoped(5, AGENT_BOT);
     const store = [{ ...agentComment }];

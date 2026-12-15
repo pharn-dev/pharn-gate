@@ -237,7 +237,9 @@ describe("CHANGELOG.md", () => {
 });
 
 describe("the docs no longer say the CLI is unpublished", () => {
-  it("AC-19: no tracked doc says not published to npm, and LIMITS Distribution names pharn-gate and the build from source", () => {
+  // "Not published to npm" or "not on npm" is allowed only about one version, named in the same sentence just before
+  // it ("0.14.1 is not on npm", CORE-1210). Said of the CLI or the package, it is the old "the CLI is unpublished" text.
+  it("AC-19: no tracked doc says not published to npm or not on npm except of a named version, and LIMITS Distribution names pharn-gate and the build from source", () => {
     const docs = execFileSync("git", ["ls-files", "-z", "--", "docs/*.md", "docs/**/*.md"], {
       cwd: fileURLToPath(ROOT),
       encoding: "utf8",
@@ -246,7 +248,14 @@ describe("the docs no longer say the CLI is unpublished", () => {
       .filter((path) => path !== "");
     expect(docs).toContain("docs/LIMITS.md");
     for (const path of new Set(["README.md", "SECURITY.md", ...docs])) {
-      expect(fold(read(path)).includes("not published to npm"), `${path} says "not published to npm"`).toBe(false);
+      const text = fold(read(path));
+      for (const match of text.matchAll(/\bnot (?:published to|on) npm\b/gi)) {
+        const before = text.slice(Math.max(0, match.index - 60), match.index);
+        const sentence = before.slice(before.lastIndexOf(". ") + 1);
+        expect(sentence, `${path} says "${match[0]}" without naming a version: "…${before}${match[0]}"`).toMatch(
+          /(?<![\w.])\d+\.\d+\.\d+(?![\w.])/,
+        );
+      }
     }
 
     const distribution = fold(section(read("docs/LIMITS.md"), /^## 6\. Distribution\s*$/));

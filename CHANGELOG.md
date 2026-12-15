@@ -11,6 +11,12 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+- The agent skills are `pharn-gate-*` (`pharn-gate-install`, `-explain`, `-cover`, `-fix`, `-policy`), from the
+  `pharn-gate` plugin 0.6.0 of pharn-dev/skills (tag `pharn-gate-v0.6.0`), renamed from the `pharn-ci` plugin and its
+  `pharn-ci-*` skills. `docs/agent-skills.md`, the README and the quick start name them, and the plugin installs with
+  `/plugin install pharn-gate@pharn-dev`. The copies this repository vendors in `.agents/skills/` are re-pinned to
+  that tag (CORE-822).
+
 ### Fixed
 
 - TI02 no longer reports a test as removed when the change renames its test file (`git mv`) along with the file's stem

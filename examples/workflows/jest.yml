@@ -41,5 +41,5 @@ jobs:
       # A source file no test imports is left out of the report unless jest.config.js (or "jest" in package.json)
       # sets collectCoverageFrom to your source, e.g. ["src/**/*.{js,ts}"]; then it counts at 0%.
       - run: npx jest --coverage --coverageReporters=lcov
-      - uses: pharn-dev/pharn-gate@8a54419776665de3ce43e6266586c069a7e80fe6 # v0.14.0
+      - uses: pharn-dev/pharn-gate@38f88e7d41eca9b7d0791caf1347826b8b8b02a2 # v0.14.1
         timeout-minutes: 5

@@ -62,7 +62,7 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `"minimum"` to `"maximum"` for `min` to `max`) and the known false TI07 blocks the accept label clears (one word of a
   multi-word stem, an acronym renamed to a word, an irregular plural, a stem that is itself a plural, a stem written
   with regex syntax, a one-word stem written flat in the file name whose literal spells it in camelCase, as `"apiKey"`
-  for `apikey.test.ts`). No stem is read right after a backslash, so `"\name"` to `"\title"` for `name` to `title` is
+  for `apikey.test.ts`, a stem written right after a backslash, as `"a\\cart"` to `"a\\basket"`). No stem is read right after a backslash, so `"\name"` to `"\title"` for `name` to `title` is
   still TI07 and a run of escapes is read in linear time. Found by the second review of pharn-dev/pharn-gate#382. Same message
   codes, severities and detail text.
 

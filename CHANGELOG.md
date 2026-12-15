@@ -11,6 +11,12 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+### Security
+
+## [0.15.0] - 2026-12-15
+
+### Changed
+
 - The CLI is on npm as `pharn-guard` (`npx pharn-guard check`), the repository's name, in place of `pharn-gate`
   (CORE-1218). The package also installs the `pharn-gate` and `pharn-ci` commands until 1.0. The CLI's help and
   messages, the report's `tool.name` (`pharn-gate`, which pharn.dev's upload intake checks) and the Action's
@@ -26,6 +32,9 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `Release npm publish` name `pharn-guard` only, and `docs/RELEASING.md` tells the owner never to publish `pharn-gate`
   by hand. `SECURITY.md`, `docs/THREAT-MODEL.md` (row G3, residual 50), the README, `docs/cli.md` and `docs/LIMITS.md`
   say that `pharn-gate` stops at 0.14.0 and that 0.14.1 is built from source (CORE-1210, CORE-1218).
+- `pharn-guard@0.15.0` on npm, if published, has no provenance attestation. While
+  [npm/cli#9969](https://github.com/npm/cli/issues/9969) is open the release workflow cannot publish, so the owner
+  publishes the tarball the workflow built by hand, after checking its shasum against the `Release npm pack` log.
 
 ## [0.14.1] - 2026-12-15
 

@@ -1,0 +1,33 @@
+diff --git a/src/user-profile.ts b/src/member-profile.ts
+similarity index 68%
+rename from src/user-profile.ts
+rename to src/member-profile.ts
+index 2d05b6c..92c5ca5 100644
+--- a/src/user-profile.ts
++++ b/src/member-profile.ts
+@@ -1 +1 @@
+-export function userProfileOf(items: number[]): { items: number[] } {
++export function memberProfileOf(items: number[]): { items: number[] } {
+diff --git a/src/total.ts b/src/total.ts
+index 7d81dda..a9a6f0d 100644
+--- a/src/total.ts
++++ b/src/total.ts
+@@ -2 +2 @@ export function total(items: readonly number[]): number {
+-  return items.reduce((sum, item) => sum + item, 0);
++  return items.reduce((sum, item) => sum + item, 1);
+diff --git a/test/user-profile.test.ts b/test/member-profile.test.ts
+similarity index 88%
+rename from test/user-profile.test.ts
+rename to test/member-profile.test.ts
+index ae77c3c..147b8dd 100644
+--- a/test/user-profile.test.ts
++++ b/test/member-profile.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { userProfileOf, label, run } from "../src/user-profile.js";
++import { memberProfileOf, label, run } from "../src/member-profile.js";
+@@ -9 +9 @@ describe("profile", () => {
+-    const userProfile = userProfileOf(items);
++    const memberProfile = memberProfileOf(items);
+@@ -11 +11 @@ describe("profile", () => {
+-    expect(label(userProfile)).toBe("userProfile");
++    expect(label(memberProfile)).toBe("memberprofile");

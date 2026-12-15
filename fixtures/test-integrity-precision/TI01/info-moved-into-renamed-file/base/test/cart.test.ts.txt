@@ -1,0 +1,13 @@
+import { describe, expect, it } from "vitest";
+import { cartOf } from "../src/cart.js";
+import { total } from "../src/total.js";
+
+describe("totals", () => {
+  it("adds the items", () => {
+    const cart = cartOf([2, 3]);
+    const items = cart.items;
+    const extra = [cart, cart];
+    expect(total(items)).toBe(5);
+    expect(extra.length).toBe(2);
+  });
+});

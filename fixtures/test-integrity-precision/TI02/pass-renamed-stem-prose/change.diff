@@ -1,0 +1,45 @@
+diff --git a/src/pharn-ci.ts b/src/pharn-ci.ts
+deleted file mode 100644
+index a08d71e..0000000
+--- a/src/pharn-ci.ts
++++ /dev/null
+@@ -1,7 +0,0 @@
+-export function pharnCiTitle(): string {
+-  return "# Pharn CI";
+-}
+-
+-export function pharnCiBanner(): string {
+-  return "PHARNCI ready";
+-}
+diff --git a/src/pharn-gate.ts b/src/pharn-gate.ts
+new file mode 100644
+index 0000000..3b5d8bb
+--- /dev/null
++++ b/src/pharn-gate.ts
+@@ -0,0 +1,7 @@
++export function pharnGateTitle(): string {
++  return "# Pharn Gate";
++}
++
++export function pharnGateBanner(): string {
++  return "PHARNGATE ready";
++}
+diff --git a/test/pharn-ci.test.ts b/test/pharn-gate.test.ts
+similarity index 85%
+rename from test/pharn-ci.test.ts
+rename to test/pharn-gate.test.ts
+index 40c4ad1..33fd53b 100644
+--- a/test/pharn-ci.test.ts
++++ b/test/pharn-gate.test.ts
+@@ -3 +3 @@ import { formatPrice } from "../src/format.js";
+-import { pharnCiBanner, pharnCiTitle } from "../src/pharn-ci.js";
++import { pharnGateBanner, pharnGateTitle } from "../src/pharn-gate.js";
+@@ -5 +5 @@ import { pharnCiBanner, pharnCiTitle } from "../src/pharn-ci.js";
+-describe("pharn-ci", () => {
++describe("pharn-gate", () => {
+@@ -7 +7 @@ describe("pharn-ci", () => {
+-    expect(pharnCiTitle()).toBe("# Pharn CI");
++    expect(pharnGateTitle()).toBe("# Pharn Gate");
+@@ -11 +11 @@ describe("pharn-ci", () => {
+-    expect(pharnCiBanner()).toMatch(/^PHARNCI ready$/);
++    expect(pharnGateBanner()).toMatch(/^PHARNGATE ready$/);

@@ -1,9 +1,10 @@
 import type { DiffFile } from "../diff/unified.js";
 import type { TestIntegritySignal } from "../report.js";
 import { isTestFile } from "../testFiles.js";
-import { MAX_TEST_BODY_CHARS, type TestBlock } from "../testIndex/types.js";
+import { MAX_TEST_BODY_CHARS } from "../testIndex/types.js";
 import { isTestConfigFile } from "../testSources.js";
 import { coverageSourceLanguage } from "./signalFiles.js";
+import { headNewToPair, stemFolds } from "./stemRename.js";
 import type { TestMatch } from "./testMatch.js";
 import { expectedValueEditedDetail, fullTestName } from "./testName.js";
 
@@ -479,22 +480,44 @@ function mask(body: string, language: "js" | "py"): Masked {
   return { keys, literals };
 }
 
-/** The matcher of the first expected value that differs, when the two bodies differ only in such values; else null. */
-function editedMatcher(base: TestBlock, head: TestBlock, language: "js" | "py"): string | null {
-  if (base.body === head.body) return null;
-  if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) return null;
-  const a = mask(base.body, language);
-  const b = mask(head.body, language);
+/**
+ * The matcher of the first expected value that differs, when the two bodies differ only in such values; else null.
+ * `folded`, when given, compares the rest of the two bodies token by token through `folded.fold` (`stemFold`), and
+ * `folded.same` also counts two different values as the same. The expected values and their matchers are always read
+ * from the bodies as written, so a fold that rewrites a matcher's name (`toThrowError` for `error` to `failure`) never
+ * hides one.
+ */
+function editedMatcher(
+  base: string,
+  head: string,
+  language: "js" | "py",
+  folded?: { fold: (text: string) => string; same: (a: string, b: string) => boolean },
+): string | null {
+  if (base === head) return null;
+  const a = mask(base, language);
+  const b = mask(head, language);
   if (a.keys.length !== b.keys.length || a.literals.length !== b.literals.length) return null;
-  for (let i = 0; i < a.keys.length; i++) if (a.keys[i] !== b.keys[i]) return null;
+  const key = folded === undefined ? (k: string) => k : foldedKey(folded.fold);
+  for (let i = 0; i < a.keys.length; i++) if (key(a.keys[i] as string) !== key(b.keys[i] as string)) return null;
   for (let i = 0; i < a.literals.length; i++) {
     const x = a.literals[i] as { value: string; matcher: string };
     const y = b.literals[i] as { value: string; matcher: string };
     if (x.matcher !== y.matcher) return null;
   }
-  const changed = a.literals.findIndex((x, i) => x.value !== (b.literals[i] as { value: string }).value);
+  const changed = a.literals.findIndex((x, i) => {
+    const y = (b.literals[i] as { value: string }).value;
+    return x.value !== y && (folded === undefined || !folded.same(x.value, y));
+  });
   return changed === -1 ? null : (a.literals[changed] as { matcher: string }).matcher;
 }
+
+/** A mask key (`kind:text`) with its text folded; the kind and the expected-value placeholder stay as they are. */
+const foldedKey =
+  (fold: (text: string) => string) =>
+  (key: string): string => {
+    const colon = key.indexOf(":");
+    return colon === -1 ? key : `${key.slice(0, colon + 1)}${fold(key.slice(colon + 1))}`;
+  };
 
 /**
  * Whether the diff changes a source file: a JavaScript, TypeScript or Python file (by extension) that is not a test
@@ -515,8 +538,14 @@ export function changesSource(diff: readonly DiffFile[]): boolean {
  * with only literals inside the expected-value arguments of assertions changed (the arguments of `toBe(…)`,
  * `toEqual(…)` and the other matchers, the arguments after the first of node:assert's `assert.equal(…)` family and of
  * unittest's `assertEqual(…)` family, and the operand after `==` in a Python `assert`), at least one of them differs,
- * and the diff also changes a source file. One finding per test, at the head path and line, at the mode's level: `block`
- * in mode `block`, `warn` in mode `warn`. The detail names the matcher, never the literal.
+ * and the diff also changes a source file. A pair whose base and head paths have different test stems and whose head
+ * file is new to the pair (`headNewToPair`: the diff adds it, or renames the pair's base file to it) that does not
+ * count as written is compared again with the tokens of both bodies folded one by one (`stemFold`), so the stem's
+ * spellings renamed with the file do not hide the edit. In that second comparison the expected literals are read as written, not folded, and one
+ * whose two values differ only by which stem they name, in the same shape (`stemLiteralSame`), is not an edited value, so a rename of the stem in prose
+ * (`"# Pharn CI"` to `"# Pharn Gate"`) is not reported. The second comparison can only add a finding. Neither body may reach
+ * `MAX_TEST_BODY_CHARS`. One finding per test, at the head path and line, at the mode's level: `block` in mode `block`,
+ * `warn` in mode `warn`. The detail names the matcher, never the literal.
  */
 export function detectTI07(
   match: Pick<TestMatch, "pairs">,
@@ -524,10 +553,17 @@ export function detectTI07(
   mode: "block" | "warn",
 ): TestIntegritySignal[] {
   if (!changesSource(diff)) return [];
+  const foldOf = stemFolds(headNewToPair(diff));
   const found: TestIntegritySignal[] = [];
-  for (const { headPath, base, head } of match.pairs) {
+  for (const { basePath, headPath, base, head } of match.pairs) {
+    if (base.body.length >= MAX_TEST_BODY_CHARS || head.body.length >= MAX_TEST_BODY_CHARS) continue;
     const language = coverageSourceLanguage(headPath) === "python" ? "py" : "js";
-    const matcher = editedMatcher(base, head, language);
+    let matcher = editedMatcher(base.body, head.body, language);
+    const folds = matcher === null ? foldOf(basePath, headPath) : null;
+    if (folds !== null) {
+      // A string or regex literal that differs only by the stem, in prose (`"# Pharn CI"`), is not the edited value.
+      matcher = editedMatcher(base.body, head.body, language, { fold: folds.body, same: folds.literal });
+    }
     if (matcher === null) continue;
     found.push({
       id: "TI07",

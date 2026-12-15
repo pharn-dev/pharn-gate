@@ -1,0 +1,40 @@
+diff --git a/src/HTMLParser.ts b/src/HTMLParser.ts
+deleted file mode 100644
+index 3c81625..0000000
+--- a/src/HTMLParser.ts
++++ /dev/null
+@@ -1,5 +0,0 @@
+-export class HTMLParser {
+-  parse(text: string): string[] {
+-    return text.split("<").filter((part) => part !== "");
+-  }
+-}
+diff --git a/src/XMLParser.ts b/src/XMLParser.ts
+new file mode 100644
+index 0000000..7c25c09
+--- /dev/null
++++ b/src/XMLParser.ts
+@@ -0,0 +1,5 @@
++export class XMLParser {
++  parse(text: string): string[] {
++    return text.split("<").filter((part) => true);
++  }
++}
+diff --git a/test/HTMLParser.test.ts b/test/XMLParser.test.ts
+similarity index 88%
+rename from test/HTMLParser.test.ts
+rename to test/XMLParser.test.ts
+index ef1542c..5d86838 100644
+--- a/test/HTMLParser.test.ts
++++ b/test/XMLParser.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { HTMLParser } from "../src/HTMLParser.js";
++import { XMLParser } from "../src/XMLParser.js";
+@@ -5 +5 @@ import { formatPrice } from "../src/format.js";
+-describe("HTMLParser", () => {
++describe("XMLParser", () => {
+@@ -7,2 +7,2 @@ describe("HTMLParser", () => {
+-    const parser = new HTMLParser();
+-    expect(parser.parse("<a>").length).toBe(1);
++    const parser = new XMLParser();
++    expect(parser.parse("<a>").length).toBe(2);

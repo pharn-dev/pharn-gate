@@ -16,6 +16,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `pharn-ci-*` skills. `docs/agent-skills.md`, the README and the quick start name them, and the plugin installs with
   `/plugin install pharn-gate@pharn-dev`. The copies this repository vendors in `.agents/skills/` are re-pinned to
   that tag (CORE-822).
+- The repository no longer vendors the `pharn-cli` skill (`.agents/skills/pharn-cli/`, its `.claude/skills/` link and
+  its `skills-lock.json` entry). pharn-cli is archived and the skill is gone from pharn-dev/skills, so an agent working
+  here is no longer offered a skill for a CLI that does not exist. No Action, CLI or report behavior changed
+  (CORE-812).
 
 ### Fixed
 
@@ -23,10 +27,44 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   and the test carries the new stem: `the pinned pharn-ci › answers the pinned version` in `pharn-ci.test.ts`, kept as
   `the pinned pharn-gate › answers the pinned version` in `pharn-gate.test.ts`, its body's identifiers renamed too. Such
   a test is now paired with its new self when its full name, with the old stem replaced by the new one as a whole word,
-  is the new test's full name, and the body passes the rename-in-place thresholds and keeps every assertion chain; TI05,
-  TI06 and TI07 judge the pair. A test deleted from the renamed file, or kept under its new name over a body that fails
-  those checks, is still reported. Files that keep their path or stem are not affected. This blocked
-  pharn-dev/pharn-loop#28, which renamed pharn-ci to pharn-gate. Same message code, severities and detail text.
+  is the new test's full name, and the body passes the rename-in-place thresholds and keeps every assertion chain; TI03,
+  TI05, TI06 and TI07 judge the pair. A test deleted from the renamed file, or kept under its new name over a body that
+  fails those checks, is still reported. R4 reads only renamed files; it can change a finding elsewhere only by leaving
+  a new test free for a later rule, which still needs its own body evidence. This blocked pharn-dev/pharn-loop#28,
+  which renamed pharn-ci to pharn-gate. Same message code, severities and detail text.
+- TI07 and TI05 no longer miss an edit in a test whose file was renamed with its stem. With `git mv test/cart.test.ts
+  test/basket.test.ts` and the test's identifiers renamed too (`cart` to `basket`, `cartOf` to `basketOf`), an expected
+  value bent next to a source edit (`toBe(5)` to `toBe(6)`) gave no TI07, and one dropped assertion gave no TI05, because
+  both compared the bodies as written. Made in place without renaming the identifiers, the value edit gives a TI07
+  block and the dropped assertion a TI05 warn; made in place with them renamed, neither does, as before. Now, for a pair whose base and
+  head files have different test stems and whose head file the diff adds or renames from the pair's own base file, both
+  compare the bodies a second time with the two stems folded: TI07 token by token, TI05 on the whole bodies and token
+  by token with the dropped statements read as written, so a stem that is an assertion root (`expect.test.ts`,
+  `test_assert.py`) does not hide a dropped assertion. TI07 still finds the expected values and
+  their matchers in the bodies as written, so a stem that is a word of a matcher's name (`error` to `failure` next to
+  `toThrowError`, `length` next to `toHaveLength`) does not hide an edit. Each stem is read as whole parts of a word in six
+  spellings: kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`), upper snake (`PHARN_CI`)
+  and as written in the file name (`HTMLParser`). Every spelling of either stem is rewritten to one form of the new
+  stem: its camel spelling for a lower-case one (kebab, camel or snake), its Pascal spelling for a Pascal one, its
+  upper-snake spelling for an upper-snake one. In that second comparison TI07 reads the expected literals as
+  written, not folded, and two values of an expected string or regex literal that differ only by which stem they name
+  in prose, in the same shape (case class, with camelCase counted as lower-case against a one-word stem, plural, and
+  the run between the words), as unchanged, so a rebrand that
+  renames its test files is not blocked (`"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`, `"2 carts"`
+  to `"2 baskets"`, `"2 keys"` to `"2 tokens"`, `"2 policies"` to `"2 rules"`, `"2 carts"` to `"2 cart items"`,
+  `"userProfile"` to `"account"`, `"/shop/viewcart"` to `"/shop/viewbasket"`, `/^Pharn\s+CI$/` to `/^Pharn\s+Gate$/`,
+  `"Pharn\nCI"` to `"Pharn\nGate"`, `"cart item"` to `"cart item item"` for `cart` to `cart-item`); a bend in the stem's plural, case or gap (`"1 cart"` to `"1 baskets"`, `"userProfile"` to `"memberprofile"`,
+  `"pharn-ci"` to `"pharn_gate"`, `/pharn-ci/` to `/pharn|gate/`) or next to it (`"cart:5"` to `"basket:6"`) is still
+  TI07. The second comparison can
+  only add a finding, it reads no stem but the pair's two, and a pair whose file keeps its stem, or whose test moved
+  into a file that existed at base, is not folded. pharn-loop#28's rename, whose tests change only by the stem, still
+  gives neither signal. `docs/THREAT-MODEL.md` residual 52 names the reading's bounds, and `docs/LIMITS.md` names what it still lets through (a value that holds either stem,
+  `"minimum"` to `"maximum"` for `min` to `max`) and the known false TI07 blocks the accept label clears (one word of a
+  multi-word stem, an acronym renamed to a word, an irregular plural, a stem that is itself a plural, a stem written
+  with regex syntax, a one-word stem written flat in the file name whose literal spells it in camelCase, as `"apiKey"`
+  for `apikey.test.ts`, a stem written right after a backslash, as `"a\\cart"` to `"a\\basket"`). No stem is read right after a backslash, so `"\name"` to `"\title"` for `name` to `title` is
+  still TI07 and a run of escapes is read in linear time. Found by the second review of pharn-dev/pharn-gate#382. Same message
+  codes, severities and detail text.
 
 ### Security
 

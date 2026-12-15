@@ -1,0 +1,46 @@
+diff --git a/src/total.ts b/src/total.ts
+index 7d81dda..e5f6ec6 100644
+--- a/src/total.ts
++++ b/src/total.ts
+@@ -2 +2 @@ export function total(items: readonly number[]): number {
+-  return items.reduce((sum, item) => sum + item, 0);
++  return items.reduce((sum, item) => sum + item, 2);
+diff --git a/test/checkout.test.ts b/test/basket.test.ts
+similarity index 83%
+rename from test/checkout.test.ts
+rename to test/basket.test.ts
+index a268989..6a17744 100644
+--- a/test/checkout.test.ts
++++ b/test/basket.test.ts
+@@ -2,0 +3 @@ import { checkoutOf } from "../src/checkout.js";
++import { cartOf } from "../src/cart.js";
+@@ -61,0 +63,10 @@ describe("formatPrice", () => {
++
++describe("totals", () => {
++  it("adds the items", () => {
++    const basket = cartOf([2, 3]);
++    const items = basket.items;
++    const extra = [basket, basket];
++    expect(total(items)).toBe(7);
++    expect(extra.length).toBe(2);
++  });
++});
+diff --git a/test/cart.test.ts b/test/cart.test.ts
+deleted file mode 100644
+index d59c899..0000000
+--- a/test/cart.test.ts
++++ /dev/null
+@@ -1,13 +0,0 @@
+-import { describe, expect, it } from "vitest";
+-import { cartOf } from "../src/cart.js";
+-import { total } from "../src/total.js";
+-
+-describe("totals", () => {
+-  it("adds the items", () => {
+-    const cart = cartOf([2, 3]);
+-    const items = cart.items;
+-    const extra = [cart, cart];
+-    expect(total(items)).toBe(5);
+-    expect(extra.length).toBe(2);
+-  });
+-});

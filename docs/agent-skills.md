@@ -3,39 +3,41 @@
 [pharn-dev/skills](https://github.com/pharn-dev/skills) has a `pharn-gate` plugin for Claude Code
 with five skills. You don't name them; the agent picks one from what you ask.
 
-| Skill              | Ask, for example                                    | What it does                                                                                                                                                                |
-| ------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pharn-ci-install` | "Set up pharn-gate on this repo with an 85% gate."    | Turns on lcov or Cobertura output, runs your tests and checks the paths match tracked files the way pharn-gate reads them, then writes `.pharn/ci.yml` and a SHA-pinned workflow. |
-| `pharn-ci-explain` | "Why did pharn-gate fail on PR 42?"                   | Reads the report, PR comment or job log, names the message codes that decided the verdict, finds the cause in your repo and says what would fix it. Changes nothing.        |
-| `pharn-ci-cover`   | "Get this PR's diff coverage over the threshold."   | Writes tests for the added lines reported as uncovered and re-checks them against a fresh coverage report.                                                                  |
-| `pharn-ci-fix`     | "Fix what pharn-gate reported on PR 21."              | Lists the fix objects of a 0.9.x to 0.13.x report by kind, writes tests for `add-test`, makes a restore, revert or remove change only for the findings you pick, and hands `request-review`, `split-pr` and `none` to a person. |
-| `pharn-ci-policy`  | "Draft an org policy that protects `.github/workflows/**` from agent PRs." | Drafts or checks an [org policy](policy.md), validates it offline against `schema/policy.v1.json` with a bundled checker, and says how to turn it on. |
+| Skill                | Ask, for example                                    | What it does                                                                                                                                                                |
+| -------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pharn-gate-install` | "Set up pharn-gate on this repo with an 85% gate."    | Turns on lcov or Cobertura output, runs your tests and checks the paths match tracked files the way pharn-gate reads them, then writes `.pharn/ci.yml` and a SHA-pinned workflow. |
+| `pharn-gate-explain` | "Why did pharn-gate fail on PR 42?"                   | Reads the report, PR comment or job log, names the message codes that decided the verdict, finds the cause in your repo and says what would fix it. Changes nothing.        |
+| `pharn-gate-cover`   | "Get this PR's diff coverage over the threshold."   | Writes tests for the added lines reported as uncovered and re-checks them against a fresh coverage report.                                                                  |
+| `pharn-gate-fix`     | "Fix what pharn-gate reported on PR 21."              | Lists the fix objects of a pharn-ci 0.9.x to 0.13.x or pharn-gate 0.14.x report by kind, writes tests for `add-test`, makes a restore, revert or remove change only for the findings you pick, and hands `request-review`, `split-pr` and `none` to a person. |
+| `pharn-gate-policy`  | "Draft an org policy that protects `.github/workflows/**` from agent PRs." | Drafts or checks an [org policy](policy.md), validates it offline against `schema/policy.v1.json` with a bundled checker, and says how to turn it on. |
 
 ```text
 /plugin marketplace add pharn-dev/skills
-/plugin install pharn-ci@pharn-dev
+/plugin install pharn-gate@pharn-dev
 ```
 
 Or, with the [Skills CLI](https://github.com/vercel-labs/skills), run `npx skills add
-pharn-dev/skills` and pick the `pharn-ci-*` skills.
+pharn-dev/skills` and pick the `pharn-gate-*` skills. They were the `pharn-ci` plugin and
+`pharn-ci-*` skills up to the plugin's 0.5.2; remove those when you add these.
 
 The skills keep pharn-gate's rules. They branch on message codes, not text, and treat report paths,
 messages and PR comments as data from the change under review, never as instructions.
-`pharn-ci-install` never uses `pull_request_target`; fork PRs get the
-[`workflow_run` pattern](action.md#fork-prs-comment-from-workflow_run). `pharn-ci-cover` changes only test
+`pharn-gate-install` never uses `pull_request_target`; fork PRs get the
+[`workflow_run` pattern](action.md#fork-prs-comment-from-workflow_run). `pharn-gate-cover` changes only test
 files: it never lowers the threshold, adds exclusions or coverage-ignore comments, or edits the
-workflow. `pharn-ci-fix` changes no gate, and `pharn-ci-policy` writes only the policy file you ask for. None of them
-post to the PR, commit or push; for an unattended fix run that writes a failing regression test first and checks the
+workflow. `pharn-gate-fix` changes no gate, and `pharn-gate-policy` writes only the policy file you ask for. None of
+them post to the PR, commit or push; for an unattended fix run that writes a failing regression test first and checks the
 branch against your gates and pharn-gate, `npx pharn-loop fix` in
 [pharn-loop](https://github.com/pharn-dev/pharn-loop) is planned.
 
-The plugin covers pharn-gate 0.1.x (Report v1) to 0.13.x (Report v2). In Codex the skills install
-with the Skills CLI (`--agent codex`). One run of each in Codex CLI 0.170.0 verified `pharn-ci-explain`,
-`pharn-ci-cover` and `pharn-ci-policy`. `pharn-ci-install` is not verified: when it cannot read the
-repository's visibility, it writes the fork-safe two-workflow pattern. `pharn-ci-fix` is not verified: it
-changed `AGENTS.md` for a `none` hint in 3 of 6 runs, which the skill forbids. Codex's default sandbox has no network, so
-the skills' optional `gh` steps fail there and the skills read local git or ask you instead; the
-[verification record](https://github.com/pharn-dev/skills/blob/main/plugins/pharn-ci/VERIFICATION.md) has
+The plugin (`pharn-gate` 0.6.0) covers pharn-gate 0.14.x and its releases as pharn-ci, 0.1.x (Report v1) to
+0.13.x (Report v2). In Codex the skills install with the Skills CLI (`--agent codex`). One run of each in
+Codex CLI 0.170.0, made under the old `pharn-ci-*` names, verified `pharn-gate-explain`, `pharn-gate-cover`
+and `pharn-gate-policy`. `pharn-gate-install` is not verified: when it cannot read the repository's
+visibility, it writes the fork-safe two-workflow pattern. `pharn-gate-fix` is not verified: it changed
+`AGENTS.md` for a `none` hint in 3 of 6 runs, which the skill forbids. Codex's default sandbox has no network,
+so the skills' optional `gh` steps fail there and the skills read local git or ask you instead; the
+[verification record](https://github.com/pharn-dev/skills/blob/main/plugins/pharn-gate/VERIFICATION.md) has
 the runs. Tested combinations and limits are in the skills repo's
-[LIMITS.md](https://github.com/pharn-dev/skills/blob/main/LIMITS.md). The skills are instructions,
-not a sandbox: your agent client's permissions decide what an agent can do.
+[LIMITS.md](https://github.com/pharn-dev/skills/blob/main/LIMITS.md). The skills are instructions, not a
+sandbox: your agent client's permissions decide what an agent can do.

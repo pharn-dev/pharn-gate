@@ -30,44 +30,44 @@
       "source": "pharn-dev/skills",
       "sourceType": "github"
     },
-    "pharn-ci-cover": {
-      "commit": "f202fd67d548a7dc66db63dd61b3713730b3a2ab",
-      "computedHash": "97d0dfdcd64f7bc477e86df634792f76a4eac169404a8bf364dad1e60ebeb0b1",
-      "skillPath": "plugins/pharn-ci/skills/pharn-ci-cover/SKILL.md",
-      "source": "pharn-dev/skills",
-      "sourceType": "github"
-    },
-    "pharn-ci-explain": {
-      "commit": "f202fd67d548a7dc66db63dd61b3713730b3a2ab",
-      "computedHash": "80f59ac45e37dcd5cd92c64a5d2c85a53cdb559ca74e1c6b6bb96582b8c49fbe",
-      "skillPath": "plugins/pharn-ci/skills/pharn-ci-explain/SKILL.md",
-      "source": "pharn-dev/skills",
-      "sourceType": "github"
-    },
-    "pharn-ci-fix": {
-      "commit": "f202fd67d548a7dc66db63dd61b3713730b3a2ab",
-      "computedHash": "0858964c82826c39c969081057325ab4cca9a7b9492f6f6d39f58d84708e86da",
-      "skillPath": "plugins/pharn-ci/skills/pharn-ci-fix/SKILL.md",
-      "source": "pharn-dev/skills",
-      "sourceType": "github"
-    },
-    "pharn-ci-install": {
-      "commit": "f202fd67d548a7dc66db63dd61b3713730b3a2ab",
-      "computedHash": "d8dd1945e434dcb2b61fb2be85dcb47c97fa0519a672dc1d0dbb17a23fd5667e",
-      "skillPath": "plugins/pharn-ci/skills/pharn-ci-install/SKILL.md",
-      "source": "pharn-dev/skills",
-      "sourceType": "github"
-    },
-    "pharn-ci-policy": {
-      "commit": "f202fd67d548a7dc66db63dd61b3713730b3a2ab",
-      "computedHash": "6afaa02e373f8a2c4a4aa86eee67be3bc0e2231ed382fcba2352dbcef347a076",
-      "skillPath": "plugins/pharn-ci/skills/pharn-ci-policy/SKILL.md",
-      "source": "pharn-dev/skills",
-      "sourceType": "github"
-    },
     "pharn-cli": {
       "computedHash": "96fb89cdb4364e37a31b8d15ae85bb56669acea5d9203f14ff8a358c43b830dc",
       "skillPath": "plugins/pharn/skills/pharn-cli/SKILL.md",
+      "source": "pharn-dev/skills",
+      "sourceType": "github"
+    },
+    "pharn-gate-cover": {
+      "commit": "a9773f0ec19b6c0a1ef354d094bd8ac218f612c5",
+      "computedHash": "aa59063a7d9199d19bd86eabbb9cfea44fdfd8da6fe27afe00060c80c678ce8d",
+      "skillPath": "plugins/pharn-gate/skills/pharn-gate-cover/SKILL.md",
+      "source": "pharn-dev/skills",
+      "sourceType": "github"
+    },
+    "pharn-gate-explain": {
+      "commit": "a9773f0ec19b6c0a1ef354d094bd8ac218f612c5",
+      "computedHash": "6473d168c77de0ff653c91da2f2e7b90a011e71f3d80c489e45952a38073990b",
+      "skillPath": "plugins/pharn-gate/skills/pharn-gate-explain/SKILL.md",
+      "source": "pharn-dev/skills",
+      "sourceType": "github"
+    },
+    "pharn-gate-fix": {
+      "commit": "a9773f0ec19b6c0a1ef354d094bd8ac218f612c5",
+      "computedHash": "631177e786003d0de4d09d1f1183f8ebd9361038e5eba216f10b2215f2ba55cb",
+      "skillPath": "plugins/pharn-gate/skills/pharn-gate-fix/SKILL.md",
+      "source": "pharn-dev/skills",
+      "sourceType": "github"
+    },
+    "pharn-gate-install": {
+      "commit": "a9773f0ec19b6c0a1ef354d094bd8ac218f612c5",
+      "computedHash": "14c6544e888f152e8573145b452804de6903cd493298c46da8991a4da8d3496e",
+      "skillPath": "plugins/pharn-gate/skills/pharn-gate-install/SKILL.md",
+      "source": "pharn-dev/skills",
+      "sourceType": "github"
+    },
+    "pharn-gate-policy": {
+      "commit": "a9773f0ec19b6c0a1ef354d094bd8ac218f612c5",
+      "computedHash": "2a8b568107a3f99f560b8ce51714310a0a63d2e61dc572aa00dafc15d5415557",
+      "skillPath": "plugins/pharn-gate/skills/pharn-gate-policy/SKILL.md",
       "source": "pharn-dev/skills",
       "sourceType": "github"
     },

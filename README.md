@@ -87,7 +87,7 @@ jobs:
 To use an [org policy](docs/policy.md) or the [upload to pharn.dev](docs/upload.md), also grant the job `id-token: write`.
 
 Every choice above is explained in [Quick start](docs/quick-start.md); other runners and monorepos are in
-[Coverage](docs/coverage.md). Working with Claude Code? The `pharn-gate-install` skill can do this setup for you; see
+[Coverage](docs/coverage.md). Working with Claude Code? The `pharn-guard-install` skill can do this setup for you; see
 [Agent skills](docs/agent-skills.md).
 
 **Status:** pre-1.0; the latest release is `v0.15.0`, the first whose CLI is on npm as `pharn-guard` ([changelog](CHANGELOG.md)), and the [versioning policy](docs/RELEASING.md#inputs-outputs-and-message-codes) says what may change before 1.0.

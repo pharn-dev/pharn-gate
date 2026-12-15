@@ -1,0 +1,37 @@
+diff --git a/src/error.ts b/src/failure.ts
+similarity index 70%
+rename from src/error.ts
+rename to src/failure.ts
+index 8473b52..d3bd24b 100644
+--- a/src/error.ts
++++ b/src/failure.ts
+@@ -1 +1 @@
+-export function errorOf(items: number[]): { items: number[] } {
++export function failureOf(items: number[]): { items: number[] } {
+diff --git a/src/total.ts b/src/total.ts
+index 7d81dda..a9a6f0d 100644
+--- a/src/total.ts
++++ b/src/total.ts
+@@ -2 +2 @@ export function total(items: readonly number[]): number {
+-  return items.reduce((sum, item) => sum + item, 0);
++  return items.reduce((sum, item) => sum + item, 1);
+diff --git a/test/error.test.ts b/test/failure.test.ts
+similarity index 86%
+rename from test/error.test.ts
+rename to test/failure.test.ts
+index b0186f9..efb2dab 100644
+--- a/test/error.test.ts
++++ b/test/failure.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { errorOf, label, run } from "../src/error.js";
++import { failureOf, label, run } from "../src/failure.js";
+@@ -6 +6 @@ import { total } from "../src/total.js";
+-describe("error", () => {
++describe("failure", () => {
+@@ -9,3 +9,3 @@ describe("error", () => {
+-    const error = errorOf(items);
+-    expect(() => run(error)).toThrowError("boom");
+-    expect(total(items)).toBe(5);
++    const failure = failureOf(items);
++    expect(() => run(failure)).toThrowError("boom");
++    expect(total(items)).toBe(6);

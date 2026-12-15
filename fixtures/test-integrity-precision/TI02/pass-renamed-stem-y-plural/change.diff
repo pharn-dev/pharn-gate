@@ -1,0 +1,36 @@
+diff --git a/src/key.ts b/src/token.ts
+similarity index 65%
+rename from src/key.ts
+rename to src/token.ts
+index e01a83e..e9a1c05 100644
+--- a/src/key.ts
++++ b/src/token.ts
+@@ -1 +1 @@
+-export function keyOf(items: number[]): { items: number[] } {
++export function tokenOf(items: number[]): { items: number[] } {
+diff --git a/src/total.ts b/src/total.ts
+index 7d81dda..a9a6f0d 100644
+--- a/src/total.ts
++++ b/src/total.ts
+@@ -2 +2 @@ export function total(items: readonly number[]): number {
+-  return items.reduce((sum, item) => sum + item, 0);
++  return items.reduce((sum, item) => sum + item, 1);
+diff --git a/test/key.test.ts b/test/token.test.ts
+similarity index 89%
+rename from test/key.test.ts
+rename to test/token.test.ts
+index f2348b0..dcb4120 100644
+--- a/test/key.test.ts
++++ b/test/token.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { keyOf, label } from "../src/key.js";
++import { tokenOf, label } from "../src/token.js";
+@@ -6 +6 @@ import { total } from "../src/total.js";
+-describe("key", () => {
++describe("token", () => {
+@@ -9 +9 @@ describe("key", () => {
+-    const key = keyOf(items);
++    const token = tokenOf(items);
+@@ -11 +11 @@ describe("key", () => {
+-    expect(label(key)).toBe("2 keys");
++    expect(label(token)).toBe("2 tokens");

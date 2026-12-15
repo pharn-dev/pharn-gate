@@ -3,7 +3,7 @@
 The workflow to paste is the first code block of the [README](../README.md#quick-start). This page explains its
 choices in full.
 
-Working with Claude Code? The `pharn-ci-install` skill can do this setup for you; see
+Working with Claude Code? The `pharn-gate-install` skill can do this setup for you; see
 [Agent skills](agent-skills.md).
 
 Add a workflow that runs your tests with lcov or Cobertura XML output, then pharn-gate. With vitest,

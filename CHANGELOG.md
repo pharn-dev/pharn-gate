@@ -16,6 +16,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `pharn-ci-*` skills. `docs/agent-skills.md`, the README and the quick start name them, and the plugin installs with
   `/plugin install pharn-gate@pharn-dev`. The copies this repository vendors in `.agents/skills/` are re-pinned to
   that tag (CORE-822).
+- The repository no longer vendors the `pharn-cli` skill (`.agents/skills/pharn-cli/`, its `.claude/skills/` link and
+  its `skills-lock.json` entry). pharn-cli is archived and the skill is gone from pharn-dev/skills, so an agent working
+  here is no longer offered a skill for a CLI that does not exist. No Action, CLI or report behavior changed
+  (CORE-812).
 
 ### Fixed
 

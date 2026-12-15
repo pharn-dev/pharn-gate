@@ -30,12 +30,6 @@
       "source": "pharn-dev/skills",
       "sourceType": "github"
     },
-    "pharn-cli": {
-      "computedHash": "96fb89cdb4364e37a31b8d15ae85bb56669acea5d9203f14ff8a358c43b830dc",
-      "skillPath": "plugins/pharn/skills/pharn-cli/SKILL.md",
-      "source": "pharn-dev/skills",
-      "sourceType": "github"
-    },
     "pharn-gate-cover": {
       "commit": "a9773f0ec19b6c0a1ef354d094bd8ac218f612c5",
       "computedHash": "aa59063a7d9199d19bd86eabbb9cfea44fdfd8da6fe27afe00060c80c678ce8d",

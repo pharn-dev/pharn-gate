@@ -38,6 +38,6 @@ The [README](../README.md) gets you to a working check. These pages are the refe
 
 ## Project
 
-- [Agent skills](agent-skills.md): the pharn-gate plugin for Claude Code.
+- [Agent skills](agent-skills.md): the pharn-guard plugin for Claude Code.
 - [Development](development.md): commands and packages.
 - [RELEASING.md](RELEASING.md): versioning and the release process.

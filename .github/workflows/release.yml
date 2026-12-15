@@ -32,7 +32,8 @@ name: release
 #     checks out nothing and installs nothing: it publishes the tarball `npm-pack` built, with
 #     `--provenance --access public --ignore-scripts`, through npm Trusted Publishing, so this workflow keeps no npm
 #     token. It skips the publish when the registry already has the version, so a re-run after a later failure is safe
-#     (docs/RELEASING.md, One-time setup).
+#     (docs/RELEASING.md, One-time setup). While `pharn-gate` on npm is deprecated (CORE-1210), a step before any fetch
+#     fails the job, so it publishes nothing until CORE-1218 renames the package to `pharn-guard`.
 #
 # Job names must not collide with the required check names in ci.yml. This workflow never runs on a
 # pull request, so it is not a required check.
@@ -315,6 +316,15 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version \"$VERSION\" is not X.Y.Z"; exit 1; }
+
+      # CORE-1210: the owner deprecated every version of `pharn-gate` on npm. npm deprecates versions, not the name,
+      # so a new version would become `latest` without the deprecation. This step fails the job before anything is
+      # fetched, so no release publishes `pharn-gate` again, by Trusted Publishing or otherwise. CORE-1218 renames the
+      # package to `pharn-guard` and removes this step (docs/RELEASING.md, step 3).
+      - name: Refuse the deprecated package
+        run: |
+          echo "::error::pharn-gate on npm is deprecated (CORE-1210); this job publishes nothing until the package is pharn-guard (CORE-1218)"
+          exit 1
 
       # No checkout and no install in this job: nothing from the repository or its dependencies runs while the
       # id-token can be requested.

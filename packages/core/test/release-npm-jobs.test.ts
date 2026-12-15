@@ -94,6 +94,29 @@ describe("release.yml npm jobs (CORE-418)", () => {
     expect(publish).not.toMatch(/\bpnpm\b|npm ci|npm install|npm i |npx /);
   });
 
+  // CORE-1210: `pharn-gate` on npm is deprecated, and a new version would be `latest` without the deprecation, so the
+  // publish job fails before it checks the registry, downloads the tarball or publishes. CORE-1218 removes the step
+  // when it renames the package to `pharn-guard`.
+  it("refuses the deprecated pharn-gate before the registry check, the download and the publish", () => {
+    const publish = job("npm-publish");
+    const lines = publish.split("\n");
+    const start = lines.findIndex((line) => line.trim() === "- name: Refuse the deprecated package");
+    expect(start, "npm-publish has a step named Refuse the deprecated package").toBeGreaterThan(-1);
+    const rest = lines.slice(start + 1);
+    const next = rest.findIndex((line) => /^ {6}- /.test(line));
+    const step = (next === -1 ? rest : rest.slice(0, next)).join("\n");
+    expect(step).not.toMatch(/^\s+if:/m);
+    expect(step).toContain("::error::pharn-gate on npm is deprecated");
+    expect(step).toMatch(/^\s+exit 1$/m);
+
+    const refuse = publish.indexOf("- name: Refuse the deprecated package");
+    for (const later of ["- name: Registry check", "actions/download-artifact@", "- name: Publish"]) {
+      const at = publish.indexOf(later);
+      expect(at, `npm-publish has ${later}`).toBeGreaterThan(-1);
+      expect(refuse, `the refusal comes before ${later}`).toBeLessThan(at);
+    }
+  });
+
   it("keeps no npm token anywhere in the workflow", () => {
     expect(code).not.toMatch(/NODE_AUTH_TOKEN|NPM_TOKEN|secrets\./);
   });

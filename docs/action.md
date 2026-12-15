@@ -124,7 +124,7 @@ jobs:
           persist-credentials: false
       # ...set up your toolchain and run tests with lcov or Cobertura output, e.g.:
       - run: npx vitest run --coverage --coverage.reporter=lcov
-      - uses: pharn-dev/pharn-gate@v0.14.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-gate@v0.14.1 # or, better, the tag's full commit SHA
         with:
           coverage-file: coverage/lcov.info
           threshold: 80
@@ -176,7 +176,7 @@ jobs:
         env:
           PR_FILE: ${{ runner.temp }}/pharn-gate-input/pr-number
         run: echo "number=$(tr -dc '0-9' < "$PR_FILE" | head -c 10)" >> "$GITHUB_OUTPUT"
-      - uses: pharn-dev/pharn-gate@v0.14.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-gate@v0.14.1 # or, better, the tag's full commit SHA
         with:
           coverage-file: ${{ runner.temp }}/pharn-gate-input/coverage/lcov.info
           pr-number: ${{ steps.pr.outputs.number }}

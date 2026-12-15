@@ -13,6 +13,13 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Security
 
+- No release publishes `pharn-gate` to npm again: the owner deprecated every version on 2026-12-15, and npm deprecates
+  versions, not the name, so a new one would be `latest` without the deprecation. `Release npm publish` now fails at a
+  step that refuses the package before it fetches anything, and `docs/RELEASING.md` tells the owner not to publish it
+  by hand. `SECURITY.md`, `docs/THREAT-MODEL.md` (row G3, residual 50), the README, `docs/cli.md` and `docs/LIMITS.md`
+  say that npm stops at 0.14.0, that 0.14.1 and later are built from source, and that the CLI returns to npm as
+  `pharn-guard` (CORE-1210, CORE-1218).
+
 ## [0.14.1] - 2026-12-15
 
 ### Changed

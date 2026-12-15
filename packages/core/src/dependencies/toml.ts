@@ -146,6 +146,9 @@ export function parseTomlDocument(text: string, origins?: Map<TomlValue, TomlOri
     if (src[pos] === "\n") pos++;
     else if (src[pos] === "\r" && src[pos + 1] === "\n") pos += 2;
     let out = "";
+    // The characters from `from` up to pos are plain and not yet in `out`: they are copied as one slice at the next
+    // escape or at the close, never one by one, so a long string is a few slices and not a string per character.
+    let from = pos;
     // Character by character, so a `"""` whose first quote is escaped (`\"""`) does not close the string, while one
     // after an escaped backslash (`\\"""`) does.
     while (pos < end) {
@@ -154,23 +157,22 @@ export function parseTomlDocument(text: string, origins?: Map<TomlValue, TomlOri
         // A run of more than three quotes closes on its last three: the ones before them belong to the string.
         let stop = pos;
         while (src[stop + 3] === '"') stop++;
-        out += src.slice(pos, stop);
+        out += src.slice(from, stop);
         pos = stop + 3;
         return out;
       }
       if (ch === "\\") {
+        out += src.slice(from, pos);
         // A backslash that ends a line drops the line break and all the whitespace and line breaks after it.
         let next = pos + 1;
         while (src[next] === " " || src[next] === "\t") next++;
         if (src[next] === "\n" || (src[next] === "\r" && src[next + 1] === "\n")) {
           pos = next;
           while (pos < end && " \t\r\n".includes(src[pos] as string)) pos++;
-          continue;
-        }
-        out += escapeSequence();
+        } else out += escapeSequence();
+        from = pos;
         continue;
       }
-      out += ch;
       pos++;
     }
     return fail();
@@ -180,18 +182,22 @@ export function parseTomlDocument(text: string, origins?: Map<TomlValue, TomlOri
     if (src.startsWith('"""', pos)) return multiLineBasicString();
     let out = "";
     pos++;
+    // As in a multi-line string: plain characters are copied a run at a time.
+    let from = pos;
     while (pos < end) {
       const ch = src[pos] as string;
       if (ch === '"') {
+        out += src.slice(from, pos);
         pos++;
         return out;
       }
       if (ch === "\n") fail();
       if (ch === "\\") {
+        out += src.slice(from, pos);
         out += escapeSequence();
+        from = pos;
         continue;
       }
-      out += ch;
       pos++;
     }
     return fail();

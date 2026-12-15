@@ -74,6 +74,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   workflow built by hand; its shasum `c799d6dd20c9b22ab83edaff26117afa613b4d62` equals the `Release npm pack` log.
   `docs/RELEASING.md`, `SECURITY.md`, `docs/THREAT-MODEL.md` (residual 50) and the npm README say so, and RELEASING
   gives the steps for the next release while the bug is open.
+- `pharn-gate@0.14.1` on npm has no provenance attestation either: npm/cli#9969 is still open, so the owner publishes
+  it the same way, by hand from the tarball the release workflow built, with its shasum checked against the
+  `Release npm pack` log. The same documents say so, and `docs/THREAT-MODEL.md` row G3 no longer says that every
+  release version has provenance (CORE-1210).
 
 ## [0.14.0] - 2026-12-14
 

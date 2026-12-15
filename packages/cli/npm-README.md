@@ -17,7 +17,7 @@ package also provides the `pharn-ci` command alias until 1.0, replacing the depr
 same version in a project (`npm install --save-dev pharn-gate@<version>`) and run `npm audit signatures` there. A version
 published by the release workflow carries a provenance attestation that links the workflow run and the commit. The first
 versions, `0.0.0-stage` and `0.0.0`, are placeholders published by hand to hold the name: they have nothing to run and
-carry none. `0.14.0` carries none either: npm's Trusted Publishing rejected the workflow's token
+carry none. `0.14.0` and `0.14.1` carry none either: npm's Trusted Publishing rejected the workflow's token
 ([npm/cli#9969](https://github.com/npm/cli/issues/9969)), so the owner published the tarball the workflow built by hand.
 
 - [Source and issues](https://github.com/pharn-dev/pharn-gate)

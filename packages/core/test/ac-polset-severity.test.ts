@@ -43,7 +43,7 @@ const file = (P02: PolicySeverity): ResolvedPolicy => ({
 
 async function run(policy: ResolvedPolicy): Promise<Report> {
   const core = {
-    ...(await import("@pharn-gate/core")),
+    ...(await import("@pharn-guard/core")),
     check: (await import("./text-coverage.js")).check,
   };
   const report = core.check({

@@ -1,4 +1,4 @@
-import type { TestSourceObject } from "@pharn-gate/core";
+import type { TestSourceObject } from "@pharn-guard/core";
 
 /** The one git call the blob helpers make: bytes out for a call that is given stdin. */
 export interface GitBatchDeps {

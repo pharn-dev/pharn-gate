@@ -49,7 +49,7 @@ const COVERAGE = {
 };
 const CONFIG = "/repo/.pharn/ci.yml";
 
-describe("pharn-gate check --exclude", () => {
+describe("pharn-guard check --exclude", () => {
   it("AC-18: merges --exclude flags with coverage.exclude and recomputes coverage and the exit code", async () => {
     const { main, EXIT_FAIL, EXIT_OK } = await import("../src/main.js");
     const files = { ...COVERAGE, [CONFIG]: "coverage:\n  exclude:\n    - src/new.ts\n" };

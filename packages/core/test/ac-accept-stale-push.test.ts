@@ -32,7 +32,7 @@ function eventsBy(login: string): unknown[] {
 }
 
 async function loadDecide(): Promise<Decide> {
-  const core = await import("@pharn-gate/core");
+  const core = await import("@pharn-guard/core");
   return core.decideAcceptLabel as unknown as Decide;
 }
 

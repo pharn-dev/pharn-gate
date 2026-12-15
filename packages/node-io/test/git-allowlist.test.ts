@@ -12,7 +12,7 @@ import { LOCAL_GIT_SUBCOMMANDS, localGitArgs, runGit, streamGit } from "../src/i
 let dir: string;
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-git-allowlist-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-guard-git-allowlist-")));
   execFileSync("git", ["init", "-q"], { cwd: dir });
 });
 
@@ -43,8 +43,8 @@ async function expectRefused(args: string[], message: string): Promise<void> {
   expect(streamed.message, `streamGit ${args.join(" ")}`).toBe(message);
 }
 
-describe("@pharn-gate/node-io git allowlist", () => {
-  it("allows exactly the local subcommands pharn-gate and the runner tests use", () => {
+describe("@pharn-guard/node-io git allowlist", () => {
+  it("allows exactly the local subcommands Pharn Guard and the runner tests use", () => {
     expect([...LOCAL_GIT_SUBCOMMANDS]).toEqual([
       "cat-file",
       "diff",
@@ -57,7 +57,7 @@ describe("@pharn-gate/node-io git allowlist", () => {
     ]);
   });
 
-  it("passes every argument list pharn-gate runs through unchanged", () => {
+  it("passes every argument list Pharn Guard runs through unchanged", () => {
     for (const args of [
       gitDiffArgs("origin/main"),
       gitDiffArgs("-x", "abc123"),
@@ -80,10 +80,10 @@ describe("@pharn-gate/node-io git allowlist", () => {
     for (const sub of ["clone", "fetch", "pull", "ls-remote", "push", "config", "-c", "--upload-pack=touch x", ""]) {
       await expectRefused(
         [sub, "--upload-pack=touch pwned", "origin"],
-        `git ${sub} is not allowed: pharn-gate runs only these git subcommands: ${allowed}`,
+        `git ${sub} is not allowed: Pharn Guard runs only these git subcommands: ${allowed}`,
       );
     }
-    await expectRefused([], `git  is not allowed: pharn-gate runs only these git subcommands: ${allowed}`);
+    await expectRefused([], `git  is not allowed: Pharn Guard runs only these git subcommands: ${allowed}`);
     expect(existsSync(join(dir, "pwned"))).toBe(false);
   });
 

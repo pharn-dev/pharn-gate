@@ -1,4 +1,4 @@
-import type { TestIndexResult as Result } from "@pharn-gate/core";
+import type { TestIndexResult as Result } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 import { measureGrowth } from "../../core/test/growth.js";
 

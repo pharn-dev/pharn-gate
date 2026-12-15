@@ -44,7 +44,7 @@ type Policy = ResolvedPolicy;
 type Application = PolicyApplication;
 
 async function layersFor(config: PharnConfig, raw: Partial<RawInputs>): Promise<PolicyLayers> {
-  const { resolveInputs } = await import("@pharn-gate/core");
+  const { resolveInputs } = await import("@pharn-guard/core");
   const fullRaw = { coverageFile: "coverage/lcov.info", ...raw };
   const result = resolveInputs(config, fullRaw, TEXT);
   if (!result.ok) throw new Error(`the layers do not resolve: ${result.errors.map((e) => e.message).join("; ")}`);
@@ -52,7 +52,7 @@ async function layersFor(config: PharnConfig, raw: Partial<RawInputs>): Promise<
 }
 
 async function apply(layers: PolicyLayers, policy: Policy): Promise<Application> {
-  const { applyPolicy } = await import("@pharn-gate/core");
+  const { applyPolicy } = await import("@pharn-guard/core");
   return applyPolicy(layers, policy);
 }
 

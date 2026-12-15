@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to pharn-gate (named pharn-ci through v0.13.0) are recorded here. The format follows
+All notable changes to Pharn Guard (named pharn-ci through v0.13.0 and pharn-gate through v0.15.0) are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). Before 1.0, a breaking change bumps the minor version.
 Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md).
@@ -10,6 +10,15 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 ### Added
 
 ### Changed
+
+- The Action, the CLI and the docs name the product Pharn Guard (CORE-1222). The PR comment's heading reads
+  `🛡️ Pharn Guard`, its footer `pharn-guard <version>`, and log lines start with `pharn-guard:`. The sticky comment is
+  marked `<!-- pharn-guard -->` with a `<!-- pharn-guard scope: … -->` line; a comment marked `<!-- pharn-gate -->` or
+  `<!-- pharn-ci -->` is still found and updated in place, so an open pull request keeps one comment. The docs show
+  `uses: pharn-dev/pharn-guard@…` and `npx pharn-guard`; the `pharn-gate` and `pharn-ci` commands stay until 1.0. The
+  User-Agent of the pharn.dev and registry requests is `pharn-guard`. Unchanged: the report's `tool.name`
+  (`pharn-gate`, until pharn.dev accepts the new name, CORE-1223), every input and output, message codes, signal ids,
+  schema `$id`s, `.pharn/ci.yml` and exit codes.
 
 ### Security
 

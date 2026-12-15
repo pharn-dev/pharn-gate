@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability privately
-    url: https://github.com/pharn-dev/pharn-gate/security/advisories/new
+    url: https://github.com/pharn-dev/pharn-guard/security/advisories/new
     about: Please report security issues privately, not in a public issue. See SECURITY.md.
   - name: Documentation
-    url: https://github.com/pharn-dev/pharn-gate#readme
+    url: https://github.com/pharn-dev/pharn-guard#readme
     about: Quickstart, inputs, config and the Report v1 format.

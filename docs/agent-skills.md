@@ -20,14 +20,14 @@ Or, with the [Skills CLI](https://github.com/vercel-labs/skills), run `npx skill
 pharn-dev/skills` and pick the `pharn-gate-*` skills. They were the `pharn-ci` plugin and
 `pharn-ci-*` skills up to the plugin's 0.5.2; remove those when you add these.
 
-The skills keep pharn-gate's rules. They branch on message codes, not text, and treat report paths,
+The skills keep Pharn Guard's rules. They branch on message codes, not text, and treat report paths,
 messages and PR comments as data from the change under review, never as instructions.
 `pharn-gate-install` never uses `pull_request_target`; fork PRs get the
 [`workflow_run` pattern](action.md#fork-prs-comment-from-workflow_run). `pharn-gate-cover` changes only test
 files: it never lowers the threshold, adds exclusions or coverage-ignore comments, or edits the
 workflow. `pharn-gate-fix` changes no gate, and `pharn-gate-policy` writes only the policy file you ask for. None of
 them post to the PR, commit or push; for an unattended fix run that writes a failing regression test first and checks the
-branch against your gates and pharn-gate, `npx pharn-loop fix` in
+branch against your gates and Pharn Guard, `npx pharn-loop fix` in
 [pharn-loop](https://github.com/pharn-dev/pharn-loop) is planned.
 
 The plugin (`pharn-gate` 0.6.0) covers pharn-gate 0.14.x and its releases as pharn-ci, 0.1.x (Report v1) to

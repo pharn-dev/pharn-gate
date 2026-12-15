@@ -25,7 +25,7 @@ const UPLOAD_URL_OK = {
   maxBytes: 10_485_760,
   expiresAt: "2026-11-22T12:15:00Z",
 };
-const MARKER = "<!-- pharn-gate -->";
+const MARKER = "<!-- pharn-guard -->";
 const SCOPE_LINE = commentScopeLine("ci", "check");
 const POINTER = `${MARKER}\n${SCOPE_LINE}\n${APP_POINTER_LINE} ${RUN_URL}\n`;
 
@@ -61,10 +61,10 @@ function fakeApp(runsBody: RunsBody) {
   };
 }
 
-/** An own pharn-gate marker comment of this run's scope that an earlier run left. */
+/** An own Pharn Guard marker comment of this run's scope that an earlier run left. */
 const earlier = () => ({
   id: 5,
-  body: `${MARKER}\n${SCOPE_LINE}\n## ✅ pharn-gate: pass (an earlier run)`,
+  body: `${MARKER}\n${SCOPE_LINE}\n## ✅ pharn-guard: pass (an earlier run)`,
   user: { login: BOT.login },
   html_url: "https://github.com/acme/widgets/pull/7#issuecomment-5",
 });
@@ -149,7 +149,7 @@ describe("CORE-119: an uploaded run without an app comment keeps the Action's co
     expect(commentCalls(fresh.h.apiCalls), "nothing to point, nothing created").toEqual([]);
     expect(fresh.h.posted).toEqual([]);
     expect(fresh.h.infos).toContain(
-      "pharn-gate: the Pharn GitHub App comments on the pull request for this run, so pharn-gate posts no comment",
+      "pharn-guard: the Pharn GitHub App comments on the pull request for this run, so Pharn Guard posts no comment",
     );
 
     // The fixture answer plus the comment the App posted.
@@ -185,7 +185,7 @@ describe("CORE-119: an uploaded run without an app comment keeps the Action's co
       expect(commentCalls(created.h.apiCalls), `${name}: one comment is created`).toEqual(["create 7"]);
       expect(created.h.posted, `${name}: the full report, as without an upload`).toEqual([controlBody]);
       expect(created.h.infos, name).toContain(
-        "pharn-gate: the Pharn GitHub App did not comment on the pull request for this run, so pharn-gate does",
+        "pharn-guard: the Pharn GitHub App did not comment on the pull request for this run, so Pharn Guard does",
       );
 
       const updated = await actionRun({ runs, existing: true });

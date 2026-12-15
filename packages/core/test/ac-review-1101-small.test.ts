@@ -51,9 +51,9 @@ describe("review 2026-11-01, small fixes", { timeout: 60_000 }, () => {
   });
 
   it("32: an accepted report shows the accepted line and its hint once, and Messages leaves the message out", async () => {
-    const { acceptTestIntegrity, renderMarkdown } = await import("@pharn-gate/core");
+    const { acceptTestIntegrity, renderMarkdown } = await import("@pharn-guard/core");
     const accepted = acceptTestIntegrity(await golden({ testIntegrityMode: { input: "block" } }), {
-      label: "pharn-gate:accept",
+      label: "pharn-guard:accept",
       by: "Reviewer-1",
     });
     expect(accepted.messages.some((m) => m.code === "TEST_INTEGRITY_ACCEPTED")).toBe(true);

@@ -12,7 +12,7 @@ import { noNetwork } from "./required-deps.js";
 // as it always does.
 
 const captured = vi.hoisted(() => ({ inputs: [] as unknown[] }));
-vi.mock("@pharn-gate/core", async (importOriginal) => {
+vi.mock("@pharn-guard/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../core/src/index.js")>();
   return {
     ...actual,
@@ -36,7 +36,7 @@ const GATHERED = [
   "dependencySources",
 ] as const;
 
-const NO_PYTHON = "pharn-gate: no Python interpreter was found (python-not-found), so TI02 and TI05 did not run";
+const NO_PYTHON = "pharn-guard: no Python interpreter was found (python-not-found), so TI02 and TI05 did not run";
 
 let dir: string;
 let baseSha: string;
@@ -49,7 +49,7 @@ function put(path: string, text: string): void {
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git reports physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-gather-parity-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-guard-gather-parity-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");

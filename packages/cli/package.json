@@ -1,7 +1,7 @@
 {
-  "name": "@pharn-gate/cli",
+  "name": "@pharn-guard/cli",
   "version": "0.15.0",
-  "description": "pharn-gate command line: check diff coverage and agent setup locally.",
+  "description": "pharn-guard command line: check diff coverage and agent setup locally.",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json"
   },
   "devDependencies": {
-    "@pharn-gate/core": "workspace:*",
-    "@pharn-gate/node-io": "workspace:*"
+    "@pharn-guard/core": "workspace:*",
+    "@pharn-guard/node-io": "workspace:*"
   }
 }

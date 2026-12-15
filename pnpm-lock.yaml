@@ -39,19 +39,19 @@ importers:
         specifier: ^9.1.1
         version: 9.1.1
     devDependencies:
-      '@pharn-gate/core':
+      '@pharn-guard/core':
         specifier: workspace:*
         version: link:../core
-      '@pharn-gate/node-io':
+      '@pharn-guard/node-io':
         specifier: workspace:*
         version: link:../node-io
 
   packages/cli:
     devDependencies:
-      '@pharn-gate/core':
+      '@pharn-guard/core':
         specifier: workspace:*
         version: link:../core
-      '@pharn-gate/node-io':
+      '@pharn-guard/node-io':
         specifier: workspace:*
         version: link:../node-io
 
@@ -63,7 +63,7 @@ importers:
 
   packages/node-io:
     devDependencies:
-      '@pharn-gate/core':
+      '@pharn-guard/core':
         specifier: workspace:*
         version: link:../core
 

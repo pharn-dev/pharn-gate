@@ -2,13 +2,13 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { CheckInput, TestSourceFile } from "@pharn-gate/core";
+import type { CheckInput, TestSourceFile } from "@pharn-guard/core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // check() is observed, not replaced: the mock calls the real check() and records the input the CLI built, which
 // nothing the CLI prints shows. main() and nodeDeps() are loaded inside the test body: the test is written before
 // the CLI gathers test sources, so nothing that depends on that may run while the file loads.
-vi.mock("@pharn-gate/core", async (importOriginal) => {
+vi.mock("@pharn-guard/core", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, check: vi.fn(actual.check as (input: unknown) => unknown) };
 });
@@ -25,7 +25,7 @@ let dir: string;
 
 beforeAll(() => {
   // realpath: on macOS tmpdir() is behind a symlink, while git and coverage tools report physical paths.
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-test-sources-cli-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-guard-test-sources-cli-")));
   const sh = (...args: string[]) => execFileSync("git", args, { cwd: dir, encoding: "utf8" });
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
@@ -51,10 +51,10 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-describe("pharn-gate check: test sources", () => {
+describe("pharn-guard check: test sources", () => {
   it("the check() mock is a spy on the real check(), not a stub", async () => {
-    const core = await import("@pharn-gate/core");
-    const actual = await vi.importActual<{ check(input: unknown): unknown }>("@pharn-gate/core");
+    const core = await import("@pharn-guard/core");
+    const actual = await vi.importActual<{ check(input: unknown): unknown }>("@pharn-guard/core");
     expect(vi.isMockFunction(core.check)).toBe(true);
     expect(vi.mocked(core.check).getMockImplementation()).toBe(actual.check);
   });
@@ -62,9 +62,9 @@ describe("pharn-gate check: test sources", () => {
   it("AC-13: gathers base and head text by default, gathers nothing under --test-integrity off, and prints the same report", async () => {
     const { main } = await import("../src/main.js");
     const { nodeDeps } = await import("../src/nodeDeps.js");
-    const core = await import("@pharn-gate/core");
+    const core = await import("@pharn-guard/core");
     const spy = vi.mocked(core.check);
-    const actual = await vi.importActual<{ check(input: unknown): unknown }>("@pharn-gate/core");
+    const actual = await vi.importActual<{ check(input: unknown): unknown }>("@pharn-guard/core");
 
     async function runCli(extra: string[]) {
       const deps = nodeDeps(dir);

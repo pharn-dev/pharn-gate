@@ -1,4 +1,4 @@
-import { type AgentPrFacts, LOGIN_PATTERN } from "@pharn-gate/core";
+import { type AgentPrFacts, LOGIN_PATTERN } from "@pharn-guard/core";
 import type { PrNumberTarget } from "./pr-number.js";
 import type { ActionDeps } from "./run.js";
 

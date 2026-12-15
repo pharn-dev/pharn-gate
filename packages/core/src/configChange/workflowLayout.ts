@@ -50,7 +50,7 @@ export interface WorkflowRunLine {
   text: string;
 }
 
-/** One step of a job: its first line, the line of a one-line `run:`, and whether it runs tests or uses pharn-gate. */
+/** One step of a job: its first line, the line of a one-line `run:`, and whether it runs tests or uses Pharn Guard. */
 export interface WorkflowStep {
   firstLine: number;
   /** The line of a one-line `run:` value, else null. */
@@ -59,7 +59,7 @@ export interface WorkflowStep {
   runBlock: boolean;
   /** The one-line `run:` or a line of the `run:` block is read as a test command by TI11. */
   test: boolean;
-  /** The step's `uses:` names a local copy of the pharn-gate action or a repository called `pharn-gate` (or `pharn-ci`). */
+  /** The step's `uses:` names a local copy of the Pharn Guard action or a repository `pharn-guard`, `pharn-gate` or `pharn-ci`. */
   pharnGate: boolean;
   /** The step's `uses:` is `actions/setup-<name>@<ref>` (see `setupAction`), else null. */
   setup: SetupAction | null;
@@ -120,7 +120,7 @@ const GUARDED: WorkflowLineLocation = { kind: "guarded" };
 const WORKFLOW: WorkflowLineLocation = { kind: "workflow" };
 
 /**
- * Whether a `uses:` value (unquoted, any case) names the pharn-gate action: a local copy, or a repository `pharn-guard`
+ * Whether a `uses:` value (unquoted, any case) names the Pharn Guard action: a local copy, or a repository `pharn-guard`
  * (the repository's name since CORE-1218), `pharn-gate` or `pharn-ci`.
  */
 export function usesPharnGate(value: string): boolean {

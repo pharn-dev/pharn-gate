@@ -13,7 +13,7 @@ import {
   type WalkBudget,
   WalkLimitError,
   walkGlob,
-} from "@pharn-gate/core";
+} from "@pharn-guard/core";
 import { type CoverageReadDeps, readCoverageFiles } from "./coverage.js";
 
 /**

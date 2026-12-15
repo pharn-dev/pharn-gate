@@ -7,7 +7,7 @@ import {
   ignoreAcceptLabel,
   type Report,
   withAcceptLabel,
-} from "@pharn-gate/core";
+} from "@pharn-guard/core";
 import type { ActionDeps } from "./run.js";
 
 /** Most pages of issue events read (100 events each); a longer list is not read and the label is ignored. */

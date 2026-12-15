@@ -13,6 +13,13 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Security
 
+- `pharn-guard@0.15.0` on npm has no provenance attestation. The release workflow's `Release npm publish` failed with
+  `E404` (npm/cli#9969), and the owner published the workflow's tarball by hand on 2026-12-15 (shasum
+  `b7f8b3a7a53c0e4d33c65d452206a986baf690b6`, the same as the `Release npm pack` log). `docs/RELEASING.md`,
+  `SECURITY.md` and `docs/THREAT-MODEL.md` (row G3, residual 50) name it, and `docs/RELEASING.md` gives the
+  `npm trust github` command that binds the Trusted Publisher of `pharn-guard` to `pharn-dev/pharn-guard`,
+  `release.yml` and the environment `npm-publish` (CORE-1224).
+
 ## [0.15.0] - 2026-12-15
 
 ### Changed

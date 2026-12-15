@@ -35,7 +35,7 @@ coordinated disclosure of any vulnerability in this repository.
   have nothing to run and carry no provenance attestation. While npm's Trusted Publishing rejects this repository's
   OIDC tokens ([npm/cli#9969](https://github.com/npm/cli/issues/9969)), the owner publishes the tarball the workflow
   built by hand from their account (its `shasum` equals the `Release npm pack` log), and such a version carries no
-  provenance attestation either; its release notes say so. The old package `pharn-gate` is deprecated (CORE-1210) and
+  provenance attestation either; its release notes say so. `pharn-guard` 0.15.0 is such a version (CORE-1224). The old package `pharn-gate` is deprecated (CORE-1210) and
   `release.yml` never publishes it again: it stops at 0.14.0, published by hand without provenance and older than the
   latest release, so [Supported versions](#supported-versions) does not cover it. `0.14.1` is not on npm; build it from
   source ([`docs/cli.md`](./docs/cli.md#build-from-source)). `npx` fetching the package from the npm registry is npm's

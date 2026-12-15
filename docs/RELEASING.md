@@ -152,10 +152,9 @@ that worked on the previous release. Before 1.0 the rules are:
 
      **Until npm fixes [npm/cli#9969](https://github.com/npm/cli/issues/9969), this job cannot publish.** This
      repository was created after 2026-07-15, so GitHub gives it OIDC tokens with an immutable subject
-     (`repo:pharn-dev@282059132/pharn-guard@1415506954:…`; the repository id stayed the same when `pharn-gate` was
-     renamed `pharn-guard`, and the name in the subject follows the rename), which cannot be switched off. npm's token
-     exchange rejects that subject with "package not found", and the job fails with the same `E404` however the Trusted
-     Publisher is set. The 0.14.0 run failed this way three times, the 0.14.1 run once (run 49542257569) and the
+     (`repo:pharn-dev@282059132/pharn-guard@1415506954:…`; the owner id and the repository id stayed the same when
+     `pharn-gate` was renamed `pharn-guard`), which cannot be switched off. npm's token exchange rejects that subject
+     with "package not found", and the job fails with the same `E404` however the Trusted Publisher is set. The 0.14.0 run failed this way three times, the 0.14.1 run once (run 49542257569) and the
      `pharn-guard` 0.15.0 run once (run 49569326166). Until then the owner publishes the tarball the job could not, by
      hand and within a day, while the artifact is kept:
 
@@ -249,7 +248,8 @@ this order:
    created again. npm does not check the fields when they are saved, so a typo shows only as a refused publish. A
    Trusted Publisher belongs to one package: one set for `pharn-gate` does not carry over to `pharn-guard`. The
    same values can be set from the command line (npm 11.15.0 or later, with the second factor; one Trusted Publisher
-   per package, so `npm trust list pharn-guard` first and `npm trust revoke` an old one):
+   per package, so run `npm trust list pharn-guard` first and remove an old one with
+   `npm trust revoke --id <id> pharn-guard`):
 
    ```bash
    npm trust github pharn-guard --file release.yml --repo pharn-dev/pharn-guard --env npm-publish --allow-publish --allow-stage-publish

@@ -1,0 +1,19 @@
+# Strings whose escapes sit where the reader copies plain characters a run at a time, not one by one.
+plain = "no escapes at all"
+empty = ""
+edges = "\tstarts and ends with an escape\n"
+adjacent = "a\\\"\u00e9\U0001F600b"
+only = "\\"
+ml_plain = """
+one
+two"""
+ml_empty = """"""
+ml_edges = """\tfirst\nlast\\"""
+ml_adjacent = """x\"\"\"y"""
+ml_quotes = """run "" and " inside""""
+ml_join = """head \
+
+     tail \  
+  end"""
+ml_crlf = """left \
+   right"""

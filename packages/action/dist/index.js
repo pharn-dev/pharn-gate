@@ -34686,27 +34686,27 @@ function parseTomlDocument(text, origins) {
     if (src[pos] === "\n") pos++;
     else if (src[pos] === "\r" && src[pos + 1] === "\n") pos += 2;
     let out = "";
+    let from = pos;
     while (pos < end) {
       const ch = src[pos];
       if (ch === '"' && src.startsWith('"""', pos)) {
         let stop = pos;
         while (src[stop + 3] === '"') stop++;
-        out += src.slice(pos, stop);
+        out += src.slice(from, stop);
         pos = stop + 3;
         return out;
       }
       if (ch === "\\") {
+        out += src.slice(from, pos);
         let next = pos + 1;
         while (src[next] === " " || src[next] === "	") next++;
         if (src[next] === "\n" || src[next] === "\r" && src[next + 1] === "\n") {
           pos = next;
           while (pos < end && " 	\r\n".includes(src[pos])) pos++;
-          continue;
-        }
-        out += escapeSequence();
+        } else out += escapeSequence();
+        from = pos;
         continue;
       }
-      out += ch;
       pos++;
     }
     return fail2();
@@ -34715,18 +34715,21 @@ function parseTomlDocument(text, origins) {
     if (src.startsWith('"""', pos)) return multiLineBasicString();
     let out = "";
     pos++;
+    let from = pos;
     while (pos < end) {
       const ch = src[pos];
       if (ch === '"') {
+        out += src.slice(from, pos);
         pos++;
         return out;
       }
       if (ch === "\n") fail2();
       if (ch === "\\") {
+        out += src.slice(from, pos);
         out += escapeSequence();
+        from = pos;
         continue;
       }
-      out += ch;
       pos++;
     }
     return fail2();

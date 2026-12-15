@@ -43857,7 +43857,7 @@ function letterCaseOf(text, words, gaps) {
 function literalStemPattern(words, gap, bounded) {
   const last = words[words.length - 1];
   const ending = last.length > 1 && last.endsWith("y") ? `${eitherCase(last.slice(0, -1))}([yY][sS]?|[iI][eE][sS])` : `${eitherCase(last)}([eE]?[sS])?`;
-  const body = [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
+  const body = String.raw`(?<!\\)` + [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
   return new RegExp(bounded ? `(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})` : body, "gu");
 }
 function readLiteral(value, patterns) {

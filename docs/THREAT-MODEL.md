@@ -697,7 +697,9 @@ and the tests cite them.
     lookarounds (six spellings of each stem). The literal reading uses, per literal kind, four patterns (each stem, as a
     whole word and anywhere): fixed words in either case, joined by runs of gap units, each unit either one separator
     character (a space, `.`, `-` or `_`) or a backslash escape (`\n`, `\t`, `\s`); the two kinds start with different
-    characters and neither can start a word, so every pattern runs in time linear in the text, and each value is
+    characters, and no occurrence may start right after a backslash, so no match starts inside a run of gap units (the
+    letter of an escape can be a stem's first letter, as in `n-gram`) and every pattern runs in time linear in the text
+    (`ti0507-renamed-stem.test.ts` times 32,000 escapes), and each value is
     scanned a fixed number of times per pattern (twice more when one stem's words hold the other's). TI07 skips bodies at or
     over `MAX_TEST_BODY_CHARS`, and the pairs come from the test match, whose rules compare at most
     `MAX_SIMILARITY_PROBES` candidates each. Failure behaviour: a refused stem gives no fold and no reading, and the

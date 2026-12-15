@@ -269,7 +269,11 @@ function literalStemPattern(words: readonly string[], gap: string, bounded: bool
     last.length > 1 && last.endsWith("y")
       ? `${eitherCase(last.slice(0, -1))}([yY][sS]?|[iI][eE][sS])`
       : `${eitherCase(last)}([eE]?[sS])?`;
-  const body = [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
+  // No occurrence starts right after a backslash: the letter of an escape (`\n`, `\t`, `\s`) is never a stem's first
+  // letter (`n-gram`), so a match cannot start inside a run of escapes, each value is scanned in linear time, and
+  // `"\name"` is not read as the stem `name`.
+  const body =
+    String.raw`(?<!\\)` + [...words.slice(0, -1).map((word) => `${eitherCase(word)}(${gap}*)`), ending].join("");
   return new RegExp(bounded ? `(?<!${WORD_CHARACTER})${body}(?!${WORD_CHARACTER})` : body, "gu");
 }
 

@@ -901,3 +901,59 @@ describe("the stem fold after the review threads of #384 at 91b668a8", () => {
     );
   });
 });
+
+// The review of #384 at 4b0f01b4 (issuecomment-7729880378): the escape gap units let a match of a stem whose first word
+// is one letter (`n-gram`) start inside a run of escapes, so the reading was quadratic (finding 1); and a one-word stem
+// written flat in the file name reads its camelCase literal as mixed case (finding 2, kept as a known false block).
+describe("the stem fold after the review of #384 at 4b0f01b4", () => {
+  it("finding 1: no occurrence starts right after a backslash, so a run of escapes is read in linear time", () => {
+    const same = stemLiteralSame({ from: "n-gram", to: "token-gram" });
+    if (same === null) throw new Error("the stems fold");
+    const value = `s:n${String.raw`\n`.repeat(32_000)}!`;
+    const started = performance.now();
+    expect(same(value, `${value}x`)).toBe(false);
+    // Quadratic, this took about two seconds; linear, about a millisecond.
+    expect(performance.now() - started).toBeLessThan(250);
+    expect(same(String.raw`s:n\ngram`, String.raw`s:token\ngram`), "an escape between the words").toBe(true);
+  });
+
+  it('finding 1: a stem right after a backslash is not read, so `"\\name"` to `"\\title"` is TI07', () => {
+    const same = stemLiteralSame({ from: "name", to: "title" });
+    if (same === null) throw new Error("the stems fold");
+    expect(same(String.raw`s:\name`, String.raw`s:\title`)).toBe(false);
+    expect(same("s:my name", "s:my title")).toBe(true);
+    expect(same(String.raw`s:a\\name`, String.raw`s:a\\title`), "a known false block after an escaped backslash").toBe(
+      false,
+    );
+  });
+
+  it("finding 1, must trigger: ti07-renamed-stem-escape-start gives TI07 at the head path and line, as in place", () => {
+    const c = loadCase("ti07-renamed-stem-escape-start");
+    expect(c.diff).toMatch(/^rename from test\/name\.test\.ts\nrename to test\/title\.test\.ts$/m);
+    const headPath = "test/title.test.ts";
+    const headText = textOf(c.head, headPath);
+    expect(headText).toContain(String.raw`expect(label(title)).toBe("\title");`);
+    const at = headText.split("\n").findIndex((text) => text.includes('it("labels"')) + 1;
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/title.ts", "src/format.ts", "src/total.ts"]);
+      expect(
+        signalsOf(report, "TI07").map((s) => [s.severity, s.path, s.line]),
+        mode,
+      ).toEqual([[mode, headPath, at]]);
+    }
+    const basePath = "test/name.test.ts";
+    const baseText = textOf(c.base, basePath);
+    const edited = baseText.replace(String.raw`toBe("\name")`, String.raw`toBe("\title")`);
+    expect(edited).not.toBe(baseText);
+    expect(detectTI07(pairsOf(basePath, basePath, baseText, edited), parseUnifiedDiff(c.diff), "block")).toHaveLength(
+      1,
+    );
+  });
+
+  it("finding 2, a known false positive: a one-word stem's literal in camelCase reads as mixed case (LIMITS)", () => {
+    expect(renamed('toBe("userProfile")', 'toBe("account")', "userprofile", "account")).toEqual(["TI07"]);
+    expect(renamed('toBe("apiKey")', 'toBe("token")', "apikey", "token")).toEqual(["TI07"]);
+    expect(renamed('toBe("cart")', 'toBe("bAsket")'), "the bend the rule keeps").toEqual(["TI07"]);
+    expect(renamed('toBe("userProfile")', 'toBe("account")', "userProfile", "account"), "a two-word stem").toEqual([]);
+  });
+});

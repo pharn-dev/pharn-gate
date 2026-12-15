@@ -924,6 +924,8 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
   the escapes `\n` and `\t` (in a regex also `\s`, each with an optional `+` or `*`), or by nothing, with an optional
   plural (`s`, `es`, or `ys` or `ies` after a
   `y`), first as whole words and then, for stems of at least three letters, anywhere (`"/shop/viewcart"`, `"cart2"`).
+  No occurrence starts right after a backslash, so the letter of an escape is never read as a stem's first letter
+  (`"\name"` to `"\title"` for `name` to `title` is TI07).
   The text around the occurrences must be identical, and each pair of occurrences must have the same shape: the same
   case class of the whole occurrence (all lower-case, camelCase, all upper-case, capitalized, or other), both plural or
   both not, and the same run between the words when both stems have more than one. An occurrence is camelCase when its
@@ -958,6 +960,11 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
     those above between its words (`/pharn\W+ci/`, `/pharn\s{1,3}ci/`, `/pharn[ -]ci/`);
   - a stem of one or two letters glued into a word (`"isA"` to `"isB"` for `a` to `b`), as it is read only as a whole
     word;
+  - a one-word stem written flat in the file name whose literal spells it in camelCase (`"apiKey"` to `"token"` for
+    `apikey.test.ts` to `token.test.ts`, `"userProfile"` to `"account"` for `userprofile.test.ts`): the occurrence is
+    mixed case, as nothing marks a word boundary inside a one-word stem, and reading it as lower-case would also read
+    `"cart"` to `"bAsket"` as unchanged;
+  - a stem right after a backslash, which is not read (`"a\\cart"` to `"a\\basket"`);
   - a stem that is itself a plural, as its singular is not read (`"1 day"` to `"1 week"` for `days` to `weeks`,
     `"1 key"` to `"1 token"` for `keys` to `tokens`).
 

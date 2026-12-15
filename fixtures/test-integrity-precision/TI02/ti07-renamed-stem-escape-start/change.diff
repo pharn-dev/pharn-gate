@@ -1,0 +1,33 @@
+diff --git a/src/name.ts b/src/title.ts
+similarity index 70%
+rename from src/name.ts
+rename to src/title.ts
+index 1aef574..1547c20 100644
+--- a/src/name.ts
++++ b/src/title.ts
+@@ -1 +1 @@
+-export function nameOf(items: number[]): { items: number[] } {
++export function titleOf(items: number[]): { items: number[] } {
+diff --git a/src/total.ts b/src/total.ts
+index 7d81dda..a9a6f0d 100644
+--- a/src/total.ts
++++ b/src/total.ts
+@@ -2 +2 @@ export function total(items: readonly number[]): number {
+-  return items.reduce((sum, item) => sum + item, 0);
++  return items.reduce((sum, item) => sum + item, 1);
+diff --git a/test/name.test.ts b/test/title.test.ts
+similarity index 91%
+rename from test/name.test.ts
+rename to test/title.test.ts
+index e408acb..bc4a312 100644
+--- a/test/name.test.ts
++++ b/test/title.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { nameOf, label, run } from "../src/name.js";
++import { titleOf, label, run } from "../src/title.js";
+@@ -9 +9 @@ describe("labels", () => {
+-    const name = nameOf(items);
++    const title = titleOf(items);
+@@ -11 +11 @@ describe("labels", () => {
+-    expect(label(name)).toBe("\name");
++    expect(label(title)).toBe("\title");

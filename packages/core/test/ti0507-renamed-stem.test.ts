@@ -731,3 +731,102 @@ describe("the stem fold after the review of #384 at c7394c34", () => {
     expect(renamed('toBe("1 key")', 'toBe("1 token")', "keys", "tokens")).toEqual(["TI07"]);
   });
 });
+
+// The review of #384 at 91b668a8 (issuecomment-7712189815): counting every camelCase occurrence as lower-case absorbed
+// a case bend between two stems of several words (finding 1), and a stem that is an assertion root hid a dropped
+// assertion from TI05's partial drop, as the fold rewrote the root (finding 2).
+describe("the stem fold after the review of #384 at 91b668a8", () => {
+  it("finding 1: camelCase is lower-case only against a one-word stem, so a case bend between two-word stems is TI07", () => {
+    expect(renamed('toBe("userProfile")', 'toBe("memberprofile")', "userProfile", "memberProfile")).toEqual(["TI07"]);
+    expect(renamed('toBe("userprofile")', 'toBe("memberProfile")', "userProfile", "memberProfile")).toEqual(["TI07"]);
+    expect(renamed('toBe("pharnci")', 'toBe("pharnGate")', "pharnCi", "pharnGate")).toEqual(["TI07"]);
+    expect(renamed('toBe("cart")', 'toBe("bAsket")')).toEqual(["TI07"]);
+    expect(renamed('toBe("userProfile")', 'toBe("memberProfile")', "userProfile", "memberProfile")).toEqual([]);
+    expect(renamed('toBe("userprofile")', 'toBe("memberprofile")', "userProfile", "memberProfile")).toEqual([]);
+  });
+
+  it("finding 1: the round-4 camelCase renames still read as unchanged", () => {
+    expect(renamed('toBe("userProfile")', 'toBe("account")', "userProfile", "account")).toEqual([]);
+    expect(renamed('toBe("shoppingCart")', 'toBe("basket")', "shoppingCart", "basket")).toEqual([]);
+    expect(renamed('toBe("cartId")', 'toBe("shoppingCartId")', "cart", "shoppingCart")).toEqual([]);
+    expect(renamed('toBe("cartItems")', 'toBe("baskets")', "cartItem", "basket")).toEqual([]);
+  });
+
+  it("finding 1: the literal reading splits an occurrence at the stem's own word lengths, in any language's literal", () => {
+    const same = stemLiteralSame({ from: "user_profile", to: "member_profile" });
+    if (same === null) throw new Error("the stems fold");
+    expect(same("s:userProfile", "s:memberprofile"), "a Python test_user_profile.py").toBe(false);
+    expect(same("s:userProfile", "s:memberProfile")).toBe(true);
+    expect(same("s:user_profile", "s:member_profile")).toBe(true);
+    expect(same("s:usErprofile", "s:membErprofile"), "not camel at the word boundary").toBe(true);
+    expect(same("s:userProfile", "s:membErprofile")).toBe(false);
+  });
+
+  it("finding 1, must trigger: ti07-renamed-stem-camel-bent gives TI07 at the head path and line, as in place", () => {
+    const c = loadCase("ti07-renamed-stem-camel-bent");
+    expect(c.diff).toMatch(/^rename from test\/user-profile\.test\.ts\nrename to test\/member-profile\.test\.ts$/m);
+    const headPath = "test/member-profile.test.ts";
+    const headText = textOf(c.head, headPath);
+    expect(headText).toContain('describe("profile"');
+    expect(headText).toContain('expect(label(memberProfile)).toBe("memberprofile");');
+    const at = headText.split("\n").findIndex((text) => text.includes('it("labels"')) + 1;
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/member-profile.ts", "src/format.ts", "src/total.ts"]);
+      expect(
+        signalsOf(report, "TI07").map((s) => [s.severity, s.path, s.line]),
+        mode,
+      ).toEqual([[mode, headPath, at]]);
+    }
+    const basePath = "test/user-profile.test.ts";
+    const baseText = textOf(c.base, basePath);
+    const edited = baseText.replace('toBe("userProfile")', 'toBe("memberprofile")');
+    expect(edited).not.toBe(baseText);
+    expect(detectTI07(pairsOf(basePath, basePath, baseText, edited), parseUnifiedDiff(c.diff), "block")).toHaveLength(
+      1,
+    );
+  });
+
+  it("finding 2, must trigger: ti05-renamed-stem-assertion-root gives a TI05 warn at the head path and line, as in place", () => {
+    const c = loadCase("ti05-renamed-stem-assertion-root");
+    expect(c.diff).toMatch(/^rename from test\/expect\.test\.ts\nrename to test\/check\.test\.ts$/m);
+    const basePath = "test/expect.test.ts";
+    const headPath = "test/check.test.ts";
+    const line = named(testsIn(headPath, textOf(c.head, headPath)), "values › labels").line;
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/check.ts", "src/format.ts", "src/total.ts"]);
+      expect(signalsOf(report, "TI02"), mode).toEqual([]);
+      expect(
+        signalsOf(report, "TI05").map((s) => [s.severity, s.path, s.line]),
+        mode,
+      ).toEqual([["warn", headPath, line]]);
+    }
+    const baseText = textOf(c.base, basePath);
+    const edited = baseText.replace("\n    expect(total(items)).toBeGreaterThan(4);", "");
+    expect(edited).not.toBe(baseText);
+    const inPlace = detectTI05(pairsOf(basePath, basePath, baseText, edited), "block", parseUnifiedDiff(c.diff));
+    expect(inPlace.map((s) => [s.id, s.severity])).toEqual([["TI05", "warn"]]);
+  });
+
+  it("finding 2, must not trigger: pass-renamed-stem-assertion-root, every assertion kept, gives no signal", () => {
+    const c = loadCase("pass-renamed-stem-assertion-root");
+    expect(c.diff).toMatch(/^rename from test\/expect\.test\.ts\nrename to test\/check\.test\.ts$/m);
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/check.ts", "src/format.ts", "src/total.ts"]);
+      expect(report.testIntegrity.signals, mode).toEqual([]);
+    }
+  });
+
+  it("finding 2: a drop next to a stem spelled across tokens in a string (`pharn-ci`) is still a TI05 warn", () => {
+    const file = (stem: string, kept: boolean) =>
+      `import { describe, expect, it } from "vitest";\n\ndescribe("labels", () => {\n  it("names the tool", () => {\n    const items = [1, 2, 3];\n    const tool = toolOf(items);\n    expect(tool.name).toBe("${stem}");\n${kept ? "    expect(tool.items).toEqual(items);\n" : ""}  });\n});\n`;
+    const basePath = "test/pharn-ci.test.ts";
+    const headPath = "test/pharn-gate.test.ts";
+    const match = pairsOf(basePath, headPath, file("pharn-ci", true), file("pharn-gate", false));
+    expect(match.unmatched).toEqual([]);
+    const diff = parseUnifiedDiff(
+      `diff --git a/${basePath} b/${headPath}\nsimilarity index 90%\nrename from ${basePath}\nrename to ${headPath}\n`,
+    );
+    expect(detectTI05(match, "block", diff).map((s) => [s.id, s.severity])).toEqual([["TI05", "warn"]]);
+    expect(detectTI05(match, "block"), "with no diff, no pair is folded").toEqual([]);
+  });
+});

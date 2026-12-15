@@ -847,7 +847,11 @@ merge base and at `HEAD`, in JavaScript, TypeScript and Python test files the ch
   the base's with assertion statements taken out; a change that drops an assertion and edits anything else passes.
   Renaming the test file's stem is not such an edit: in a pair whose files have different test stems and whose head
   file is new to the pair, the bodies are compared again with the stem's spellings folded (see "What TI07 misses"), so
-  `cart` renamed to `basket` along with `cart.test.ts` does not hide a dropped assertion. A local renamed in a file that
+  `cart` renamed to `basket` along with `cart.test.ts` does not hide a dropped assertion. That comparison is made twice,
+  either of which can report the drop: on the whole bodies folded, which reads a stem spelled across several tokens
+  (`"pharn-ci"`), and token by token with the dropped statements read as written, so a stem that is itself an
+  assertion root (`expect.test.ts` to `check.test.ts`, `test_assert.py` to `test_check.py`) does not fold the dropped
+  `expect` or `assert` away. A local renamed in a file that
   keeps its stem, a name renamed beyond the stem, or a stem renamed in prose inside a string
   (`"2 carts"`; only TI07 reads literals loosely), still does.
 - **Skipped and todo tests** (`skip`, `todo` at head, including `x`-prefixed heads and Python's `@pytest.mark.skip`,
@@ -919,12 +923,16 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
   `-`, `_` or `.` (in a regex, no `.`) or by nothing, with an optional plural (`s`, `es`, or `ys` or `ies` after a
   `y`), first as whole words and then, for stems of at least three letters, anywhere (`"/shop/viewcart"`, `"cart2"`).
   The text around the occurrences must be identical, and each pair of occurrences must have the same shape: the same
-  case class of the whole occurrence (all lower-case or camelCase, all upper-case, capitalized, or other), both plural
-  or both not, and the same run between the words when both stems have more than one. A camelCase occurrence counts as
-  lower-case, so a stem that changes its number of words keeps its literal: `"userProfile"` to `"account"`,
-  `"cartId"` to `"shoppingCartId"`, `"cartItems"` to `"baskets"`. So a bend in the stem's plural, case or gap
-  is still TI07 (`"1 cart"` to `"1 baskets"`, `"Your Cart"` to `"Your BASKET"`, `"pharn-ci"` to `"pharn_gate"` or
-  `"pharnGate"`, `/pharn-ci/` to `/pharn|gate/`, `"min <= max"` to `"low >= high"`), as is `"cart:5"` to `"basket:6"`.
+  case class of the whole occurrence (all lower-case, camelCase, all upper-case, capitalized, or other), both plural or
+  both not, and the same run between the words when both stems have more than one. An occurrence is camelCase when its
+  stem has several words written with nothing between them, the first lower-case and each later one capitalized at the
+  stem's own word boundaries (`userProfile` for `user-profile`). camelCase and lower-case are one class only when
+  either occurrence is of a one-word stem, so a stem that changes its number of words keeps its literal:
+  `"userProfile"` to `"account"`, `"cartId"` to `"shoppingCartId"`, `"cartItems"` to `"baskets"`. So a bend in the
+  stem's plural, case or gap is still TI07 (`"1 cart"` to `"1 baskets"`, `"Your Cart"` to `"Your BASKET"`, `"cart"` to
+  `"bAsket"`, `"userProfile"` to `"memberprofile"` for `user-profile` to `member-profile`, `"pharn-ci"` to `"pharn_gate"`
+  or `"pharnGate"`, `/pharn-ci/` to `/pharn|gate/`, `"min <= max"` to `"low >= high"`), as is `"cart:5"` to
+  `"basket:6"`.
 
   What the reading still lets through:
   - a change of which stem a value names, within one shape, including a value that names both stems and swaps them

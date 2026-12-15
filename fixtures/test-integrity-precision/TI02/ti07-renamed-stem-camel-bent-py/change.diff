@@ -1,0 +1,20 @@
+diff --git a/src/shop.py b/src/shop.py
+index 29cbb9f..8ae0cdc 100644
+--- a/src/shop.py
++++ b/src/shop.py
+@@ -2 +2 @@ def total(values):
+-    return sum(values)
++    return sum(values) + 0
+diff --git a/tests/test_user_profile.py b/tests/test_member_profile.py
+similarity index 92%
+rename from tests/test_user_profile.py
+rename to tests/test_member_profile.py
+index 5544025..8886070 100644
+--- a/tests/test_user_profile.py
++++ b/tests/test_member_profile.py
+@@ -5 +5 @@ def test_checks():
+-    user_profile = make()
++    member_profile = make()
+@@ -7 +7 @@ def test_checks():
+-    assert key(user_profile) == "userProfile"
++    assert key(member_profile) == "memberprofile"

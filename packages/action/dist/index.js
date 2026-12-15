@@ -43839,8 +43839,18 @@ function stemFold(rename2) {
   return (text) => text.replace(pattern, (found2) => replacement[byText.get(found2).case]);
 }
 var eitherCase = (word) => [...word].map((c) => /[a-z]/.test(c) ? `[${c}${c.toUpperCase()}]` : escaped(c)).join("");
-function letterCaseOf(text) {
-  if (!/[A-Z]/.test(text) || /^[a-z][a-z0-9]*(?:[A-Z][a-z0-9]+)+$/.test(text)) return "lower";
+function letterCaseOf(text, words, gaps) {
+  if (words.length > 1 && gaps.every((gap) => gap === "")) {
+    let at = 0;
+    const parts = words.map((word, i) => {
+      const part = i === words.length - 1 ? text.slice(at) : text.slice(at, at + word.length);
+      at += word.length;
+      return part;
+    });
+    const [first, ...rest] = parts;
+    if (/^[a-z0-9]+$/.test(first) && rest.every((part) => /^[A-Z][a-z0-9]*$/.test(part))) return "camel";
+  }
+  if (!/[A-Z]/.test(text)) return "lower";
   if (!/[a-z]/.test(text)) return "upper";
   return /^[^a-zA-Z]*[A-Z]/.test(text) ? "capitalized" : "mixed";
 }
@@ -43857,7 +43867,8 @@ function readLiteral(value, patterns) {
   let at = 0;
   for (; ; ) {
     let best = null;
-    patterns.forEach((pattern, i) => {
+    let bestWords = [];
+    patterns.forEach(({ pattern, words }, i) => {
       let found3 = next[i];
       if (found3 === void 0 || found3 !== null && found3.index < at) {
         pattern.lastIndex = at;
@@ -43866,6 +43877,7 @@ function readLiteral(value, patterns) {
       }
       if (found3 !== null && (best === null || found3.index < best.index || found3.index === best.index && found3[0].length > best[0].length)) {
         best = found3;
+        bestWords = words;
       }
     });
     const found2 = best;
@@ -43875,7 +43887,7 @@ function readLiteral(value, patterns) {
     const ending = groups[groups.length - 1];
     const gaps = groups.slice(0, -1).map((gap) => gap ?? "");
     shapes.push({
-      letterCase: letterCaseOf(found2[0]),
+      letterCase: letterCaseOf(found2[0], bestWords, gaps),
       plural: ending !== void 0 && ending.toLowerCase() !== "y",
       gap: gaps.length === 0 ? null : gaps.every((gap) => gap === gaps[0]) ? gaps[0] : gaps.join("\0")
     });
@@ -43887,9 +43899,12 @@ function readLiteral(value, patterns) {
 function sameReading(a, b) {
   if (a.shapes.length === 0 || a.shapes.length !== b.shapes.length) return false;
   if (a.texts.some((text, i) => text !== b.texts[i])) return false;
+  const lowerOrCamel = (letterCase) => letterCase === "lower" || letterCase === "camel";
   return a.shapes.every((shape, i) => {
     const other = b.shapes[i];
-    if (shape.letterCase !== other.letterCase || shape.plural !== other.plural) return false;
+    const oneWord = shape.gap === null || other.gap === null;
+    const sameCase = shape.letterCase === other.letterCase || oneWord && lowerOrCamel(shape.letterCase) && lowerOrCamel(other.letterCase);
+    if (!sameCase || shape.plural !== other.plural) return false;
     return shape.gap === null || other.gap === null || shape.gap === other.gap;
   });
 }
@@ -43898,10 +43913,7 @@ function stemLiteralSame(rename2) {
   const words = wordsOf(rename2);
   if (words === null) return null;
   const unbounded = [words.from, words.to].every((list) => list.join("").length >= MIN_UNBOUNDED_LETTERS);
-  const patternsFor = (gap, bounded) => [
-    literalStemPattern(words.from, gap, bounded),
-    literalStemPattern(words.to, gap, bounded)
-  ];
+  const patternsFor = (gap, bounded) => [words.from, words.to].map((list) => ({ pattern: literalStemPattern(list, gap, bounded), words: list }));
   const kinds = {
     s: { bounded: patternsFor("[ ._-]", true), anywhere: patternsFor("[ ._-]", false) },
     r: { bounded: patternsFor("[ _-]", true), anywhere: patternsFor("[ _-]", false) }
@@ -45006,11 +45018,13 @@ function runsHoldAssertions(base, matched) {
   }
   return true;
 }
-function restUnchanged(base, head) {
+function restUnchanged(base, head, fold2) {
   const baseTokens = bodyTokens(base);
   const headTokens = bodyTokens(head);
+  const baseKeys = fold2 === void 0 ? baseTokens : baseTokens.map(fold2);
+  const headKeys = fold2 === void 0 ? headTokens : headTokens.map(fold2);
   for (const fromLeft of [true, false]) {
-    const matched = align(baseTokens, headTokens, fromLeft);
+    const matched = align(baseKeys, headKeys, fromLeft);
     if (matched !== null && runsHoldAssertions(baseTokens, matched)) return true;
   }
   return false;
@@ -45020,7 +45034,8 @@ function detectTI05(match, mode, diff = []) {
   const unchangedButDropped = (basePath, headPath, base, head) => {
     if (restUnchanged(base, head)) return true;
     const folds = foldOf(basePath, headPath);
-    return folds !== null && restUnchanged(folds.body(base), folds.body(head));
+    if (folds === null) return false;
+    return restUnchanged(folds.body(base), folds.body(head)) || restUnchanged(base, head, folds.body);
   };
   const found2 = [];
   for (const { basePath, headPath, base, head } of match.pairs) {

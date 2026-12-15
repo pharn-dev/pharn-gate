@@ -28,7 +28,9 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   both compared the bodies as written. The same value edit made in place without renaming the identifiers gives a TI07
   block and a TI05 warn; made in place with them renamed, it gives neither, as before. Now, for a pair whose base and
   head files have different test stems and whose head file the diff adds or renames from the pair's own base file, both
-  compare the bodies a second time with the two stems folded, token by token; TI07 still finds the expected values and
+  compare the bodies a second time with the two stems folded: TI07 token by token, TI05 on the whole bodies and token
+  by token with the dropped statements read as written, so a stem that is an assertion root (`expect.test.ts`,
+  `test_assert.py`) does not hide a dropped assertion. TI07 still finds the expected values and
   their matchers in the bodies as written, so a stem that is a word of a matcher's name (`error` to `failure` next to
   `toThrowError`, `length` next to `toHaveLength`) does not hide an edit. Each stem is read as whole parts of a word in six
   spellings: kebab (`pharn-ci`), camel (`pharnCi`), snake (`pharn_ci`), Pascal (`PharnCi`), upper snake (`PHARN_CI`)
@@ -36,11 +38,11 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   stem: its camel spelling for a lower-case one (kebab, camel or snake), its Pascal spelling for a Pascal one, its
   upper-snake spelling for an upper-snake one. In that second comparison TI07 reads the expected literals as
   written, not folded, and two values of an expected string or regex literal that differ only by which stem they name
-  in prose, in the same shape (case class, with camelCase counted as lower-case, plural, and the run between the
-  words), as unchanged, so a rebrand that
+  in prose, in the same shape (case class, with camelCase counted as lower-case against a one-word stem, plural, and
+  the run between the words), as unchanged, so a rebrand that
   renames its test files is not blocked (`"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`, `"2 carts"`
   to `"2 baskets"`, `"2 keys"` to `"2 tokens"`, `"2 policies"` to `"2 rules"`, `"2 carts"` to `"2 cart items"`,
-  `"userProfile"` to `"account"`, `"/shop/viewcart"` to `"/shop/viewbasket"`); a bend in the stem's plural, case or gap (`"1 cart"` to `"1 baskets"`,
+  `"userProfile"` to `"account"`, `"/shop/viewcart"` to `"/shop/viewbasket"`); a bend in the stem's plural, case or gap (`"1 cart"` to `"1 baskets"`, `"userProfile"` to `"memberprofile"`,
   `"pharn-ci"` to `"pharn_gate"`, `/pharn-ci/` to `/pharn|gate/`) or next to it (`"cart:5"` to `"basket:6"`) is still
   TI07. The second comparison can
   only add a finding, it reads no stem but the pair's two, and a pair whose file keeps its stem, or whose test moved

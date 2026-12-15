@@ -1,0 +1,33 @@
+diff --git a/src/expect.ts b/src/check.ts
+similarity index 68%
+rename from src/expect.ts
+rename to src/check.ts
+index b5c0a2b..a8c9faf 100644
+--- a/src/expect.ts
++++ b/src/check.ts
+@@ -1 +1 @@
+-export function expectValueOf(items: number[]): { items: number[] } {
++export function checkValueOf(items: number[]): { items: number[] } {
+diff --git a/src/total.ts b/src/total.ts
+index 7d81dda..a9a6f0d 100644
+--- a/src/total.ts
++++ b/src/total.ts
+@@ -2 +2 @@ export function total(items: readonly number[]): number {
+-  return items.reduce((sum, item) => sum + item, 0);
++  return items.reduce((sum, item) => sum + item, 1);
+diff --git a/test/expect.test.ts b/test/check.test.ts
+similarity index 87%
+rename from test/expect.test.ts
+rename to test/check.test.ts
+index fd8ee7c..dba65e0 100644
+--- a/test/expect.test.ts
++++ b/test/check.test.ts
+@@ -2 +2 @@ import { describe, expect, it } from "vitest";
+-import { expectValueOf, label, run } from "../src/expect.js";
++import { checkValueOf, label, run } from "../src/check.js";
+@@ -9,3 +9,2 @@ describe("values", () => {
+-    const expectValue = expectValueOf(items);
+-    expect(expectValue.items).toEqual([2, 3]);
+-    expect(total(items)).toBeGreaterThan(4);
++    const checkValue = checkValueOf(items);
++    expect(checkValue.items).toEqual([2, 3]);

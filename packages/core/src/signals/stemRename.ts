@@ -238,11 +238,22 @@ const eitherCase = (word: string): string =>
   [...word].map((c) => (/[a-z]/.test(c) ? `[${c}${c.toUpperCase()}]` : escaped(c))).join("");
 
 /**
- * The case class of a stem occurrence in a literal: by its letters, and whether the first is upper-case. A camelCase
- * occurrence (`userProfile`, `shoppingCart`) is lower-case, as the one-word stem it may be renamed to (`account`).
+ * The case class of a stem occurrence in a literal: by its letters, and whether the first is upper-case. An occurrence
+ * of a stem of several words written with no run between them, its first word lower-case and each later word
+ * capitalized at the stem's own word boundaries (`userProfile` for `user-profile`), is `camel` (`sameReading`).
  */
-function letterCaseOf(text: string): string {
-  if (!/[A-Z]/.test(text) || /^[a-z][a-z0-9]*(?:[A-Z][a-z0-9]+)+$/.test(text)) return "lower";
+function letterCaseOf(text: string, words: readonly string[], gaps: readonly string[]): string {
+  if (words.length > 1 && gaps.every((gap) => gap === "")) {
+    let at = 0;
+    const parts = words.map((word, i) => {
+      const part = i === words.length - 1 ? text.slice(at) : text.slice(at, at + word.length);
+      at += word.length;
+      return part;
+    });
+    const [first, ...rest] = parts;
+    if (/^[a-z0-9]+$/.test(first as string) && rest.every((part) => /^[A-Z][a-z0-9]*$/.test(part))) return "camel";
+  }
+  if (!/[A-Z]/.test(text)) return "lower";
   if (!/[a-z]/.test(text)) return "upper";
   return /^[^a-zA-Z]*[A-Z]/.test(text) ? "capitalized" : "mixed";
 }
@@ -273,14 +284,21 @@ interface LiteralReading {
  * shape is its case class (`letterCaseOf`), whether it ends in a plural, and its gap: null for a one-word stem, else
  * the run between its words when every gap is the same, or every run joined.
  */
-function readLiteral(value: string, patterns: readonly RegExp[]): LiteralReading {
+/** One stem's literal pattern, with the stem's words (`letterCaseOf` splits an occurrence at their lengths). */
+interface StemPattern {
+  pattern: RegExp;
+  words: readonly string[];
+}
+
+function readLiteral(value: string, patterns: readonly StemPattern[]): LiteralReading {
   const texts: string[] = [];
   const shapes: LiteralReading["shapes"] = [];
   const next: (RegExpExecArray | null | undefined)[] = patterns.map(() => undefined);
   let at = 0;
   for (;;) {
     let best: RegExpExecArray | null = null;
-    patterns.forEach((pattern, i) => {
+    let bestWords: readonly string[] = [];
+    patterns.forEach(({ pattern, words }, i) => {
       let found = next[i];
       if (found === undefined || (found !== null && found.index < at)) {
         pattern.lastIndex = at;
@@ -292,6 +310,7 @@ function readLiteral(value: string, patterns: readonly RegExp[]): LiteralReading
         (best === null || found.index < best.index || (found.index === best.index && found[0].length > best[0].length))
       ) {
         best = found;
+        bestWords = words;
       }
     });
     const found = best as RegExpExecArray | null;
@@ -301,7 +320,7 @@ function readLiteral(value: string, patterns: readonly RegExp[]): LiteralReading
     const ending = groups[groups.length - 1];
     const gaps = groups.slice(0, -1).map((gap) => gap ?? "");
     shapes.push({
-      letterCase: letterCaseOf(found[0]),
+      letterCase: letterCaseOf(found[0], bestWords, gaps),
       plural: ending !== undefined && ending.toLowerCase() !== "y",
       gap: gaps.length === 0 ? null : gaps.every((gap) => gap === gaps[0]) ? (gaps[0] as string) : gaps.join("\u0000"),
     });
@@ -311,13 +330,22 @@ function readLiteral(value: string, patterns: readonly RegExp[]): LiteralReading
   return { texts, shapes };
 }
 
-/** Whether two readings differ only by which stem each occurrence names: the same text around, the same shapes. */
+/**
+ * Whether two readings differ only by which stem each occurrence names: the same text around, the same shapes. A
+ * `camel` occurrence has the case of a `lower` one only when either is of a one-word stem (`"userProfile"` and
+ * `"account"`); between two stems of several words, `"userProfile"` and `"memberprofile"` differ.
+ */
 function sameReading(a: LiteralReading, b: LiteralReading): boolean {
   if (a.shapes.length === 0 || a.shapes.length !== b.shapes.length) return false;
   if (a.texts.some((text, i) => text !== b.texts[i])) return false;
+  const lowerOrCamel = (letterCase: string) => letterCase === "lower" || letterCase === "camel";
   return a.shapes.every((shape, i) => {
     const other = b.shapes[i] as LiteralReading["shapes"][number];
-    if (shape.letterCase !== other.letterCase || shape.plural !== other.plural) return false;
+    const oneWord = shape.gap === null || other.gap === null;
+    const sameCase =
+      shape.letterCase === other.letterCase ||
+      (oneWord && lowerOrCamel(shape.letterCase) && lowerOrCamel(other.letterCase));
+    if (!sameCase || shape.plural !== other.plural) return false;
     return shape.gap === null || other.gap === null || shape.gap === other.gap;
   });
 }
@@ -331,8 +359,9 @@ const MIN_UNBOUNDED_LETTERS = 3;
  * `"Pharn CI"` and `"Pharn Gate"`). Each value is read for occurrences of either stem's words in either case
  * (`readLiteral`), joined by runs of space, `-`, `_` or `.` (in a regex, no `.`), or by none, with an optional plural.
  * The two values are the same when the text around the occurrences is identical and each pair of occurrences has the
- * same shape: the same case class (all lower-case, all upper-case, capitalized or other), both plural or both not, and
- * the same gap when both stems have more than one word. So `"1 cart"` and `"1 baskets"`, `"Your Cart"` and
+ * same shape: the same case class (all lower-case, camelCase, all upper-case, capitalized or other; camelCase and
+ * lower-case are one class when either stem has one word), both plural or both not, and the same gap when both stems
+ * have more than one word. So `"1 cart"` and `"1 baskets"`, `"Your Cart"` and
  * `"Your BASKET"`, `/pharn-ci/` and `/pharn|gate/` differ. Occurrences are read first as whole words, then, when each
  * stem has at least `MIN_UNBOUNDED_LETTERS` letters, anywhere (`"/shop/viewcart"`, `"cart2"`). Null when either stem is
  * not foldable. Every pattern is fixed words and gap runs that hold no letter or digit: each runs in time linear in the
@@ -342,10 +371,8 @@ export function stemLiteralSame(rename: StemRename): ((a: string, b: string) => 
   const words = wordsOf(rename);
   if (words === null) return null;
   const unbounded = [words.from, words.to].every((list) => list.join("").length >= MIN_UNBOUNDED_LETTERS);
-  const patternsFor = (gap: string, bounded: boolean) => [
-    literalStemPattern(words.from, gap, bounded),
-    literalStemPattern(words.to, gap, bounded),
-  ];
+  const patternsFor = (gap: string, bounded: boolean): StemPattern[] =>
+    [words.from, words.to].map((list) => ({ pattern: literalStemPattern(list, gap, bounded), words: list }));
   const kinds = {
     s: { bounded: patternsFor("[ ._-]", true), anywhere: patternsFor("[ ._-]", false) },
     r: { bounded: patternsFor("[ _-]", true), anywhere: patternsFor("[ _-]", false) },

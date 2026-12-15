@@ -63,13 +63,17 @@ function runsHoldAssertions(base: readonly string[], matched: readonly boolean[]
 /**
  * Whether the head body is the base body with only assertion statements taken out: its tokens are a subsequence of the
  * base tokens, found by a greedy alignment from the left or else from the right, and every stretch of base tokens the
- * alignment leaves out holds `expect`, `should` or a token that starts with `assert`.
+ * alignment leaves out holds `expect`, `should` or a token that starts with `assert`. `fold`, when given, is applied to
+ * each token before the alignment (`stemFold`); the left-out stretches are still read as written, so a stem that is
+ * an assertion root (`expect`, `assert`) does not hide a dropped assertion.
  */
-function restUnchanged(base: string, head: string): boolean {
+function restUnchanged(base: string, head: string, fold?: (text: string) => string): boolean {
   const baseTokens = bodyTokens(base);
   const headTokens = bodyTokens(head);
+  const baseKeys = fold === undefined ? baseTokens : baseTokens.map(fold);
+  const headKeys = fold === undefined ? headTokens : headTokens.map(fold);
   for (const fromLeft of [true, false]) {
-    const matched = align(baseTokens, headTokens, fromLeft);
+    const matched = align(baseKeys, headKeys, fromLeft);
     if (matched !== null && runsHoldAssertions(baseTokens, matched)) return true;
   }
   return false;
@@ -83,7 +87,8 @@ function restUnchanged(base: string, head: string): boolean {
  * - fewer than at base but at least one, with the rest of the body unchanged: `warn`. For a pair whose base and head
  *   paths have different test stems and whose head file is new to the pair (`headNewToPair` over `diff`: added, or
  *   renamed from the pair's base file; a test file renamed with its stem; with no diff, no pair), the rest also counts
- *   as unchanged when it is unchanged once both bodies are folded (`stemFold`), so the stem's spellings renamed with the file do not hide the
+ *   as unchanged when it is unchanged once both bodies are folded (`stemFold`), whole or token by token with the
+ *   dropped stretches read as written, so the stem's spellings renamed with the file do not hide the
  *   drop; the fold can only add a finding.
  * The path is the head path and the line the head line. The detail is a fixed sentence around the full name.
  */
@@ -96,7 +101,10 @@ export function detectTI05(
   const unchangedButDropped = (basePath: string, headPath: string, base: string, head: string): boolean => {
     if (restUnchanged(base, head)) return true;
     const folds = foldOf(basePath, headPath);
-    return folds !== null && restUnchanged(folds.body(base), folds.body(head));
+    if (folds === null) return false;
+    // The whole bodies folded read a stem spelled across tokens (`"pharn-ci"`); each token folded keeps the assertion
+    // roots as written, for a stem that is one (`expect.test.ts`). Either can only add a finding.
+    return restUnchanged(folds.body(base), folds.body(head)) || restUnchanged(base, head, folds.body);
   };
   const found: TestIntegritySignal[] = [];
   for (const { basePath, headPath, base, head } of match.pairs) {

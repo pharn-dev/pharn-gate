@@ -8,6 +8,7 @@ import {
   qualityTracker,
   object,
   samplingInterval,
+  sampleInterval,
 } from './records.mjs';
 
 /** @typedef {import('./types.js').Event} Event */
@@ -16,17 +17,24 @@ import {
 // Live capture is bounded by the network and memory; file reads have no default event limit.
 export const LIVE_MAX_EVENTS = 10_000;
 
-/** @param {Event} record */
-export function eventEnd(record) {
+/** @param {Event} record @param {number} intervalMs */
+export function eventEnd(record, intervalMs) {
   switch (record.event) {
+    case 'header':
+      return 0;
     case 'sample':
-      return record.data.timestamp;
+      return sampleInterval(record.data.timestamp, intervalMs).endMs;
     case 'window':
       return record.data.end;
     case 'span':
       return record.data.startTimeMs + record.data.durationNs / 1_000_000;
+    case 'error':
+      return record.data.timestamp;
     case 'alert':
       return record.data.windowEnd;
+    case 'regression':
+      // A report has no time of its own; the dashboard replays the last one to each new client.
+      return 0;
   }
 }
 
@@ -71,15 +79,31 @@ export async function* sseEvents(source, manifest, options) {
     const connectedAt = Date.now();
     let event = '';
     /** @type {string[]} */ let data = [];
+    // After a line over 1 MiB, the rest of its message is dropped: it was counted once already.
+    let discarding = false;
+    // Cancel the body ourselves when the capture stops: with redirect 'error', fetch can lose
+    // its abort listener to garbage collection, and a pending read would then never settle.
+    const reader = response.body.getReader();
+    controller.signal.addEventListener('abort', () => reader.cancel().catch(() => {}), {
+      once: true,
+    });
     async function* chunks() {
-      for await (const chunk of /** @type {AsyncIterable<Uint8Array>} */ (response.body)) {
-        bytes += chunk.byteLength;
+      for (let next = await reader.read(); !next.done; next = await reader.read()) {
+        bytes += next.value.byteLength;
         if (bytes > 64 * 1024 * 1024) throw new Error('SSE capture exceeds 64 MiB');
-        yield Buffer.from(chunk);
+        yield Buffer.from(next.value);
       }
+      // A cancelled read ends like a disconnect; report why the capture stopped instead.
+      controller.signal.throwIfAborted();
     }
     for await (const line of lines(chunks())) {
-      if (line === '') {
+      if (line === null) {
+        manifest.quality.invalidRecords += 1;
+        event = '';
+        data = [];
+        discarding = true;
+      } else if (discarding) discarding = line !== '';
+      else if (line === '') {
         if (!data.length) {
           event = '';
           continue;
@@ -94,12 +118,18 @@ export async function* sseEvents(source, manifest, options) {
         const record = parseRecord(event ? { event, data: payload } : payload);
         event = '';
         data = [];
-        if (!record || record.event === 'sample') {
+        if (
+          !record ||
+          record.event === 'sample' ||
+          record.event === 'header' ||
+          record.event === 'error'
+        ) {
           manifest.quality.invalidRecords += 1;
           continue;
         }
         received += 1;
-        if (eventEnd(record) <= connectedAt) manifest.historyEvents += 1;
+        if (eventEnd(record, manifest.intervalMs ?? 1000) <= connectedAt)
+          manifest.historyEvents += 1;
         else manifest.observedEvents += 1;
         yield record;
         if (received >= options.maxEvents) {
@@ -195,6 +225,11 @@ export async function capture(options) {
       if (!options.url) manifest.historyEvents += 1;
       await output.write(JSON.stringify(record) + '\n');
     }
+    // A file read stops quietly on the signal; record why, as sseEvents does for --url.
+    if (!options.url && options.signal?.aborted) {
+      manifest.termination = 'interrupted';
+      manifest.quality.truncated = true;
+    }
     if (!manifest.events) throw new Error('capture contains no valid Phargus events');
     if (manifest.quality.truncated && manifest.termination === 'eof')
       manifest.termination = 'limit';
@@ -203,22 +238,27 @@ export async function capture(options) {
   } catch (error) {
     failure = error;
     if (manifest.termination === 'eof') manifest.termination = 'error';
-  } finally {
-    manifest.endedAt = new Date().toISOString();
-    await output.close();
-    await manifestHandle.writeFile(
-      JSON.stringify(
-        {
-          ...manifest,
-          historyClassification:
-            'event-time-before-connection; estimate, SSE has no history marker',
-        },
-        null,
-        2,
-      ) + '\n',
-    );
-    await manifestHandle.close();
   }
+  manifest.endedAt = new Date().toISOString();
+  await output.close();
+  if (!manifest.events) {
+    // Nothing was measured (a capture without events always fails): remove both files reserved
+    // above so a retry into --out is not refused. A failed removal never hides the cause.
+    await manifestHandle.close();
+    await Promise.allSettled([unlink(eventsPath), unlink(manifestPath)]);
+    throw failure;
+  }
+  await manifestHandle.writeFile(
+    JSON.stringify(
+      {
+        ...manifest,
+        historyClassification: 'event-time-before-connection; estimate, SSE has no history marker',
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  await manifestHandle.close();
   if (failure) throw failure;
   return { schemaVersion: 1, command: 'capture', eventsPath, manifestPath, manifest };
 }

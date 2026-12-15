@@ -1,12 +1,12 @@
 import { createRequire } from 'node:module';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { object } from './records.mjs';
+import { integer, object, positiveInteger, shorten } from './records.mjs';
 
 export const contract = {
-  commit: '819a795875fc547e7daeccc0f0b50846ba642286',
-  tag: 'v0.1.0',
-  packageVersion: '0.1.0',
+  commit: 'ad343bc810e775da782c5893c08da42e9bd4afb4',
+  tag: 'v0.4.0',
+  packageVersion: '0.4.0',
   minimumNode: '22.18.0',
 };
 
@@ -76,9 +76,15 @@ export async function resolvePhargus(project, packageName = '@pharn-dev/phargus'
     !object(metadata) ||
     !supportedPackageVersion(metadata.version) ||
     !object(metadata.exports) ||
-    !['./agent', './collector', './analyzer', './dashboard', './plugin-runner', './otel'].every(
-      (key) => Object.hasOwn(/** @type {object} */ (metadata.exports), key),
-    )
+    ![
+      './agent',
+      './collector',
+      './analyzer',
+      './dashboard',
+      './plugin-runner',
+      './otel',
+      './pharn',
+    ].every((key) => Object.hasOwn(/** @type {object} */ (metadata.exports), key))
   )
     throw new Error(
       'unsupported Phargus package: expected a version in ' +
@@ -87,7 +93,7 @@ export async function resolvePhargus(project, packageName = '@pharn-dev/phargus'
         (object(metadata) && typeof metadata.version === 'string'
           ? metadata.version.slice(0, 64)
           : 'no version') +
-        ') and all six subpath exports',
+        ') and all seven subpath exports',
     );
   return {
     root,
@@ -110,7 +116,7 @@ export async function resolvePhargus(project, packageName = '@pharn-dev/phargus'
 /** @param {string} project @param {string} [packageName] */
 export async function doctor(project, packageName) {
   const upstream = await resolvePhargus(project, packageName);
-  const exports = ['agent', 'collector', 'analyzer', 'dashboard', 'plugin-runner', 'otel'];
+  const exports = ['agent', 'collector', 'analyzer', 'dashboard', 'plugin-runner', 'otel', 'pharn'];
   const resolver = createRequire(join(upstream.root, 'package.json'));
   const paths = Object.fromEntries(
     exports.map((key) => [key, resolver.resolve(upstream.packageName + '/' + key)]),
@@ -119,12 +125,32 @@ export async function doctor(project, packageName) {
     await readFile(join(upstream.root, 'package.json'), 'utf8'),
   );
   /** @type {unknown} */ let config;
+  let scriptConfig = false;
   try {
     config = JSON.parse(await readFile(join(upstream.root, 'phargus.config.json'), 'utf8'));
   } catch (error) {
     if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'ENOENT') throw error;
+    // Only note that a script config exists; it is never read or imported.
+    scriptConfig = await access(join(upstream.root, 'phargus.config.js')).then(
+      () => true,
+      () => false,
+    );
   }
   const safeConfig = object(config) ? config : null;
+  /** @type {Record<string, unknown> | null} */ let reportedConfig = null;
+  if (safeConfig) {
+    reportedConfig = {};
+    if (typeof safeConfig.output === 'string') reportedConfig.output = shorten(safeConfig.output);
+    if (integer(safeConfig.outputMaxBytes))
+      reportedConfig.outputMaxBytes = safeConfig.outputMaxBytes;
+    if (positiveInteger(safeConfig.intervalMs)) reportedConfig.intervalMs = safeConfig.intervalMs;
+    if (positiveInteger(safeConfig.queueBound)) reportedConfig.queueBound = safeConfig.queueBound;
+    if (typeof safeConfig.enabled === 'boolean') reportedConfig.enabled = safeConfig.enabled;
+    if (integer(safeConfig.spanBuffer) && safeConfig.spanBuffer <= 65_536)
+      reportedConfig.spanBuffer = safeConfig.spanBuffer;
+    if (typeof safeConfig.errorMessages === 'boolean')
+      reportedConfig.errorMessages = safeConfig.errorMessages;
+  } else if (scriptConfig) reportedConfig = { file: 'phargus.config.js', read: false };
   return {
     schemaVersion: 1,
     command: 'doctor',
@@ -141,17 +167,13 @@ export async function doctor(project, packageName) {
     },
     application: object(application)
       ? {
-          type: application.type ?? 'commonjs',
-          scriptNames: object(application.scripts) ? Object.keys(application.scripts) : [],
+          type: application.type === 'module' ? 'module' : 'commonjs',
+          scriptNames: object(application.scripts)
+            ? Object.keys(application.scripts).map(shorten)
+            : [],
         }
       : {},
-    config: safeConfig
-      ? Object.fromEntries(
-          ['output', 'intervalMs', 'queueBound', 'enabled']
-            .filter((key) => Object.hasOwn(safeConfig, key))
-            .map((key) => [key, safeConfig[key]]),
-        )
-      : null,
+    config: reportedConfig,
     exports: paths,
   };
 }

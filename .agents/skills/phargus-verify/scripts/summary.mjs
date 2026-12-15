@@ -1,12 +1,23 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { fileEvents, quality, qualityTracker, object, samplingInterval } from './records.mjs';
+import {
+  fileEvents,
+  quality,
+  qualityTracker,
+  object,
+  integer,
+  samplingInterval,
+  sampleInterval,
+  shorten,
+} from './records.mjs';
 
 /** @typedef {import('./types.js').Summary} Summary */
 /** @typedef {import('./types.js').Event} Event */
 /** @typedef {import('./types.js').Hotspot} Hotspot */
 /** @typedef {import('./types.js').Route} Route */
 /** @typedef {import('./types.js').IntervalSource} IntervalSource */
+/** @typedef {import('./types.js').ErrorOrigin} ErrorOrigin */
+/** @typedef {import('./types.js').NewSinceCommit} NewSinceCommit */
 
 /** @param {number[]} values @param {number} p */
 export function percentile(values, p) {
@@ -29,22 +40,51 @@ function median(values) {
 }
 
 const ROUTE_LIMIT = 20;
+const ERROR_CLASS_LIMIT = 20;
+const NEW_SINCE_COMMIT_LIMIT = 10;
+const TRACKED_ERROR_CLASSES = 1000;
+const TRACKED_COMMITS = 100;
 
-/** @param {{method: string, path: string, durationNs: number, statusCode: number}[]} spans */
-function routeBreakdown(spans) {
-  /** @type {Map<string, {method: string, path: string, durations: number[], errors: number}>} */
-  const groups = new Map();
-  for (const span of spans) {
-    const key = JSON.stringify([span.method, span.path]);
-    let group = groups.get(key);
-    if (!group)
-      groups.set(key, (group = { method: span.method, path: span.path, durations: [], errors: 0 }));
-    group.durations.push(span.durationNs);
-    if (span.statusCode >= 500) group.errors += 1;
-  }
-  /** @type {Route[]} */ const routes = [...groups.values()].map((group) => ({
-    method: group.method,
-    path: group.path,
+// A recording can hold millions of distinct paths. Track the first TRACKED_ROUTE_LIMIT
+// method and path pairs in recording order; later pairs share the reserved (other) id.
+const TRACKED_ROUTE_LIMIT = 10_000;
+const OTHER = '(other)';
+const METHOD_PATTERN = /^[A-Za-z-]{1,32}$/;
+const MEMORY_KEYS = new Set(['heapUsed', 'heapTotal', 'rss', 'external', 'arrayBuffers']);
+
+/**
+ * The only place a method and path become a route id.
+ * @param {(value: string) => string} cut
+ */
+function routeIndex(cut) {
+  /** @type {Map<string, number>} */ const ids = new Map();
+  /** @type {{method: string, path: string}[]} */ const names = [];
+  return {
+    names,
+    /** @param {string} method @param {string} path */
+    id(method, path) {
+      if (!METHOD_PATTERN.test(method)) method = OTHER;
+      path = cut(path);
+      const key = JSON.stringify([method, path]);
+      const known = ids.get(key);
+      if (known !== undefined) return known;
+      if (names.length >= TRACKED_ROUTE_LIMIT) return TRACKED_ROUTE_LIMIT;
+      const id = names.length;
+      names.push({ method, path });
+      ids.set(key, id);
+      return id;
+    },
+  };
+}
+
+/**
+ * @param {Map<number, {durations: number[], errors: number}>} groups
+ * @param {{method: string, path: string}[]} names
+ */
+function routeBreakdown(groups, names) {
+  /** @type {Route[]} */ const routes = [...groups].map(([id, group]) => ({
+    method: id === TRACKED_ROUTE_LIMIT ? OTHER : names[id].method,
+    path: id === TRACKED_ROUTE_LIMIT ? OTHER : names[id].path,
     count: group.durations.length,
     // Groups are never empty, so percentiles are numbers.
     p50Ns: /** @type {number} */ (percentile(group.durations, 0.5)),
@@ -58,7 +98,11 @@ function routeBreakdown(spans) {
     (a, b) =>
       b.count - a.count || b.p99Ns - a.p99Ns || order(a.method, b.method) || order(a.path, b.path),
   );
-  return { routes: routes.slice(0, ROUTE_LIMIT), distinctRoutes: groups.size };
+  return {
+    routes: routes.slice(0, ROUTE_LIMIT),
+    distinctRoutes: groups.size,
+    routesFolded: groups.has(TRACKED_ROUTE_LIMIT),
+  };
 }
 
 /**
@@ -69,14 +113,55 @@ function routeBreakdown(spans) {
 export async function summarizeEvents(events, source, status, intervalMs, intervalSource) {
   const origin = intervalSource ?? (intervalMs === undefined ? 'default' : 'flag');
   intervalMs ??= 1000;
-  const counts = { samples: 0, windows: 0, spans: 0, alerts: 0 };
+  const counts = {
+    samples: 0,
+    windows: 0,
+    spans: 0,
+    alerts: 0,
+    headers: 0,
+    errors: 0,
+    regressions: 0,
+  };
+  /** @type {NewSinceCommit[]} */ const newSinceCommit = [];
+  /** @type {Summary['regression']} */ let regression = null;
   /** @type {Record<string, number>} */ const raw = {};
   /** @type {Record<string, number>} */ const aggregate = {};
-  /** @type {{startMs: number, endMs: number, durationNs: number, statusCode: number, method: string, path: string}[]} */ const spans =
-    [];
+  // Per span only numbers/flags are kept, in parallel arrays: start (ms), duration (ns), status, route id, aborted.
+  /** @type {number[]} */ const spanStarts = [];
+  /** @type {number[]} */ const spanDurations = [];
+  /** @type {number[]} */ const spanStatuses = [];
+  /** @type {number[]} */ const spanRoutes = [];
+  /** @type {boolean[]} */ const spanAborted = [];
+  let shortenedValues = 0;
+  /** @param {string} value */
+  const cut = (value) => {
+    const result = shorten(value);
+    if (result !== value) shortenedValues += 1;
+    return result;
+  };
+  /** Only the validated fields: a report may carry others, and they would bypass `cut`. @param {import('./types.js').CommitMeasure} measure */
+  const side = (measure) => ({
+    commit: cut(measure.commit),
+    value: measure.value,
+    windows: measure.windows,
+  });
+  const routeIds = routeIndex(cut);
   /** @type {number[]} */ const spacing = [];
   /** @type {number | undefined} */ let previousTimestamp;
   /** @type {Map<string, Hotspot>} */ const sites = new Map();
+  /** @type {Set<string>} */ const commitSet = new Set();
+  /** @type {Record<ErrorOrigin, number>} */ const errorsByOrigin = {
+    uncaught: 0,
+    rejection: 0,
+    handled: 0,
+  };
+  /** @type {Map<string, number>} */ const errorClasses = new Map();
+  // Errors whose class arrived after TRACKED_ERROR_CLASSES others: listed as one (other) class.
+  let untrackedClassErrors = 0;
+  let totalErrors = 0;
+  // Errors whose origin and class were seen: every raw error line, but only the items a window
+  // lists (its first 10), so byOrigin and classes describe `itemized` of `count` errors.
+  let itemizedErrors = 0;
   /** @type {Record<string, number> | null} */ let firstRaw = null;
   /** @type {Record<string, number> | null} */ let lastRaw = null;
   /** @type {Record<string, number> | null} */ let firstWindow = null;
@@ -94,9 +179,51 @@ export async function summarizeEvents(events, source, status, intervalMs, interv
         ? Math.max(into[key] ?? 0, value)
         : Math.min(Number.MAX_SAFE_INTEGER, (into[key] ?? 0) + value);
   };
+  /** @param {Hotspot[] | undefined} hotspots */
+  const addHotspots = (hotspots) => {
+    for (const entry of hotspots ?? []) {
+      const site = cut(entry.site);
+      const previous = sites.get(site);
+      sites.set(site, {
+        site,
+        events: Math.min(Number.MAX_SAFE_INTEGER, (previous?.events ?? 0) + entry.events),
+        totalStall: Math.min(
+          Number.MAX_SAFE_INTEGER,
+          (previous?.totalStall ?? 0) + entry.totalStall,
+        ),
+        maxStall: Math.max(previous?.maxStall ?? 0, entry.maxStall),
+      });
+    }
+  };
+  /** @param {string | undefined} commit */
+  const addCommit = (commit) => {
+    if (commit && commitSet.size < TRACKED_COMMITS) commitSet.add(commit.toLowerCase());
+  };
+  /** @param {ErrorOrigin} errorOrigin @param {string} errorClass */
+  const addErrorDetail = (errorOrigin, errorClass) => {
+    itemizedErrors = Math.min(Number.MAX_SAFE_INTEGER, itemizedErrors + 1);
+    errorsByOrigin[errorOrigin] = Math.min(
+      Number.MAX_SAFE_INTEGER,
+      errorsByOrigin[errorOrigin] + 1,
+    );
+    const name = cut(errorClass);
+    const existing = errorClasses.get(name);
+    if (existing !== undefined)
+      errorClasses.set(name, Math.min(Number.MAX_SAFE_INTEGER, existing + 1));
+    else if (errorClasses.size < TRACKED_ERROR_CLASSES) errorClasses.set(name, 1);
+    else untrackedClassErrors = Math.min(Number.MAX_SAFE_INTEGER, untrackedClassErrors + 1);
+  };
   for await (const record of events) {
     tracker.add(record);
-    if (record.event === 'sample' || record.event === 'window') {
+    if (record.event === 'header') {
+      counts.headers += 1;
+      addCommit(record.data.commit);
+    } else if (record.event === 'error') {
+      counts.errors += 1;
+      totalErrors = Math.min(Number.MAX_SAFE_INTEGER, totalErrors + 1);
+      addErrorDetail(record.data.origin, record.data.class);
+      addCommit(record.data.commit);
+    } else if (record.event === 'sample' || record.event === 'window') {
       const isRaw = record.event === 'sample';
       if ((isRaw && counts.windows) || (!isRaw && counts.samples))
         throw new Error('summary cannot combine raw samples with already aggregated windows');
@@ -107,39 +234,58 @@ export async function summarizeEvents(events, source, status, intervalMs, interv
         if (previousTimestamp !== undefined && record.data.timestamp > previousTimestamp)
           spacing.push(record.data.timestamp - previousTimestamp);
         previousTimestamp = record.data.timestamp;
-        start = Math.min(start, record.data.timestamp);
-        end = Math.max(end, record.data.timestamp + intervalMs);
-        lastRaw = { ...record.data.memory };
+        const interval = sampleInterval(record.data.timestamp, intervalMs);
+        start = Math.min(start, interval.startMs);
+        end = Math.max(end, interval.endMs);
+        lastRaw = Object.fromEntries(
+          Object.entries(record.data.memory).filter(([key]) => MEMORY_KEYS.has(key)),
+        );
         firstRaw ??= lastRaw;
-        for (const site of record.data.backpressure.hotspots ?? []) {
-          const previous = sites.get(site.site);
-          sites.set(site.site, {
-            site: site.site,
-            events: (previous?.events ?? 0) + site.events,
-            totalStall: (previous?.totalStall ?? 0) + site.totalStall,
-            maxStall: Math.max(previous?.maxStall ?? 0, site.maxStall),
-          });
-        }
+        addHotspots(record.data.backpressure.hotspots);
         fold(metrics, 'heapUsedMaxBytes', record.data.memory.heapUsed);
         fold(metrics, 'rssMaxBytes', record.data.memory.rss);
         fold(metrics, 'externalMaxBytes', record.data.memory.external);
         fold(metrics, 'arrayBuffersMaxBytes', record.data.memory.arrayBuffers);
-        fold(metrics, 'lagMeanSumNs', data.eventLoop.mean, 'sum');
-        fold(metrics, 'lagMeanWeight', 1, 'sum');
+        if (record.data.suspendedMs === undefined) {
+          fold(metrics, 'eventLoopMaxNs', data.eventLoop.max);
+          fold(metrics, 'maxSampleP99Ns', data.eventLoop.p99);
+          fold(metrics, 'lagMeanSumNs', data.eventLoop.mean, 'sum');
+          fold(metrics, 'lagMeanWeight', 1, 'sum');
+        }
       } else {
         start = Math.min(start, record.data.start);
         end = Math.max(end, record.data.end);
-        lastWindow = { heapUsed: record.data.memory.heapUsedLast, rss: record.data.memory.rssLast };
-        firstWindow ??= lastWindow;
-        fold(metrics, 'heapUsedMaxBytes', record.data.memory.heapUsedMax);
-        fold(metrics, 'rssMaxBytes', record.data.memory.rssMax);
-        fold(metrics, 'lagMeanSumNs', record.data.eventLoop.mean * record.data.count, 'sum');
-        fold(metrics, 'lagMeanWeight', record.data.count, 'sum');
+        // An errors-only window (count 0, opened by an error before any sample) reports zeros
+        // for memory it never measured.
+        if (record.data.count > 0) {
+          lastWindow = {
+            heapUsed: record.data.memory.heapUsedLast,
+            rss: record.data.memory.rssLast,
+          };
+          firstWindow ??= lastWindow;
+          fold(metrics, 'heapUsedMaxBytes', record.data.memory.heapUsedMax);
+          fold(metrics, 'rssMaxBytes', record.data.memory.rssMax);
+        }
+        addHotspots(record.data.backpressure.hotspots);
+        addCommit(record.data.commit);
+        if (record.data.errors) {
+          counts.errors = Math.min(
+            Number.MAX_SAFE_INTEGER,
+            counts.errors + record.data.errors.count,
+          );
+          totalErrors = Math.min(Number.MAX_SAFE_INTEGER, totalErrors + record.data.errors.count);
+          for (const item of record.data.errors.items) addErrorDetail(item.origin, item.class);
+        }
+        const activeSamples = Math.max(0, record.data.count - (record.data.suspended?.count ?? 0));
+        if (activeSamples > 0) {
+          fold(metrics, 'eventLoopMaxNs', data.eventLoop.max);
+          fold(metrics, 'maxSampleP99Ns', data.eventLoop.p99);
+          fold(metrics, 'lagMeanSumNs', record.data.eventLoop.mean * activeSamples, 'sum');
+          fold(metrics, 'lagMeanWeight', activeSamples, 'sum');
+        }
         fold(metrics, 'lateSamples', record.data.late, 'sum');
         windowSamples = Math.min(Number.MAX_SAFE_INTEGER, windowSamples + record.data.count);
       }
-      fold(metrics, 'eventLoopMaxNs', data.eventLoop.max);
-      fold(metrics, 'maxSampleP99Ns', data.eventLoop.p99);
       fold(metrics, 'gcCount', data.gc.count, 'sum');
       fold(metrics, 'gcTotalPauseNs', data.gc.totalPause, 'sum');
       fold(metrics, 'gcMaxPauseNs', data.gc.maxPause);
@@ -150,17 +296,36 @@ export async function summarizeEvents(events, source, status, intervalMs, interv
       counts.spans += 1;
       const startMs = record.data.startTimeMs;
       const endMs = startMs + record.data.durationNs / 1_000_000;
-      spans.push({
-        startMs,
-        endMs,
-        durationNs: record.data.durationNs,
-        statusCode: record.data.statusCode,
-        method: record.data.method,
-        path: record.data.path,
-      });
+      spanStarts.push(startMs);
+      spanDurations.push(record.data.durationNs);
+      spanStatuses.push(record.data.statusCode);
+      spanRoutes.push(routeIds.id(record.data.method, record.data.path));
+      spanAborted.push(record.data.aborted === true);
+      addCommit(record.data.commit);
       spanStart = Math.min(spanStart, startMs);
       spanEnd = Math.max(spanEnd, endMs);
-    } else counts.alerts += 1;
+    } else if (record.event === 'regression') {
+      counts.regressions += 1;
+      // Each report is a fresh comparison of the two latest commits: the last one stands.
+      regression = record.data.comparisons.map((item) => ({
+        measure: item.measure,
+        verdict: item.verdict,
+        previous: side(item.previous),
+        current: side(item.current),
+      }));
+    } else {
+      counts.alerts += 1;
+      const alert = record.data;
+      if ('kind' in alert && newSinceCommit.length < NEW_SINCE_COMMIT_LIMIT)
+        newSinceCommit.push({
+          signature: cut(alert.signature),
+          class: cut(alert.class),
+          commit: cut(alert.commit),
+          previousCommit: cut(alert.previousCommit),
+          requests: alert.requests,
+          memory: alert.memory,
+        });
+    }
   }
   const metrics = counts.samples ? raw : aggregate;
   const mean =
@@ -172,12 +337,34 @@ export async function summarizeEvents(events, source, status, intervalMs, interv
   const durationMs = Number.isFinite(start) ? Math.max(0, end - start) : 0;
   // Dashboard spans and windows have independent retention. Align requests only after
   // all records have established the runtime interval, regardless of arrival order.
-  const selectedSpans = spans.filter(
-    (span) => span.startMs >= start && span.startMs < end && span.endMs <= end,
-  );
-  const durations = selectedSpans.map((span) => span.durationNs);
-  const errors = selectedSpans.filter((span) => span.statusCode >= 500).length;
-  const { routes, distinctRoutes } = routeBreakdown(selectedSpans);
+  // Timestamps are whole milliseconds while durationNs is not: a span drained at the last
+  // tick can end a fraction of a millisecond after it, so compare its end in milliseconds.
+  /** @type {number[]} */ const durations = [];
+  let errors = 0;
+  let abortedRequests = 0;
+  /** @type {Map<number, {durations: number[], errors: number}>} */ const groups = new Map();
+  for (let i = 0; i < spanStarts.length; i++) {
+    const startMs = spanStarts[i];
+    const durationNs = spanDurations[i];
+    const endMs = Math.floor(startMs + durationNs / 1_000_000);
+    if (!(startMs >= start && startMs <= end && endMs <= end)) continue;
+    const failed = spanStatuses[i] >= 500;
+    durations.push(durationNs);
+    if (failed) errors += 1;
+    if (spanAborted[i]) abortedRequests += 1;
+    let group = groups.get(spanRoutes[i]);
+    if (!group) groups.set(spanRoutes[i], (group = { durations: [], errors: 0 }));
+    group.durations.push(durationNs);
+    if (failed) group.errors += 1;
+  }
+  const { routes, distinctRoutes, routesFolded } = routeBreakdown(groups, routeIds.names);
+  /** @param {string} a @param {string} b */
+  const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const topErrorClasses = [...errorClasses.entries()]
+    .map(([errorClass, count]) => ({ class: errorClass, count }))
+    .concat(untrackedClassErrors ? [{ class: OTHER, count: untrackedClassErrors }] : [])
+    .sort((a, b) => b.count - a.count || order(a.class, b.class))
+    .slice(0, ERROR_CLASS_LIMIT);
   return {
     schemaVersion: 1,
     command: 'summarize',
@@ -201,13 +388,14 @@ export async function summarizeEvents(events, source, status, intervalMs, interv
         endMs: Number.isFinite(spanEnd) ? spanEnd : null,
         durationMs: Number.isFinite(spanStart) ? Math.max(0, spanEnd - spanStart) : 0,
       },
-      inPeriod: selectedSpans.length,
-      outsidePeriod: counts.spans - selectedSpans.length,
+      inPeriod: durations.length,
+      outsidePeriod: counts.spans - durations.length,
       selection: 'fully-contained-in-runtime-period',
       routes,
       distinctRoutes,
+      routesFolded,
     },
-    quality: status,
+    quality: { ...status, shortenedValues },
     metrics: {
       ...metrics,
       eventLoopMeanNs: mean,
@@ -215,15 +403,24 @@ export async function summarizeEvents(events, source, status, intervalMs, interv
       arrayBuffersMaxBytes: metrics.arrayBuffersMaxBytes ?? null,
       observedRequestP50Ns: percentile(durations, 0.5),
       observedRequestP99Ns: percentile(durations, 0.99),
-      observedRequestRatePerSecond:
-        durationMs > 0 ? (selectedSpans.length * 1000) / durationMs : null,
-      observedServerErrors: selectedSpans.length ? errors : null,
+      observedRequestRatePerSecond: durationMs > 0 ? (durations.length * 1000) / durationMs : null,
+      observedServerErrors: durations.length ? errors : null,
+      observedAbortedRequests: durations.length ? abortedRequests : null,
     },
     memory: {
       first: counts.samples ? firstRaw : firstWindow,
       last: counts.samples ? lastRaw : lastWindow,
     },
     hotspots: [...sites.values()].sort((a, b) => b.totalStall - a.totalStall).slice(0, 20),
+    commits: [...commitSet],
+    newSinceCommit,
+    regression,
+    errors: {
+      count: totalErrors,
+      itemized: itemizedErrors,
+      byOrigin: errorsByOrigin,
+      classes: topErrorClasses,
+    },
     conditions: null,
   };
 }
@@ -233,7 +430,13 @@ export async function summarizeFile(file, options = {}) {
   /** @type {Record<string, unknown> | undefined} */ let manifest;
   if (options.manifest) {
     /** @type {unknown} */ const input = JSON.parse(await readFile(options.manifest, 'utf8'));
-    if (!object(input) || input.schemaVersion !== 1 || !object(input.quality))
+    if (
+      !object(input) ||
+      input.schemaVersion !== 1 ||
+      !object(input.quality) ||
+      !integer(input.quality.invalidRecords) ||
+      !integer(input.quality.ignoredLogs)
+    )
       throw new Error('unsupported capture manifest');
     manifest = input;
   }
@@ -248,8 +451,8 @@ export async function summarizeFile(file, options = {}) {
   );
   if (manifest && object(manifest.quality)) {
     const previous = manifest.quality;
-    result.quality.invalidRecords += Number(previous.invalidRecords ?? 0);
-    result.quality.ignoredLogs += Number(previous.ignoredLogs ?? 0);
+    result.quality.invalidRecords += Number(previous.invalidRecords);
+    result.quality.ignoredLogs += Number(previous.ignoredLogs);
     result.quality.truncated ||= previous.truncated === true;
     if (object(manifest.source) && manifest.source.kind === 'sse')
       result.quality.loss.known = false;
@@ -269,9 +472,11 @@ export function evidenceProblems(summary) {
   if (q.invalidRecords) reasons.push('invalid records');
   if (q.truncated) reasons.push('capture was truncated');
   if (q.gaps) reasons.push('measurement gaps');
+  if (q.suspendedSamples) reasons.push('process was suspended during measurement');
   if (!q.loss.known) reasons.push('record loss is unknown');
   if (q.loss.resets) reasons.push('loss counters reset');
-  if (q.loss.delta.samples || q.loss.delta.spans) reasons.push('records were dropped');
+  if (q.loss.delta.samples || q.loss.delta.spans || q.loss.delta.errors)
+    reasons.push('records were dropped');
   if (summary.requests.outsidePeriod) reasons.push('request evidence outside runtime interval');
   const { format, samplingIntervalMs, observedIntervalMs } = summary.coverage;
   if (
@@ -293,6 +498,16 @@ function matchesCoverage(observed, expected) {
   return Math.abs(observed - expected) <= Math.max(observed, expected) * COVERAGE_TOLERANCE;
 }
 
+/** Time covered by raw samples: each sample covers one interval, plus the time its stalls or stops delayed. @param {Summary} summary */
+function sampleCoverageMs(summary) {
+  const { sampleCount, samplingIntervalMs } = summary.coverage;
+  return (
+    sampleCount * (samplingIntervalMs ?? 0) +
+    summary.quality.stalledMs +
+    summary.quality.suspendedMs
+  );
+}
+
 /** @param {Summary} summary */
 function coverageProblems(summary) {
   /** @type {string[]} */ const reasons = [];
@@ -312,10 +527,7 @@ function coverageProblems(summary) {
     if (
       summary.coverage.format === 'samples' &&
       summary.coverage.samplingIntervalMs !== null &&
-      !matchesCoverage(
-        summary.coverage.sampleCount * summary.coverage.samplingIntervalMs,
-        expectedDuration,
-      )
+      !matchesCoverage(sampleCoverageMs(summary), expectedDuration)
     )
       reasons.push('recorded sample coverage differs from declared durationMs');
   }
@@ -346,7 +558,7 @@ export function compareSummaries(before, after) {
   if (
     before.coverage.format === 'samples' &&
     after.coverage.format === 'samples' &&
-    !matchesCoverage(before.coverage.sampleCount, after.coverage.sampleCount)
+    !matchesCoverage(sampleCoverageMs(before), sampleCoverageMs(after))
   )
     reasons.push('different recorded sample coverage');
   const keys = [

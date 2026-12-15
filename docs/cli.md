@@ -4,19 +4,20 @@
 
 ```bash
 npx vitest run --coverage --coverage.reporter=lcov
-npx pharn-gate@<version> check --coverage coverage/lcov.info --threshold 80
+npx pharn-guard@<version> check --coverage coverage/lcov.info --threshold 80
 ```
 
-`<version>` is a version published to npm (from the first release published to npm; the npm package is `pharn-gate`).
-The CLI needs Node 24 or later. `npx` fetches the package from the npm registry, which is npm's request, not the CLI's:
-the CLI itself makes no network call. `npm audit signatures` checks only the packages installed in the project it runs
-in, so to verify a copy, install the same version in a project (`npm install --save-dev pharn-gate@<version>`) and run
-`npm audit signatures` there ([SECURITY.md](../SECURITY.md#security-surface)). The `pharn-gate` package also keeps the
-`pharn-ci` command alias until 1.0; the old `pharn-ci` npm package is deprecated with its published versions left on npm.
+`<version>` is a version published to npm (from the first release published to npm as `pharn-guard`, 0.15.0; the npm
+package is `pharn-guard`). The CLI needs Node 24 or later. `npx` fetches the package from the npm registry, which is
+npm's request, not the CLI's: the CLI itself makes no network call. `npm audit signatures` checks only the packages
+installed in the project it runs in, so to verify a copy, install the same version in a project
+(`npm install --save-dev pharn-guard@<version>`) and run `npm audit signatures` there
+([SECURITY.md](../SECURITY.md#security-surface)).
 
-The `pharn-gate` npm package is deprecated too (CORE-1210), and its last version is 0.14.0, which lacks the fixes of
-0.14.1 and later. For a later version, [build from source](#build-from-source) at its tag. The CLI returns to npm as
-`pharn-guard` (CORE-1218).
+The `pharn-guard` package also installs the `pharn-gate` and `pharn-ci` commands until 1.0, and its help, messages and
+reports still name the tool pharn-gate. The old npm packages `pharn-gate` (up to 0.14.0, CORE-1210) and `pharn-ci` (up
+to 0.13.0) are deprecated, with their published versions left on npm. 0.14.1, released on GitHub only, is
+[built from source](#build-from-source) at its tag.
 
 ## Build from source
 

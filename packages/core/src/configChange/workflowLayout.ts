@@ -119,7 +119,10 @@ const MAX_LINE = 400;
 const GUARDED: WorkflowLineLocation = { kind: "guarded" };
 const WORKFLOW: WorkflowLineLocation = { kind: "workflow" };
 
-/** Whether a `uses:` value (unquoted, any case) names the pharn-gate action: a local copy, or a repository `pharn-gate` (or `pharn-ci`). */
+/**
+ * Whether a `uses:` value (unquoted, any case) names the pharn-gate action: a local copy, or a repository `pharn-guard`
+ * (the repository's name since CORE-1218), `pharn-gate` or `pharn-ci`.
+ */
 export function usesPharnGate(value: string): boolean {
   const text = value.trim().toLowerCase();
   if (text.startsWith("./")) return true;
@@ -130,7 +133,7 @@ export function usesPharnGate(value: string): boolean {
   const rest = text.slice(slash + 1);
   const end = rest.search(/[@/]/);
   const repo = end === -1 ? rest : rest.slice(0, end);
-  return repo === "pharn-gate" || repo === "pharn-ci";
+  return repo === "pharn-guard" || repo === "pharn-gate" || repo === "pharn-ci";
 }
 
 /**

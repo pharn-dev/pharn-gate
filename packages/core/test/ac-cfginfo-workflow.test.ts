@@ -329,3 +329,34 @@ describe("CONFIG_CHANGED_IN_DIFF is a note for a workflow edit outside the guard
     }
   });
 });
+
+// CORE-1218: the repository is now pharn-dev/pharn-guard, so a workflow may name the Action by its new name. A step that
+// uses it is the pharn-gate step, as `pharn-dev/pharn-gate@…` is: in a job that runs no tests, an edit of its inputs
+// keeps the warning, where the same edit of another action's step is a note.
+describe("the pharn-gate step under the repository's new name pharn-guard (CORE-1218)", () => {
+  /** W with a job `gate` that runs no tests and holds a checkout and a step that uses `uses`, with a `threshold:` input. */
+  const withGateJob = (uses: string): string[] => [
+    ...W,
+    "  gate:",
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    "      - uses: actions/checkout@v4",
+    `      - uses: ${uses}`,
+    "        with:",
+    "          threshold: 80",
+  ];
+  const lowered = (base: string[]) => replaceLine(base, "          threshold: 80", ["          threshold: 10"], 1);
+
+  it("an input edit of a pharn-dev/pharn-guard step in a job without tests keeps one warn message, as for pharn-dev/pharn-gate, and the same edit of another action's step is a note", async () => {
+    for (const uses of ["pharn-dev/pharn-guard@v0.15.0", "pharn-dev/pharn-gate@v0.14.1"]) {
+      const base = withGateJob(uses);
+      const report = await run(base, lowered(base), "warn");
+      expectOneMessage(report, "warn", uses);
+      expect(report.verdict, `${uses}: verdict`).toBe("warn");
+    }
+    const other = withGateJob("pharn-dev/other-action@v1");
+    const control = await run(other, lowered(other), "warn");
+    expectOneMessage(control, "info", "pharn-dev/other-action@v1");
+    expect(control.verdict, "pharn-dev/other-action@v1: verdict").toBe("pass");
+  });
+});

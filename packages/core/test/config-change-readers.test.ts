@@ -143,6 +143,7 @@ describe("readWorkflowLayout", () => {
 
   it("recognises the pharn-gate action under any owner and refuses a similar name", () => {
     for (const value of [
+      "pharn-dev/pharn-guard@v0.15.0",
       "pharn-dev/pharn-gate@v0.12.0",
       "pharn-dev/pharn-ci@v0.13.0",
       "my-org/pharn-gate@abc123",
@@ -155,6 +156,8 @@ describe("readWorkflowLayout", () => {
     for (const value of [
       "actions/checkout@v4",
       "pharn-dev/pharn-gate-x@v1",
+      "pharn-dev/pharn-guard-x@v1",
+      "pharn-dev/pharn-guards@v1",
       "@a/pharn-gate",
       "pharn-gate",
       "a b/pharn-gate@v1",
@@ -165,6 +168,10 @@ describe("readWorkflowLayout", () => {
       text(["jobs:", "  a:", "    steps:", '      - uses: "pharn-dev/pharn-gate@v0.12.0"']),
     );
     expect(quoted?.jobs.get("a")?.steps[0]?.pharnGate).toBe(true);
+    const renamed = readWorkflowLayout(
+      text(["jobs:", "  a:", "    steps:", "      - uses: pharn-dev/pharn-guard@v0.15.0"]),
+    );
+    expect(renamed?.jobs.get("a")?.steps[0]?.pharnGate).toBe(true);
   });
 });
 

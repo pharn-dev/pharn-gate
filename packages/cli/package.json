@@ -6,6 +6,7 @@
   "private": true,
   "type": "module",
   "bin": {
+    "pharn-guard": "./dist/index.js",
     "pharn-gate": "./dist/index.js",
     "pharn-ci": "./dist/index.js"
   },

@@ -32791,7 +32791,7 @@ function usesPharnGate(value) {
   const rest = text.slice(slash + 1);
   const end = rest.search(/[@/]/);
   const repo = end === -1 ? rest : rest.slice(0, end);
-  return repo === "pharn-gate" || repo === "pharn-ci";
+  return repo === "pharn-guard" || repo === "pharn-gate" || repo === "pharn-ci";
 }
 function setupAction(value) {
   const match = /^(actions\/setup-[A-Za-z0-9._-]+)@([A-Za-z0-9._/-]+)$/.exec(value.trim());

@@ -3142,10 +3142,10 @@ that added it. What those numbers cannot tell:
   name, with a warning, for at least one minor release. Defaults may still change, but only in a
   minor release listed under **Changed** in the changelog, and the comment layout may change in any
   release ([`RELEASING.md`](./RELEASING.md#inputs-outputs-and-message-codes)).
-- **The CLI is on npm as `pharn-gate`** (`npx pharn-gate check`), from the first release published to npm. A version from
-  before the first npm release is built from source (`pnpm install && pnpm build`). The `pharn-gate` package is
-  deprecated and stops at 0.14.0 (CORE-1210), so 0.14.1 and later are built from source the same way until the CLI is
-  on npm as `pharn-guard` (CORE-1218).
+- **The CLI is on npm as `pharn-guard`** (`npx pharn-guard check`), from the first release published to npm as
+  `pharn-guard`, 0.15.0 (CORE-1218). A version from before the first npm release is built from source
+  (`pnpm install && pnpm build`), and so is 0.14.1, which is on GitHub only. The old package `pharn-gate` is deprecated
+  and stops at 0.14.0 (CORE-1210).
 - **The Action runs on the runner's Node 24** (`runs.using: node24`).
 - **Platform.** Developed and tested on Linux and macOS. The Action is tested on `ubuntu-latest`
   only.

@@ -96,11 +96,20 @@ the package's `tsconfig.json`. Core's extends `tsconfig.base.json` instead, sinc
 ## Agent skills
 
 The `pharn-gate` plugin in [pharn-dev/skills](https://github.com/pharn-dev/skills) branches on message
-codes and, from Report v2, on fix kinds, and its evals replay reports, comments and CLI output generated with a built
-pharn-gate checkout. A change to message codes, the comment layout, coverage discovery or path mapping
-can make those skills stale: say so in the PR description so the plugin can be updated. From the
-skills repo, `node plugins/pharn-ci/evals/fixtures/regen.mjs --check --pharn-ci <this checkout>`
-(after `pnpm build`) shows whether its fixtures still match.
+codes and, from Report v2, on fix kinds, and its evals replay reports, comments and CLI output generated with
+pharn-gate releases. A change to message codes, the comment layout, coverage discovery or path mapping
+can make those skills stale: say so in the PR description so the plugin can be updated when it moves to the release
+that ships the change.
+
+The eval fixtures are pinned to releases, one commit per version in the plugin's
+`plugins/pharn-gate/evals/fixtures/manifest.json`, so they can be checked against those releases only, not against an
+unreleased change. From the skills repo, with one checkout per pinned version, each at its release tag and built with
+`pnpm install --frozen-lockfile && pnpm --filter @pharn-gate/cli... build` (`@pharn-ci/cli...` before 0.14.0), and
+on the Node version the manifest pins,
+`node plugins/pharn-gate/evals/fixtures/regen.mjs --check --pharn-gate 0.1.0=<checkout> --pharn-gate 0.2.0=<checkout> --pharn-gate 0.4.0=<checkout> --pharn-gate 0.9.0=<checkout> --pharn-gate 0.13.0=<checkout> --pharn-gate 0.14.0=<checkout>`
+shows whether the fixtures still match those releases. It exits 0 when they do, 1 with a diff when they do not, and 2
+when an argument, a checkout, its build or the Node version is wrong. The version list grows with each release the
+plugin pins; the [skills README](https://github.com/pharn-dev/skills#development) has the current one.
 
 ## Threat model and limits
 

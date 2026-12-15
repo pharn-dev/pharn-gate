@@ -26,20 +26,23 @@ coordinated disclosure of any vulnerability in this repository.
   consumer's CI.
 - **The CLI** (`packages/cli`): reads files and runs `git` and `python3` in the working directory, and `pharn-gate test`
   runs the command it wraps.
-- **The npm package `pharn-gate`** (CORE-418) is the CLI's second distribution channel, next to building it from source.
-  The release workflow publishes it with Trusted Publishing, so `release.yml` keeps no npm token. Verify a copy with
-  `npm audit signatures` run in a project where it is installed, and with the provenance attestation on its npm page, which links the
-  release workflow run and the commit. The tarball holds only the bundle (`index.js`), `LICENSE`, `README.md` and a
-  `package.json` with no install scripts (no scripts at all) and no dependencies. The placeholder versions `0.0.0-stage`
-  and `0.0.0`, published by hand to hold the name, have nothing to run and carry no provenance attestation. A release
-  version is built by the workflow; `0.14.0` and `0.14.1` were then published by hand from the owner's account, with
-  the tarball the workflow built (its `shasum` equals the `Release npm pack` log), because npm's Trusted Publishing
-  rejects this repository's OIDC tokens ([npm/cli#9969](https://github.com/npm/cli/issues/9969)), so they carry no
-  provenance attestation either. Once npm fixes that, the workflow publishes with provenance again. `npx` fetching the
-  package from the npm registry is npm's request, not the CLI's: the CLI still makes no network call of its own. The
-  setup steps that keep the package safe are in
-  [`docs/RELEASING.md`](./docs/RELEASING.md#one-time-setup), and what they leave open is row G3 of
-  [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md).
+- **The npm package `pharn-gate`** (CORE-418) was the CLI's second distribution channel, next to building it from
+  source. The owner deprecated every version on 2026-12-15 (CORE-1210), and it gets no new version: `release.yml`
+  refuses to publish it, and the channel moves to the npm package `pharn-guard` (CORE-1218). The release workflow
+  publishes with Trusted Publishing, so `release.yml` keeps no npm token, and a version it publishes carries a
+  provenance attestation that links the release workflow run and the commit, which `npm audit signatures` checks in a
+  project where the package is installed. No `pharn-gate` release version has one. The tarball holds only the bundle
+  (`index.js`), `LICENSE`, `README.md` and a `package.json` with no install scripts (no scripts at all) and no
+  dependencies. The placeholder versions `0.0.0-stage` and `0.0.0`, published by hand to hold the name, have nothing
+  to run and carry no provenance attestation. `0.14.0`, the only release version on npm, was built by the workflow and
+  published by hand from the owner's account (its `shasum` equals the `Release npm pack` log), because npm's Trusted
+  Publishing rejects this repository's OIDC tokens ([npm/cli#9969](https://github.com/npm/cli/issues/9969)), so it
+  carries no provenance attestation either. It is older than the latest release, so
+  [Supported versions](#supported-versions) does not cover it. `0.14.1` is not on npm: the owner did not publish it,
+  and the way to run it is to build it from source ([`docs/cli.md`](./docs/cli.md#build-from-source)). `npx` fetching
+  the package from the npm registry is npm's request, not the CLI's: the CLI still makes no network call of its own.
+  The setup steps that keep the package safe are in [`docs/RELEASING.md`](./docs/RELEASING.md#one-time-setup), and
+  what they leave open is row G3 of [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md).
 - **Release integrity**: `packages/action/dist` is committed and must match a build of the sources
   (CI fails if it is stale), and consumers pin exact release tags such as
   `pharn-dev/pharn-gate@vX.Y.Z`, or their commit SHA. Tags matching `v*` are never moved or deleted

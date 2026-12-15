@@ -13,6 +13,13 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Security
 
+- No release publishes `pharn-gate` to npm again: the owner deprecated every version on 2026-12-15, and npm deprecates
+  versions, not the name, so a new one would be `latest` without the deprecation. `Release npm publish` now fails at a
+  step that refuses the package before it fetches anything, and `docs/RELEASING.md` tells the owner not to publish it
+  by hand. `SECURITY.md`, `docs/THREAT-MODEL.md` (row G3, residual 50), the README, `docs/cli.md` and `docs/LIMITS.md`
+  say that npm stops at 0.14.0, that 0.14.1 and later are built from source, and that the CLI returns to npm as
+  `pharn-guard` (CORE-1210, CORE-1218).
+
 ## [0.14.1] - 2026-12-15
 
 ### Changed
@@ -80,10 +87,9 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   workflow built by hand; its shasum `c799d6dd20c9b22ab83edaff26117afa613b4d62` equals the `Release npm pack` log.
   `docs/RELEASING.md`, `SECURITY.md`, `docs/THREAT-MODEL.md` (residual 50) and the npm README say so, and RELEASING
   gives the steps for the next release while the bug is open.
-- `pharn-gate@0.14.1` on npm has no provenance attestation either: npm/cli#9969 is still open, so the owner publishes
-  it the same way, by hand from the tarball the release workflow built, with its shasum checked against the
-  `Release npm pack` log. The same documents say so, and `docs/THREAT-MODEL.md` row G3 no longer says that every
-  release version has provenance (CORE-1210).
+- `pharn-gate@0.14.1` is not on npm. The release workflow built its tarball, but the owner did not publish it, as the
+  `pharn-gate` npm package is deprecated (CORE-1210). npm's `latest` stays 0.14.0, which has neither fix above. The
+  notes of the GitHub Release `v0.14.1` were written before this and still say that 0.14.1 is published to npm by hand.
 
 ## [0.14.0] - 2026-12-14
 

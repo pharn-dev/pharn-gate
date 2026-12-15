@@ -183,7 +183,8 @@ The most-used inputs. Every input and output, with its default and rules, is in 
 
 `.pharn/ci.yml` can hold the same settings, but a pull request can edit it, so it may only tighten what the workflow
 sets: [Config](docs/config.md). The CLI (`npx pharn-gate check`, which works from the first release published to npm) is in [CLI](docs/cli.md), and the JSON report and every
-message code in [Report v2](docs/output.md).
+message code in [Report v2](docs/output.md). The `pharn-gate` npm package is deprecated and its last version is 0.14.0,
+so for `v0.14.1` build the CLI from source ([CLI](docs/cli.md#build-from-source)) until it is on npm as `pharn-guard`.
 
 ## What leaves the job
 

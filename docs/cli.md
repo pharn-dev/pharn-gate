@@ -14,6 +14,10 @@ in, so to verify a copy, install the same version in a project (`npm install --s
 `npm audit signatures` there ([SECURITY.md](../SECURITY.md#security-surface)). The `pharn-gate` package also keeps the
 `pharn-ci` command alias until 1.0; the old `pharn-ci` npm package is deprecated with its published versions left on npm.
 
+The `pharn-gate` npm package is deprecated too (CORE-1210), and its last version is 0.14.0, which lacks the fixes of
+0.14.1 and later. For a later version, [build from source](#build-from-source) at its tag. The CLI returns to npm as
+`pharn-guard` (CORE-1218).
+
 ## Build from source
 
 ```bash

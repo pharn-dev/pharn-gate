@@ -146,6 +146,13 @@ that worked on the previous release. Before 1.0 the rules are:
      release stay as they are. A Trusted Publisher that has not published within 2 days of its creation has expired and
      a re-run cannot use it: delete it on npmjs.com, create it again, and re-run.
 
+     **While `pharn-gate` on npm is deprecated, no release publishes it** (CORE-1210). The owner deprecated every
+     version on 2026-12-15, and npm deprecates versions, not the name, so a new version would become `latest` without
+     the deprecation. `Release npm publish` therefore fails at its step `Refuse the deprecated package`, before it
+     fetches anything, and the owner does not publish the tarball by hand either. That red job is expected and does not
+     hold back step 4. `Release npm pack` still builds and checks the tarball. The rest of this step applies again once
+     CORE-1218 renames the npm package to `pharn-guard` and removes that step.
+
      **Until npm fixes [npm/cli#9969](https://github.com/npm/cli/issues/9969), this job cannot publish.** This
      repository was created after 2026-07-15, so GitHub gives it OIDC tokens with an immutable subject
      (`repo:pharn-dev@282059132/pharn-gate@1415506954:…`), which cannot be switched off. npm's token exchange rejects
@@ -161,7 +168,8 @@ that worked on the previous release. Before 1.0 the rules are:
 
      The `shasum` must equal the `npm notice shasum:` line of the `Release npm pack` job's log, and `npm whoami` must
      name the account that owns the package; npm asks for the second factor in the browser. A version published this way
-     has no provenance attestation; 0.14.0 and 0.14.1 are two.
+     has no provenance attestation; 0.14.0 is one. 0.14.1 is not on npm at all, as the `pharn-gate` npm package is
+     deprecated (CORE-1210).
 4. **Publish the draft.** Only after `Release smoke` is green: immutable releases lock a release once it is
    published.
 
@@ -229,6 +237,9 @@ For the npm package `pharn-gate` (CORE-418, renamed in CORE-788), the owner does
    npm deprecate pharn-gate@0.0.0-stage "placeholder with nothing to run; use pharn-gate 0.14.0 or later"
    ```
 
+   The owner ran both. 0.14.0 has been deprecated too since 2026-12-15 (CORE-1210), so these messages lead to a
+   deprecated version; the `npm deprecate pharn-gate` command at the end of this section replaces them.
+
 3. On the day of the first release that publishes, before the release run, add the Trusted Publisher on npmjs.com for
    the package: repository `pharn-dev/pharn-gate`, workflow `release.yml`, environment `npm-publish`. Under its allowed
    actions, tick `npm publish` as well as `npm stage publish`, which is always allowed: a Trusted Publisher created
@@ -236,9 +247,10 @@ For the npm package `pharn-gate` (CORE-418, renamed in CORE-788), the owner does
    `npm publish`, which npm refuses with a 404 otherwise. A new Trusted Publisher must complete its first publish within
    2 days, or it expires and must be deleted and created again; an existing one cannot be edited, only deleted and
    created again. npm does not check the fields when they are saved, so a typo shows only as a refused publish. From
-   then on every release version is published by `Release npm publish`, with provenance, except while npm/cli#9969
-   is open: until then the owner publishes the workflow's tarball by hand (step 3 of the release), and 0.14.0 and
-   0.14.1 were published that way, without provenance.
+   then on `Release npm publish` is meant to publish each release version, with provenance. It has not published one
+   yet: npm/cli#9969 stops it, and the only release version on npm, 0.14.0, was published by the owner by hand from
+   the workflow's tarball, without provenance (step 3 of the release). 0.14.1 is not on npm, and while `pharn-gate` is
+   deprecated the job refuses to publish (CORE-1210).
 4. In the package's settings on npmjs.com, set its publishing access to require two-factor authentication and
    disallow tokens. From then on no npm token, the owner's included, can publish a version, and the Trusted Publisher
    of step 3 still can. This is a setting on npmjs.com that nothing in this repository enforces or checks, and it does
@@ -247,7 +259,9 @@ For the npm package `pharn-gate` (CORE-418, renamed in CORE-788), the owner does
 
 The unscoped name `pharn-gate` has been held by this project since step 2's placeholder (2026-12-11), before the rename
 (CORE-788, merged 2026-12-13) made the docs on `main` say `npx pharn-gate`, so no one else could publish under it in
-between ([`THREAT-MODEL.md`](THREAT-MODEL.md), row G3).
+between ([`THREAT-MODEL.md`](THREAT-MODEL.md), row G3). Deprecating every version (2026-12-15, CORE-1210) keeps the
+name held; unpublishing them would free it for anyone while the docs and the `pharn-ci` message still name it, so the
+deprecated versions stay on npm.
 
 For the old npm package `pharn-ci` (versions up to 0.13.0, published before the rename), once `pharn-gate` has a release
 on npm: it gets no new version, its versions stay installable, and the owner deprecates all of them with a message that
@@ -259,3 +273,11 @@ npm deprecate pharn-ci "pharn-ci is now pharn-gate: use npx pharn-gate (the phar
 
 `npm view pharn-ci deprecated` then prints that message. Running `npm deprecate` again replaces the message; an empty
 message removes the deprecation, so never pass one.
+
+Since 2026-12-15 `pharn-gate` is deprecated too (CORE-1210), so that message sends `pharn-ci` users to a deprecated
+package. Once `pharn-guard` has a release on npm (CORE-1218), the owner deprecates both old packages again, naming it:
+
+```bash
+npm deprecate pharn-ci "pharn-ci is now pharn-guard: use npx pharn-guard"
+npm deprecate pharn-gate "pharn-gate is now pharn-guard: use npx pharn-guard"
+```

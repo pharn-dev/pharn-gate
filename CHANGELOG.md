@@ -11,6 +11,12 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+- The agent skills are `pharn-guard-*` (`pharn-guard-install`, `-explain`, `-cover`, `-fix`, `-policy`), from the
+  `pharn-guard` plugin 0.8.0 of pharn-dev/skills (tag `pharn-guard-v0.8.0`), renamed from the `pharn-gate` plugin and
+  its `pharn-gate-*` skills. `docs/agent-skills.md`, the README, the quick start, `docs/output.md` and `CONTRIBUTING.md`
+  name them, and the plugin installs with `/plugin install pharn-guard@pharn-dev`. The copies this repository vendors
+  in `.agents/skills/` are replaced by the `pharn-guard-*` skills at that tag (CORE-1228).
+
 ### Security
 
 - `pharn-guard@0.15.0` on npm has no provenance attestation. The release workflow's `Release npm publish` failed with

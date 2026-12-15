@@ -88,32 +88,27 @@ describe("release.yml npm jobs (CORE-418)", () => {
   it("publishes the prebuilt tarball with provenance and no package script, from a job that installs nothing", () => {
     const publish = job("npm-publish");
     expect(publish).toContain("--provenance --access public --ignore-scripts");
-    expect(publish).toContain("registry.npmjs.org/pharn-gate/");
+    expect(publish).toContain("registry.npmjs.org/pharn-guard/");
     expect(publish).toContain("registry-url: https://registry.npmjs.org");
     expect(publish).not.toContain("actions/checkout");
     expect(publish).not.toMatch(/\bpnpm\b|npm ci|npm install|npm i |npx /);
   });
 
-  // CORE-1210: `pharn-gate` on npm is deprecated, and a new version would be `latest` without the deprecation, so the
-  // publish job fails before it checks the registry, downloads the tarball or publishes. CORE-1218 removes the step
-  // when it renames the package to `pharn-guard`.
-  it("refuses the deprecated pharn-gate before the registry check, the download and the publish", () => {
+  // CORE-1218: the npm package is `pharn-guard`. `pharn-gate` is deprecated on npm (CORE-1210), and a new version of it
+  // would be `latest` without the deprecation, so neither job names it: the pack job stages and uploads the
+  // `pharn-guard` tarball, and the publish job checks the registry for and publishes that tarball only.
+  it("packs and publishes pharn-guard, never the deprecated pharn-gate", () => {
+    const pack = job("npm-pack");
     const publish = job("npm-publish");
-    const lines = publish.split("\n");
-    const start = lines.findIndex((line) => line.trim() === "- name: Refuse the deprecated package");
-    expect(start, "npm-publish has a step named Refuse the deprecated package").toBeGreaterThan(-1);
-    const rest = lines.slice(start + 1);
-    const next = rest.findIndex((line) => /^ {6}- /.test(line));
-    const step = (next === -1 ? rest : rest.slice(0, next)).join("\n");
-    expect(step).not.toMatch(/^\s+if:/m);
-    expect(step).toContain("::error::pharn-gate on npm is deprecated");
-    expect(step).toMatch(/^\s+exit 1$/m);
-
-    const refuse = publish.indexOf("- name: Refuse the deprecated package");
-    for (const later of ["- name: Registry check", "actions/download-artifact@", "- name: Publish"]) {
-      const at = publish.indexOf(later);
-      expect(at, `npm-publish has ${later}`).toBeGreaterThan(-1);
-      expect(refuse, `the refusal comes before ${later}`).toBeLessThan(at);
+    expect(pack).toContain("pharn-guard-${VERSION}.tgz");
+    expect(pack).toContain("npm-pkg/pharn-guard-${{ inputs.version }}.tgz");
+    expect(publish).toContain("registry.npmjs.org/pharn-guard/${{ inputs.version }}");
+    expect(publish).toContain('npm publish "./pkg/pharn-guard-${VERSION}.tgz"');
+    for (const [name, text] of [
+      ["npm-pack", pack],
+      ["npm-publish", publish],
+    ] as const) {
+      expect(text, `${name} names no pharn-gate tarball or registry path`).not.toMatch(/pharn-gate(?:-\$|\/)/);
     }
   });
 

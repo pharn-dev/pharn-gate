@@ -25,8 +25,8 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 - TI07 and TI05 no longer miss an edit in a test whose file was renamed with its stem. With `git mv test/cart.test.ts
   test/basket.test.ts` and the test's identifiers renamed too (`cart` to `basket`, `cartOf` to `basketOf`), an expected
   value bent next to a source edit (`toBe(5)` to `toBe(6)`) gave no TI07, and one dropped assertion gave no TI05, because
-  both compared the bodies as written. The same value edit made in place without renaming the identifiers gives a TI07
-  block and a TI05 warn; made in place with them renamed, it gives neither, as before. Now, for a pair whose base and
+  both compared the bodies as written. Made in place without renaming the identifiers, the value edit gives a TI07
+  block and the dropped assertion a TI05 warn; made in place with them renamed, neither does, as before. Now, for a pair whose base and
   head files have different test stems and whose head file the diff adds or renames from the pair's own base file, both
   compare the bodies a second time with the two stems folded: TI07 token by token, TI05 on the whole bodies and token
   by token with the dropped statements read as written, so a stem that is an assertion root (`expect.test.ts`,
@@ -42,12 +42,13 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   the run between the words), as unchanged, so a rebrand that
   renames its test files is not blocked (`"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`, `"2 carts"`
   to `"2 baskets"`, `"2 keys"` to `"2 tokens"`, `"2 policies"` to `"2 rules"`, `"2 carts"` to `"2 cart items"`,
-  `"userProfile"` to `"account"`, `"/shop/viewcart"` to `"/shop/viewbasket"`); a bend in the stem's plural, case or gap (`"1 cart"` to `"1 baskets"`, `"userProfile"` to `"memberprofile"`,
+  `"userProfile"` to `"account"`, `"/shop/viewcart"` to `"/shop/viewbasket"`, `/^Pharn\s+CI$/` to `/^Pharn\s+Gate$/`,
+  `"Pharn\nCI"` to `"Pharn\nGate"`, `"cart item"` to `"cart item item"` for `cart` to `cart-item`); a bend in the stem's plural, case or gap (`"1 cart"` to `"1 baskets"`, `"userProfile"` to `"memberprofile"`,
   `"pharn-ci"` to `"pharn_gate"`, `/pharn-ci/` to `/pharn|gate/`) or next to it (`"cart:5"` to `"basket:6"`) is still
   TI07. The second comparison can
   only add a finding, it reads no stem but the pair's two, and a pair whose file keeps its stem, or whose test moved
   into a file that existed at base, is not folded. pharn-loop#28's rename, whose tests change only by the stem, still
-  gives neither signal. `docs/LIMITS.md` names what the reading still lets through (a value that holds either stem,
+  gives neither signal. `docs/THREAT-MODEL.md` residual 52 names the reading's bounds, and `docs/LIMITS.md` names what it still lets through (a value that holds either stem,
   `"minimum"` to `"maximum"` for `min` to `max`) and the known false TI07 blocks the accept label clears (one word of a
   multi-word stem, an acronym renamed to a word, an irregular plural, a stem that is itself a plural, a stem written
   with regex syntax). Found by the second review of pharn-dev/pharn-gate#382. Same message

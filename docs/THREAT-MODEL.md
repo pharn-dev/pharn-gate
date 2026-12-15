@@ -686,6 +686,25 @@ and the tests cite them.
     every regex in it is linear. It never sees an action file inside a submodule, which `git ls-files` does not list, or
     one a job writes at run time, and it may miss a spelling no test or fuzz run has found; the repository's SHA-pinning
     requirement stops an unpinned action at run time whatever the script says.
+52. **TI05 and TI07 read a renamed test file's stems, and its expected literals, with patterns built from names the PR
+    controls.** (A1, C2) For a pair whose head test file the diff adds or renames from the pair's own base file, with a
+    different test stem (`pharn-ci.test.ts` to `pharn-gate.test.ts`), core builds patterns from the two stems, which it
+    takes from the file names, and compares the two test bodies a second time with them (`stemRename.ts`). What is
+    read: the pair's two stems, the test bodies core already holds (row C2), and, for the literal reading, only the
+    values of the string and regex literals inside an assertion's expected-value arguments. Bounds: a stem that does
+    not start with an ASCII letter or holds anything but ASCII letters, digits, `-`, `_` and `.` is refused, and every
+    spelling is escaped before it enters a pattern. The body fold is at most twelve fixed strings with fixed
+    lookarounds (six spellings of each stem). The literal reading uses, per literal kind, four patterns (each stem, as a
+    whole word and anywhere): fixed words in either case, joined by runs of gap units, each unit either one separator
+    character (a space, `.`, `-` or `_`) or a backslash escape (`\n`, `\t`, `\s`); the two kinds start with different
+    characters and neither can start a word, so every pattern runs in time linear in the text, and each value is
+    scanned a fixed number of times per pattern (twice more when one stem's words hold the other's). TI07 skips bodies at or
+    over `MAX_TEST_BODY_CHARS`, and the pairs come from the test match, whose rules compare at most
+    `MAX_SIMILARITY_PROBES` candidates each. Failure behaviour: a refused stem gives no fold and no reading, and the
+    second comparison runs only when the comparison as written found nothing, so it can only add a TI05 or TI07
+    finding, never remove one. Because the PR controls both stems and the literals, it can choose names that make a
+    real edit read as a stem rename; `docs/LIMITS.md` (What TI07 misses, "A test file renamed with its stem") lists
+    what the reading lets through and its known false blocks (`ti0507-renamed-stem.test.ts`).
 
 ## 4. Keeping this document honest
 

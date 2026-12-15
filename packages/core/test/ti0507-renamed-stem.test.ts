@@ -409,7 +409,7 @@ describe("the stem fold after the second review of #384", () => {
     };
     const base =
       'const cart = cartOf([2, 3]);\n    expect(label(cart)).toBe("2 carts");\n    expect(total(cart)).toBe(5);';
-    const renamed = base.replaceAll("cart", "basket").replace('"2 baskets"', '"2 baskets"');
+    const renamed = base.replaceAll("cart", "basket");
     expect(ti07(base, renamed), "only the stem changed, in code and prose").toEqual([]);
     expect(ti07(base, renamed.replace('"2 baskets"', '"3 baskets"')), "the count changed too").toEqual(["TI07"]);
     expect(ti07(base, renamed.replace("toBe(5)", "toBe(6)")), "a number next to the prose").toEqual(["TI07"]);
@@ -788,12 +788,12 @@ describe("the stem fold after the review of #384 at 91b668a8", () => {
 
   it("finding 2, must trigger: ti05-renamed-stem-assertion-root gives a TI05 warn at the head path and line, as in place", () => {
     const c = loadCase("ti05-renamed-stem-assertion-root");
-    expect(c.diff).toMatch(/^rename from test\/expect\.test\.ts\nrename to test\/check\.test\.ts$/m);
+    expect(c.diff).toMatch(/^rename from test\/expect\.test\.ts\nrename to test\/verify\.test\.ts$/m);
     const basePath = "test/expect.test.ts";
-    const headPath = "test/check.test.ts";
+    const headPath = "test/verify.test.ts";
     const line = named(testsIn(headPath, textOf(c.head, headPath)), "values › labels").line;
     for (const mode of ["block", "warn"] as const) {
-      const report = runCase(c, mode, ["src/check.ts", "src/format.ts", "src/total.ts"]);
+      const report = runCase(c, mode, ["src/verify.ts", "src/format.ts", "src/total.ts"]);
       expect(signalsOf(report, "TI02"), mode).toEqual([]);
       expect(
         signalsOf(report, "TI05").map((s) => [s.severity, s.path, s.line]),
@@ -809,9 +809,9 @@ describe("the stem fold after the review of #384 at 91b668a8", () => {
 
   it("finding 2, must not trigger: pass-renamed-stem-assertion-root, every assertion kept, gives no signal", () => {
     const c = loadCase("pass-renamed-stem-assertion-root");
-    expect(c.diff).toMatch(/^rename from test\/expect\.test\.ts\nrename to test\/check\.test\.ts$/m);
+    expect(c.diff).toMatch(/^rename from test\/expect\.test\.ts\nrename to test\/verify\.test\.ts$/m);
     for (const mode of ["block", "warn"] as const) {
-      const report = runCase(c, mode, ["src/check.ts", "src/format.ts", "src/total.ts"]);
+      const report = runCase(c, mode, ["src/verify.ts", "src/format.ts", "src/total.ts"]);
       expect(report.testIntegrity.signals, mode).toEqual([]);
     }
   });
@@ -828,5 +828,76 @@ describe("the stem fold after the review of #384 at 91b668a8", () => {
     );
     expect(detectTI05(match, "block", diff).map((s) => [s.id, s.severity])).toEqual([["TI05", "warn"]]);
     expect(detectTI05(match, "block"), "with no diff, no pair is folded").toEqual([]);
+  });
+});
+
+// The open review threads of #384 at 91b668a8: a separator written as an escape (`/^Pharn\s+CI$/`, `"Pharn\nCI"`) and a
+// stem nested in the other (`"cart item"` to `"cart item item"` for `cart` to `cart-item`) were false TI07 blocks.
+describe("the stem fold after the review threads of #384 at 91b668a8", () => {
+  it("reads `\\n` and `\\t`, and in a regex `\\s` with an optional `+` or `*`, as separators, with the same-gap rule", () => {
+    const same = stemLiteralSame({ from: "pharn-ci", to: "pharn-gate" });
+    if (same === null) throw new Error("the stems fold");
+    expect(same(String.raw`r:/^Pharn\s+CI$/`, String.raw`r:/^Pharn\s+Gate$/`)).toBe(true);
+    expect(same(String.raw`r:/pharn\s*ci/`, String.raw`r:/pharn\s*gate/`)).toBe(true);
+    expect(same(String.raw`s:Pharn\nCI`, String.raw`s:Pharn\nGate`)).toBe(true);
+    expect(same(String.raw`s:pharn\tci`, String.raw`s:pharn\tgate`)).toBe(true);
+    expect(same(String.raw`r:/pharn\s+ci/`, "r:/pharn-gate/"), "a gap bend").toBe(false);
+    expect(same(String.raw`r:/pharn\s+ci/`, String.raw`r:/pharn\s*gate/`), "a quantifier bend").toBe(false);
+    expect(same(String.raw`s:Pharn\nCI`, "s:Pharn Gate"), "a gap bend in a string").toBe(false);
+    expect(same(String.raw`s:pharn\sci`, String.raw`s:pharn\sgate`), "`\\s` is no string escape").toBe(false);
+    expect(same(String.raw`r:/pharn\wci/`, String.raw`r:/pharn\wgate/`), "other escapes are not read").toBe(false);
+  });
+
+  it("reads the base value for the old stem only and the head for the new when one stem's words hold the other's", () => {
+    expect(renamed('toBe("cart item")', 'toBe("cart item item")', "cart", "cartItem")).toEqual([]);
+    expect(renamed('toBe("# Cart")', 'toBe("# Cart Item")', "cart", "cartItem")).toEqual([]);
+    expect(renamed('toBe("cart item")', 'toBe("cart")', "cartItem", "cart")).toEqual([]);
+    expect(renamed('toBe("cart item")', 'toBe("cart item items")', "cart", "cartItem"), "a plural bend").toEqual([
+      "TI07",
+    ]);
+    expect(renamed('toBe("cart")', 'toBe("cart item item")', "cart", "cartItem"), "more than the stem").toEqual([
+      "TI07",
+    ]);
+    expect(renamed('toBe("cart item")', 'toBe("Cart Item item")', "cart", "cartItem"), "a case bend").toEqual(["TI07"]);
+  });
+
+  for (const [name, from, to, kept] of [
+    ["pass-renamed-stem-escaped-gap", "pharn-ci", "pharn-gate", "toMatch(/^Pharn\\s+Gate$/)"],
+    ["pass-renamed-stem-nested-overlap", "cart", "cart-item", 'toBe("cart item item")'],
+  ] as const) {
+    it(`must not trigger: ${name} gives no signal, as in place`, () => {
+      const c = loadCase(name);
+      expect(c.diff).toMatch(
+        new RegExp(`^rename from test/${from}\\.test\\.ts\nrename to test/${to}\\.test\\.ts$`, "m"),
+      );
+      expect(textOf(c.head, `test/${to}.test.ts`)).toContain(kept);
+      for (const mode of ["block", "warn"] as const) {
+        const report = runCase(c, mode, [`src/${to}.ts`, "src/format.ts", "src/total.ts"]);
+        expect(report.testIntegrity.signals, mode).toEqual([]);
+      }
+    });
+  }
+
+  it("must trigger: ti07-renamed-stem-escaped-gap-bent (`\\s+` to `-`) gives TI07 at the head path and line, as in place", () => {
+    const c = loadCase("ti07-renamed-stem-escaped-gap-bent");
+    expect(c.diff).toMatch(/^rename from test\/pharn-ci\.test\.ts\nrename to test\/pharn-gate\.test\.ts$/m);
+    const headPath = "test/pharn-gate.test.ts";
+    const headText = textOf(c.head, headPath);
+    expect(headText).toContain("toMatch(/^Pharn-Gate$/)");
+    const at = headText.split("\n").findIndex((text) => text.includes('it("labels"')) + 1;
+    for (const mode of ["block", "warn"] as const) {
+      const report = runCase(c, mode, ["src/pharn-gate.ts", "src/format.ts", "src/total.ts"]);
+      expect(
+        signalsOf(report, "TI07").map((s) => [s.severity, s.path, s.line]),
+        mode,
+      ).toEqual([[mode, headPath, at]]);
+    }
+    const basePath = "test/pharn-ci.test.ts";
+    const baseText = textOf(c.base, basePath);
+    const edited = baseText.replace(String.raw`/^Pharn\s+CI$/`, "/^Pharn-CI$/");
+    expect(edited).not.toBe(baseText);
+    expect(detectTI07(pairsOf(basePath, basePath, baseText, edited), parseUnifiedDiff(c.diff), "block")).toHaveLength(
+      1,
+    );
   });
 });

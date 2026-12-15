@@ -259,8 +259,8 @@ function letterCaseOf(text: string, words: readonly string[], gaps: readonly str
 }
 
 /**
- * One stem as a pattern for the literal reading: its words in either case, each two joined by a run of `gap`
- * characters, then a plural (`s` or `es`; `ys` or `ies` for a last word ending in `y`: `keys`, `policies`). Groups: one per gap, then the
+ * One stem as a pattern for the literal reading: its words in either case, each two joined by a run of `gap` units
+ * (a group that matches one separator: a character, or an escape such as `\n`), then a plural (`s` or `es`; `ys` or `ies` for a last word ending in `y`: `keys`, `policies`). Groups: one per gap, then the
  * plural ending. `bounded`: the occurrence may neither follow nor be followed by a letter or a digit.
  */
 function literalStemPattern(words: readonly string[], gap: string, bounded: boolean): RegExp {
@@ -350,6 +350,24 @@ function sameReading(a: LiteralReading, b: LiteralReading): boolean {
   });
 }
 
+/**
+ * One separator between a stem's words in a string literal's value, as written: a space, `.`, `-` or `_`, or the escape
+ * `\n` or `\t`.
+ */
+const STRING_GAP = String.raw`(?:[ ._-]|\\[nt])`;
+
+/** One separator in a regex literal: a space, `-` or `_`, or the escape `\s`, `\t` or `\n`, with an optional `+` or `*`. */
+const REGEX_GAP = String.raw`(?:[ _-]|\\[snt][+*]?)`;
+
+/** Whether `outer` holds `inner` as a run of its words (`cart-item` holds `cart`), compared in lower case. */
+function holds(outer: readonly string[], inner: readonly string[]): boolean {
+  const o = outer.map((word) => word.toLowerCase());
+  const i = inner.map((word) => word.toLowerCase());
+  if (i.length >= o.length) return false;
+  for (let at = 0; at + i.length <= o.length; at++) if (i.every((word, k) => o[at + k] === word)) return true;
+  return false;
+}
+
 /** The fewest letters a stem needs for the unbounded reading (`viewcart`, `cart2`). */
 const MIN_UNBOUNDED_LETTERS = 3;
 
@@ -357,15 +375,17 @@ const MIN_UNBOUNDED_LETTERS = 3;
  * The looser reading of a stem rename, for two values of a string or a regex literal (`s:` or `r:`, as TI07 writes
  * them) that differ: whether they differ only by which stem they name, in prose (`"2 carts"` and `"2 baskets"`,
  * `"Pharn CI"` and `"Pharn Gate"`). Each value is read for occurrences of either stem's words in either case
- * (`readLiteral`), joined by runs of space, `-`, `_` or `.` (in a regex, no `.`), or by none, with an optional plural.
+ * (`readLiteral`), joined by runs of space, `-`, `_` or `.` (in a regex, no `.`) and of the escapes `\n`, `\t` (in a
+ * regex also `\s`, each with an optional `+` or `*`), or by none, with an optional plural.
  * The two values are the same when the text around the occurrences is identical and each pair of occurrences has the
  * same shape: the same case class (all lower-case, camelCase, all upper-case, capitalized or other; camelCase and
  * lower-case are one class when either stem has one word), both plural or both not, and the same gap when both stems
  * have more than one word. So `"1 cart"` and `"1 baskets"`, `"Your Cart"` and
  * `"Your BASKET"`, `/pharn-ci/` and `/pharn|gate/` differ. Occurrences are read first as whole words, then, when each
- * stem has at least `MIN_UNBOUNDED_LETTERS` letters, anywhere (`"/shop/viewcart"`, `"cart2"`). Null when either stem is
- * not foldable. Every pattern is fixed words and gap runs that hold no letter or digit: each runs in time linear in the
- * text.
+ * stem has at least `MIN_UNBOUNDED_LETTERS` letters, anywhere (`"/shop/viewcart"`, `"cart2"`). When one stem's words
+ * hold the other's, the first value (the base's) is also read for the old stem only and the second for the new stem
+ * only. Null when either stem is not foldable. Every pattern is fixed words and gap runs whose units (`STRING_GAP`,
+ * `REGEX_GAP`) each start with a different character and cannot start a word: each runs in time linear in the text.
  */
 export function stemLiteralSame(rename: StemRename): ((a: string, b: string) => boolean) | null {
   const words = wordsOf(rename);
@@ -374,15 +394,22 @@ export function stemLiteralSame(rename: StemRename): ((a: string, b: string) => 
   const patternsFor = (gap: string, bounded: boolean): StemPattern[] =>
     [words.from, words.to].map((list) => ({ pattern: literalStemPattern(list, gap, bounded), words: list }));
   const kinds = {
-    s: { bounded: patternsFor("[ ._-]", true), anywhere: patternsFor("[ ._-]", false) },
-    r: { bounded: patternsFor("[ _-]", true), anywhere: patternsFor("[ _-]", false) },
+    s: { bounded: patternsFor(STRING_GAP, true), anywhere: patternsFor(STRING_GAP, false) },
+    r: { bounded: patternsFor(REGEX_GAP, true), anywhere: patternsFor(REGEX_GAP, false) },
   };
+  // When one stem's words hold the other's (`cart` to `cart-item`), the longer reading can take the wrong stem in a
+  // value (`"cart item"` to `"cart item item"`): read the base value for the old stem only and the head for the new.
+  const nested = holds(words.from, words.to) || holds(words.to, words.from);
+  const directed = (a: string, b: string, patterns: readonly StemPattern[]) =>
+    sameReading(readLiteral(a, patterns.slice(0, 1)), readLiteral(b, patterns.slice(1)));
   return (a, b) => {
     const kind = a.slice(0, 2);
     if (kind !== b.slice(0, 2) || (kind !== "s:" && kind !== "r:")) return false;
     const patterns = kinds[kind === "s:" ? "s" : "r"];
     if (sameReading(readLiteral(a, patterns.bounded), readLiteral(b, patterns.bounded))) return true;
-    return unbounded && sameReading(readLiteral(a, patterns.anywhere), readLiteral(b, patterns.anywhere));
+    if (unbounded && sameReading(readLiteral(a, patterns.anywhere), readLiteral(b, patterns.anywhere))) return true;
+    if (!nested) return false;
+    return directed(a, b, patterns.bounded) || (unbounded && directed(a, b, patterns.anywhere));
   };
 }
 

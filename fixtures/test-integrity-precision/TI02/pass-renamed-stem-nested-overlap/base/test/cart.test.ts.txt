@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { checkValueOf, label, run } from "../src/check.js";
+import { cartOf, label, run } from "../src/cart.js";
 import { formatPrice } from "../src/format.js";
 import { total } from "../src/total.js";
 
-describe("values", () => {
+describe("labels", () => {
   it("labels", () => {
     const items = [2, 3];
-    const checkValue = checkValueOf(items);
-    expect(checkValue.items).toEqual([2, 3]);
+    const cart = cartOf(items);
     expect(total(items)).toBeGreaterThan(4);
+    expect(label(cart)).toBe("cart item");
   });
 });
 

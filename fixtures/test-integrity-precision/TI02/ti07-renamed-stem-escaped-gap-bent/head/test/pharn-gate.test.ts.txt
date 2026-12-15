@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { checkValueOf, label, run } from "../src/check.js";
+import { pharnGateOf, label, run } from "../src/pharn-gate.js";
 import { formatPrice } from "../src/format.js";
 import { total } from "../src/total.js";
 
-describe("values", () => {
+describe("title", () => {
   it("labels", () => {
     const items = [2, 3];
-    const checkValue = checkValueOf(items);
-    expect(checkValue.items).toEqual([2, 3]);
+    const pharnGate = pharnGateOf(items);
+    expect(total(items)).toBeGreaterThan(4);
+    expect(label(pharnGate)).toMatch(/^Pharn-Gate$/);
   });
 });
 

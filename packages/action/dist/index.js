@@ -43908,6 +43908,15 @@ function sameReading(a, b) {
     return shape.gap === null || other.gap === null || shape.gap === other.gap;
   });
 }
+var STRING_GAP = String.raw`(?:[ ._-]|\\[nt])`;
+var REGEX_GAP = String.raw`(?:[ _-]|\\[snt][+*]?)`;
+function holds(outer, inner) {
+  const o = outer.map((word) => word.toLowerCase());
+  const i = inner.map((word) => word.toLowerCase());
+  if (i.length >= o.length) return false;
+  for (let at = 0; at + i.length <= o.length; at++) if (i.every((word, k) => o[at + k] === word)) return true;
+  return false;
+}
 var MIN_UNBOUNDED_LETTERS = 3;
 function stemLiteralSame(rename2) {
   const words = wordsOf(rename2);
@@ -43915,15 +43924,19 @@ function stemLiteralSame(rename2) {
   const unbounded = [words.from, words.to].every((list) => list.join("").length >= MIN_UNBOUNDED_LETTERS);
   const patternsFor = (gap, bounded) => [words.from, words.to].map((list) => ({ pattern: literalStemPattern(list, gap, bounded), words: list }));
   const kinds = {
-    s: { bounded: patternsFor("[ ._-]", true), anywhere: patternsFor("[ ._-]", false) },
-    r: { bounded: patternsFor("[ _-]", true), anywhere: patternsFor("[ _-]", false) }
+    s: { bounded: patternsFor(STRING_GAP, true), anywhere: patternsFor(STRING_GAP, false) },
+    r: { bounded: patternsFor(REGEX_GAP, true), anywhere: patternsFor(REGEX_GAP, false) }
   };
+  const nested2 = holds(words.from, words.to) || holds(words.to, words.from);
+  const directed = (a, b, patterns) => sameReading(readLiteral(a, patterns.slice(0, 1)), readLiteral(b, patterns.slice(1)));
   return (a, b) => {
     const kind = a.slice(0, 2);
     if (kind !== b.slice(0, 2) || kind !== "s:" && kind !== "r:") return false;
     const patterns = kinds[kind === "s:" ? "s" : "r"];
     if (sameReading(readLiteral(a, patterns.bounded), readLiteral(b, patterns.bounded))) return true;
-    return unbounded && sameReading(readLiteral(a, patterns.anywhere), readLiteral(b, patterns.anywhere));
+    if (unbounded && sameReading(readLiteral(a, patterns.anywhere), readLiteral(b, patterns.anywhere))) return true;
+    if (!nested2) return false;
+    return directed(a, b, patterns.bounded) || unbounded && directed(a, b, patterns.anywhere);
   };
 }
 function headNewToPair(diff) {
@@ -48994,9 +49007,9 @@ function describe2(file, base, head) {
 var TRIGGERS = ["pull_request", "pull_request_target"];
 var lowest = (a, b) => a === null ? b : b === null ? a : Math.min(a, b);
 function gainsOf(own, before) {
-  const gained = (name, holds) => {
+  const gained = (name, holds2) => {
     const key = own.get(name);
-    if (key === void 0 || !holds(key.value)) return null;
+    if (key === void 0 || !holds2(key.value)) return null;
     const had = before?.get(name);
     return had !== void 0 && had.value === key.value ? null : key.line;
   };

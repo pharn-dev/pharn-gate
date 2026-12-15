@@ -919,8 +919,10 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
   string or regex literal that differ only by which stem they name, in prose, are not an edited value, so a rebrand
   that renames its test files is not blocked: `"2 carts"` to `"2 baskets"`, `"2 keys"` to `"2 tokens"`, `"2 policies"`
   to `"2 rules"`, `"2 carts"` to `"2 cart items"`, `"# Pharn CI"` to `"# Pharn Gate"`, `"PHARN-CI"` to `"PHARN-GATE"`,
-  `/PHARNCI/` to `/PHARNGATE/`. Each value is read for either stem's words in either case, joined by runs of space,
-  `-`, `_` or `.` (in a regex, no `.`) or by nothing, with an optional plural (`s`, `es`, or `ys` or `ies` after a
+  `/PHARNCI/` to `/PHARNGATE/`, `/^Pharn\s+CI$/` to `/^Pharn\s+Gate$/`, `"Pharn\nCI"` to `"Pharn\nGate"`. Each value
+  is read for either stem's words in either case, joined by runs of space, `-`, `_` or `.` (in a regex, no `.`) and of
+  the escapes `\n` and `\t` (in a regex also `\s`, each with an optional `+` or `*`), or by nothing, with an optional
+  plural (`s`, `es`, or `ys` or `ies` after a
   `y`), first as whole words and then, for stems of at least three letters, anywhere (`"/shop/viewcart"`, `"cart2"`).
   The text around the occurrences must be identical, and each pair of occurrences must have the same shape: the same
   case class of the whole occurrence (all lower-case, camelCase, all upper-case, capitalized, or other), both plural or
@@ -952,8 +954,8 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
     `token`, `"API error"` to `"Service error"`, `"run pharn CI"` to `"run pharn gate"`): the case-class rule that
     catches `"Your Cart"` to `"Your BASKET"` causes it;
   - an irregular plural (`"2 people"` to `"2 users"` for `person` to `user`, `"3 indices"` to `"3 tables"`);
-  - a stem written with regex syntax: a character class (`/[Cc]art/` to `/[Bb]asket/`) or an escape between its words
-    (`/pharn\s+ci/` to `/pharn\s+gate/`);
+  - a stem written with regex syntax: a character class (`/[Cc]art/` to `/[Bb]asket/`), or a separator other than
+    those above between its words (`/pharn\W+ci/`, `/pharn\s{1,3}ci/`, `/pharn[ -]ci/`);
   - a stem of one or two letters glued into a word (`"isA"` to `"isB"` for `a` to `b`), as it is read only as a whole
     word;
   - a stem that is itself a plural, as its singular is not read (`"1 day"` to `"1 week"` for `days` to `weeks`,
@@ -969,7 +971,10 @@ measured cases are in [`precision/core-618/TI07.md`](precision/core-618/TI07.md)
   the moved test's), and every pair whose file keeps its stem, so a local renamed in place still hides an edit next to
   it. A short or common stem (`a`, `index`) folds every name spelled like it, and one stem nested in the other (`cart`
   to `carts`, `cart` to `cart-item`) folds both names together: that can only add a finding, a TI07 or TI05 the same
-  edit in place might not get.
+  edit in place might not get. When one stem's words hold the other's (`cart` to `cart-item`), each expected literal is
+  also read with the old stem only in the base value and the new stem only in the head value, so `"cart item"` to
+  `"cart item item"` reads as unchanged, with the same shape rules. The stems and the literals are text the pull
+  request controls; docs/THREAT-MODEL.md residual 52 gives the reading's bounds.
 - **A source change anywhere in the diff counts.** The gate is that the diff changes one JavaScript, TypeScript or Python
   file that is not a test file or a test-config file; the file need not be related to the test. A change to the tests
   alone, a deleted source file, or a change to a runner config gives no signal, so an edited expected value in a change

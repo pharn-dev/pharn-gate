@@ -1,6 +1,6 @@
 {
   "name": "@pharn-gate/action",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "pharn-gate GitHub Action: diff coverage gate, agent setup inventory, sticky PR comment.",
   "license": "Apache-2.0",
   "private": true,

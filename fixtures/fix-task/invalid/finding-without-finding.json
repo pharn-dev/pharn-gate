@@ -1,0 +1,34 @@
+{
+  "schema": "fix-task.v1",
+  "id": "ft_finding_add_test",
+  "source": "finding",
+  "created_at": "2026-12-15T09:00:00Z",
+  "repository": {
+    "owner": "acme",
+    "name": "api",
+    "github_repo_id": 123
+  },
+  "base_commit": "3d9a7f1c5e2b8d4a6f0c9e3b7d1a5f8c2e6b0d4a",
+  "must_prove": [
+    "finding_resolved",
+    "lines_covered",
+    "gate_not_blocked"
+  ],
+  "launch": "customer_ci",
+  "allowed_paths": [
+    "src/billing/invoice.ts",
+    "test/billing/"
+  ],
+  "allowed_actions": {
+    "repository": "acme/api",
+    "branch_prefix": "pharn-fix/",
+    "may_open_pull_request": true,
+    "may_push_default_branch": false,
+    "network_egress": "none"
+  },
+  "report": {
+    "tool": "pharn-guard",
+    "version": "0.16.0",
+    "pull_request": 815
+  }
+}

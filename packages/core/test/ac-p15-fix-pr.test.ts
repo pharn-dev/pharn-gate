@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+import { evaluatePolicyRules } from "../src/policy/rules/evaluate.js";
+import {
+  P15_DIFF_UNAVAILABLE_DETAIL,
+  P15_INDEX_UNAVAILABLE_DETAIL,
+  P15_PATH_DETAIL,
+  P15_SOURCES_UNAVAILABLE_DETAIL,
+  P15_STRICTEST,
+  P15_SWAP_UNDETECTED_DETAIL,
+} from "../src/policy/rules/p15.js";
+import type { PolicyRuleInput } from "../src/policy/rules/types.js";
+import { renderMarkdown } from "../src/render/markdown.js";
+import { appPolicy, filePolicy, p15, p15Messages, p15Policy, runP15 } from "./p15-run.js";
+
+// CORE-470 (L3.3): policy rule P15. A pull request that names an incident it fixes (`meta.fixes`, L3.2) must change a
+// test that exercises what it changes: each changed source file the tests-exercise check asks about must be imported
+// directly by a test file the pull request adds or modifies that keeps or raises its assertion count. Off by default.
+// P15 ships at warn only (the precision corpora, docs/PRECISION.md): a policy's `block` applies as `warn`, so the runs
+// below under the block policy carry warn findings. Every report is validated against schema/report.v2.json.
+
+const FIX = ["INC-42"];
+const BLOCK = appPolicy(p15Policy("policy-block.json"));
+const CAPPED =
+  "The org policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change.";
+const pathFinding = (path: string, severity = "warn") => ({
+  id: "P15",
+  severity,
+  path,
+  line: null,
+  detail: P15_PATH_DETAIL,
+});
+
+describe("P15 on a fix pull request (the issue's fixtures)", () => {
+  it("a test the PR modifies imports the changed file and adds an assertion: no finding", () => {
+    const report = runP15({ case: "imports", policy: BLOCK, fixes: FIX });
+    expect(p15(report)).toEqual([]);
+    expect(p15Messages(report)).toEqual([]);
+    expect(report.policy?.violations).toEqual([]);
+  });
+
+  it("the PR changes a source file and no test: one finding with the path and fix kind add-test, at warn", () => {
+    const report = runP15({ case: "no-test", policy: BLOCK, fixes: FIX });
+    expect(p15(report)).toEqual([pathFinding("src/cart.ts")]);
+    const violation = report.policy?.violations.find((v) => v.id === "P15");
+    expect(violation?.fix).toEqual({
+      kind: "add-test",
+      target: "src/cart.ts",
+      hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes.",
+    });
+    const messages = p15Messages(report);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.level).toBe("warn");
+    expect(messages[0]?.text).toBe(
+      `This pull request names an incident it fixes, and 1 changed source file is not exercised by a test file it adds or modifies: \`src/cart.ts\`. A file counts when such a test file imports it directly and keeps or raises its assertion count. ${CAPPED}`,
+    );
+    expect(messages[0]?.fix?.kind).toBe("add-test");
+    expect(report.verdict).toBe("warn");
+  });
+
+  it("the PR's only test change removes an assertion from the test that imports the file: a finding", () => {
+    const report = runP15({ case: "fewer-assertions", policy: BLOCK, fixes: FIX });
+    expect(p15(report)).toEqual([pathFinding("src/cart.ts")]);
+  });
+
+  it("the same change without an incident id: no finding, and the report is the one a run with no policy rule gives", () => {
+    for (const fixes of [undefined, [], ["not valid"], ["x".repeat(65)]]) {
+      const report = runP15({ case: "no-test", policy: BLOCK, ...(fixes === undefined ? {} : { fixes }) });
+      expect(p15(report), JSON.stringify(fixes)).toEqual([]);
+      expect(p15Messages(report)).toEqual([]);
+      expect(JSON.stringify(report)).toBe(JSON.stringify(runP15({ case: "no-test", policy: BLOCK })));
+    }
+  });
+
+  it("a config-only fix asks about no source file: no finding", () => {
+    const report = runP15({ case: "config-only", policy: BLOCK, fixes: FIX });
+    expect(p15(report)).toEqual([]);
+    expect(report.policy?.violations).toEqual([]);
+  });
+
+  it("an integration test with no direct import of the changed module is no evidence without the swap check", () => {
+    // The swap evidence (L3.5, CORE-786) is not wired yet: see the seam test below.
+    const report = runP15({ case: "integration", policy: BLOCK, fixes: FIX });
+    expect(p15(report)).toEqual([pathFinding("src/cart.ts")]);
+  });
+});
+
+describe("P15 severity: off by default, set by policy.rules.P15", () => {
+  it("a policy that does not name P15, or sets it off, gives the report of a run without incident ids, byte for byte", () => {
+    for (const name of ["policy-no-key.json", "policy-off.json"]) {
+      for (const policy of [appPolicy(p15Policy(name)), filePolicy(p15Policy(name))]) {
+        const fixed = runP15({ case: "no-test", policy, fixes: FIX });
+        const plain = runP15({ case: "no-test", policy });
+        expect(JSON.stringify(fixed), `${policy.source} ${name}`).toBe(JSON.stringify(plain));
+        expect(p15(fixed)).toEqual([]);
+      }
+    }
+  });
+
+  it("with no policy at all the ids change nothing", () => {
+    const fixed = runP15({ case: "no-test", fixes: FIX });
+    expect(JSON.stringify(fixed)).toBe(JSON.stringify(runP15({ case: "no-test" })));
+    expect(fixed.policy).toBeUndefined();
+  });
+
+  it("warn gives a warn finding and a warning, and does not fail the check; the message names no cap", () => {
+    for (const policy of [appPolicy(p15Policy("policy-warn.json")), filePolicy(p15Policy("policy-warn.json"))]) {
+      const report = runP15({ case: "no-test", policy, fixes: FIX });
+      expect(p15(report)).toEqual([pathFinding("src/cart.ts", "warn")]);
+      expect(p15Messages(report)[0]?.level).toBe("warn");
+      expect(p15Messages(report)[0]?.text).not.toContain("sets P15 to block");
+      expect(report.verdict).not.toBe("fail");
+    }
+  });
+
+  it("P15 ships at warn only: block applies as warn and the message says so; info applies as info", () => {
+    expect(P15_STRICTEST).toBe("warn");
+    for (const policy of [BLOCK, filePolicy(p15Policy("policy-block.json"))]) {
+      const report = runP15({ case: "no-test", policy, fixes: FIX });
+      expect(p15(report)).toEqual([pathFinding("src/cart.ts", "warn")]);
+      expect(p15Messages(report)[0]?.text.endsWith(CAPPED)).toBe(true);
+      expect(report.verdict).toBe("warn");
+    }
+    const info = runP15({
+      case: "no-test",
+      policy: appPolicy({ version: 1, policy: { rules: { P15: "info" } } }),
+      fixes: FIX,
+    });
+    expect(p15(info)).toEqual([pathFinding("src/cart.ts", "info")]);
+    expect(p15Messages(info)[0]?.level).toBe("info");
+  });
+
+  it("a file: policy that sets P15 applies it: any value raises the default off", () => {
+    const report = runP15({ case: "no-test", policy: filePolicy(p15Policy("policy-block.json")), fixes: FIX });
+    expect(p15(report)).toEqual([pathFinding("src/cart.ts")]);
+  });
+});
+
+describe("P15 cannot be dodged by the pull request's own settings", () => {
+  it("a .pharn/ci.yml the PR edits to exclude its changed file does not remove the finding", () => {
+    const report = runP15({
+      case: "config-excludes",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { exclude: ["src/cart.ts"] },
+    });
+    expect(p15(report)).toEqual([pathFinding("src/cart.ts")]);
+    // Control: the tests-exercise warning reads the exclusions as given, so it asks about nothing.
+    expect(report.testIntegrity.exercise).toBeUndefined();
+  });
+
+  it("exclusions the PR did not write (the config is not in the diff) still leave a file out", () => {
+    const report = runP15({ case: "no-test", policy: BLOCK, fixes: FIX, extra: { exclude: ["src/cart.ts"] } });
+    expect(p15(report)).toEqual([]);
+  });
+
+  it("test integrity off: the test files are still indexed when the sources were given", () => {
+    const report = runP15({
+      case: "no-test",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { testIntegrityMode: { input: "off" } },
+    });
+    expect(p15(report)).toEqual([pathFinding("src/cart.ts")]);
+    const passing = runP15({
+      case: "imports",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { testIntegrityMode: { input: "off" } },
+    });
+    expect(p15(passing)).toEqual([]);
+  });
+});
+
+describe("P15 fails closed when it cannot check", () => {
+  const pathless = (detail: string) => [{ id: "P15", severity: "warn", path: null, line: null, detail }];
+
+  it("no diff: one path-less finding", () => {
+    const report = runP15({
+      case: "no-test",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { diff: { unavailable: "git diff failed" } },
+    });
+    expect(p15(report)).toEqual(pathless(P15_DIFF_UNAVAILABLE_DETAIL));
+    expect(p15Messages(report)[0]?.text).toBe(
+      `This pull request names an incident it fixes, and whether its tests exercise the change could not be checked, because the diff is unavailable. ${CAPPED}`,
+    );
+  });
+
+  it("no test sources (a compare-API diff, PR-number mode, test integrity off in an adapter): one path-less finding", () => {
+    const report = runP15({ case: "no-test", policy: BLOCK, fixes: FIX, extra: { testSources: undefined } });
+    expect(p15(report)).toEqual(pathless(P15_SOURCES_UNAVAILABLE_DETAIL));
+    const unreadable = runP15({
+      case: "no-test",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { testSources: { base: { files: [], dropped: [] }, head: { unavailable: "git show failed" } } },
+    });
+    expect(p15(unreadable)).toEqual(pathless(P15_SOURCES_UNAVAILABLE_DETAIL));
+  });
+
+  it("touched test files that could not be indexed: one path-less finding", () => {
+    const report = runP15({
+      case: "imports",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { testSources: { base: { unavailable: "git show failed" }, head: { files: [], dropped: [] } } },
+    });
+    expect(p15(report)).toEqual(pathless(P15_INDEX_UNAVAILABLE_DETAIL));
+  });
+
+  it("a direct caller that gives no exercise result fails closed", () => {
+    const evaluation = evaluatePolicyRules({
+      policy: BLOCK,
+      agentSetupFileCount: 1,
+      agentTools: [],
+      repoFiles: ["src/cart.ts"],
+      diff: [],
+      configPath: null,
+      ignored: [],
+      fixes: FIX,
+    });
+    expect(evaluation.violations.map((v) => v.detail)).toEqual([P15_SOURCES_UNAVAILABLE_DETAIL]);
+  });
+});
+
+describe("P15 and the swap check seam (L3.5, CORE-786; nothing sets it yet)", () => {
+  const input = (swapResult: PolicyRuleInput["swapResult"]): PolicyRuleInput => ({
+    policy: BLOCK,
+    agentSetupFileCount: 1,
+    agentTools: [],
+    repoFiles: ["src/cart.ts"],
+    diff: [],
+    configPath: null,
+    ignored: [],
+    fixes: FIX,
+    fixExercise: { notExercised: ["src/cart.ts"] },
+    ...(swapResult === undefined ? {} : { swapResult }),
+  });
+
+  it("proof clears P15; tests-do-not-detect-change adds a finding; no-proof and not-applicable change nothing", () => {
+    for (const result of [undefined, "no-proof", "not-applicable"] as const) {
+      expect(
+        evaluatePolicyRules(input(result)).violations.map((v) => v.path),
+        String(result),
+      ).toEqual(["src/cart.ts"]);
+    }
+    expect(evaluatePolicyRules(input("proof")).violations).toEqual([]);
+    const violated = evaluatePolicyRules({ ...input("tests-do-not-detect-change"), fixExercise: { notExercised: [] } });
+    expect(violated.violations.map((v) => [v.path, v.detail])).toEqual([[null, P15_SWAP_UNDETECTED_DETAIL]]);
+  });
+});
+
+describe("P15 in the PR comment", () => {
+  it("the Policy section lists the finding with its hint and never an incident id", () => {
+    const report = runP15({ case: "no-test", policy: BLOCK, fixes: ["INC-ZQ77"] });
+    const markdown = renderMarkdown(report);
+    expect(markdown).toContain(`**P15** \`src/cart.ts\` — ${P15_PATH_DETAIL}`);
+    expect(markdown).toContain(
+      "  - Hint: Add or change a test file that imports the changed source file directly and asserts on what the fix changes.",
+    );
+    expect(markdown).not.toContain("INC-ZQ77");
+    expect(JSON.stringify(report)).not.toContain("INC-ZQ77");
+  });
+});

@@ -356,7 +356,8 @@ export type MessageCode =
   | "DEPENDENCY_CHECK_INCOMPLETE"
   | "POLICY_KEYS_UNKNOWN"
   | "SWAP_CHECK_RESULT"
-  | "SWAP_REPORT_UNUSABLE";
+  | "SWAP_REPORT_UNUSABLE"
+  | "POLICY_P15";
 
 export interface Message {
   level: MessageLevel;

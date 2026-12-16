@@ -88,15 +88,25 @@ export function incidentIdsOf(pr: AgentPrFacts["pr"] | undefined): string[] {
 }
 
 /**
+ * The incident ids of a list as `meta.fixes` keeps them: each re-checked against the grammar (and the secret shapes),
+ * distinct, sorted by code unit, at most 10. Anything but an array is none. `check()` reads it for rule P15, so a pull
+ * request is judged as a fix exactly when its report would name an incident.
+ */
+export function namedIncidents(ids: readonly string[] | undefined): string[] {
+  if (!Array.isArray(ids)) return [];
+  return [...new Set(ids.filter((id) => typeof id === "string" && incidentId(id) !== null))]
+    .sort(byCodeUnit)
+    .slice(0, MAX_FIXES);
+}
+
+/**
  * The report with `meta.fixes` set to the ids, when it has a `meta` and the list is not empty; otherwise the report as
  * it is (the key stays absent). The ids are re-checked, made distinct, sorted and capped here too. Verdict, messages and
  * every other field are untouched.
  */
 export function withFixesMeta(report: Report, ids: readonly string[]): Report {
-  if (report.meta === undefined || !Array.isArray(ids)) return report;
-  const fixes = [...new Set(ids.filter((id) => typeof id === "string" && incidentId(id) !== null))]
-    .sort(byCodeUnit)
-    .slice(0, MAX_FIXES);
+  if (report.meta === undefined) return report;
+  const fixes = namedIncidents(ids);
   if (fixes.length === 0) return report;
   return { ...report, meta: { ...report.meta, fixes } };
 }

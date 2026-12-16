@@ -25,7 +25,7 @@ The [README](../README.md) gets you to a working check. These pages are the refe
 - [Prompt-injection scan](checks/prompt-injection.md): PI01 to PI05.
 - [Flaky tests and JUnit results](checks/flaky-tests.md).
 - [Dependency safety](checks/dependencies.md): D01 to D05.
-- [Org policy](policy.md): P01 to P14 and policy mode.
+- [Org policy](policy.md): P01 to P15 and policy mode.
 - [Upload to pharn.dev](upload.md).
 - [The fix task](fix-task.md): `schema/fix-task.v1.json`, the one task for a fix run, from an incident or a finding.
 

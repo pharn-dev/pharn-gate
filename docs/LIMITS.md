@@ -1767,7 +1767,8 @@ The tests-exercise check (`TESTS_NOT_EXERCISING_CHANGES`, A8 step 1) asks, for e
 Python source file, whether a test file of the same language (JS/TS for JS/TS, Python for Python) the change adds or
 modifies imports it directly and keeps or raises its assertion count. It reads only the touched test files' text that
 the signals above already read (a Python test file through the Python index, the same `ast` pass); it reads no source
-file and runs no test. It is a warning in every mode and never fails the check.
+file and runs no test. It is a warning in every mode and never fails the check on its own; an org policy can make it
+fail a pull request that names an incident it fixes, through rule P15 ([What P15 misses](#what-p15-misses)).
 
 - **No per-test coverage.** lcov and Cobertura give coverage summed over every test, so the check cannot say which test
   ran, or asserted on, a changed line. It judges by imports alone: a test that imports the file but never calls the
@@ -2766,7 +2767,7 @@ applied once per run. What it does not do:
   (THREAT-MODEL, items 24 and 26).
 - **Only some keys are applied.** The `setup` lists are applied: `forbidden_files` feeds P08, `forbidden_permissions`,
   `required_permissions_deny`, `allowed_mcp_servers`, `forbidden_mcp_servers` and `required_hooks` feed P02 to P06,
-  and `setup.consistency` feeds P07. `policy.rules` applies to P01 to P09, P11, P13 and P14 (P10 cannot be overridden).
+  and `setup.consistency` feeds P07. `policy.rules` applies to P01 to P09, P11 and P13 to P15 (P10 cannot be overridden; P15 is off until it sets a value).
   Of `agents`, only `agents.labels`, `agents.extra_logins`, `agents.protected_paths`, `agents.protected_paths_mode`,
   `agents.max_files` and `agents.max_changed_lines` are applied (the first two add to the detection, the next two feed
   P11, the last two P14); `flaky.quarantine` decides whether the app's quarantine list applies to the JUnit results;
@@ -2886,6 +2887,38 @@ What it misses:
 - **An unreadable base copy fails closed only while the file still sets a cap.** When the `file:` policy at the base commit
   cannot be read (PR-number mode, a compare-API diff), a pull request that edits the file and removes every cap is not
   checked, the same gap P11 has for removed protected paths; the pull request still counts as an agent PR.
+
+### What P15 misses
+
+P15 asks a pull request that names an incident it fixes to change a test that exercises each changed source file. It
+reuses the tests-exercise check's evidence ([What the tests-exercise check misses](#what-the-tests-exercise-check-misses)),
+so it misses what that check misses. What it misses:
+
+- **The evidence is a direct import and an assertion count, not a run.** A test file that imports the changed file and
+  adds an assertion that never reaches the fix passes; an integration test that reaches the fix through other modules,
+  a re-export from an `index.ts`, a workspace package name or a tsconfig alias does not count, and the file is a
+  violation. A test that would fail without the fix is not told apart from one that passes either way. The swap check
+  (the changed tests run on the base sources, L3.5) is not read yet.
+- **JavaScript, TypeScript and Python only.** A changed Go, Java or Ruby file, or any other language, is not asked, so
+  a fix written only in one of them is not judged. A Python source root other than the repository root and `src/` is
+  not resolved, so its tests do not count.
+- **A pull request that does not name its incident is not judged.** P15 reads `meta.fixes` (§9): a `Pharn-Incident:`
+  trailer or a `pharn/incident-<id>` label, read by the Action on a pull request run only. A fix whose commits and
+  labels name no incident, a push run, a `merge_group` or `pull_request_target` run and the CLI are never judged. A
+  claim only makes the check stricter: naming an incident a pull request does not fix just turns the rule on for it.
+- **Which files are asked is the check's choice.** Test files, declaration files, config files (a dotfile, a basename
+  with `.config.` in it, a test-runner config), generated and vendored files, binary entries, deleted files, renames
+  without edits and changes that only remove lines are not asked, so a fix that lives only in one of them gives nothing.
+  `coverage.exclude` leaves a file out unless the pull request edits the config in use or a workflow (and the exclusions
+  are not the app policy's), as for P14.
+- **It ships at `warn` only.** Its evidence falsely flags more than 1 % of pull requests on the precision corpora, so a
+  policy's `block` applies as `warn` and P15 never fails the check in this release
+  ([`docs/PRECISION.md`](PRECISION.md#p15-on-the-precision-corpora-core-470-2026-12-16)).
+- **It fails closed.** With no diff, or with test files that were not read (test integrity `off`, a compare-API diff,
+  PR-number mode) or could not be indexed, P15 flags every pull request that names an incident, whatever its tests.
+- **An unreadable base copy of an edited `file:` policy.** When the `file:` policy at the base commit cannot be read
+  (PR-number mode, a compare-API diff), a pull request that edits the file can remove P15 from its own copy, the gap P14
+  has for its caps. Without a local diff its test files are not read either, so a P15 the head still sets fails closed.
 
 ### What P07 misses
 
@@ -3430,8 +3463,10 @@ What it does not do:
 
 - **A claim is not proof.** The ids come from the `Pharn-Incident: <id>` trailers of the pull request's commits and its
   `pharn/incident-<id>` labels. Anyone who can push to the pull request can write a trailer, and anyone with triage
-  rights can add a label. The field only links the run to an incident on pharn.dev; it says nothing about whether the
-  change fixes it, and it changes no verdict, message, comment or exit code.
+  rights can add a label. The field links the run to an incident on pharn.dev; it says nothing about whether the
+  change fixes it, and on its own it changes no verdict, message, comment or exit code. Policy rule P15, off unless a
+  policy sets it, judges a pull request that names an incident, so a claim can only make the check stricter
+  ([What P15 misses](#what-p15-misses)).
 - **Only a pull request run.** It is read on a `pull_request` run and on a pr-number run, from every commit the agent PR
   detection lists (at most 3 pages of 100, so a pull request of more than 300 commits is read only as far as its first
   300) and the labels the event or the API delivered. A push run sets nothing, even when the landed commit carries the

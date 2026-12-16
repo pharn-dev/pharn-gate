@@ -16,6 +16,7 @@ import { detectP10 } from "./p10.js";
 import { detectP11 } from "./p11.js";
 import { detectP13 } from "./p13.js";
 import { detectP14 } from "./p14.js";
+import { detectP15, p15Severity } from "./p15.js";
 import { reportedProblems } from "./problems.js";
 import { boundDetail, resolveSeverity, strongest } from "./severity.js";
 import type { PolicyEvaluation, PolicyRuleInput, PolicyViolation, RuleFinding } from "./types.js";
@@ -29,7 +30,7 @@ const SETTINGS_RULES: readonly string[] = SETTINGS_READERS;
 const SEVERITY_RANK: Record<PolicyViolation["severity"], number> = { block: 0, warn: 1, info: 2 };
 
 /**
- * Run the org-policy rules (P01 to P11, P13 and P14; there is no P12) over what the check already has, apply the policy's
+ * Run the org-policy rules (P01 to P11 and P13 to P15; there is no P12) over what the check already has, apply the policy's
  * rule severities, sort, and cap every rule id at 50. Pure and deterministic; the input is never mutated.
  */
 export function evaluatePolicyRules(input: PolicyRuleInput): PolicyEvaluation {
@@ -44,13 +45,17 @@ export function evaluatePolicyRules(input: PolicyRuleInput): PolicyEvaluation {
   const lowered = new Set<PolicyRuleId>();
   if (input.agentPolicy?.lowered === true) lowered.add("P11");
   if (consistency?.lowered === true) lowered.add("P07");
+  // P15 is off by default, so its value is resolved once here, whether or not the pull request names an incident: a
+  // policy file the pull request edits that lowers it below its merge-base copy is named either way.
+  const p15 = p15Severity(policy);
+  if (p15.lowered) lowered.add("P15");
 
   const resolve = (findings: readonly RuleFinding[]): PolicyViolation[] => {
     const out: PolicyViolation[] = [];
     for (const finding of findings) {
-      // P10 is fixed, and the severities of P07 (`consistencySeverity`) and P11 (`agentPolicy.severity`) are already
-      // resolved: the finding carries them.
-      if (finding.id === "P10" || finding.id === "P07" || finding.id === "P11") {
+      // P10 is fixed, and the severities of P07 (`consistencySeverity`), P11 (`agentPolicy.severity`) and P15
+      // (`p15Severity`) are already resolved: the finding carries them.
+      if (finding.id === "P10" || finding.id === "P07" || finding.id === "P11" || finding.id === "P15") {
         out.push({
           id: finding.id,
           severity: finding.fallback,
@@ -137,6 +142,7 @@ export function evaluatePolicyRules(input: PolicyRuleInput): PolicyEvaluation {
     ...detectP11(input),
     ...detectP13(input),
     ...detectP14(input),
+    ...detectP15(input),
   ]);
   if (view !== null) {
     for (const violation of first) {
@@ -179,6 +185,7 @@ export function evaluatePolicyRules(input: PolicyRuleInput): PolicyEvaluation {
     lowered: [...lowered].sort(byCodeUnit),
     ignored: [...(input.agentPolicy?.ignored ?? []), ...(consistency?.ignored ?? [])],
     ...(settings === undefined ? {} : { settings }),
+    ...(p15.capped && violations.some((violation) => violation.id === "P15") ? { p15Capped: true as const } : {}),
   };
   if (input.agentPr !== null && input.agentPr !== undefined) {
     evaluation.agentPr = { evidence: [...input.agentPr.evidence], incomplete: input.agentPr.incomplete };

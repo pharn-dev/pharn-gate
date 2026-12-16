@@ -44,7 +44,7 @@ function ruleOf(document: PolicyDocument | undefined, id: PolicyRuleId): PolicyS
 }
 
 /** `max(floor, value)` on the severity order; a value that is not set counts as the floor. */
-function effectiveRank(floor: PolicyViolationSeverity, value: PolicySeverity | undefined): number {
+function effectiveRank(floor: PolicySeverity, value: PolicySeverity | undefined): number {
   return Math.max(RANK[floor], value === undefined ? -1 : RANK[value]);
 }
 
@@ -53,11 +53,31 @@ function effectiveRank(floor: PolicyViolationSeverity, value: PolicySeverity | u
  * `fallback`, or, with the merge-base copy united in, its effective value is below the base copy's. Without `copies` the
  * document is the head copy.
  */
-function ruleLowered(policy: ResolvedPolicy, id: PolicyRuleId, fallback: PolicyViolationSeverity): boolean {
+function ruleLowered(policy: ResolvedPolicy, id: PolicyRuleId, fallback: PolicySeverity): boolean {
   const head = ruleOf(policy.copies?.head ?? policy.document ?? undefined, id);
   if (head !== undefined && RANK[head] < RANK[fallback]) return true;
   if (policy.copies === undefined) return false;
   return effectiveRank(fallback, head) < effectiveRank(fallback, ruleOf(policy.copies.base, id));
+}
+
+/**
+ * The severity of an opt-in rule, one whose default is `off` (P15): the policy's `policy.rules.<id>` value, or null when
+ * it is not set or `off`, so a policy that does not name the rule changes nothing. An app policy's value applies as
+ * given. A `file:` policy's value applies too, since any value raises `off`; with `policy.copies` (a policy file the pull
+ * request edits, united with its merge-base copy) the united value applies, the stricter of the two copies, and
+ * `lowered` says the head copy's value is below the base copy's (a deleted key counts as `off`). Without an app or file
+ * policy document: null.
+ */
+export function resolveOptInSeverity(
+  policy: ResolvedPolicy,
+  id: PolicyRuleId,
+): { severity: PolicyViolationSeverity | null; lowered: boolean } {
+  if ((policy.source !== "app" && policy.source !== "file") || policy.document === null) {
+    return { severity: null, lowered: false };
+  }
+  const value = ruleOf(policy.document, id);
+  const severity = value === undefined || value === "off" ? null : value;
+  return { severity, lowered: policy.source === "file" && ruleLowered(policy, id, "off") };
 }
 
 /**

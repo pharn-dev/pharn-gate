@@ -59,6 +59,7 @@ export type FixSignalId =
   | "P11"
   | "P13"
   | "P14"
+  | "P15"
   | "SI01"
   | "SI02"
   | "SI03"
@@ -118,6 +119,10 @@ export const SIGNAL_FIXES: Readonly<Record<FixSignalId, FixEntry>> = {
   P14: {
     kind: "split-pr",
     hint: "Split the change into smaller pull requests within the org policy's size caps (`agents.max_files`, `agents.max_changed_lines`); lockfiles, snapshots and `*.generated.*` files do not count.",
+  },
+  P15: {
+    kind: "add-test",
+    hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes.",
   },
   SI01: {
     kind: "none",
@@ -322,6 +327,7 @@ export const MESSAGE_FIXES: Readonly<Record<MessageCode, FixEntry>> = {
   POLICY_P07: S.P07,
   POLICY_P13: S.P13,
   POLICY_P14: S.P14,
+  POLICY_P15: S.P15,
   TESTS_NOT_EXERCISING_CHANGES: {
     kind: "add-test",
     hint: "Add or change tests that import and assert on the changed source files.",

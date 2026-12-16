@@ -219,7 +219,7 @@
       }
     },
     "policy": {
-      "description": "Policy mode settings and rule severities (P01-P14).",
+      "description": "Policy mode settings and rule severities (P01-P15).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -228,7 +228,7 @@
           "type": "boolean"
         },
         "rules": {
-          "description": "Per-rule severity overrides, keyed by rule id P01-P14; any other key is an error. Tighten: per-rule severities, block > warn > info > off.",
+          "description": "Per-rule severity overrides, keyed by rule id P01-P15; any other key is an error. Tighten: per-rule severities, block > warn > info > off.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -286,6 +286,10 @@
             },
             "P14": {
               "description": "Severity of rule P14. Tighten: block > warn > info > off.",
+              "$ref": "#/$defs/severity"
+            },
+            "P15": {
+              "description": "Severity of rule P15, a fix pull request must change a test that exercises what it changes (default off: a policy that does not set it changes nothing). It judges only a pull request that names an incident it fixes (meta.fixes: a Pharn-Incident trailer or a pharn/incident-<id> label), and each changed source file the tests-exercise check asks about must be imported directly by a test file the pull request adds or modifies that keeps or raises its assertion count (POLICY_P15). This release applies warn at most: block is accepted and applies as warn until the precision corpora measure P15 under 1 % false blocks. Tighten: block > warn > info > off; a policy file the pull request edits applies the stricter of its merge-base and head values.",
               "$ref": "#/$defs/severity"
             }
           }

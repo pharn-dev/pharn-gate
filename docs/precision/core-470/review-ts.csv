@@ -1,0 +1,1830 @@
+repo,pr,signal,severity,path,line,code,detail,verdict,note
+TanStack/query,11921,P15,block,packages/vue-query/src/queryClient.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): packages/vue-query/src/__tests__/queryClient.test-d.ts"
+TanStack/query,12080,none,,,,,,,
+TanStack/query,12081,P15,block,examples/react/nextjs-app-optimistic-updates/app/page.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12081,P15,block,examples/react/nextjs-app-optimistic-updates/components/TodoListCache.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12081,P15,block,examples/react/nextjs-app-optimistic-updates/components/TodoListUI.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12082,P15,block,examples/react/offline/src/App.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12083,P15,block,examples/react/playground/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12084,P15,block,examples/react/pagination/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12084,P15,block,examples/react/pagination/src/pages/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12085,P15,block,examples/react/load-more-infinite-scroll/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12085,P15,block,examples/react/load-more-infinite-scroll/src/pages/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12086,P15,block,examples/react/algolia/src/SearchResults.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12087,P15,block,examples/react/basic-graphql-request/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12088,P15,block,examples/react/basic/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12089,P15,block,examples/react/eslint-plugin-demo/src/allowlist-demo.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12091,P15,block,examples/react/react-native/src/hooks/useOnlineManager.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12092,P15,block,examples/react/react-native/src/hooks/useRefreshOnFocus.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12092,P15,block,examples/react/react-native/src/screens/MoviesListScreen.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12093,P15,block,examples/react/react-native/App.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12093,P15,block,examples/react/react-native/src/components/Devtools.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12093,P15,block,examples/react/react-native/src/components/Devtools.web.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12094,P15,block,examples/react/react-native/src/components/ListItem.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12094,P15,block,examples/react/react-native/src/screens/MovieDetailsScreen.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12096,none,,,,,,,
+TanStack/query,12097,P15,block,examples/preact/simple/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12098,P15,block,examples/solid/basic/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12098,P15,block,examples/solid/default-query-function/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12098,P15,block,examples/solid/simple/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12098,P15,block,examples/solid/solid-start-streaming/src/utils/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12099,P15,block,examples/solid/offline/src/App.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12099,P15,block,examples/solid/offline/src/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12100,P15,block,examples/solid/basic-graphql-request/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12101,P15,block,examples/solid/basic/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12102,P15,block,examples/solid/astro/src/components/SolidApp.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12102,P15,block,examples/solid/astro/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12103,P15,block,examples/solid/astro/src/components/SolidApp.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12103,P15,block,examples/solid/astro/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12104,P15,block,examples/solid/solid-start-streaming/src/routes/prefetch.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12105,P15,block,examples/solid/default-query-function/src/index.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12106,none,,,,,,,
+TanStack/query,12107,none,,,,,,,
+TanStack/query,12109,P15,block,examples/svelte/basic/src/lib/data.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12109,P15,block,examples/svelte/ssr/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12110,P15,block,examples/svelte/basic/src/lib/queries.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12111,P15,block,examples/svelte/auto-refetching/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12112,none,,,,,,,
+TanStack/query,12113,P15,block,examples/svelte/star-wars/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12114,none,,,,,,,
+TanStack/query,12115,none,,,,,,,
+TanStack/query,12116,P15,block,examples/svelte/star-wars/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12117,P15,block,packages/preact-query/src/useMutationState.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/preact-query/src/__tests__/mutationOptions.test.tsx
+TanStack/query,12117,P15,block,packages/react-query/src/useMutationState.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/react-query/src/__tests__/mutationOptions.test.tsx
+TanStack/query,12119,none,,,,,,,
+TanStack/query,12120,none,,,,,,,
+TanStack/query,12121,none,,,,,,,
+TanStack/query,12123,P15,block,examples/svelte/load-more-infinite-scroll/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12124,P15,block,examples/svelte/optimistic-updates/src/lib/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12125,none,,,,,,,
+TanStack/query,12131,P15,block,packages/query-core/src/queryObserver.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/query-core/src/__tests__/queryObserver.test.tsx
+TanStack/query,12133,none,,,,,,,
+TanStack/query,12134,none,,,,,,,
+TanStack/query,12136,P15,block,examples/vue/2.7-basic/src/main.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12137,P15,block,examples/angular/devtools-panel/src/app/components/example-query.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12137,P15,block,examples/angular/simple/src/app/components/simple-example.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12138,none,,,,,,,
+TanStack/query,12139,none,,,,,,,
+TanStack/query,12140,none,,,,,,,
+TanStack/query,12141,P15,block,examples/vue/2.6-basic/src/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12141,P15,block,examples/vue/2.7-basic/src/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12141,P15,block,examples/vue/basic/src/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12141,P15,block,examples/vue/dependent-queries/src/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12141,P15,block,examples/vue/persister/src/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12141,P15,block,examples/vue/simple/src/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12142,none,,,,,,,
+TanStack/query,12143,none,,,,,,,
+TanStack/query,12144,none,,,,,,,
+TanStack/query,12145,none,,,,,,,
+TanStack/query,12146,none,,,,,,,
+TanStack/query,12147,none,,,,,,,
+TanStack/query,12148,none,,,,,,,
+TanStack/query,12149,none,,,,,,,
+TanStack/query,12150,none,,,,,,,
+TanStack/query,12151,none,,,,,,,
+TanStack/query,12152,none,,,,,,,
+TanStack/query,12153,none,,,,,,,
+TanStack/query,12154,none,,,,,,,
+TanStack/query,12155,none,,,,,,,
+TanStack/query,12156,none,,,,,,,
+TanStack/query,12157,none,,,,,,,
+TanStack/query,12158,none,,,,,,,
+TanStack/query,12159,none,,,,,,,
+TanStack/query,12161,P15,block,examples/vue/basic/src/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12162,P15,block,examples/vue/dependent-queries/src/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12163,P15,block,examples/vue/persister/src/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12164,P15,block,examples/vue/2.6-basic/src/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12165,P15,block,examples/vue/2.7-basic/src/api.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12166,none,,,,,,,
+TanStack/query,12167,P15,block,examples/angular/infinite-query-with-max-pages/src/app/components/example.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12168,none,,,,,,,
+TanStack/query,12169,P15,block,examples/angular/query-options-from-a-service/src/app/components/posts.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12171,P15,block,examples/angular/basic-persister/src/app/components/post.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12172,P15,block,examples/angular/basic-persister/src/app/app.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12172,P15,block,examples/angular/basic-persister/src/app/components/post.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12172,P15,block,examples/angular/basic-persister/src/app/components/posts.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12172,P15,block,examples/angular/basic-persister/src/app/services/posts-service.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12173,P15,block,examples/angular/optimistic-updates/src/app/interceptor/mock-api.interceptor.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12174,P15,block,examples/angular/optimistic-updates/src/app/services/tasks.service.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12175,P15,block,examples/angular/infinite-query-with-max-pages/src/app/services/projects.service.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12176,P15,block,examples/angular/devtools-panel/src/app/components/example-query.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12176,P15,block,examples/angular/rxjs/src/app/services/autocomplete-service.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12176,P15,block,examples/angular/simple/src/app/components/simple-example.component.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12177,P15,block,examples/angular/auto-refetching/src/app/interceptor/mock-api.interceptor.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12177,P15,block,examples/angular/infinite-query-with-max-pages/src/app/api/projects-mock.interceptor.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12177,P15,block,examples/angular/optimistic-updates/src/app/interceptor/mock-api.interceptor.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12177,P15,block,examples/angular/pagination/src/app/api/projects-mock.interceptor.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12177,P15,block,examples/angular/rxjs/src/app/api/autocomplete-mock.interceptor.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12178,none,,,,,,,
+TanStack/query,12179,none,,,,,,,
+TanStack/query,12180,none,,,,,,,
+TanStack/query,12181,none,,,,,,,
+TanStack/query,12182,none,,,,,,,
+TanStack/query,12183,none,,,,,,,
+TanStack/query,12184,P15,block,examples/lit/basic/src/basic-query.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12184,P15,block,examples/lit/basic/src/main.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12184,P15,block,examples/lit/basic/src/mutation.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12185,P15,block,examples/lit/pagination/src/main.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12186,P15,block,examples/lit/basic/src/basic-query.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12186,P15,block,examples/lit/basic/src/lifecycle-contract.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12186,P15,block,examples/lit/basic/src/main.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12187,P15,block,examples/lit/pagination/src/main.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12190,none,,,,,,,
+TanStack/query,12191,none,,,,,,,
+TanStack/query,12192,none,,,,,,,
+TanStack/query,12193,none,,,,,,,
+TanStack/query,12194,none,,,,,,,
+TanStack/query,12195,P15,block,examples/lit/pagination/src/main.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12196,none,,,,,,,
+TanStack/query,12197,none,,,,,,,
+TanStack/query,12198,none,,,,,,,
+TanStack/query,12199,none,,,,,,,
+TanStack/query,12200,none,,,,,,,
+TanStack/query,12201,none,,,,,,,
+TanStack/query,12202,none,,,,,,,
+TanStack/query,12203,none,,,,,,,
+TanStack/query,12204,none,,,,,,,
+TanStack/query,12205,none,,,,,,,
+TanStack/query,12206,none,,,,,,,
+TanStack/query,12207,none,,,,,,,
+TanStack/query,12208,none,,,,,,,
+TanStack/query,12210,none,,,,,,,
+TanStack/query,12211,P15,block,packages/vue-query/src/queryClient.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12212,P15,block,packages/vue-query/src/queryClient.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12216,none,,,,,,,
+TanStack/query,12218,none,,,,,,,
+TanStack/query,12219,none,,,,,,,
+TanStack/query,12220,none,,,,,,,
+TanStack/query,12221,none,,,,,,,
+TanStack/query,12222,none,,,,,,,
+TanStack/query,12223,none,,,,,,,
+TanStack/query,12224,none,,,,,,,
+TanStack/query,12225,none,,,,,,,
+TanStack/query,12232,none,,,,,,,
+TanStack/query,12233,none,,,,,,,
+TanStack/query,12234,none,,,,,,,
+TanStack/query,12235,none,,,,,,,
+TanStack/query,12236,none,,,,,,,
+TanStack/query,12237,none,,,,,,,
+TanStack/query,12238,none,,,,,,,
+TanStack/query,12239,none,,,,,,,
+TanStack/query,12240,none,,,,,,,
+TanStack/query,12241,none,,,,,,,
+TanStack/query,12242,none,,,,,,,
+TanStack/query,12243,none,,,,,,,
+TanStack/query,12244,none,,,,,,,
+TanStack/query,12245,none,,,,,,,
+TanStack/query,12246,none,,,,,,,
+TanStack/query,12247,none,,,,,,,
+TanStack/query,12248,none,,,,,,,
+TanStack/query,12249,none,,,,,,,
+TanStack/query,12250,none,,,,,,,
+TanStack/query,12251,none,,,,,,,
+TanStack/query,12252,none,,,,,,,
+TanStack/query,12253,none,,,,,,,
+TanStack/query,12254,none,,,,,,,
+TanStack/query,12255,none,,,,,,,
+TanStack/query,12256,none,,,,,,,
+TanStack/query,12258,none,,,,,,,
+TanStack/query,12259,none,,,,,,,
+TanStack/query,12260,none,,,,,,,
+TanStack/query,12261,none,,,,,,,
+TanStack/query,12262,none,,,,,,,
+TanStack/query,12263,none,,,,,,,
+TanStack/query,12264,none,,,,,,,
+TanStack/query,12265,none,,,,,,,
+TanStack/query,12266,none,,,,,,,
+TanStack/query,12267,none,,,,,,,
+TanStack/query,12268,none,,,,,,,
+TanStack/query,12269,none,,,,,,,
+TanStack/query,12270,none,,,,,,,
+TanStack/query,12271,none,,,,,,,
+TanStack/query,12272,none,,,,,,,
+TanStack/query,12273,none,,,,,,,
+TanStack/query,12274,none,,,,,,,
+TanStack/query,12275,none,,,,,,,
+TanStack/query,12276,none,,,,,,,
+TanStack/query,12277,none,,,,,,,
+TanStack/query,12278,none,,,,,,,
+TanStack/query,12279,none,,,,,,,
+TanStack/query,12284,none,,,,,,,
+TanStack/query,12285,P15,block,scripts/create-github-release.mjs,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v4/__testfixtures__/default-import.input.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v4/__testfixtures__/default-import.output.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v4/__testfixtures__/named-import.input.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v4/__testfixtures__/named-import.output.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v4/__testfixtures__/namespaced-import.input.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v4/__testfixtures__/namespaced-import.output.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v5/remove-overloads/__testfixtures__/bug-reports.input.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12286,P15,block,packages/query-codemods/src/v5/remove-overloads/__testfixtures__/bug-reports.output.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12288,P15,block,packages/preact-query/src/utils.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12289,P15,block,packages/preact-query/src/utils.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12290,P15,block,packages/query-persist-client-core/src/createPersister.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12291,P15,block,packages/lit-query/src/createQueriesController.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12292,none,,,,,,,
+TanStack/query,12293,P15,block,packages/query-test-utils/src/index.ts,,POLICY_P15,,FP,the flagged file is a test fixture or test helper
+TanStack/query,12294,none,,,,,,,
+TanStack/query,12295,none,,,,,,,
+TanStack/query,12296,P15,block,packages/vue-query/src/queryClient.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12297,none,,,,,,,
+TanStack/query,12298,none,,,,,,,
+TanStack/query,12299,none,,,,,,,
+TanStack/query,12300,none,,,,,,,
+TanStack/query,12305,none,,,,,,,
+TanStack/query,12306,none,,,,,,,
+TanStack/query,12307,none,,,,,,,
+TanStack/query,12308,none,,,,,,,
+TanStack/query,12309,none,,,,,,,
+TanStack/query,12310,none,,,,,,,
+TanStack/query,12312,none,,,,,,,
+TanStack/query,12313,none,,,,,,,
+TanStack/query,12314,P15,block,packages/angular-query-experimental/src/devtools/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12314,P15,block,packages/preact-query-devtools/src/PreactQueryDevtools.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12314,P15,block,packages/preact-query-devtools/src/PreactQueryDevtoolsPanel.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12314,P15,block,packages/react-query-devtools/src/ReactQueryDevtools.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12314,P15,block,packages/react-query-devtools/src/ReactQueryDevtoolsPanel.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12314,P15,block,packages/solid-query-devtools/src/devtools.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12314,P15,block,packages/solid-query-devtools/src/devtoolsPanel.tsx,,POLICY_P15,,TP,no test file changed
+TanStack/query,12314,P15,block,packages/vue-query-devtools/src/types.ts,,POLICY_P15,,TP,no test file changed
+TanStack/query,12315,P15,block,packages/angular-query-experimental/src/devtools/with-devtools.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/angular-query-experimental/src/__tests__/with-devtools.test.ts
+TanStack/query,12317,none,,,,,,,
+honojs/hono,4543,P15,block,src/index.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,4834,P15,block,src/jsx/dom/css.ts,,POLICY_P15,,unclear,directory import (index re-export): src/helper/css/index.test.tsx
+honojs/hono,4848,P15,block,src/middleware/compress/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/compress/index.test.ts
+honojs/hono,4851,P15,block,src/middleware/ip-restriction/index.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,4862,P15,block,src/middleware/trailing-slash/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/trailing-slash/index.test.ts
+honojs/hono,4865,P15,block,src/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): src/types.test.ts"
+honojs/hono,4876,P15,block,src/middleware/cache/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/cache/index.test.ts
+honojs/hono,4883,none,,,,,,,
+honojs/hono,4889,none,,,,,,,
+honojs/hono,4893,none,,,,,,,
+honojs/hono,4894,none,,,,,,,
+honojs/hono,4899,none,,,,,,,
+honojs/hono,4905,none,,,,,,,
+honojs/hono,4906,P15,block,src/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): src/types.test.ts"
+honojs/hono,4912,none,,,,,,,
+honojs/hono,4913,P15,block,src/middleware/bearer-auth/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/bearer-auth/index.test.ts
+honojs/hono,4915,P15,block,src/middleware/cache/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/cache/index.test.ts
+honojs/hono,4921,none,,,,,,,
+honojs/hono,4922,none,,,,,,,
+honojs/hono,4932,none,,,,,,,
+honojs/hono,4934,P15,block,src/adapter/bun/serve-static.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,4934,P15,block,src/adapter/cloudflare-workers/serve-static.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,4934,P15,block,src/adapter/deno/serve-static.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,4940,P15,block,src/utils/stream.ts,,POLICY_P15,,unclear,directory import (index re-export): runtime-tests/node/index.test.ts
+honojs/hono,4942,P15,block,src/hono-base.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,4947,none,,,,,,,
+honojs/hono,4951,P15,block,src/middleware/compress/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/compress/index.test.ts
+honojs/hono,4952,none,,,,,,,
+honojs/hono,4955,none,,,,,,,
+honojs/hono,4957,P15,block,src/utils/compress.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,4961,P15,block,src/middleware/compress/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/compress/index.test.ts
+honojs/hono,4962,none,,,,,,,
+honojs/hono,4970,none,,,,,,,
+honojs/hono,4971,none,,,,,,,
+honojs/hono,4972,none,,,,,,,
+honojs/hono,4973,none,,,,,,,
+honojs/hono,4978,none,,,,,,,
+honojs/hono,4980,none,,,,,,,
+honojs/hono,4982,none,,,,,,,
+honojs/hono,4987,P15,block,src/middleware/bearer-auth/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/bearer-auth/index.test.ts
+honojs/hono,4988,none,,,,,,,
+honojs/hono,4991,P15,block,src/middleware/timing/timing.ts,,POLICY_P15,,unclear,directory import (index re-export): src/middleware/timing/index.test.ts
+honojs/hono,4998,none,,,,,,,
+honojs/hono,5011,none,,,,,,,
+honojs/hono,5012,none,,,,,,,
+honojs/hono,5013,P15,block,src/adapter/lambda-edge/handler.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5020,P15,block,src/middleware/compress/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/compress/index.test.ts
+honojs/hono,5025,P15,block,src/middleware/cache/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/cache/index.test.ts
+honojs/hono,5028,none,,,,,,,
+honojs/hono,5029,none,,,,,,,
+honojs/hono,5030,P15,block,build/build.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5033,none,,,,,,,
+honojs/hono,5035,none,,,,,,,
+honojs/hono,5036,P15,block,src/jsx/components.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5037,none,,,,,,,
+honojs/hono,5047,none,,,,,,,
+honojs/hono,5059,none,,,,,,,
+honojs/hono,5062,P15,block,src/middleware/serve-static/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/serve-static/index.test.ts
+honojs/hono,5066,none,,,,,,,
+honojs/hono,5067,none,,,,,,,
+honojs/hono,5071,P15,block,src/utils/body.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5081,P15,block,src/middleware/language/language.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5084,P15,block,src/middleware/etag/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/etag/index.test.ts
+honojs/hono,5085,none,,,,,,,
+honojs/hono,5086,P15,block,src/middleware/context-storage/index.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5092,none,,,,,,,
+honojs/hono,5093,P15,block,build/build.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5094,none,,,,,,,
+honojs/hono,5096,none,,,,,,,
+honojs/hono,5099,none,,,,,,,
+honojs/hono,5100,none,,,,,,,
+honojs/hono,5101,none,,,,,,,
+honojs/hono,5102,none,,,,,,,
+honojs/hono,5103,P15,block,src/utils/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): src/utils/types.test.ts"
+honojs/hono,5104,P15,block,src/helper/websocket/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5107,P15,block,benchmarks/routers/src/express.mts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5107,P15,block,benchmarks/routers/src/koa-router.mts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5108,none,,,,,,,
+honojs/hono,5110,none,,,,,,,
+honojs/hono,5116,none,,,,,,,
+honojs/hono,5117,P15,block,benchmarks/fetch/bench.mts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5117,P15,block,benchmarks/fetch/summarize.mts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5117,P15,block,benchmarks/fetch/ts-resolve.mjs,,POLICY_P15,,TP,no test file changed
+honojs/hono,5126,P15,block,src/middleware/combine/index.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5130,P15,block,src/adapter/aws-lambda/handler.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5131,P15,block,src/utils/body.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5133,none,,,,,,,
+honojs/hono,5135,P15,block,src/helper/streaming/sse.ts,,POLICY_P15,,unclear,directory import (index re-export): src/helper/streaming/sse.test.tsx
+honojs/hono,5136,none,,,,,,,
+honojs/hono,5138,P15,block,src/helper/streaming/sse.ts,,POLICY_P15,,unclear,directory import (index re-export): src/helper/streaming/sse.test.tsx
+honojs/hono,5142,P15,block,src/adapter/aws-lambda/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): src/adapter/aws-lambda/handler.test.ts"
+honojs/hono,5145,none,,,,,,,
+honojs/hono,5147,P15,block,src/middleware/secure-headers/secure-headers.ts,,POLICY_P15,,unclear,directory import (index re-export): src/middleware/secure-headers/index.test.ts
+honojs/hono,5148,none,,,,,,,
+honojs/hono,5154,P15,block,benchmarks/fetch/bench.mts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5154,P15,block,src/client/types.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/context.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/hono-base.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/jsx/base.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/jsx/dom/intrinsic-element/components.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/middleware/cache/index.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/middleware/compress/index.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/middleware/etag/index.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/middleware/jsx-renderer/index.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/middleware/jwk/jwk.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/middleware/jwt/jwt.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/middleware/method-not-allowed/index.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/request.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/router/reg-exp-router/node.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/router/reg-exp-router/trie.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/utils/cookie.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/utils/headers.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5161,none,,,,,,,
+honojs/hono,5164,none,,,,,,,
+honojs/hono,5166,P15,block,src/jsx/hooks/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/jsx/hooks/dom.test.tsx
+honojs/hono,5167,none,,,,,,,
+honojs/hono,5168,none,,,,,,,
+honojs/hono,5182,none,,,,,,,
+honojs/hono,5189,none,,,,,,,
+honojs/hono,5196,P15,block,src/middleware/etag/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/etag/index.test.ts
+honojs/hono,5197,P15,block,src/middleware/secure-headers/secure-headers.ts,,POLICY_P15,,unclear,directory import (index re-export): src/middleware/secure-headers/index.test.ts
+honojs/hono,5199,P15,block,src/middleware/etag/digest.ts,,POLICY_P15,,unclear,directory import (index re-export): src/middleware/etag/index.test.ts
+honojs/hono,5202,none,,,,,,,
+honojs/hono,5204,P15,block,src/jsx/intrinsic-element/components.ts,,POLICY_P15,,unclear,directory import (index re-export): src/jsx/intrinsic-element/components.test.tsx
+honojs/hono,5205,P15,block,src/middleware/etag/digest.ts,,POLICY_P15,,unclear,directory import (index re-export): src/middleware/etag/index.test.ts
+honojs/hono,5209,none,,,,,,,
+honojs/hono,5210,none,,,,,,,
+honojs/hono,5214,P15,block,src/middleware/secure-headers/permissions-policy.ts,,POLICY_P15,,unclear,directory import (index re-export): src/middleware/secure-headers/index.test.ts
+honojs/hono,5215,none,,,,,,,
+honojs/hono,5221,P15,block,src/hono-base.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5221,P15,block,src/middleware/mount/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/mount/index.test.ts
+honojs/hono,5222,P15,block,src/middleware/etag/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/etag/index.test.ts
+honojs/hono,5226,P15,block,src/middleware/pretty-json/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/pretty-json/index.test.ts
+honojs/hono,5227,none,,,,,,,
+honojs/hono,5234,P15,block,src/middleware/etag/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/etag/index.test.ts
+honojs/hono,5235,none,,,,,,,
+honojs/hono,5236,P15,block,src/router/trie-router/router.ts,,POLICY_P15,,unclear,directory import (index re-export): src/hono.test.ts
+honojs/hono,5239,none,,,,,,,
+honojs/hono,5244,none,,,,,,,
+honojs/hono,5246,none,,,,,,,
+honojs/hono,5247,none,,,,,,,
+honojs/hono,5248,P15,block,src/context.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5250,none,,,,,,,
+honojs/hono,5252,P15,block,src/router/linear-router/router.ts,,POLICY_P15,,unclear,directory import (index re-export): src/router/common.case.test.ts
+honojs/hono,5252,P15,block,src/router/pattern-router/router.ts,,POLICY_P15,,unclear,directory import (index re-export): src/router/common.case.test.ts
+honojs/hono,5255,none,,,,,,,
+honojs/hono,5256,none,,,,,,,
+honojs/hono,5264,P15,block,src/jsx/dom/render.ts,,POLICY_P15,,unclear,directory import (index re-export): src/jsx/dom/index.test.tsx
+honojs/hono,5266,P15,block,src/router/reg-exp-router/node.ts,,POLICY_P15,,unclear,directory import (index re-export): src/router/common.case.test.ts
+honojs/hono,5266,P15,block,src/router/reg-exp-router/router.ts,,POLICY_P15,,unclear,directory import (index re-export): src/router/common.case.test.ts
+honojs/hono,5267,P15,block,src/router/reg-exp-router/node.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5267,P15,block,src/router/reg-exp-router/router.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5267,P15,block,src/router/reg-exp-router/trie.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5267,P15,block,src/router/trie-router/node.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5267,P15,block,src/router/utils.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5268,none,,,,,,,
+honojs/hono,5272,none,,,,,,,
+honojs/hono,5274,none,,,,,,,
+honojs/hono,5280,none,,,,,,,
+honojs/hono,5282,none,,,,,,,
+honojs/hono,5283,none,,,,,,,
+honojs/hono,5288,none,,,,,,,
+honojs/hono,5291,none,,,,,,,
+honojs/hono,5292,none,,,,,,,
+honojs/hono,5297,none,,,,,,,
+honojs/hono,5300,none,,,,,,,
+honojs/hono,5311,none,,,,,,,
+honojs/hono,5314,none,,,,,,,
+honojs/hono,5326,P15,block,src/hono-base.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5329,none,,,,,,,
+honojs/hono,5336,none,,,,,,,
+honojs/hono,5340,P15,block,benchmarks/jsx-dom/benchmark.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5343,P15,block,src/context.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5343,P15,block,src/helper/proxy/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5343,P15,block,src/helper/route/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5343,P15,block,src/utils/types.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5346,P15,block,src/middleware/combine/index.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5349,none,,,,,,,
+honojs/hono,5351,none,,,,,,,
+honojs/hono,5357,none,,,,,,,
+honojs/hono,5358,none,,,,,,,
+honojs/hono,5366,none,,,,,,,
+honojs/hono,5373,P15,block,src/router/linear-router/router.ts,,POLICY_P15,,unclear,directory import (index re-export): src/router/common.case.test.ts
+honojs/hono,5376,none,,,,,,,
+honojs/hono,5377,P15,block,src/middleware/pretty-json/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/pretty-json/index.test.ts
+honojs/hono,5379,none,,,,,,,
+honojs/hono,5380,P15,block,src/jsx/components.ts,,POLICY_P15,,unclear,directory import (index re-export): src/helper/streaming/sse.test.tsx
+honojs/hono,5380,P15,block,src/jsx/streaming.ts,,POLICY_P15,,unclear,directory import (index re-export): src/helper/streaming/sse.test.tsx
+honojs/hono,5391,P15,block,src/middleware/combine/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/combine/index.test.ts
+honojs/hono,5405,none,,,,,,,
+honojs/hono,5423,none,,,,,,,
+honojs/hono,5424,none,,,,,,,
+honojs/hono,5426,P15,block,src/adapter/lambda-edge/handler.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): src/adapter/lambda-edge/handler.test.ts"
+honojs/hono,5433,none,,,,,,,
+honojs/hono,5434,none,,,,,,,
+honojs/hono,5435,P15,block,src/router/reg-exp-router/trie.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5435,P15,block,src/types.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5435,P15,block,src/utils/types.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5436,P15,block,src/middleware/serve-static/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/serve-static/index.test.ts
+honojs/hono,5437,none,,,,,,,
+honojs/hono,5439,none,,,,,,,
+honojs/hono,5442,P15,block,build/build.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5442,P15,block,build/remove-private-fields.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5442,P15,block,perf-measures/bundle-check/scripts/check-bundle-size.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5442,P15,block,runtime-tests/lambda/stream-mock.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5442,P15,block,src/jsx/components.ts,,POLICY_P15,,unclear,directory import (index re-export): runtime-tests/bun/index.test.tsx
+honojs/hono,5443,none,,,,,,,
+honojs/hono,5444,P15,block,build/strip-private-fields.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5444,P15,block,build/validate-package-exports.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5445,P15,block,src/request.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5446,none,,,,,,,
+honojs/hono,5447,P15,block,adapters/bun/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,adapters/bun/src/serve-static.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,adapters/bun/src/ssg.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,build/release-adapter.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,src/adapter/bun/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,src/adapter/bun/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,src/adapter/bun/serve-static.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,src/adapter/bun/server.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,src/adapter/bun/ssg.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5447,P15,block,src/adapter/bun/websocket.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5448,none,,,,,,,
+honojs/hono,5450,P15,block,src/helper/css/common.ts,,POLICY_P15,,unclear,directory import (index re-export): src/helper/css/index.test.tsx
+honojs/hono,5451,P15,block,src/helper/css/common.ts,,POLICY_P15,,unclear,directory import (index re-export): src/helper/css/index.test.tsx
+honojs/hono,5455,none,,,,,,,
+honojs/hono,5456,none,,,,,,,
+honojs/hono,5459,none,,,,,,,
+honojs/hono,5462,none,,,,,,,
+honojs/hono,5463,P15,block,adapters/aws-lambda/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/aws-lambda/src/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): adapters/aws-lambda/src/handler.test.ts"
+honojs/hono,5463,P15,block,adapters/cloudflare-workers/src/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: adapters/cloudflare-workers/src/websocket.test.ts
+honojs/hono,5463,P15,block,adapters/cloudflare-workers/src/serve-static-module.ts,,POLICY_P15,,unclear,directory import (index re-export): adapters/cloudflare-workers/src/websocket.test.ts
+honojs/hono,5463,P15,block,adapters/cloudflare-workers/src/websocket.ts,,POLICY_P15,,unclear,directory import (index re-export): adapters/cloudflare-workers/src/websocket.test.ts
+honojs/hono,5463,P15,block,adapters/deno/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/deno/src/serve-static.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/deno/src/ssg.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/lambda-edge/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/netlify/src/handler.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/netlify/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/netlify/src/mod.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/service-worker/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,adapters/service-worker/src/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): adapters/service-worker/src/handler.test.ts"
+honojs/hono,5463,P15,block,adapters/vercel/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/aws-lambda/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/aws-lambda/handler.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/aws-lambda/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/aws-lambda/types.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-pages/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-pages/handler.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-pages/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-workers/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-workers/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-workers/serve-static.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-workers/utils.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/cloudflare-workers/websocket.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/deno/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/deno/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/deno/serve-static.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/deno/ssg.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/deno/websocket.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/lambda-edge/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/lambda-edge/handler.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/lambda-edge/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/netlify/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/netlify/handler.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/netlify/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/service-worker/handler.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/service-worker/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/service-worker/types.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/vercel/conninfo.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/vercel/handler.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5463,P15,block,src/adapter/vercel/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5464,none,,,,,,,
+honojs/hono,5465,P15,block,adapters/deno/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5466,none,,,,,,,
+honojs/hono,5468,P15,block,adapters/netlify/src/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5468,P15,block,adapters/netlify/src/mod.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5469,none,,,,,,,
+honojs/hono,5475,P15,block,src/middleware/etag/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/etag/index.test.ts
+honojs/hono,5476,none,,,,,,,
+honojs/hono,5479,none,,,,,,,
+honojs/hono,5485,P15,block,build/dts-plugins.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5485,P15,block,src/jsx/base.ts,,POLICY_P15,,TP,no test file changed
+honojs/hono,5486,P15,block,build/fixtures/declaration-emit/index.ts,,POLICY_P15,,FP,the flagged file is a test fixture or test helper
+honojs/hono,5486,P15,block,build/fixtures/jsx-types/index.tsx,,POLICY_P15,,FP,the flagged file is a test fixture or test helper
+honojs/hono,5487,none,,,,,,,
+honojs/hono,5498,P15,block,src/helper/route/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/helper/route/index.test.ts
+honojs/hono,5514,P15,block,src/middleware/serve-static/index.ts,,POLICY_P15,,FP,bare relative specifier '.' (the directory's index) not resolved: src/middleware/serve-static/index.test.ts
+honojs/hono,5518,none,,,,,,,
+honojs/hono,5526,none,,,,,,,
+honojs/hono,5527,none,,,,,,,
+honojs/hono,5537,none,,,,,,,
+honojs/hono,5548,none,,,,,,,
+honojs/hono,5557,P15,block,build/dts-plugins.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5557,P15,block,build/fixtures/declaration-emit/index.ts,,POLICY_P15,,FP,the flagged file is a test fixture or test helper
+honojs/hono,5557,P15,block,src/helper/testing/index.ts,,POLICY_P15,,FP,the flagged file is a test fixture or test helper
+honojs/hono,5563,P15,block,src/helper/factory/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+honojs/hono,5563,P15,block,src/hono-base.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,9248,P15,block,packages/shadcn/src/migrations/migrate-radix.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,9248,P15,block,packages/shadcn/src/migrations/migrate-rtl.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,9248,P15,block,packages/shadcn/src/utils/get-config.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,9248,P15,block,packages/shadcn/src/utils/get-project-info.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,9248,P15,block,packages/shadcn/src/utils/workspace.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,10344,none,,,,,,,
+shadcn-ui/ui,10453,none,,,,,,,
+shadcn-ui/ui,10854,none,,,,,,,
+shadcn-ui/ui,10893,none,,,,,,,
+shadcn-ui/ui,10897,none,,,,,,,
+shadcn-ui/ui,10980,none,,,,,,,
+shadcn-ui/ui,10998,none,,,,,,,
+shadcn-ui/ui,11105,none,,,,,,,
+shadcn-ui/ui,11122,none,,,,,,,
+shadcn-ui/ui,11138,none,,,,,,,
+shadcn-ui/ui,11149,none,,,,,,,
+shadcn-ui/ui,11164,none,,,,,,,
+shadcn-ui/ui,11189,none,,,,,,,
+shadcn-ui/ui,11190,none,,,,,,,
+shadcn-ui/ui,11191,none,,,,,,,
+shadcn-ui/ui,11194,P15,block,apps/v4/app/(app)/(create)/lib/v0.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11195,none,,,,,,,
+shadcn-ui/ui,11196,none,,,,,,,
+shadcn-ui/ui,11200,none,,,,,,,
+shadcn-ui/ui,11204,P15,block,apps/v4/examples/base/breadcrumb-dropdown.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11205,none,,,,,,,
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/accent-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/base-color-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/chart-color-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/font-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/icon-library-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/menu-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/preview-override.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/preview.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/radius-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/style-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/components/theme-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(create)/create/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(typeset)/components/font-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(typeset)/components/option-picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(typeset)/components/picker.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(typeset)/components/preview-override.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(typeset)/components/preview.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11207,P15,block,apps/v4/app/(app)/(typeset)/typeset/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11208,P15,block,apps/v4/app/(app)/(create)/components/create-devtools.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/app/(app)/(create)/components/project-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/app/(app)/charts/[type]/page.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/app/(app)/llm/[[...slug]]/route.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/app/(view)/view/[style]/[name]/page.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/components/announcement.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/components/chart-display.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/components/component-preview-tabs.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/components/docs-base-switcher.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/__components__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/accordion-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/accordion-borders.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/accordion-card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/accordion-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/accordion-disabled.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/accordion-multiple.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/accordion-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-action.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-colors.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-destructive.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-dialog-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-dialog-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-dialog-destructive.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-dialog-media.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-dialog-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-dialog-small-media.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-dialog-small.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/alert-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/aspect-ratio-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/aspect-ratio-portrait.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/aspect-ratio-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/aspect-ratio-square.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/attachment-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/attachment-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/attachment-image.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/attachment-sizes.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/attachment-states.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/attachment-trigger.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-badge-icon.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-badge.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-dropdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-group-count-icon.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-group-count.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/avatar-size.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/badge-colors.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/badge-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/badge-icon.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/badge-link.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/badge-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/badge-spinner.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/badge-variants.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/breadcrumb-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/breadcrumb-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/breadcrumb-dropdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/breadcrumb-ellipsis.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/breadcrumb-link.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/breadcrumb-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/breadcrumb-separator.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-alignment.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-collapsible.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-group-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-link-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-markdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-popover.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-reactions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-tooltip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/bubble-variants.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-default.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-destructive.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-ghost.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-dropdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-input-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-input.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-nested.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-orientation.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-popover.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-select.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-separator.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-size.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-group-split.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-icon.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-link.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-outline.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-render.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-rounded.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-secondary.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-size.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-spinner.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/button-with-icon.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-booked-dates.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-caption.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-custom-days.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-hijri.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-multiple.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-presets.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-range.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/calendar-time.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/card-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/card-edge-to-edge.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/card-image.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/card-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/card-small.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/card-spacing.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-api.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-multiple.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-orientation.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-plugin.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-size.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/carousel-spacing.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-example-axis.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-example-grid.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-example-legend.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-example-tooltip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/chart-tooltip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-description.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-disabled.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-invalid.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/checkbox-table.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/collapsible-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/collapsible-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/collapsible-file-tree.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/collapsible-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/collapsible-settings.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-clear.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-custom.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-disabled.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-groups.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-input-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-invalid.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-multiple.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/combobox-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/command-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/command-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/command-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/command-groups.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/command-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/command-scrollable.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/command-shortcuts.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-checkboxes.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-destructive.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-groups.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-icons.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-radio.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-shortcuts.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-sides.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/context-menu-submenu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/data-picker-with-dropdowns.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/data-table-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/data-table-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-dob.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-input.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-natural-language.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-range.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/date-picker-time.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/dialog-close-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/dialog-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/dialog-no-close-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/dialog-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/dialog-scrollable-content.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/dialog-sticky-footer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-nested.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-non-modal.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-sides.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-snap-points.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11208,P15,block,apps/v4/examples/aria/drawer-swipe-handle.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11212,none,,,,,,,
+shadcn-ui/ui,11219,none,,,,,,,
+shadcn-ui/ui,11220,none,,,,,,,
+shadcn-ui/ui,11228,none,,,,,,,
+shadcn-ui/ui,11230,none,,,,,,,
+shadcn-ui/ui,11236,none,,,,,,,
+shadcn-ui/ui,11241,P15,block,apps/v4/scripts/build-icons.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11241,P15,block,packages/shadcn/src/commands/migrate.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11241,P15,block,packages/shadcn/src/icons/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11241,P15,block,packages/shadcn/src/icons/templates.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11245,none,,,,,,,
+shadcn-ui/ui,11247,P15,block,packages/shadcn/src/test-helpers/index.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,11248,P15,block,packages/shadcn/src/commands/migrate.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11261,none,,,,,,,
+shadcn-ui/ui,11263,none,,,,,,,
+shadcn-ui/ui,11266,P15,block,apps/v4/app/(view)/preview/[base]/[name]/page.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/app/layout.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/examples/__components__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/examples/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/examples/base/toast-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/examples/base/toast-promise.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/examples/base/toast-types.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/lib/docs.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/__components__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/bases/__components__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/bases/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/bases/base/examples/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/bases/base/examples/toast-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/bases/base/internal/sink.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/bases/base/ui/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,apps/v4/registry/bases/base/ui/toast.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11266,P15,block,packages/shadcn/src/registry/constants.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11272,none,,,,,,,
+shadcn-ui/ui,11273,none,,,,,,,
+shadcn-ui/ui,11276,P15,block,packages/shadcn/src/registry/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11283,none,,,,,,,
+shadcn-ui/ui,11284,none,,,,,,,
+shadcn-ui/ui,11285,P15,block,packages/shadcn/src/registry/env.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11285,P15,block,packages/shadcn/src/registry/search.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11285,P15,block,packages/shadcn/src/registry/validator.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11285,P15,block,packages/shadcn/src/utils/target-aliases.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11290,none,,,,,,,
+shadcn-ui/ui,11299,none,,,,,,,
+shadcn-ui/ui,11304,P15,block,packages/shadcn/src/registry/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11305,none,,,,,,,
+shadcn-ui/ui,11307,P15,block,packages/shadcn/src/registry/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11307,P15,block,packages/shadcn/src/registry/resolver.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11307,P15,block,packages/shadcn/src/registry/utils.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11308,P15,block,apps/v4/components/announcement.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11310,none,,,,,,,
+shadcn-ui/ui,11314,none,,,,,,,
+shadcn-ui/ui,11319,none,,,,,,,
+shadcn-ui/ui,11322,P15,block,packages/shadcn/src/commands/registry/build.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11324,none,,,,,,,
+shadcn-ui/ui,11325,P15,block,apps/v4/app/(app)/(create)/lib/api.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/app/(view)/examples/[base]/[name]/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/examples/__components__/aria.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/examples/__components__/base.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/examples/__components__/index.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/examples/__components__/radix.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/lib/registry.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-luma.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-lyra.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-maia.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-mira.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-nova.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-rhea.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-sera.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/aria-vega.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-luma.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-lyra.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-maia.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-mira.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-nova.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-rhea.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-sera.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/base-vega.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/index.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/new-york-v4.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-luma.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-lyra.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-maia.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-mira.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-nova.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-rhea.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-sera.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/__components__/radix-vega.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/bases/__components__/aria.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/bases/__components__/base.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/bases/__components__/index.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/registry/bases/__components__/radix.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11325,P15,block,apps/v4/scripts/build-registry.mts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11326,none,,,,,,,
+shadcn-ui/ui,11328,none,,,,,,,
+shadcn-ui/ui,11332,none,,,,,,,
+shadcn-ui/ui,11334,none,,,,,,,
+shadcn-ui/ui,11337,none,,,,,,,
+shadcn-ui/ui,11338,none,,,,,,,
+shadcn-ui/ui,11341,none,,,,,,,
+shadcn-ui/ui,11342,none,,,,,,,
+shadcn-ui/ui,11344,none,,,,,,,
+shadcn-ui/ui,11345,none,,,,,,,
+shadcn-ui/ui,11348,P15,block,packages/shadcn/src/registry/schema.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11352,P15,block,apps/v4/lib/docs.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11352,P15,block,packages/shadcn/src/commands/search.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11367,none,,,,,,,
+shadcn-ui/ui,11373,none,,,,,,,
+shadcn-ui/ui,11376,none,,,,,,,
+shadcn-ui/ui,11377,none,,,,,,,
+shadcn-ui/ui,11379,P15,block,apps/v4/examples/__components__/aria.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/examples/__components__/index.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/examples/__index__.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/examples/aria/hover-card-demo.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/examples/aria/hover-card-rtl.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/examples/aria/hover-card-sides.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/examples/aria/message-scroller-visibility.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-luma.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-lyra.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-maia.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-mira.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-nova.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-rhea.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-sera.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/aria-vega.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__components__/index.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/__index__.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/__components__/aria.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/__components__/index.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/__index__.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/aria/examples/_registry.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/aria/examples/hover-card-example.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/aria/internal/sink.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/aria/ui/_registry.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/aria/ui/context-menu.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11379,P15,block,apps/v4/registry/bases/aria/ui/hover-card.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11386,none,,,,,,,
+shadcn-ui/ui,11398,none,,,,,,,
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/dashboard/components/data-table.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/columns.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-column-header.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-faceted-filter.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-features.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-pagination.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-row-actions.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-toolbar.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-view-options.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/examples/aria/data-table-demo.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/examples/aria/data-table-rtl.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/examples/base/data-table-demo.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/examples/base/data-table-rtl.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/examples/radix/data-table-demo.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/examples/radix/data-table-rtl.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/registry/bases/aria/blocks/dashboard-01/components/data-table.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/registry/bases/base/blocks/dashboard-01/components/data-table.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/registry/bases/radix/blocks/dashboard-01/components/data-table.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/registry/new-york-v4/blocks/dashboard-01/components/data-table.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11399,P15,block,apps/v4/registry/new-york-v4/examples/data-table-demo.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11414,P15,block,apps/v4/components/announcement.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/components/component-preview-tabs.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/__components__/aria.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/__components__/base.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/__components__/index.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/__components__/radix.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-animated.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-conditional.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-controlled.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-freeform.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-multiple.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-navigation-state.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-progress.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-resume.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-shortcuts.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-skip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/aria/questionnaire-validation.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-animated.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-conditional.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-controlled.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-freeform.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-multiple.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-navigation-state.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-progress.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-resume.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-shortcuts.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-skip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/base/questionnaire-validation.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-animated.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-conditional.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-controlled.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-freeform.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-multiple.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-navigation-state.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-progress.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-resume.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-shortcuts.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-skip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/examples/radix/questionnaire-validation.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/lib/docs.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/mdx-components.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-luma.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-lyra.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-maia.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-mira.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-nova.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-rhea.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-sera.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/aria-vega.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-luma.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-lyra.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-maia.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-mira.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-nova.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-rhea.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-sera.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/base-vega.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/index.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-luma.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-lyra.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-maia.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-mira.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-nova.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-rhea.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-sera.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__components__/radix-vega.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/__components__/aria.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/__components__/base.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/__components__/index.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/__components__/radix.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/aria/examples/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/aria/examples/questionnaire-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/aria/ui/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/aria/ui/questionnaire.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/base/examples/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/base/examples/questionnaire-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/base/ui/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/base/ui/questionnaire.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/radix/examples/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/radix/examples/questionnaire-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/radix/ui/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/radix/ui/questionnaire.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/collection.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/components.tsx,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/context.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/index.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/types.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/use-questionnaire-choice.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/use-questionnaire-input.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/use-questionnaire-item.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/use-questionnaire-root.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/utils.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11420,none,,,,,,,
+shadcn-ui/ui,11424,P15,block,apps/v4/registry/bases/aria/examples/questionnaire-example.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11424,P15,block,apps/v4/registry/bases/aria/ui/questionnaire.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11424,P15,block,apps/v4/registry/bases/base/examples/questionnaire-example.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11424,P15,block,apps/v4/registry/bases/base/ui/questionnaire.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11424,P15,block,apps/v4/registry/bases/radix/examples/questionnaire-example.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11424,P15,block,apps/v4/registry/bases/radix/ui/questionnaire.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11425,none,,,,,,,
+shadcn-ui/ui,11436,P15,block,apps/v4/registry/bases/aria/examples/questionnaire-example.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11436,P15,block,apps/v4/registry/bases/base/examples/questionnaire-example.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11436,P15,block,apps/v4/registry/bases/radix/examples/questionnaire-example.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11447,none,,,,,,,
+shadcn-ui/ui,11449,none,,,,,,,
+shadcn-ui/ui,11456,none,,,,,,,
+shadcn-ui/ui,11464,none,,,,,,,
+shadcn-ui/ui,11467,none,,,,,,,
+shadcn-ui/ui,11471,none,,,,,,,
+shadcn-ui/ui,11473,none,,,,,,,
+shadcn-ui/ui,11478,none,,,,,,,
+shadcn-ui/ui,11484,P15,block,apps/v4/registry/bases/aria/examples/message-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,apps/v4/registry/bases/base/examples/message-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,apps/v4/registry/bases/radix/blocks/preview-03/cards/group-chat.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,apps/v4/registry/bases/radix/blocks/preview-03/cards/tool-chat.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,apps/v4/registry/bases/radix/examples/message-example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,packages/helpers/src/ai-sdk/format.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,packages/helpers/src/core/lower.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,packages/helpers/src/core/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): packages/helpers/src/core/chat.test.ts"
+shadcn-ui/ui,11484,P15,block,packages/helpers/src/core/utils.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,packages/helpers/src/core/writer.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,packages/helpers/src/tanstack-ai/format.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11484,P15,block,packages/helpers/src/tanstack-ai/parts.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11485,none,,,,,,,
+shadcn-ui/ui,11492,none,,,,,,,
+shadcn-ui/ui,11493,none,,,,,,,
+shadcn-ui/ui,11494,none,,,,,,,
+shadcn-ui/ui,11496,none,,,,,,,
+shadcn-ui/ui,11500,P15,block,packages/shadcn/src/migrations/migrate-radix.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11500,P15,block,packages/shadcn/src/migrations/migrate-rtl.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11501,none,,,,,,,
+shadcn-ui/ui,11502,P15,block,packages/shadcn/src/registry/api.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11504,none,,,,,,,
+shadcn-ui/ui,11513,none,,,,,,,
+shadcn-ui/ui,11516,none,,,,,,,
+shadcn-ui/ui,11517,none,,,,,,,
+shadcn-ui/ui,11543,none,,,,,,,
+shadcn-ui/ui,11546,none,,,,,,,
+shadcn-ui/ui,11579,P15,block,apps/v4/mdx-components.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11582,P15,block,packages/shadcn/src/mcp/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11582,P15,block,packages/shadcn/src/registry/github-ref.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11582,P15,block,packages/shadcn/src/utils/spinner.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11604,P15,block,packages/shadcn/src/registry/github-auth.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11604,P15,block,packages/shadcn/src/utils/spinner.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11605,none,,,,,,,
+shadcn-ui/ui,11611,none,,,,,,,
+shadcn-ui/ui,11613,none,,,,,,,
+shadcn-ui/ui,11616,P15,block,apps/v4/lib/docs.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11616,P15,block,apps/v4/lib/registry-directory.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): apps/v4/lib/registry-health/monitor.test.ts"
+shadcn-ui/ui,11616,P15,block,apps/v4/lib/registry-health/state.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11616,P15,block,apps/v4/scripts/monitor-registries.mts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11616,P15,block,apps/v4/scripts/validate-registries.mts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11622,none,,,,,,,
+shadcn-ui/ui,11640,none,,,,,,,
+shadcn-ui/ui,11681,none,,,,,,,
+shadcn-ui/ui,11710,none,,,,,,,
+shadcn-ui/ui,11711,none,,,,,,,
+shadcn-ui/ui,11712,P15,block,apps/v4/lib/registry-health/dry-run.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11713,P15,block,apps/v4/app/(app)/(root)/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/app/(app)/blocks/[...categories]/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/app/(app)/blocks/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/app/(app)/charts/[type]/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/app/(app)/docs/[[...slug]]/page.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/app/layout.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/app/robots.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/app/sitemap.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11713,P15,block,apps/v4/lib/config.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11715,P15,block,apps/v4/components/block-viewer.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11715,P15,block,apps/v4/components/component-preview.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11715,P15,block,apps/v4/scripts/capture-registry.mts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11716,P15,block,apps/v4/app/(app)/blocks/layout.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11716,P15,block,apps/v4/app/(app)/charts/layout.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11716,P15,block,apps/v4/app/(app)/colors/layout.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11716,P15,block,apps/v4/app/(app)/examples/layout.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11720,P15,block,apps/v4/registry/bases/aria/ui/message-scroller.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11720,P15,block,apps/v4/registry/bases/base/ui/message-scroller.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11720,P15,block,apps/v4/registry/bases/radix/ui/message-scroller.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11720,P15,block,apps/v4/registry/new-york-v4/ui/message-scroller.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11720,P15,block,packages/react/src/message-scroller/components.tsx,,POLICY_P15,,unclear,workspace package name: packages/react/src/message-scroller/message-scroller.test.tsx
+shadcn-ui/ui,11720,P15,block,packages/react/src/message-scroller/types.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/message-scroller/message-scroller.test.tsx
+shadcn-ui/ui,11720,P15,block,packages/react/src/message-scroller/use-message-scroller-commands.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/message-scroller/message-scroller.test.tsx
+shadcn-ui/ui,11720,P15,block,packages/react/src/message-scroller/use-message-scroller-controller.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/message-scroller/message-scroller.test.tsx
+shadcn-ui/ui,11720,P15,block,packages/react/src/message-scroller/use-message-scroller-refs.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/message-scroller/message-scroller.test.tsx
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/commands/migrate.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/bindings.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/cnfast.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/collect-bindings.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/emit.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/files.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/issues.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/references.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/specifiers.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11728,P15,block,packages/shadcn/src/migrations/cn/types.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11730,P15,block,apps/v4/lib/utils.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11737,none,,,,,,,
+shadcn-ui/ui,11739,none,,,,,,,
+shadcn-ui/ui,11742,none,,,,,,,
+shadcn-ui/ui,11753,none,,,,,,,
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/copy-preset.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/item-explorer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/lock-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/main-menu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/mode-switcher.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/open-preset.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/picker.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/project-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/random-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/components/v0-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/lib/build-instructions.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(create)/lib/v0.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(root)/cards/sidebar-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(styles)/sera/article-directory/components/article-directory.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(styles)/sera/audience-analytics/components/metrics-grid.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(styles)/sera/components/image-preview.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(styles)/sera/components/theme-switcher.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(styles)/sera/media-library/components/asset-grid.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(typeset)/components/docs-panel.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(typeset)/components/lock-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(typeset)/components/main-menu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(typeset)/components/option-picker.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(typeset)/components/picker.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(typeset)/components/random-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/(typeset)/typeset/page.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/charts/[type]/page.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/examples/authentication/components/user-auth-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/examples/authentication/page.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/examples/playground/components/model-selector.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/examples/playground/components/preset-selector.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-column-header.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(app)/examples/tasks/components/data-table-faceted-filter.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(view)/preview/fonts.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/(view)/view/[style]/[name]/component-preview.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/app/layout.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/block-display.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/block-image.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/block-viewer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/callout.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/cards/chat.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/chart-code-viewer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/chart-copy-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/chart-display.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/chart-iframe.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/chart-toolbar.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/charts-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/code-collapsible-wrapper.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/color-format-selector.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/colors-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/command-menu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/component-preview-tabs.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/component-source.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/component-wrapper.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/copy-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/directory-list.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/docs-base-switcher.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/docs-toc.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/examples-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/language-selector.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/main-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/markdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/mobile-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/mode-switcher.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/open-in-v0-button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/open-in-v0-cta.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/page-header.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/page-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/site-config.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/theme-customizer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/components/theme-selector.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/aria/calendar-hijri.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/aria/chart-tooltip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/aria/drawer-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/aria/spinner-custom.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/base/calendar-hijri.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/base/chart-tooltip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/base/drawer-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/base/spinner-custom.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/radix/calendar-hijri.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/radix/chart-tooltip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/radix/drawer-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/examples/radix/spinner-custom.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/lib/fonts.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/mdx-components.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/login-01/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/login-02/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/login-03/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/login-04/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/login-05/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/preview/cards/bar-visualizer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/preview/cards/live-waveform.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/signup-02/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/signup-03/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/signup-04/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/blocks/signup-05/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/components/example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/lib/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/lib/utils.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/accordion.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/alert-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/alert.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/aspect-ratio.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/attachment.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/avatar.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/badge.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/breadcrumb.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/bubble.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/button-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/calendar.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/carousel.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/chart.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/checkbox.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/combobox.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/command.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/context-menu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/drawer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/dropdown-menu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/empty.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/field.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/hover-card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/input-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/input-otp.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/input.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/item.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/kbd.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/label.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/marker.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/message-scroller.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/message.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/native-select.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/pagination.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/popover.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/progress.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/questionnaire.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/radio-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/resizable.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/scroll-area.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/select.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/separator.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/sheet.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/sidebar.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/skeleton.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/slider.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/spinner.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/switch.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/table.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/tabs.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/textarea.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/toggle-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/toggle.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/aria/ui/tooltip.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/login-01/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/login-02/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/login-03/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/login-04/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/login-05/components/login-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/preview/cards/bar-visualizer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/preview/cards/live-waveform.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/signup-02/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/signup-03/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/signup-04/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/blocks/signup-05/components/signup-form.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/components/example.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/lib/_registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/lib/utils.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/accordion.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/alert-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/alert.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/aspect-ratio.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/attachment.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/avatar.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/badge.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/breadcrumb.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/bubble.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/button-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/button.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/calendar.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/carousel.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/chart.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/checkbox.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/combobox.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/command.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/context-menu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/drawer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/dropdown-menu.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/empty.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/field.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/hover-card.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/input-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/input-otp.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/input.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/item.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11758,P15,block,apps/v4/registry/bases/base/ui/kbd.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,11764,none,,,,,,,
+shadcn-ui/ui,11765,none,,,,,,,
+shadcn-ui/ui,11807,P15,block,packages/shadcn/src/utils/updaters/update-css.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,11861,none,,,,,,,
+shadcn-ui/ui,11862,none,,,,,,,
+shadcn-ui/ui,11915,none,,,,,,,
+shadcn-ui/ui,11924,none,,,,,,,
+shadcn-ui/ui,11925,none,,,,,,,
+shadcn-ui/ui,11972,none,,,,,,,
+shadcn-ui/ui,11976,none,,,,,,,
+shadcn-ui/ui,11977,none,,,,,,,
+shadcn-ui/ui,12017,none,,,,,,,
+shadcn-ui/ui,12033,none,,,,,,,
+shadcn-ui/ui,12034,none,,,,,,,
+shadcn-ui/ui,12037,none,,,,,,,
+shadcn-ui/ui,12044,none,,,,,,,
+shadcn-ui/ui,12052,none,,,,,,,
+shadcn-ui/ui,12054,none,,,,,,,
+shadcn-ui/ui,12057,P15,block,apps/v4/lib/components.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12057,P15,block,apps/v4/registry/bases/__index__.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12057,P15,block,apps/v4/registry/bases/aria/examples/_registry.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12057,P15,block,apps/v4/registry/bases/base/examples/_registry.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12057,P15,block,apps/v4/registry/bases/radix/examples/_registry.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12058,P15,block,apps/v4/components/directory-list.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12058,P15,block,apps/v4/hooks/use-search-registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12059,none,,,,,,,
+shadcn-ui/ui,12061,none,,,,,,,
+shadcn-ui/ui,12062,P15,block,templates/next-monorepo/packages/eslint-config/base.js,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12062,P15,block,templates/next-monorepo/packages/eslint-config/next.js,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12062,P15,block,templates/next-monorepo/packages/eslint-config/react-internal.js,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12087,P15,block,.github/changeset-publish.js,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12087,P15,block,.github/check-registry-changeset.js,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12087,P15,block,.github/registry-source.js,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12087,P15,block,packages/registry/src/registry/index.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12087,P15,block,packages/registry/src/schema/index.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12087,P15,block,packages/registry/src/test-helpers/index.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12087,P15,block,packages/registry/src/utils/updaters/update-tailwind-config.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): packages/registry/src/utils/updaters/update-tailwind-config.test.ts"
+shadcn-ui/ui,12087,P15,block,packages/registry/vitest.alias.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/scripts/check-exports.mjs,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/scripts/check-registry-published.mjs,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/diff.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/info.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/mcp.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/migrate.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/registry/add.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/registry/build.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/registry/mcp.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/commands/view.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/icons/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/mcp/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/migrations/cn/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/migrations/migrate-icons.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/migrations/migrate-rtl.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preflights/preflight-add.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preflights/preflight-apply.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preflights/preflight-build.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preflights/preflight-init.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preflights/preflight-migrate.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preflights/preflight-registry.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preset/defaults.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/preset/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/registry/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/schema/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/templates/create-template.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/templates/laravel.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/templates/monorepo.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/templates/next.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/test-helpers/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/alias.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/handle-error.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/registry-api.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/transformers/transform-legacy-icons.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/transformers/transform-render.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/update-app-index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12087,P15,block,packages/shadcn/src/utils/updaters/update-tailwind-content.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/utils/updaters/update-css.test.ts
+shadcn-ui/ui,12090,none,,,,,,,
+shadcn-ui/ui,12091,none,,,,,,,
+shadcn-ui/ui,12097,P15,block,.github/collect-prerelease-info.js,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12105,none,,,,,,,
+shadcn-ui/ui,12108,none,,,,,,,
+shadcn-ui/ui,12131,none,,,,,,,
+shadcn-ui/ui,12139,none,,,,,,,
+shadcn-ui/ui,12140,none,,,,,,,
+shadcn-ui/ui,12142,P15,block,packages/registry/src/test-helpers/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12142,P15,block,packages/registry/src/utils/json-config.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12142,P15,block,packages/shadcn/src/commands/init.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12143,P15,block,packages/registry/src/utils/json-config.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12145,none,,,,,,,
+shadcn-ui/ui,12146,P15,block,packages/registry/src/registry/resolve-file-imports.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12146,P15,block,packages/registry/src/registry/resolver.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12146,P15,block,packages/registry/src/utils/add-components.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12146,P15,block,packages/registry/src/utils/resolve-file-path.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12146,P15,block,packages/registry/src/utils/tailwind-theme-colors.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12146,P15,block,packages/registry/src/utils/updaters/update-tailwind-config.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/add.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/api.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/builder.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/config.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/constants.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/fetcher.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/loader.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/resolver.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/search.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/source.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/utils.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/validate.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/registry/validator.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/add-components.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/get-config.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/get-project-info.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/transformers/index.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/transformers/transform-css-vars.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/updaters/update-css-vars.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/updaters/update-css.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/updaters/update-dependencies.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/updaters/update-env-vars.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/updaters/update-files.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/updaters/update-fonts.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12148,P15,block,packages/registry/src/utils/updaters/update-tailwind-config.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12149,none,,,,,,,
+shadcn-ui/ui,12160,P15,block,packages/registry/src/utils/add-components.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12160,P15,block,packages/registry/src/utils/codemod/trivia.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12169,none,,,,,,,
+shadcn-ui/ui,12177,P15,block,packages/registry/src/utils/codemod/named-imports.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12177,P15,block,packages/registry/src/utils/codemod/variables.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12177,P15,block,packages/registry/src/utils/updaters/update-fonts.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12177,P15,block,packages/shadcn/src/utils/updaters/update-tailwind-content.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12178,none,,,,,,,
+shadcn-ui/ui,12183,P15,block,packages/registry/src/utils/codemod/statements.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12183,P15,block,packages/registry/src/utils/transformers/transform-font.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-cleanup.test.ts
+shadcn-ui/ui,12183,P15,block,packages/registry/src/utils/transformers/transform-import.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-cleanup.test.ts
+shadcn-ui/ui,12183,P15,block,packages/registry/src/utils/transformers/transform-menu.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-cleanup.test.ts
+shadcn-ui/ui,12183,P15,block,packages/registry/src/utils/transformers/transform-rsc.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-cleanup.test.ts
+shadcn-ui/ui,12183,P15,block,packages/registry/src/utils/updaters/update-fonts.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/codemod/edits.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/codemod/jsx-attributes.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/codemod/named-imports.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/codemod/parse.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/codemod/statements.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/codemod/trivia.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/transformers/transform-aschild.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-aschild.test.ts
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/transformers/transform-icons.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-aschild.test.ts
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/transformers/transform-rsc.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-aschild.test.ts
+shadcn-ui/ui,12184,P15,block,packages/registry/src/utils/updaters/update-fonts.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12185,P15,block,packages/registry/src/utils/codemod/string-literals.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12185,P15,block,packages/registry/src/utils/transformers/text-transformer.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-rtl.test.ts
+shadcn-ui/ui,12185,P15,block,packages/registry/src/utils/transformers/transform-cleanup.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/transform-rtl.test.ts
+shadcn-ui/ui,12186,none,,,,,,,
+shadcn-ui/ui,12187,none,,,,,,,
+shadcn-ui/ui,12188,P15,block,packages/registry/src/registry/resolve-file-imports.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12188,P15,block,packages/registry/src/utils/codemod/string-literals.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12188,P15,block,packages/registry/src/utils/updaters/update-files.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/source-text.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-aschild.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-cleanup.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-css-vars.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-font.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-icons.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-import.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-jsx.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-menu.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-next.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-rsc.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-rtl.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/registry/src/utils/transformers/transform-tw-prefix.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/utils/transformers/index.test.ts
+shadcn-ui/ui,12189,P15,block,packages/shadcn/src/utils/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12189,P15,block,packages/shadcn/src/utils/transformers/transform-legacy-icons.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12189,P15,block,packages/shadcn/src/utils/transformers/transform-render.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12192,P15,block,packages/registry/src/env-loader.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): packages/registry/src/env-loader.test.ts"
+shadcn-ui/ui,12192,P15,block,packages/registry/src/package-imports.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/registry/builder.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/registry/resolve-file-imports.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/registry/validator.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/resolve-file-path.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/spinner.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/transformers/source-text.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/transformers/index.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/transformers/transform-jsx.ts,,POLICY_P15,,unclear,directory import (index re-export): packages/registry/src/transformers/index.test.ts
+shadcn-ui/ui,12192,P15,block,packages/registry/src/updaters/update-css.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): packages/registry/src/updaters/update-css.test.ts"
+shadcn-ui/ui,12192,P15,block,packages/registry/src/workspace.ts,,POLICY_P15,,unclear,workspace package name: packages/shadcn/src/commands/add.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/apply.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/diff.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/docs.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/info.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/mcp.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/migrate.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/registry/add.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/registry/build.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/registry/mcp.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/commands/view.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/migrations/cn/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/migrations/migrate-icons.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/migrations/migrate-rtl.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/preflights/preflight-add.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/preflights/preflight-apply.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/preflights/preflight-build.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/preflights/preflight-init.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/preflights/preflight-migrate.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/preflights/preflight-registry.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/preset/presets.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/templates/create-template.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/templates/laravel.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/templates/monorepo.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/templates/next.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/utils/alias.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/utils/handle-error.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/utils/index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/utils/registry-api.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12192,P15,block,packages/shadcn/src/utils/update-app-index.ts,,POLICY_P15,,unclear,workspace package name: packages/registry/src/registry/utils.test.ts
+shadcn-ui/ui,12193,none,,,,,,,
+shadcn-ui/ui,12195,P15,block,packages/registry/src/add-components.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/compare.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/env-helpers.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/get-config.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/get-project-info.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/registry/fetcher.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/registry/resolver.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/registry/search.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/resolve-file-path.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/transformers/transform-css-vars.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/transformers/transform-icons.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/transformers/transform-jsx.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/transformers/transform-menu.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/updaters/update-css.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/updaters/update-dependencies.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/updaters/update-files.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12195,P15,block,packages/registry/src/updaters/update-fonts.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12207,none,,,,,,,
+shadcn-ui/ui,12242,none,,,,,,,
+shadcn-ui/ui,12252,P15,block,skills/shadcn/assets/showcase/color-pair.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12252,P15,block,skills/shadcn/assets/showcase/state-matrix.tsx,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12252,P15,block,skills/shadcn/scripts/showcase-coverage.mjs,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12259,none,,,,,,,
+shadcn-ui/ui,12270,none,,,,,,,
+shadcn-ui/ui,12281,none,,,,,,,
+shadcn-ui/ui,12289,none,,,,,,,
+shadcn-ui/ui,12297,P15,block,packages/shadcn/src/mcp/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12297,P15,block,packages/shadcn/src/mcp/utils.ts,,POLICY_P15,,unclear,"direct import not counted (assertions, type test or count): packages/shadcn/src/mcp/utils.test.ts (the test file lost lines)"
+shadcn-ui/ui,12298,P15,block,apps/v4/app/(app)/(create)/lib/v0.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/components/block-display.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/components/block-viewer.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/components/chart-display.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/lib/blocks.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/lib/registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/registry/bases.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/registry/bases/aria/registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/registry/bases/base/registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/registry/bases/radix/registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,apps/v4/registry/new-york-v4/registry.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,packages/registry/src/get-project-info.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,packages/registry/src/registry/loader.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,packages/registry/src/registry/source.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,packages/shadcn/src/commands/init.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12298,P15,block,packages/shadcn/src/mcp/index.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12304,none,,,,,,,
+shadcn-ui/ui,12307,P15,block,apps/v4/app/(app)/docs/[[...slug]]/page.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/app/(app)/llm/[[...slug]]/route.ts,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/components/announcement.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/components/callout.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/components/code-collapsible-pre.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/components/docs-base-switcher.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/components/docs-sidebar.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/components/markdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/components/mobile-nav.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/__components__/aria.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/__components__/base.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/__components__/index.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/__components__/radix.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/__index__.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/chain-of-thought-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/chain-of-thought-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/chat-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/checkpoint-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-actions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-ansi.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-chat.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-destructive.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-diff.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-floating-actions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-header.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-height.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-highlighted-lines.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-highlighting.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-languages.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-line-numbers.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-markdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-show-more-scroll.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-show-more.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-size.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-start-line.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-streaming.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-tabs.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-trace.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-typeset.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/code-block-wrap.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/confirmation-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/context-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/file-tree-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/inline-citation-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/message-pattern.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/model-selector-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/plan-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/plan-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/plan-description.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/prompt-input-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/queue-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/queue-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/queue-descriptions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/reasoning-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/reasoning-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/reasoning-duration.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/sources-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/sources-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/stack-trace-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/stack-trace-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/stack-trace-frames.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/subagent-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/subagent-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/subagent-details.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/subagent-running.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/suggestion-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/task-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/task-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/terminal-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/terminal-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/terminal-error.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/test-results-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/test-results-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/test-results-suites.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/tool-approval.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/tool-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/tool-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/tool-sheet.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/tool-states.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-collapsible.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-commit.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-description.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-link.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-open.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-sheet.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-sources.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-static.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-status.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-steps.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-thinking.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-tool-calls.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/aria/trace-turn.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/chain-of-thought-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/chain-of-thought-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/chat-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/checkpoint-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-actions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-ansi.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-chat.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-destructive.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-diff.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-floating-actions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-header.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-height.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-highlighted-lines.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-highlighting.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-languages.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-line-numbers.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-markdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-rtl.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-show-more-scroll.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-show-more.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-size.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-start-line.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-streaming.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-tabs.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-trace.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-typeset.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/code-block-wrap.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/confirmation-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/context-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/file-tree-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/inline-citation-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/message-pattern.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/model-selector-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/plan-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/plan-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/plan-description.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/prompt-input-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/queue-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/queue-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/queue-descriptions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/reasoning-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/reasoning-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/reasoning-duration.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/sources-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/sources-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/stack-trace-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/stack-trace-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/stack-trace-frames.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/subagent-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/subagent-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/subagent-details.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/subagent-running.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/suggestion-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/task-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/task-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/terminal-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/terminal-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/terminal-error.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/test-results-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/test-results-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/test-results-suites.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/tool-approval.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/tool-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/tool-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/tool-sheet.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/tool-states.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-collapsible.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-commit.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-description.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-dialog.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-group.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-link.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-open.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-sheet.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-sources.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-static.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-status.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-steps.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-thinking.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-tool-calls.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/base/trace-turn.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/chain-of-thought-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/chat-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/checkpoint-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-actions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-ansi.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-basic.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-chat.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-demo.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-destructive.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-diff.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-floating-actions.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-header.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-height.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-highlighted-lines.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-highlighting.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-languages.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-line-numbers.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12307,P15,block,apps/v4/examples/radix/code-block-markdown.tsx,,POLICY_P15,,TP,the changed tests do not reach it
+shadcn-ui/ui,12315,none,,,,,,,
+shadcn-ui/ui,12341,none,,,,,,,
+shadcn-ui/ui,12347,none,,,,,,,
+shadcn-ui/ui,12360,none,,,,,,,
+shadcn-ui/ui,12367,none,,,,,,,
+shadcn-ui/ui,12431,none,,,,,,,
+shadcn-ui/ui,12433,P15,block,apps/v4/lib/llm.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12433,P15,block,apps/v4/lib/read-file.ts,,POLICY_P15,,TP,no test file changed
+shadcn-ui/ui,12441,none,,,,,,,
+shadcn-ui/ui,12456,none,,,,,,,
+shadcn-ui/ui,12464,none,,,,,,,

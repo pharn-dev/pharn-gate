@@ -1,0 +1,8 @@
+import { describe, expect, it } from "vitest";
+import { checkout } from "../src/app.js";
+
+describe("checkout", () => {
+  it("charges nothing for an empty cart (INC-42)", () => {
+    expect(checkout([])).toEqual({ charged: 0 });
+  });
+});

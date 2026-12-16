@@ -13,6 +13,7 @@ import { type DependencySettingsLayers, resolveDependencySettings } from "./depe
 import { tailWordsHold } from "./diff/tailScan.js";
 import { type DiffFile, parseUnifiedDiff } from "./diff/unified.js";
 import { computeDiffCoverage } from "./diffCoverage.js";
+import { namedIncidents } from "./fixes.js";
 import {
   binaryCoveredPaths,
   type ConfigSource,
@@ -38,6 +39,8 @@ import type { IgnoredSetting, ResolvedPolicy, SignalOverrides } from "./policy/r
 import { evaluatePolicyRules } from "./policy/rules/evaluate.js";
 import { policyRuleMessages } from "./policy/rules/messages.js";
 import { NO_SETUP_DETAIL } from "./policy/rules/p01.js";
+import { exclusionsApply } from "./policy/rules/p14.js";
+import { type P15Exercise, p15Applies } from "./policy/rules/p15.js";
 import { levelOf, strongest } from "./policy/rules/severity.js";
 import type { PolicySettingsSources } from "./policy/settings/types.js";
 import {
@@ -289,7 +292,7 @@ export interface CheckInput {
    * The org policy of the run (see `ResolvedPolicy`), after `applyPolicy` gave the effective settings the other fields
    * carry; the adapters pass `PolicyApplication.policy`, which for a `file:` policy is united with its merge-base copy.
    * `check()` itself does not unite: a head-only policy with `policyFileBase` gets the base's lists and phrases only.
-   * Its document runs the org-policy rules (P01 to P11, P13 and P14; P12 is validated and not run), its
+   * Its document runs the org-policy rules (P01 to P11 and P13 to P15; P12 is validated and not run), its
    * `unavailable` reason adds one POLICY_UNAVAILABLE message, the unknown keys of an app policy add one
    * POLICY_KEYS_UNKNOWN message, and the report carries a `policy` object for an app or file policy or an unavailable
    * one. Absent, or a policy of source `none` with no reason, adds nothing and the report is the one it was.
@@ -319,6 +322,13 @@ export interface CheckInput {
    * policy's `agents.labels` and `agents.extra_logins`) feeds the agent fields of `meta`, rule P11 and the message.
    */
   agentPrFacts?: AgentPrFacts | undefined;
+  /**
+   * The incident ids the pull request names, as the Action reads them for `meta.fixes` (L3.2, `incidentIdsOf`); only an
+   * id of the incident grammar counts. Rule P15 judges a run only when one does and the policy turns P15 on. The report's
+   * `meta.fixes` is still set by `withFixesMeta`, not here. Absent or empty: not a fix pull request; the report is the
+   * one it was.
+   */
+  fixes?: readonly string[] | undefined;
   /**
    * The `file:` policy as the base commit of the local diff has it (see `PolicyFileBase`), read from committed objects by
    * the CLI and the Action (node-io `gatherPolicyFileBase`) before `applyPolicy`, which unites it with the head copy for
@@ -680,7 +690,32 @@ export function check(input: CheckInput): Report {
           extraLogins: [...(agentFacts.extraLogins ?? []), ...agentPolicy.extraLogins],
           listsIncomplete: agentFacts.listsIncomplete === true || agentPolicy.listsIncomplete,
         });
-  // The org-policy rules (P01 to P11, P13 and P14; no P12) run once, only when a policy was asked for.
+  // Rule P15 (a fix pull request must change a test that exercises what it changes) reads the tests-exercise check, run
+  // again for it only when it judges the run: a pull request that names an incident under a policy that turns P15 on. It
+  // asks about Python files even without a Python interpreter (their test files then give no evidence), indexes the
+  // touched test files in mode off too when the sources were given, and leaves out `coverage.exclude` paths only when
+  // the pull request could not have written the exclusions itself (`exclusionsApply`, as P14).
+  const fixes = namedIncidents(input.fixes);
+  const configRepo = configRepoPath(input.configPath, input.repoRoot);
+  let fixExercise: P15Exercise | undefined;
+  if (p15Applies(input.policy, fixes)) {
+    const sources = input.testSources;
+    if (parsedDiff === null) fixExercise = { unavailable: "diff" };
+    else if (sources === undefined || "unavailable" in sources.head) fixExercise = { unavailable: "sources" };
+    else {
+      const fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
+      if (fixTouched.notRun !== null) fixExercise = { unavailable: "index" };
+      else {
+        const excluded =
+          input.policy !== undefined && exclusionsApply(input.policy, parsedDiff, configRepo)
+            ? isExcluded
+            : () => false;
+        const result = detectUnexercisedChanges(parsedDiff, fixTouched, input.repoFiles, excluded, true);
+        fixExercise = { notExercised: result?.notExercised ?? [] };
+      }
+    }
+  }
+  // The org-policy rules (P01 to P11 and P13 to P15; no P12) run once, only when a policy was asked for.
   const policyEvaluation =
     input.policy === undefined
       ? null
@@ -690,9 +725,11 @@ export function check(input: CheckInput): Report {
           agentTools: summarizeAgentSetup(agentSetup.files).tools,
           repoFiles: input.repoFiles,
           diff: parsedDiff,
-          configPath: configRepoPath(input.configPath, input.repoRoot),
+          configPath: configRepo,
           ignored: input.policyIgnored ?? [],
           coverageExclude: excludePatterns,
+          ...(fixes.length === 0 ? {} : { fixes }),
+          ...(fixExercise === undefined ? {} : { fixExercise }),
           ...(detection === undefined || agentPolicy === undefined ? {} : { agentPr: detection, agentPolicy }),
           ...(input.policySettingsSources === undefined ? {} : { settingsSources: input.policySettingsSources }),
           ...(input.agentInstructionSources === undefined ? {} : { agentInstructions: input.agentInstructionSources }),

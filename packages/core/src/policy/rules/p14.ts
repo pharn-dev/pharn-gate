@@ -1,6 +1,7 @@
 import type { DiffFile } from "../../diff/unified.js";
 import { compileGlob } from "../../glob.js";
 import { byCodeUnit, replaceUnsafeChars } from "../../text.js";
+import type { ResolvedPolicy } from "../resolved.js";
 import { resolveSeverity } from "./severity.js";
 import type { PolicyRuleInput, RuleFinding } from "./types.js";
 
@@ -92,6 +93,19 @@ function areaList(areas: readonly string[]): string {
 }
 
 /**
+ * Whether a policy rule may leave out the paths the run's `coverage.exclude` matches (P14, P15): not when the pull
+ * request edits the config in use or a workflow (the inputs of its own grade, by its path or a rename's old path), since
+ * it could then exclude its own files, unless the exclusions are an app policy's, which a pull request cannot change.
+ */
+export function exclusionsApply(policy: ResolvedPolicy, diff: readonly DiffFile[], configPath: string | null): boolean {
+  const gradeInputEdited = (path: string) =>
+    (configPath !== null && path === configPath) || path.startsWith(WORKFLOWS_DIR);
+  const editsGradeInputs = diff.some((entry) => gradeInputEdited(entry.path) || gradeInputEdited(entry.oldPath));
+  const appExclusions = policy.source === "app" && policy.document?.coverage?.exclude !== undefined;
+  return !editsGradeInputs || appExclusions;
+}
+
+/**
  * P14, agent PR size cap. Runs only for an agent PR (a person's pull request is never subject to it) under an app or
  * file policy whose P14 severity is not off and whose effective `agents.max_files` or `agents.max_changed_lines` is set
  * (`agentPolicy`; there is no default cap). One path-less finding per exceeded cap: a count equal to the cap passes.
@@ -114,11 +128,7 @@ export function detectP14(input: PolicyRuleInput): RuleFinding[] {
   const finding = (detail: string): RuleFinding => ({ id: "P14", fallback: "block", path: null, line: null, detail });
   if (input.diff === null) return [finding(P14_DIFF_UNAVAILABLE_DETAIL)];
 
-  const gradeInputEdited = (path: string) =>
-    (input.configPath !== null && path === input.configPath) || path.startsWith(WORKFLOWS_DIR);
-  const editsGradeInputs = input.diff.some((entry) => gradeInputEdited(entry.path) || gradeInputEdited(entry.oldPath));
-  const appExclusions = policy.source === "app" && document.coverage?.exclude !== undefined;
-  const patterns = editsGradeInputs && !appExclusions ? [] : (input.coverageExclude ?? []);
+  const patterns = exclusionsApply(policy, input.diff, input.configPath) ? (input.coverageExclude ?? []) : [];
   const matchers = patterns.map((pattern) => compileGlob(pattern));
   const size = agentPrSize(input.diff, (path) => matchers.some((matches) => matches(path)));
 

@@ -912,6 +912,68 @@ the change adds no finding and no wrong one there, and the zero is no precision 
 precision rests on the fixtures (`fixtures/stale-hooks/`). Limits of this run: the three TypeScript and three Python repositories are not
 agent-heavy; a corpus of repositories that commit Claude Code hooks would measure it, and none was frozen for this run.
 
+### P15 on the precision corpora (CORE-470, 2026-12-16)
+
+Policy rule P15 (a pull request that names an incident it fixes must change a test that exercises what it changes) may
+ship at `block` only if it falsely blocks under 1 % of pull requests (CORE-470). Its evidence is the tests-exercise
+check's: each changed source file the check asks about must be imported directly by a test file the pull request adds
+or modifies that keeps or raises its assertion count.
+
+The run: both frozen corpora (the 600 TypeScript PRs of `fixtures/corpus/` and the 600 Python PRs of
+`docs/precision/corpus-python/`), the CLI built from the L3.2 branch at `e2bbbbde` (P15 reads the same exercise
+evidence, which this change does not alter), through the recorder of "Full re-run after N1", Python 3.13 as `python3`,
+`--test-integrity block`; 1,200 PRs ran, with 0 errors. The CLI never judges P15 (it reads no incident), so every PR
+is treated as one that names an incident: each path of the report's `testIntegrity.exercise.notExercised` is the P15
+finding a fix pull request would get, one `P15` row at `block` per path, and a `none` row per other PR.
+
+Verdicts, by one rule per row: **TP** when the pull request changes no test file (a fix with no test is what P15 is
+for) or when no test file it changes reaches the flagged file; **FP** when a test file the pull request adds or modifies
+imports the flagged file itself through a form the check does not resolve (`from '.'` for the directory's `index.ts`;
+a Python module under a package root that is neither the repository root nor `src/`, such as `libs/core/langchain_core`),
+imports it directly and grows while the check still counts no evidence (type tests and assertion counts), or when the
+flagged file is itself a test fixture or test helper; **unclear** when a changed test file reaches the flagged file
+only through a package, a directory index that re-exports it or a workspace package name, which may or may not run the
+changed code. The rule was applied by a script over the recorded reports and the test files' imports at head, and
+sample rows of each kind were read against the real diff; the reviewer is one AI agent acting as the maintainer's
+delegate. The CSVs, one row per flagged path with its verdict and reason, are `docs/precision/core-470/review-ts.csv`
+and `docs/precision/core-470/review-py.csv` (the detail column is left empty: every P15 row has the same fixed
+detail), and `node scripts/corpus-rate.mjs` reads them.
+
+| Corpus | PRs | P15 PRs | No test file changed | FP PRs | Unclear-only PRs | False-block rate | Decision |
+|---|---:|---:|---:|---:|---:|---:|---|
+| TypeScript | 600 | 213 | 108 | 38 | 32 | 6.3 % (11.7 % with unclear) | warn only |
+| Python | 600 | 298 | 127 | 31 | 139 | 5.2 % (28.3 % with unclear) | warn only |
+
+| Repository | P15 PRs | FP PRs | Unclear-only PRs |
+|---|---:|---:|---:|
+| `TanStack/query` | 66 | 2 | 3 |
+| `honojs/hono` | 85 | 32 | 21 |
+| `shadcn-ui/ui` | 62 | 4 | 8 |
+| `langchain-ai/langchain` | 164 | 26 | 62 |
+| `pydantic/pydantic` | 73 | 5 | 39 |
+| `python-poetry/poetry` | 61 | 0 | 38 |
+
+What the numbers say:
+
+- **P15 ships at `warn` only.** Counting only the certain false blocks, it would block 6.3 % of the TypeScript PRs and
+  5.2 % of the Python PRs that name an incident, six times the 1 % bar. So a policy's `block` applies as `warn`
+  ([`docs/policy.md`](policy.md#p15-a-fix-must-change-a-test-that-exercises-it)), and the measurement is repeated
+  before `block` is allowed.
+- **Two gaps of the tests-exercise check cause almost all certain false blocks.** In TypeScript, 24 of the 38 are
+  `honojs/hono` tests that import their middleware with `from '.'`: the check resolves `./` and `../` specifiers only,
+  not the bare `.` and `..` (Node resolves both to the directory's index). In Python, all 31 are tests that import their
+  module by its full name from a package root other than the repository root and `src/` (`libs/*/` in
+  `langchain-ai/langchain`, the `.github/scripts/` of the same repository). Closing the first is a false-positive fix of
+  the check itself (it is not in this change); the second needs a source root the check does not know.
+- **The unclear rows are tests that go through an index or a package.** `TanStack/query` tests import from `'..'`, and
+  most Python tests import the top package (`from pydantic import BaseModel`). Whether they run the changed code is what
+  the swap check (L3.5) answers by running the tests, and P15 does not read it yet.
+- **Most P15 PRs change no test at all.** 108 of the 213 TypeScript P15 PRs and 127 of the 298 Python ones; these
+  corpora hold ordinary merged pull requests, not fixes, so that share says nothing about fix pull requests.
+
+Limits of this run: no PR of the corpora names an incident, so the denominator is every PR rather than fix PRs;
+verdicts come from a rule over imports, with rows sampled by hand, not from running the tests.
+
 ### Limits
 
 - **Base branch is the default branch today.** A PR whose base was changed after it merged is not

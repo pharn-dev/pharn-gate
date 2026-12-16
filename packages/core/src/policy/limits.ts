@@ -67,6 +67,7 @@ export const POLICY_RULE_IDS = [
   "P12",
   "P13",
   "P14",
+  "P15",
 ] as const satisfies readonly PolicyRuleId[];
 
 /** The prompt-injection signal ids an `injection.signals` map may name. */

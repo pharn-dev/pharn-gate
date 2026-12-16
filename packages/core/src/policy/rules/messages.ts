@@ -6,6 +6,12 @@ import { P07_PACKAGE_MANAGER_PREFIX, P07_TEST_RUNNER_PREFIX, P07_UNREAD_DETAIL }
 import { P11_BASE_UNREADABLE_DETAIL, P11_DIFF_UNAVAILABLE_DETAIL } from "./p11.js";
 import { P13_DIFF_UNAVAILABLE_DETAIL } from "./p13.js";
 import { P14_BASE_UNREADABLE_DETAIL, P14_DIFF_UNAVAILABLE_DETAIL } from "./p14.js";
+import {
+  P15_DIFF_UNAVAILABLE_DETAIL,
+  P15_INDEX_UNAVAILABLE_DETAIL,
+  P15_SOURCES_UNAVAILABLE_DETAIL,
+  P15_SWAP_UNDETECTED_DETAIL,
+} from "./p15.js";
 import { levelOf, strongest } from "./severity.js";
 import type { PolicyEvaluation, PolicyViolation } from "./types.js";
 
@@ -217,6 +223,44 @@ const RULE_MESSAGES: Partial<
     const incomplete = evaluation.agentPr?.incomplete ?? null;
     if (incomplete !== null) words.push(`evidence it could not read (${codeSpan(incomplete)})`);
     sentences.push(`It counts as an agent PR by: ${words.join("; ")}.`);
+    return sentences.join(" ");
+  },
+  P15: (violations, omitted, evaluation) => {
+    const sentences: string[] = [];
+    const kept = pathsOf(violations);
+    const total = kept.length + omitted;
+    if (total > 0) {
+      const notListed =
+        omitted > 0 ? ` ${omitted} of ${omitted === 1 ? "them is" : "them are"} not listed in the report.` : "";
+      sentences.push(
+        `This pull request names an incident it fixes, and ${counted(total, "changed source file is", "changed source files are")} not exercised by a test file it adds or modifies: ${listOf(kept, total)}.${notListed} A file counts when such a test file imports it directly and keeps or raises its assertion count.`,
+      );
+    }
+    const why: Array<[string, string]> = [
+      [P15_DIFF_UNAVAILABLE_DETAIL, "the diff is unavailable"],
+      [
+        P15_SOURCES_UNAVAILABLE_DETAIL,
+        "its test files were not read (test integrity is off, or the run has no local diff)",
+      ],
+      [P15_INDEX_UNAVAILABLE_DETAIL, "its test files could not be indexed"],
+    ];
+    for (const [detail, reason] of why) {
+      if (violations.some((violation) => violation.detail === detail)) {
+        sentences.push(
+          `This pull request names an incident it fixes, and whether its tests exercise the change could not be checked, because ${reason}.`,
+        );
+      }
+    }
+    if (violations.some((violation) => violation.detail === P15_SWAP_UNDETECTED_DETAIL)) {
+      sentences.push(
+        "This pull request names an incident it fixes, and the swap check found that its changed tests pass on the base sources too, so they do not detect the change.",
+      );
+    }
+    if (evaluation.p15Capped === true) {
+      sentences.push(
+        "The org policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change.",
+      );
+    }
     return sentences.join(" ");
   },
 };

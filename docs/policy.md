@@ -139,8 +139,9 @@ below the base's mode is named, even when the inputs give `off`. Where the base 
 there is no local diff to name the base (the Action in PR-number mode, a compare-API diff), only the pull request's copy
 applies, as before.
 
-**Rules.** A policy also runs rules. P01, P08, P09, P10, P11 and P14 read what the check already has (the agent setup
-inventory, the tracked files, the diff, the pull request's metadata and the policy itself). P02 to P06 read the agent
+**Rules.** A policy also runs rules. P01, P08, P09, P10, P11, P14 and P15 read what the check already has (the agent
+setup inventory, the tracked files, the diff, the pull request's metadata, the touched test files the test-integrity
+signals read, and the policy itself). P02 to P06 read the agent
 settings and MCP files, P07 reads the inline code and shell blocks of the agent instruction files, and P13 reads the
 agent settings, MCP, workflow and CODEOWNERS files an agent pull request touches, at the merge base and at HEAD, only in
 [policy mode](#policy-mode): the agent setup inventory never reads a setup file. Each finding is in the report's
@@ -161,6 +162,7 @@ agent settings, MCP, workflow and CODEOWNERS files an agent pull request touches
 - **P11**, agent PR changes a protected path: an agent pull request changes a path that `agents.protected_paths` lists (`POLICY_P11`, `error`).
 - **P13**, agent self-modification: an agent pull request widens its own or another agent's powers in an agent settings file, an MCP config, a workflow or CODEOWNERS (`POLICY_P13`, `error`). See [P13](#p13-agent-self-modification).
 - **P14**, agent PR too large: an agent pull request changes more files than `agents.max_files` or more lines than `agents.max_changed_lines` (`POLICY_P14`, `error`). Off until the policy sets a cap; lockfiles, snapshots and generated files do not count.
+- **P15**, a fix must change a test that exercises it: a pull request that names an incident it fixes changes a source file that no test file it adds or modifies imports and asserts on (`POLICY_P15`, `warn` at most in this release). Off until the policy sets `policy.rules.P15`. See [P15](#p15-a-fix-must-change-a-test-that-exercises-it).
 
 **P11.** `agents.protected_paths` is a list of globs (the syntax of `coverage.exclude`) of the paths an agent pull
 request may not change, and `agents.protected_paths_mode` (`block` or `warn`, default `block`) sets the severity; the
@@ -246,6 +248,49 @@ missing diff fails closed with one violation that says so. The severity is `bloc
 the file, each cap is the smaller of its value at the base commit and at head (a cap set on one side only applies), and
 an edited file that cannot be read at the base commit fails closed. What P14 misses is in
 [`docs/LIMITS.md`](LIMITS.md).
+
+## P15, a fix must change a test that exercises it
+
+A fix with no test is a fix nobody can check. P15 asks a pull request that names an incident it fixes to change a test
+that exercises what it changes. It is opt-in: there is no default, so a policy that does not set `policy.rules.P15`
+changes nothing.
+
+```json
+{
+  "version": 1,
+  "policy": { "rules": { "P15": "warn" } }
+}
+```
+
+A pull request names an incident with a `Pharn-Incident: <id>` trailer in one of its commits or a
+`pharn/incident-<id>` label ([`meta.fixes`](output.md#incidents-a-pull-request-fixes)); only the Action reads them, on a
+pull request run, so the CLI and a push run never judge P15. For such a pull request, each changed source file that the
+[tests-exercise check](LIMITS.md#what-the-tests-exercise-check-misses) asks about must be imported directly by a test
+file the pull request adds or modifies, and that test file must keep or raise its assertion count: an added test file
+with at least one assertion, or a modified one whose head has at least as many assertions as its base. Each file that
+is not is one violation with its path and the fix kind `add-test`, and one `POLICY_P15` message names up to 20 of them.
+A change that asks about nothing (a config, docs or lockfile change, a test-only change) gives nothing. P15 reads the
+same files and the same evidence as the tests-exercise warning, with three differences:
+
+- **It asks about Python files without a Python interpreter too.** Their test files then give no evidence, so the
+  Python files are violations instead of going unasked.
+- **`coverage.exclude` is not used when the pull request edits the config in use or a workflow,** unless the exclusions
+  are the app policy's, as for P14: a pull request cannot exclude its own change from the rule.
+- **It fails closed.** When the diff is unavailable, or the test files were not read (test integrity `off`, a
+  compare-API diff, PR-number mode) or could not be indexed, there is one path-less violation that says so.
+
+**P15 ships at `warn` only.** On the precision corpora it would falsely block more than 1 % of pull requests
+([`docs/PRECISION.md`](PRECISION.md#p15-on-the-precision-corpora-core-470-2026-12-16)): tests that reach the changed
+file through an `index.ts`, a workspace package name or a package directory that is not a source root carry no direct
+import. So `warn` and `info` apply as set, and `block` is accepted and applies as `warn`: the violations are warnings,
+the check does not fail on them, and the `POLICY_P15` message says the policy asked for `block`. A later release that
+measures under 1 % (for example with the swap check's evidence, which P15 does not read yet) makes `block` apply as
+written; a policy that sets `block` today needs no change then.
+
+An app policy's value applies as given; a `file:` policy can turn P15 on, and when the pull request edits the file, the
+stricter of its value at the base commit and at head applies (a lower head value, a deleted key, is named in
+`POLICY_OVERRIDE_IGNORED`). A P15 violation or message never names an incident id. The evidence is an import and an
+assertion count, not a run of the tests; what P15 misses is in [`docs/LIMITS.md`](LIMITS.md#what-p15-misses).
 
 ## Policy mode
 

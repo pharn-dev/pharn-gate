@@ -550,8 +550,10 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
   // the accept label defines one below (a `pull_request` event with its payload, or a pr-number target). A push, a
   // merge_group or a pull_request_target run records none, even when a commit carries the trailer. The ids reach
   // `report.json` and the upload's `meta.json` only: nothing here logs them, and the comment and summary never render them.
+  // The same ids are check()'s `fixes`: rule P15 judges the pull request as a fix only when the report names an incident.
   const fixesPr = (deps.context.eventName === "pull_request" && pr) || target !== undefined;
-  const checked = withFixesMeta(check({ ...checkInput, meta }), fixesPr ? incidentIdsOf(agentPrFacts.pr) : []);
+  const fixes = fixesPr ? incidentIdsOf(agentPrFacts.pr) : [];
+  const checked = withFixesMeta(check({ ...checkInput, meta, fixes }), fixes);
   // The backstop of the escape path: the first read of the parser sits outside the `try` of its parse, so a load failure
   // normally throws out of check() by itself. Wherever that read ends up, a failed load must fail the step before
   // anything is written, never be refused by the test index as an ordinary parser throw (docs/THREAT-MODEL.md, G1).

@@ -86,7 +86,9 @@ imports it (`import pkg.cart`, `from pkg.cart import total`, `from . import cart
 files are not asked. When at least one changed source file is not exercised, the report carries one
 `TESTS_NOT_EXERCISING_CHANGES` warning with the counts and up to 10 paths, `testIntegrity.exercise` lists up to 200
 paths, and the comment shows one line under "Test integrity" with a collapsed list. It is a warning in every mode and
-never fails the check; many pull requests that change code without a test will see it, on purpose. It reads only the
+never fails the check on its own; many pull requests that change code without a test will see it, on purpose. An org
+policy can make the same evidence fail a pull request that names an incident it fixes, with rule
+[P15](../policy.md#p15-a-fix-must-change-a-test-that-exercises-it) (off by default). It reads only the
 test files the change touches, whose text the signals above already read, and runs no test. Import aliases, workspace
 packages, re-exports through another source file and per-test coverage are not followed: see
 [docs/LIMITS.md](../LIMITS.md#what-the-tests-exercise-check-misses).

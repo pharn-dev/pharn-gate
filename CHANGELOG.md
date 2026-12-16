@@ -36,6 +36,17 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `SWAP_REPORT_UNUSABLE` (warn). A `proof` is evidence for a reviewer, never a pass: the verdict does not change with
   it (`docs/output.md` Swap check, `docs/cli.md`, `docs/action.md`, `docs/LIMITS.md` Swap check,
   `docs/THREAT-MODEL.md` A13, C13 and residual 53). Without the flags and the input every report is byte-identical.
+- Org policy rule P15, a fix pull request must change a test that exercises what it changes (CORE-470; a named
+  exception to the feature freeze, DECISIONS 2026-12-16). Off by default: `policy.rules.P15` (`block`, `warn`, `info`
+  or `off`) turns it on, so a policy that does not set it gives the same report as before. It ships at `warn` only:
+  on the precision corpora it would falsely block more than 1 % of pull requests, so `block` is accepted and applies as
+  `warn`, and the message says so (`docs/PRECISION.md`). A pull request that names an
+  incident (`meta.fixes`) gets one `POLICY_P15` violation, with the path and the fix kind `add-test`, per changed
+  source file the tests-exercise check asks about that no test file it adds or modifies imports directly while keeping
+  or raising its assertion count; it fails closed when the diff or the test files could not be read. A `file:` policy
+  the pull request edits applies the stricter of its base and head values. New message code `POLICY_P15`;
+  `schema/policy.v1.json` accepts the key (`docs/policy.md`, `docs/output.md`, `docs/LIMITS.md` "What P15 misses",
+  `docs/THREAT-MODEL.md` A5).
 
 ### Changed
 

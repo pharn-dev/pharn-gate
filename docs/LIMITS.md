@@ -2535,7 +2535,9 @@ head failed on the base. What that does not show, and what the check misses:
   filters (`vitest run packages/core`) runs those files on the base too; their cases are left out of the result, but
   they cost time. A vitest command without `run` outside CI starts watch mode and ends at the timeout. jest is mapped to
   files only through jest-junit's `file` attribute (`addFileAttribute`); without it no case maps and the result is
-  `no-head-case`. Go, Playwright, unittest and the rest are not supported.
+  `no-head-case`. Go, Playwright, unittest and the rest are not supported. The command must write its JUnit to a path
+  relative to its directory (the `--junit` patterns are read in the base tree): a command that writes to an absolute
+  path writes the base results over the head's file, and the base tree then has none (every changed file `cannot-run`).
 - **Telling an assertion from a load error reads the runner's text.** The rules are the JUnit shapes of vitest 5 and
   pytest 9 (`fixtures/swap/junit`): a `type` attribute, the start of a message, the stack frames in the failure text.
   A missing API raised some other way (a module `__getattr__` that raises a bare `AttributeError: name`, a library

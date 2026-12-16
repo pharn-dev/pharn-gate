@@ -77,34 +77,12 @@ export { selectPythonSourcePaths } from "./signals/pythonSourceFiles.js";
 export { modifiedTestSourcePaths, pythonNotFoundStopsComparison } from "./signals/testPairs.js";
 export { SOURCE_COPY_LIMITS, selectSourceCopyPaths } from "./sourceCopies.js";
 export { selectSubjectSourcePaths } from "./subjectSources.js";
-export { type SwapTreeRoots, swapCaseFile, swapCaseOutcome } from "./swap/classify.js";
-export { parseRawDiffZ, type SwapRawChange, type SwapSelection, selectSwapFiles } from "./swap/files.js";
-export { type SwapCheckInput, swapCheckMessages, swapCheckSummary } from "./swap/messages.js";
-export { parseSwapReport, SWAP_REPORT_MAX_BYTES, SWAP_REPORT_UNUSABLE, type SwapReportUnusable } from "./swap/parse.js";
-export {
-  finishSwapCheck,
-  planSwapCheck,
-  type SwapBaseRun,
-  type SwapPlan,
-  type SwapPlanInput,
-  type SwapRun,
-} from "./swap/result.js";
-export { swapBaseArgs, swapRunner } from "./swap/runner.js";
-export {
-  SWAP_CASES_CAP,
-  SWAP_MODES,
-  SWAP_OUTCOMES,
-  SWAP_REASONS,
-  SWAP_RESULTS,
-  SWAP_RUNNERS,
-  type SwapCase,
-  type SwapCheck,
-  type SwapMode,
-  type SwapOutcome,
-  type SwapReason,
-  type SwapResult,
-  type SwapRunner,
-} from "./swap/types.js";
+export type { SwapTreeRoots } from "./swap/classify.js";
+export { parseRawDiffZ } from "./swap/files.js";
+export { type SwapCheckInput, swapCheckSummary } from "./swap/messages.js";
+export { parseSwapReport, SWAP_REPORT_MAX_BYTES } from "./swap/parse.js";
+export { finishSwapCheck, planSwapCheck, type SwapBaseRun } from "./swap/result.js";
+export type { SwapCheck, SwapMode } from "./swap/types.js";
 export { isRootCoverageFile, rootCoverageFilesBySide, touchesRootCoverage } from "./testConfig/rootCoverage.js";
 export { oneLineDetail, pythonRunOutcome } from "./testIndex/pythonOutcome.js";
 export { planPythonIndex, planPythonSources, pythonIndexStdin } from "./testIndex/pythonPlan.js";

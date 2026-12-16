@@ -1,15 +1,22 @@
+import { isJsTsExtension } from "../jsTsExtensions.js";
 import type { SwapRunner } from "./types.js";
 
-/** The basename of a command word, without a `.js`, `.mjs`, `.cjs`, `.cmd`, `.exe` or `.py` extension. */
+/** The extensions a runner's command word may carry besides the JavaScript and TypeScript ones. */
+const COMMAND_EXTENSIONS: ReadonlySet<string> = new Set(["cmd", "exe", "py"]);
+
+/** The basename of a command word, without a JavaScript, TypeScript, `.cmd`, `.exe` or `.py` extension. */
 function commandName(word: string): string {
   const base = word.slice(Math.max(word.lastIndexOf("/"), word.lastIndexOf("\\")) + 1);
-  return base.replace(/\.(?:js|mjs|cjs|cmd|exe|py)$/, "");
+  const dot = base.lastIndexOf(".");
+  if (dot <= 0) return base;
+  const ext = base.slice(dot + 1);
+  return isJsTsExtension(ext) || COMMAND_EXTENSIONS.has(ext) ? base.slice(0, dot) : base;
 }
 
 /**
  * The runner a test command runs, read from its words (the program and its arguments, as `pharn-guard test` got them
- * after `--`): the first word whose basename is `vitest`, `jest`, `pytest` or `py.test` (with or without a `.js`, `.mjs`,
- * `.cjs`, `.cmd`, `.exe` or `.py` extension, so `node_modules/.bin/vitest` and `pnpm exec vitest run` count), or `-m
+ * after `--`): the first word whose basename is `vitest`, `jest`, `pytest` or `py.test` (with or without a JavaScript or
+ * TypeScript, `.cmd`, `.exe` or `.py` extension, so `node_modules/.bin/vitest` and `pnpm exec vitest run` count), or `-m
  * pytest`. Null when there is none: a package script (`npm test`, `pnpm run test`) hides the runner, and the swap
  * check does not guess.
  */

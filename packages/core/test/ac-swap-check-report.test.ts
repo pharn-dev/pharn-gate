@@ -1,15 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  parseJunitSources,
-  parseRawDiffZ,
-  parseSwapReport,
-  renderMarkdown,
-  SWAP_REPORT_MAX_BYTES,
-  type SwapCheck,
-  selectSwapFiles,
-  swapBaseArgs,
-  swapRunner,
-} from "../src/index.js";
+import { parseJunitSources, parseSwapReport, renderMarkdown, SWAP_REPORT_MAX_BYTES } from "../src/index.js";
+import { parseRawDiffZ, selectSwapFiles } from "../src/swap/files.js";
+import { swapBaseArgs, swapRunner } from "../src/swap/runner.js";
+import type { SwapCheck } from "../src/swap/types.js";
 import { fixture } from "./helpers.js";
 import { expectValidReport, validateReport } from "./schema.js";
 import { type TextCheckInput as CheckInput, check } from "./text-coverage.js";

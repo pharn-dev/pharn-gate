@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import {
-  finishSwapCheck,
-  type JunitCase,
-  parseJunitSources,
-  parseRawDiffZ,
-  planSwapCheck,
-  type SwapCheck,
-  type SwapPlanInput,
-  type SwapRun,
-} from "../src/index.js";
+import { type JunitCase, parseJunitSources } from "../src/index.js";
+import { parseRawDiffZ } from "../src/swap/files.js";
+import { finishSwapCheck, planSwapCheck, type SwapPlanInput, type SwapRun } from "../src/swap/result.js";
+import type { SwapCheck } from "../src/swap/types.js";
 import { fixture } from "./helpers.js";
 
 // CORE-786 (L3.5), the swap check's decision in core, per runner, over the JUnit files vitest 5.1.2 and pytest 9.0.2

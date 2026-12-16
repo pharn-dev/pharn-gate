@@ -1,6 +1,7 @@
 import { isJsTsExtension } from "../jsTsExtensions.js";
 import { isTestFile } from "../testFiles.js";
 import { isUnsafeTestSourcePath } from "../testSources.js";
+import { byCodeUnit } from "../text.js";
 
 /**
  * Which files the swap check lays over the base tree, and whether the change touches anything a test could detect.
@@ -169,10 +170,9 @@ export function selectSwapFiles(changes: readonly SwapRawChange[]): SwapSelectio
     if (test) changedTests.add(change.path);
     if (test || isSwapSupportFile(change.path)) layOver.set(change.path, change.oid);
   }
-  const byPath = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return {
-    changedTests: [...changedTests].sort(byPath),
-    layOver: [...layOver.entries()].sort(([a], [b]) => byPath(a, b)).map(([path, oid]) => ({ path, oid })),
+    changedTests: [...changedTests].sort(byCodeUnit),
+    layOver: [...layOver.entries()].sort(([a], [b]) => byCodeUnit(a, b)).map(([path, oid]) => ({ path, oid })),
     sourceChanged,
     lockfileChanged,
   };

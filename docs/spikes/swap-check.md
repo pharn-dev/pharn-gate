@@ -285,11 +285,11 @@ chose for L3.5 (DECISIONS 2026-12-16, point 3(d)):
 
 | Lever | Can the pull request use it? | How the check prevents it |
 |---|---|---|
-| Switch the check off, change its command or flags | No, if the flag and the command come from the workflow or the command line only, never from `.pharn/ci.yml` (CORE-786 acceptance criteria) | Read no swap setting from files the pull request carries |
+| Switch the check off, change its command or flags | No, if the flag and the command come from the workflow or the command line only, never from `.pharn/ci.yml` (CORE-786 acceptance criteria). A `pull_request` run takes its workflow file from the pull request, so this holds only as far as the workflow file is protected (CODEOWNERS), the limit THREAT-MODEL residual 17 states for the accept label | Read no swap setting from files the pull request carries |
 | Choose the base | No | The wrapper computes the merge base itself |
 | Choose which files are laid over | Only by what it changes | The set comes from `git diff` between the merge base and `HEAD`, read from committed objects |
-| Supply the head results | Not in the two-run mode. In base-only mode the caller supplies them | See below |
-| Make every changed test fail on both sides to look like `proof` | No | A base case counts only when the same test passed on the head (an always-failing test came out `no-proof` in the two-run mode) |
+| Supply the head results | Not through an option in the two-run mode, but the head run is the pull request's own code: a changed test or a `conftest.py` hook can write or rewrite the JUnit file the wrapper reads as the head result (not tried). In base-only mode the caller supplies them | See below |
+| Make every changed test fail on both sides to look like `proof` | Not without faking the head result (row above) | A base case counts only when the same test passed on the head (an always-failing test came out `no-proof` in the two-run mode) |
 | Change the runner config so the base fails | Not through config files: a changed `vitest.config.ts`, `pyproject.toml` or `package.json` is not laid over. A `conftest.py` or a helper in a test directory is laid over, though, and runs on the base. A `conftest.py` is pytest configuration in code (hooks, autouse fixtures), so it can do what forgery 2 below does for every changed test at once (not tried) | L3.5 lays over test, fixture and helper files only, never config files, and treats a laid-over `conftest.py` or helper as test content: in the diff for a reviewer, and read by the static flags below. TI09, TI10 and TI14 already report weakened config on the head |
 
 ### What the test content can do
@@ -353,10 +353,12 @@ base run fails, hangs (timeout) or leaves processes behind. L3.5's THREAT-MODEL 
 ## Design notes for L3.5
 
 1. **Which files.** Added, modified, renamed (new path) and copied files of `git diff --name-status -M <merge-base>
-   HEAD`. Lay over test files by `isTestFile`, plus added or changed files under test, fixture and mock directories,
-   and `conftest.py`. Never configuration (`vitest.config.*`, `jest.config.*`, `pyproject.toml`, `pytest.ini`,
-   `package.json`). Write them from the committed `HEAD` objects. A deleted test file is not laid over. When no file
-   outside that set changed, the result is `not-applicable`.
+   HEAD`. Lay over test files by `isTestFile`, plus added or changed files under test, fixture and mock directories, and
+   `conftest.py`. Never configuration (`vitest.config.*`, `jest.config.*`, `pyproject.toml`, `pytest.ini`,
+   `package.json`). Write them from the committed `HEAD` objects. A deleted test file is not laid over. `isTestFile`
+   takes any file below a `test` or `tests` directory, so it also takes production code such as `src/test/parse.ts`;
+   laying that over would run the head's code on the base. L3.5 has to keep a file that non-test source imports out of
+   the set, or name the gap in LIMITS. When no file outside that set changed, the result is `not-applicable`.
 2. **Only the changed files run on the base.** The wrapper appends the changed test files to the command. That needs the
    runner: vitest, jest and pytest take positional file paths, and TI10 already knows these command shapes. For pytest
    also add `--continue-on-collection-errors`, so one file that cannot load on the base does not hide the rest. A
@@ -364,12 +366,15 @@ base run fails, hangs (timeout) or leaves processes behind. L3.5's THREAT-MODEL 
    files the head run's JUnit contains are candidates. That leaves out files another suite runs (pharn-app's
    `__db_tests__`).
 3. **Dependencies in the base tree.** Reuse, do not install, by default: symlink each `node_modules` directory the head
-   tree has. For a pnpm or npm workspace, link the root and per-package directories but rewrite or re-create the
-   workspace package links so they resolve inside the base tree (or run `pnpm install --offline --frozen-lockfile`
-   there, 5 to 10 s here). For Python, the import path has to point at the base tree: `PYTHONPATH=<base>/src` (or the
-   project's layout) ahead of an editable install. Otherwise every result is `tests-do-not-detect-change` and nothing
-   says so. If the lock file changed between the merge base and `HEAD`, the base code runs with the head's
-   dependencies, which the laid-over tests were written against. The report says the lock file changed.
+   tree has. For a pnpm or npm workspace, the per-package `node_modules` hold the workspace package links, so do not
+   symlink those directories and then rewrite a link through them: that changes the link in the head checkout, and
+   cleanup leaves it pointing into a removed tree. Create them as real directories in the base tree, whose other entries
+   link to the head's installed packages and whose workspace package links resolve inside the base tree (or run `pnpm
+   install --offline --frozen-lockfile` there, 5 to 10 s here). For Python, the import path has to point at the base
+   tree: `PYTHONPATH=<base>/src` (or the project's layout) ahead of an editable install. Otherwise every result is
+   `tests-do-not-detect-change` and nothing says so. If the lock file changed between the merge base and `HEAD`, the
+   base code runs with the head's dependencies, which the laid-over tests were written against. The report says the lock
+   file changed.
 4. **Classify per runner, by case.** Extend `JunitCase` with the failure `type`, and keep `file` as a field of its own
    (today it only stands in for an empty `classname`, which `junitTestId` depends on). vitest: a case whose `name`
    equals its file path is a load error; `type="AssertionError"` is an assertion. pytest: `<error

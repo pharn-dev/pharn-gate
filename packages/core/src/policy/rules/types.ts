@@ -7,6 +7,7 @@ import type { AgentPolicy } from "../agents.js";
 import type { IgnoredSetting, ResolvedPolicy } from "../resolved.js";
 import type { PolicySettingsOutcome, PolicySettingsSources } from "../settings/types.js";
 import type { PolicyRuleId } from "../types.js";
+import type { P15Exercise, P15SwapResult } from "./p15.js";
 
 export type PolicyViolationSeverity = "block" | "warn" | "info";
 
@@ -62,6 +63,21 @@ export interface PolicyRuleInput {
    * is not counted. Absent: none.
    */
   coverageExclude?: readonly string[];
+  /**
+   * The incident ids the pull request names (`meta.fixes`, L3.2), for rule P15. Absent or empty: not a fix pull request,
+   * and P15 does not judge it.
+   */
+  fixes?: readonly string[];
+  /**
+   * What the tests-exercise check found for rule P15, or why it could not run (`check()` computes it only when P15
+   * judges the run). Absent while P15 judges: it fails closed.
+   */
+  fixExercise?: P15Exercise;
+  /**
+   * The result of the swap check (L3.5, CORE-786), the report's `swapCheck.result`, for rule P15 (see `P15SwapResult`).
+   * Absent when the run read no usable swap report.
+   */
+  swapResult?: P15SwapResult;
 }
 
 export interface PolicyEvaluation {
@@ -74,6 +90,11 @@ export interface PolicyEvaluation {
   ignored: IgnoredSetting[];
   /** The evidence and the incomplete reason of the detection, when one ran. */
   agentPr?: { evidence: AgentEvidence[]; incomplete: AgentPrIncomplete | null };
+  /**
+   * True when the policy sets P15 to a level above the strictest this release applies (`P15_STRICTEST`), so its
+   * violations carry the lower level and the POLICY_P15 message says so. Absent otherwise.
+   */
+  p15Capped?: true;
   /**
    * What the settings reader found. Present only when a policy is in force and the sources were given (files or
    * unavailable); absent otherwise, never written as undefined or null.

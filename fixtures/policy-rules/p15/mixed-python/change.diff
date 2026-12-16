@@ -1,0 +1,33 @@
+diff --git a/app/util.py b/app/util.py
+index 5555555..6666666 100644
+--- a/app/util.py
++++ b/app/util.py
+@@ -1,2 +1,2 @@
+ def slug(text):
+-    return text.lower().replace(" ", "-")
++    return text.strip().lower().replace(" ", "-")
+diff --git a/src/cart.test.ts b/src/cart.test.ts
+index 1111111..2222222 100644
+--- a/src/cart.test.ts
++++ b/src/cart.test.ts
+@@ -7,0 +8,4 @@ describe("cart", () => {
++
++  it("adds an empty cart as zero (INC-42)", () => {
++    expect(total([])).toBe(0);
++  });
+diff --git a/src/cart.ts b/src/cart.ts
+index 3333333..4444444 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -1 +1 @@
+-export const total = (xs: number[]) => xs.reduce((a, b) => a + b);
++export const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+diff --git a/tests/test_util.py b/tests/test_util.py
+index 7777777..8888888 100644
+--- a/tests/test_util.py
++++ b/tests/test_util.py
+@@ -5,0 +6,4 @@ def test_slug():
++
++
++def test_slug_empty():
++    assert slug("") == ""

@@ -1,0 +1,14 @@
+diff --git a/vite.config.ts b/vite.config.ts
+index 1111111..2222222 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -3 +3 @@ export default defineConfig({
+-  server: { port: 3000 },
++  server: { port: 3000, strictPort: true },
+diff --git a/package.json b/package.json
+index 3333333..4444444 100644
+--- a/package.json
++++ b/package.json
+@@ -5 +5 @@
+-    "start": "vite",
++    "start": "vite --host",

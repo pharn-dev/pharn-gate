@@ -1,0 +1,21 @@
+diff --git a/src/cart.ts b/src/cart.ts
+index 3333333..4444444 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -1 +1 @@
+-export const total = (xs: number[]) => xs.reduce((a, b) => a + b);
++export const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+diff --git a/test/checkout.test.ts b/test/checkout.test.ts
+new file mode 100644
+index 0000000..5555555
+--- /dev/null
++++ b/test/checkout.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from "vitest";
++import { checkout } from "../src/app.js";
++
++describe("checkout", () => {
++  it("charges nothing for an empty cart (INC-42)", () => {
++    expect(checkout([])).toEqual({ charged: 0 });
++  });
++});

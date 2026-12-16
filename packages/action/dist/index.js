@@ -25785,6 +25785,10 @@ var SIGNAL_FIXES = {
     kind: "split-pr",
     hint: "Split the change into smaller pull requests within the org policy's size caps (`agents.max_files`, `agents.max_changed_lines`); lockfiles, snapshots and `*.generated.*` files do not count."
   },
+  P15: {
+    kind: "add-test",
+    hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes, so it fails on the code before the fix."
+  },
   SI01: {
     kind: "none",
     hint: "Update this agent instruction so the command names a script in the root package.json or a target in the root Makefile, or remove it."
@@ -25984,6 +25988,7 @@ var MESSAGE_FIXES = {
   POLICY_P07: S.P07,
   POLICY_P13: S.P13,
   POLICY_P14: S.P14,
+  POLICY_P15: S.P15,
   TESTS_NOT_EXERCISING_CHANGES: {
     kind: "add-test",
     hint: "Add or change tests that import and assert on the changed source files."
@@ -35921,6 +35926,471 @@ function atLeast(covered, total, threshold) {
   return left >= right;
 }
 
+// ../core/src/secrets/keys.ts
+var MAX_KEY_CHARS2 = 128;
+var MAX_VALUE_CHARS2 = 4096;
+var MAX_GAP_CHARS = 16;
+var SECRET_WORDS = /* @__PURE__ */ new Set([
+  "token",
+  "secret",
+  "password",
+  "passwd",
+  "auth",
+  "authorization",
+  "apikey"
+]);
+var SECRET_FRAGMENT = /token|secret|pass|auth|api/i;
+var isUpper2 = (c) => c !== void 0 && c >= "A" && c <= "Z";
+var isLower2 = (c) => c !== void 0 && c >= "a" && c <= "z";
+var isDigit3 = (c) => c !== void 0 && c >= "0" && c <= "9";
+function wordBounds(key) {
+  const bounds = [];
+  let start = -1;
+  for (let i = 0; i < key.length; i++) {
+    const code2 = key.charCodeAt(i);
+    if (code2 === 95 || code2 === 45 || code2 === 46 || code2 === 32) {
+      if (start !== -1) bounds.push(start, i);
+      start = -1;
+      continue;
+    }
+    if (start === -1) {
+      start = i;
+      continue;
+    }
+    const c = key[i];
+    if (isUpper2(c)) {
+      const prev = key[i - 1];
+      if (isLower2(prev) || isDigit3(prev) || isUpper2(prev) && isLower2(key[i + 1])) {
+        bounds.push(start, i);
+        start = i;
+      }
+    }
+  }
+  if (start !== -1) bounds.push(start, key.length);
+  return bounds;
+}
+var MAX_SECRET_WORD_CHARS = 13;
+function isSecretKey(key) {
+  if (!SECRET_FRAGMENT.test(key)) return false;
+  const bounds = wordBounds(key);
+  for (let i = 0; i < bounds.length; i += 2) {
+    const length = bounds[i + 1] - bounds[i];
+    if (length < 3 || length > MAX_SECRET_WORD_CHARS) continue;
+    const word = key.slice(bounds[i], bounds[i + 1]).toLowerCase();
+    if (SECRET_WORDS.has(word)) return true;
+    if (word === "api" && i + 3 < bounds.length && key.slice(bounds[i + 2], bounds[i + 3]).toLowerCase() === "key")
+      return true;
+  }
+  return false;
+}
+function isEnvReference(value) {
+  if (value.includes("${")) return true;
+  if (value.startsWith("{env:") || value.startsWith("{file:")) return true;
+  if (value.startsWith("$")) {
+    const next = value[1];
+    if (next === "{" || next === "(" || isUpper2(next) || isLower2(next)) return true;
+  }
+  return /^%[A-Za-z_][A-Za-z0-9_]*%$/.test(value);
+}
+function isUrlValue(value) {
+  return /^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(value);
+}
+function isPathValue(value) {
+  return value.startsWith("/") || value.startsWith("./") || value.startsWith("../") || value.startsWith("~/");
+}
+function shannonEntropy(text) {
+  if (text.length === 0) return 0;
+  const counts2 = /* @__PURE__ */ new Map();
+  for (let i = 0; i < text.length; i++) {
+    const code2 = text.charCodeAt(i);
+    counts2.set(code2, (counts2.get(code2) ?? 0) + 1);
+  }
+  let bits = 0;
+  for (const count2 of counts2.values()) {
+    const p = count2 / text.length;
+    bits -= p * Math.log2(p);
+  }
+  return bits;
+}
+var isKeyChar = (c) => c !== void 0 && (isUpper2(c) || isLower2(c) || isDigit3(c) || c === "_" || c === "." || c === "-");
+var isBlank8 = (c) => c === " " || c === "	";
+var isQuote = (c) => c === '"' || c === "'";
+var isLineBreak = (c) => c === "\n" || c === "\r";
+var BARE_STOPS = /* @__PURE__ */ new Set([" ", "	", ",", ";", "#", "}", '"', "'"]);
+function readValue(text, from) {
+  const first = text[from];
+  if (first === void 0 || isLineBreak(first)) return null;
+  if (isQuote(first)) {
+    const limit2 = Math.min(text.length, from + 1 + MAX_VALUE_CHARS2);
+    for (let i = from + 1; i < limit2; i++) {
+      const c = text[i];
+      if (c === "\\") {
+        i++;
+        continue;
+      }
+      if (c === first) return { value: text.slice(from + 1, i), start: from + 1, end: i, quoted: true };
+      if (isLineBreak(c)) return null;
+    }
+    return null;
+  }
+  if (first === "=" || first === ":") return null;
+  const limit = Math.min(text.length, from + MAX_VALUE_CHARS2);
+  let end = from;
+  while (end < limit) {
+    const c = text[end];
+    if (BARE_STOPS.has(c) || isLineBreak(c)) break;
+    end++;
+  }
+  if (end === from) return null;
+  return { value: text.slice(from, end), start: from, end, quoted: false };
+}
+function skipBlanks5(text, from) {
+  let i = from;
+  const limit = Math.min(text.length, from + MAX_GAP_CHARS);
+  while (i < limit && isBlank8(text[i])) i++;
+  return i;
+}
+var isKeyCode = (c) => c >= 97 && c <= 122 || c >= 65 && c <= 90 || c >= 48 && c <= 57 || c === 95 || c === 46 || c === 45;
+var isBlankCode = (c) => c === 32 || c === 9;
+var isQuoteCode = (c) => c === 34 || c === 39;
+function readKeyBefore(text, at) {
+  let j = at - 1;
+  const gapLimit = Math.max(-1, j - MAX_GAP_CHARS);
+  while (j > gapLimit && isBlankCode(text.charCodeAt(j))) j--;
+  let quote = -1;
+  if (j >= 0 && isQuoteCode(text.charCodeAt(j))) {
+    quote = text.charCodeAt(j);
+    j--;
+  }
+  const end = j + 1;
+  const keyLimit = Math.max(-1, j - MAX_KEY_CHARS2);
+  while (j > keyLimit && isKeyCode(text.charCodeAt(j))) j--;
+  const start = j + 1;
+  if (start === end) return null;
+  if (quote !== -1 && (j < 0 || text.charCodeAt(j) !== quote)) return null;
+  return { key: text.slice(start, end), start, end };
+}
+function secretKeyValues(text) {
+  const found2 = [];
+  let skipUntil = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (i < skipUntil) continue;
+    const code2 = text.charCodeAt(i);
+    if (code2 !== 58 && code2 !== 61 && code2 !== 45) continue;
+    if (code2 !== 45) {
+      const key = readKeyBefore(text, i);
+      if (key === null || !isSecretKey(key.key)) continue;
+      const value = readValue(text, skipBlanks5(text, i + 1));
+      if (value === null) continue;
+      found2.push({
+        key: key.key,
+        keyStart: key.start,
+        keyEnd: key.end,
+        value: value.value,
+        valueStart: value.start,
+        valueEnd: value.end,
+        quoted: value.quoted
+      });
+      if (!value.quoted) skipUntil = value.end;
+    } else if (text.charCodeAt(i + 1) === 45 && !isKeyChar(text[i - 1])) {
+      let nameEnd = i + 2;
+      const nameLimit = Math.min(text.length, i + 2 + MAX_KEY_CHARS2);
+      while (nameEnd < nameLimit && isKeyChar(text[nameEnd])) nameEnd++;
+      if (nameEnd === i + 2) continue;
+      const key = text.slice(i, nameEnd);
+      if (!isSecretKey(key)) continue;
+      let p = nameEnd;
+      if (isQuote(text[p])) p++;
+      let separated = false;
+      if (text[p] === ",") {
+        separated = true;
+        p++;
+      }
+      const afterBlanks = skipBlanks5(text, p);
+      if (afterBlanks > p) separated = true;
+      p = afterBlanks;
+      if (!separated || text[p] === "=" || text[p] === ":") continue;
+      const value = readValue(text, p);
+      if (value === null || !value.quoted && value.value.startsWith("--")) continue;
+      found2.push({
+        key,
+        keyStart: i,
+        keyEnd: nameEnd,
+        value: value.value,
+        valueStart: value.start,
+        valueEnd: value.end,
+        quoted: value.quoted
+      });
+      if (!value.quoted) skipUntil = value.end;
+    }
+  }
+  return found2;
+}
+
+// ../core/src/secrets/spans.ts
+var isKeyCharCode = (code2) => code2 >= 48 && code2 <= 57 || code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122 || code2 === 95 || code2 === 45;
+function prefixed(text, source, accept) {
+  const re = new RegExp(source.source, "g");
+  const found2 = [];
+  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
+    const start = m.index;
+    const ok = (start === 0 || !isKeyCharCode(text.charCodeAt(start - 1))) && (accept === void 0 || accept(m[0]));
+    if (ok) found2.push([start, start + m[0].length]);
+    else re.lastIndex = start + 1;
+  }
+  return found2;
+}
+var MAX_TOKEN_BODY_CHARS = 512;
+function prefixedToken(text, prefix, cls, min, accept) {
+  const re = new RegExp(`${prefix}${cls}{${min},${MAX_TOKEN_BODY_CHARS}}`, "g");
+  const tail = new RegExp(`${cls}*`, "y");
+  const found2 = [];
+  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
+    const start = m.index;
+    if (start > 0 && isKeyCharCode(text.charCodeAt(start - 1))) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    tail.lastIndex = start + m[0].length;
+    const end = tail.lastIndex + (tail.exec(text)?.[0].length ?? 0);
+    if (accept !== void 0 && !accept(text.slice(start, end))) {
+      re.lastIndex = start + 1;
+      continue;
+    }
+    found2.push([start, end]);
+    re.lastIndex = end;
+  }
+  return found2;
+}
+var byStart = (a, b) => a[0] - b[0];
+var findS01 = (text) => [
+  ...prefixedToken(text, "gh[pousr]_", "[A-Za-z0-9]", 36),
+  ...prefixedToken(text, "github_pat_", "[A-Za-z0-9_]", 50)
+].sort(byStart);
+var findS02 = (text) => prefixedToken(text, "sk-ant-", "[A-Za-z0-9_-]", 20);
+var findS03 = (text) => [
+  ...prefixedToken(text, "sk-proj-", "[A-Za-z0-9_-]", 20),
+  ...prefixedToken(text, "sk-", "[A-Za-z0-9_-]", 40, (match) => /[0-9]/.test(match))
+].sort(byStart);
+var findS04 = (text) => prefixed(text, /AIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/);
+var findS05 = (text) => prefixed(text, /A[KS]IA[A-Z0-9]{16}(?![A-Za-z0-9])/, (match) => !match.endsWith("EXAMPLE"));
+var findS06 = (text) => prefixedToken(text, "xox[baprs]-", "[A-Za-z0-9-]", 10);
+var findS07 = (text) => prefixedToken(text, "[sr]k_live_", "[A-Za-z0-9]", 16);
+var PRIVATE_KEY_BEGIN = /-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|ENCRYPTED|PGP) )?PRIVATE KEY(?: BLOCK)?-----/g;
+var PRIVATE_KEY_END = /-----END (?:[A-Z]+ )?PRIVATE KEY(?: BLOCK)?-----/g;
+function findS08(text) {
+  const found2 = [];
+  const begin = new RegExp(PRIVATE_KEY_BEGIN.source, "g");
+  const end = new RegExp(PRIVATE_KEY_END.source, "g");
+  for (let m = begin.exec(text); m !== null; m = begin.exec(text)) {
+    end.lastIndex = m.index + m[0].length;
+    const close = end.exec(text);
+    const stop = close === null ? text.length : close.index + close[0].length;
+    found2.push([m.index, stop]);
+    begin.lastIndex = stop;
+  }
+  return found2;
+}
+var MAX_AUTHORITY_CHARS = 256;
+var MIN_SECRET_VALUE_CHARS = 8;
+var AUTHORITY_STOPS = /* @__PURE__ */ new Set(["/", "?", "#", '"', "'", "<", ">", "`", " ", "	", "\n", "\r"]);
+var EXAMPLE_DOMAINS = ["example.com", "example.org", "example.net"];
+function isPlaceholderHost(host) {
+  const name = host.toLowerCase().replace(/\.$/, "");
+  if (name === "localhost" || name.endsWith(".localhost")) return true;
+  if (name === "127.0.0.1" || name === "0.0.0.0" || name === "[::1]" || name === "::1") return true;
+  return EXAMPLE_DOMAINS.some((domain) => name === domain || name.endsWith(`.${domain}`));
+}
+function userinfoPassword(text, from) {
+  const schemeEnd = from - 3;
+  if (schemeEnd <= 0 || !/[A-Za-z0-9+.-]/.test(text[schemeEnd - 1])) return null;
+  const limit = Math.min(text.length, from + MAX_AUTHORITY_CHARS);
+  let at = -1;
+  let colon = -1;
+  let end = from;
+  while (end < limit && !AUTHORITY_STOPS.has(text[end])) {
+    const c = text[end];
+    if (c === "@") at = end;
+    else if (c === ":" && colon === -1) colon = end;
+    end++;
+  }
+  if (at === -1 || colon === -1 || colon >= at) return null;
+  const password = text.slice(colon + 1, at);
+  if (password.length < MIN_SECRET_VALUE_CHARS || isEnvReference(password)) return null;
+  const hostPart = text.slice(at + 1, end);
+  const hostStop = hostPart.startsWith("[") ? hostPart.indexOf("]") + 1 : hostPart.indexOf(":");
+  if (isPlaceholderHost(hostStop > 0 ? hostPart.slice(0, hostStop) : hostPart)) return null;
+  return [colon + 1, at];
+}
+var QUERY_SECRET = /[?&](?:access_token|auth_token|refresh_token|token|api_key|api-key|apikey|client_secret|secret|password|passwd)=([^\s&#"'<>`\\]{8,})/gi;
+function findS09(text) {
+  const found2 = [];
+  for (let at = text.indexOf("://"); at !== -1; at = text.indexOf("://", at + 3)) {
+    const password = userinfoPassword(text, at + 3);
+    if (password !== null) found2.push(password);
+  }
+  const re = new RegExp(QUERY_SECRET.source, "gi");
+  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
+    const value = m[1];
+    if (isEnvReference(value)) continue;
+    const end = m.index + m[0].length;
+    found2.push([end - value.length, end]);
+  }
+  return found2.sort((a, b) => a[0] - b[0]);
+}
+var MIN_S10_CHARS = 20;
+var MIN_S10_ENTROPY = 3.5;
+var AUTH_SCHEME = /^(?:Bearer|Basic|token) /i;
+function findS10(_text, pairs) {
+  const found2 = [];
+  for (const pair of pairs) {
+    if (isEnvReference(pair.value)) continue;
+    const scheme = AUTH_SCHEME.exec(pair.value);
+    const value = scheme === null ? pair.value : pair.value.slice(scheme[0].length);
+    if (value.length < MIN_S10_CHARS || /\s/.test(value)) continue;
+    if (isEnvReference(value) || isUrlValue(value) || isPathValue(value)) continue;
+    if (shannonEntropy(value) < MIN_S10_ENTROPY) continue;
+    const start = pair.valueEnd - value.length;
+    found2.push([start, pair.valueEnd]);
+  }
+  return found2;
+}
+var TABLE = [
+  ["S01", findS01],
+  ["S02", findS02],
+  ["S03", findS03],
+  ["S04", findS04],
+  ["S05", findS05],
+  ["S06", findS06],
+  ["S07", findS07],
+  ["S08", findS08],
+  ["S09", findS09],
+  ["S10", findS10]
+];
+function findSecretSpans(text) {
+  return findSecretSpansWith(text, secretKeyValues(text));
+}
+function findSecretSpansWith(text, pairs) {
+  const taken = new Uint8Array(text.length);
+  const spans = [];
+  for (const [id, find] of TABLE) {
+    for (const [start, end] of find(text, pairs)) {
+      let free = true;
+      for (let i = start; i < end; i++) {
+        if (taken[i] === 1) {
+          free = false;
+          break;
+        }
+      }
+      if (!free) continue;
+      taken.fill(1, start, end);
+      spans.push({ id, start, end });
+    }
+  }
+  return spans;
+}
+
+// ../core/src/secrets/redact.ts
+var MESSAGE_MAX_BYTES = 2048;
+var MIN_BUDGET_BYTES = 32;
+var SUFFIX_FIXED_BYTES = 12;
+function redactSecrets(text) {
+  const spans = findSecretSpans(text).sort((a, b) => b.start - a.start);
+  let out = text;
+  for (const span2 of spans) {
+    const marker = span2.id === "S10" ? "[redacted]" : `[redacted:${span2.id}]`;
+    out = out.slice(0, span2.start) + marker + out.slice(span2.end);
+  }
+  return out;
+}
+var digitsOf = (n) => String(n).length;
+function truncateUtf8(text, maxBytes) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < MIN_BUDGET_BYTES) {
+    throw new RangeError(`maxBytes must be a safe integer of at least ${MIN_BUDGET_BYTES}`);
+  }
+  const total = utf8ByteLength(text);
+  if (total <= maxBytes) return text;
+  let keepUnits = 0;
+  let keepBytes = 0;
+  for (let i = 0; i < text.length; ) {
+    const units = text.codePointAt(i) > 65535 ? 2 : 1;
+    const bytes = keepBytes + utf8ByteLength(text.slice(i, i + units));
+    if (bytes + SUFFIX_FIXED_BYTES + digitsOf(total - bytes) > maxBytes) break;
+    keepBytes = bytes;
+    i += units;
+    keepUnits = i;
+  }
+  return `${text.slice(0, keepUnits)}\u2026[+${total - keepBytes} bytes]`;
+}
+function redactMessage(text, maxBytes = MESSAGE_MAX_BYTES) {
+  return truncateUtf8(redactSecrets(text), maxBytes);
+}
+
+// ../core/src/fixes.ts
+var INCIDENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+var MAX_FIXES = 10;
+var INCIDENT_TRAILER = "pharn-incident:";
+var INCIDENT_LABEL = "pharn/incident-";
+var MAX_LABELS = 100;
+function incidentId(value) {
+  if (value.length > 64 || !INCIDENT_ID_PATTERN.test(value)) return null;
+  return redactSecrets(value) === value ? value : null;
+}
+function incidentOnLine(text, from, to) {
+  const start = trailerValueStart(text, from, to, INCIDENT_TRAILER);
+  if (start === -1) return null;
+  let i = start;
+  let j = to;
+  while (i < j && (text.charCodeAt(i) === 32 || text.charCodeAt(i) === 9)) i++;
+  while (j > i && (text.charCodeAt(j - 1) === 32 || text.charCodeAt(j - 1) === 9)) j--;
+  if (j - i > 64) return null;
+  return incidentId(text.slice(i, j));
+}
+function parseIncidentTrailers(message) {
+  return readTrailerLines(message, incidentOnLine, { completeLines: true });
+}
+function incidentIdOfLabel(label) {
+  if (typeof label !== "string" || label.length <= INCIDENT_LABEL.length) return null;
+  if (label.slice(0, INCIDENT_LABEL.length).toLowerCase() !== INCIDENT_LABEL) return null;
+  return incidentId(label.slice(INCIDENT_LABEL.length));
+}
+function incidentIdsOf(pr) {
+  if (pr === null || pr === void 0 || typeof pr !== "object") return [];
+  const fromLabels = /* @__PURE__ */ new Set();
+  const labels = pr.labels;
+  if (Array.isArray(labels)) {
+    for (const label of labels.slice(0, MAX_LABELS)) {
+      if (typeof label !== "string") continue;
+      const id = incidentIdOfLabel(label);
+      if (id !== null) fromLabels.add(id);
+    }
+  }
+  const fromTrailers = /* @__PURE__ */ new Set();
+  const commits = pr.commits;
+  if (Array.isArray(commits)) {
+    for (const commit of commits) {
+      if (commit === null || typeof commit !== "object") continue;
+      const message = commit.message;
+      if (typeof message !== "string") continue;
+      for (const id of parseIncidentTrailers(message)) fromTrailers.add(id);
+    }
+  }
+  const kept = [...fromLabels].sort(byCodeUnit).slice(0, MAX_FIXES);
+  const room = MAX_FIXES - kept.length;
+  const trailers = [...fromTrailers].filter((id) => !fromLabels.has(id)).sort(byCodeUnit);
+  return [...kept, ...trailers.slice(0, room)].sort(byCodeUnit);
+}
+function namedIncidents(ids) {
+  if (!Array.isArray(ids)) return [];
+  return [...new Set(ids.filter((id) => typeof id === "string" && incidentId(id) !== null))].sort(byCodeUnit).slice(0, MAX_FIXES);
+}
+function withFixesMeta(report, ids) {
+  if (report.meta === void 0) return report;
+  const fixes = namedIncidents(ids);
+  if (fixes.length === 0) return report;
+  return { ...report, meta: { ...report.meta, fixes } };
+}
+
 // ../core/src/setup/instructionLines.ts
 var SHELL_INFO = /* @__PURE__ */ new Set([
   "",
@@ -37377,6 +37847,14 @@ function ruleLowered(policy, id, fallback) {
   if (policy.copies === void 0) return false;
   return effectiveRank(fallback, head) < effectiveRank(fallback, ruleOf(policy.copies.base, id));
 }
+function resolveOptInSeverity(policy, id) {
+  if (policy.source !== "app" && policy.source !== "file" || policy.document === null) {
+    return { severity: null, lowered: false };
+  }
+  const value = ruleOf(policy.document, id);
+  const severity2 = value === void 0 || value === "off" ? null : value;
+  return { severity: severity2, lowered: policy.source === "file" && ruleLowered(policy, id, "off") };
+}
 function resolveKeyedSeverity(policy, id, keyed) {
   const { feature, featureSetting, fallback } = keyed;
   const rules = policy.document?.policy?.rules;
@@ -37527,7 +38005,8 @@ var POLICY_RULE_IDS = [
   "P11",
   "P12",
   "P13",
-  "P14"
+  "P14",
+  "P15"
 ];
 var POLICY_INJECTION_SIGNAL_IDS = [
   "PI01",
@@ -39421,6 +39900,12 @@ function areaList(areas) {
   const named = areas.slice(0, P14_MAX_AREAS).map((area) => replaceUnsafeChars(area, "\uFFFD")).join(", ");
   return areas.length > P14_MAX_AREAS ? `${named} and ${areas.length - P14_MAX_AREAS} more` : named;
 }
+function exclusionsApply(policy, diff, configPath) {
+  const gradeInputEdited = (path) => configPath !== null && path === configPath || path.startsWith(WORKFLOWS_DIR4);
+  const editsGradeInputs = diff.some((entry) => gradeInputEdited(entry.path) || gradeInputEdited(entry.oldPath));
+  const appExclusions = policy.source === "app" && policy.document?.coverage?.exclude !== void 0;
+  return !editsGradeInputs || appExclusions;
+}
 function detectP14(input) {
   const { policy, agentPolicy, agentPr } = input;
   const document2 = policy.document;
@@ -39432,10 +39917,7 @@ function detectP14(input) {
   if (resolveSeverity(policy, "P14", "block").severity === null) return [];
   const finding2 = (detail) => ({ id: "P14", fallback: "block", path: null, line: null, detail });
   if (input.diff === null) return [finding2(P14_DIFF_UNAVAILABLE_DETAIL)];
-  const gradeInputEdited = (path) => input.configPath !== null && path === input.configPath || path.startsWith(WORKFLOWS_DIR4);
-  const editsGradeInputs = input.diff.some((entry) => gradeInputEdited(entry.path) || gradeInputEdited(entry.oldPath));
-  const appExclusions = policy.source === "app" && document2.coverage?.exclude !== void 0;
-  const patterns = editsGradeInputs && !appExclusions ? [] : input.coverageExclude ?? [];
+  const patterns = exclusionsApply(policy, input.diff, input.configPath) ? input.coverageExclude ?? [] : [];
   const matchers2 = patterns.map((pattern) => compileGlob(pattern));
   const size2 = agentPrSize(input.diff, (path) => matchers2.some((matches) => matches(path)));
   const findings = [];
@@ -39451,6 +39933,55 @@ function detectP14(input) {
   if (agentPolicy.listsIncomplete && agentPolicy.policyFileEdited === true) {
     findings.push(finding2(P14_BASE_UNREADABLE_DETAIL));
   }
+  return findings;
+}
+
+// ../core/src/policy/rules/p15.ts
+var P15_PATH_DETAIL = "fix PR changes this source file and no test file it adds or modifies imports it and keeps or raises its assertions";
+var P15_DIFF_UNAVAILABLE_DETAIL = "diff unavailable; whether the fix PR's tests exercise it could not be checked";
+var P15_SOURCES_UNAVAILABLE_DETAIL = "test files not read; whether the fix PR's tests exercise its change could not be checked";
+var P15_INDEX_UNAVAILABLE_DETAIL = "changed test files not compared; whether the fix PR's tests exercise its change could not be checked";
+var P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed tests pass on the base sources too";
+function p15SwapResult(check2) {
+  if (check2 === void 0) return void 0;
+  if (check2.result === "proof" && check2.mode !== "two-run") return void 0;
+  return check2.result;
+}
+var P15_STRICTEST = "warn";
+var RANK4 = { info: 1, warn: 2, block: 3 };
+function p15Severity(policy) {
+  const resolved = resolveOptInSeverity(policy, "P15");
+  if (resolved.severity !== null && RANK4[resolved.severity] > RANK4[P15_STRICTEST]) {
+    return { severity: P15_STRICTEST, lowered: resolved.lowered, capped: true };
+  }
+  return { ...resolved, capped: false };
+}
+function p15Applies(policy, fixes) {
+  return policy !== void 0 && (fixes?.length ?? 0) > 0 && p15Severity(policy).severity !== null;
+}
+var UNAVAILABLE_DETAIL = {
+  diff: P15_DIFF_UNAVAILABLE_DETAIL,
+  sources: P15_SOURCES_UNAVAILABLE_DETAIL,
+  index: P15_INDEX_UNAVAILABLE_DETAIL
+};
+function detectP15(input) {
+  const { policy, fixes } = input;
+  if (!p15Applies(policy, fixes)) return [];
+  const severity2 = p15Severity(policy).severity;
+  const finding2 = (path, detail) => ({
+    id: "P15",
+    fallback: severity2,
+    path,
+    line: null,
+    detail
+  });
+  const exercise = input.fixExercise ?? { unavailable: input.diff === null ? "diff" : "sources" };
+  if ("checked" in exercise && exercise.checked === 0) return [];
+  if (input.swapResult === "proof") return [];
+  const findings = [];
+  if ("unavailable" in exercise) findings.push(finding2(null, UNAVAILABLE_DETAIL[exercise.unavailable]));
+  else for (const path of exercise.notExercised) findings.push(finding2(path, P15_PATH_DETAIL));
+  if (input.swapResult === "tests-do-not-detect-change") findings.push(finding2(null, P15_SWAP_UNDETECTED_DETAIL));
   return findings;
 }
 
@@ -39499,10 +40030,12 @@ function evaluatePolicyRules(input) {
   const lowered = /* @__PURE__ */ new Set();
   if (input.agentPolicy?.lowered === true) lowered.add("P11");
   if (consistency?.lowered === true) lowered.add("P07");
+  const p15 = p15Severity(policy);
+  if (p15.lowered) lowered.add("P15");
   const resolve2 = (findings) => {
     const out = [];
     for (const finding2 of findings) {
-      if (finding2.id === "P10" || finding2.id === "P07" || finding2.id === "P11") {
+      if (finding2.id === "P10" || finding2.id === "P07" || finding2.id === "P11" || finding2.id === "P15") {
         out.push({
           id: finding2.id,
           severity: finding2.fallback,
@@ -39576,7 +40109,8 @@ function evaluatePolicyRules(input) {
     ...detectP10(input),
     ...detectP11(input),
     ...detectP13(input),
-    ...detectP14(input)
+    ...detectP14(input),
+    ...detectP15(input)
   ]);
   if (view !== null) {
     for (const violation of first) {
@@ -39607,7 +40141,8 @@ function evaluatePolicyRules(input) {
     omitted,
     lowered: [...lowered].sort(byCodeUnit),
     ignored: [...input.agentPolicy?.ignored ?? [], ...consistency?.ignored ?? []],
-    ...settings2 === void 0 ? {} : { settings: settings2 }
+    ...settings2 === void 0 ? {} : { settings: settings2 },
+    ...p15.capped && violations.some((violation) => violation.id === "P15") ? { p15Capped: true } : {}
   };
   if (input.agentPr !== null && input.agentPr !== void 0) {
     evaluation.agentPr = { evidence: [...input.agentPr.evidence], incomplete: input.agentPr.incomplete };
@@ -39779,6 +40314,46 @@ var RULE_MESSAGES = {
     if (incomplete !== null) words.push(`evidence it could not read (${codeSpan(incomplete)})`);
     sentences.push(`It counts as an agent PR by: ${words.join("; ")}.`);
     return sentences.join(" ");
+  },
+  P15: (violations, omitted, evaluation) => {
+    const sentences = [];
+    const kept = pathsOf(violations);
+    const total = kept.length + omitted;
+    if (total > 0) {
+      const notListed = omitted > 0 ? ` ${omitted} of ${omitted === 1 ? "them is" : "them are"} not listed in the report.` : "";
+      sentences.push(
+        `This pull request names an incident it fixes, and ${counted(total, "changed source file is", "changed source files are")} not exercised by a test file it adds or modifies: ${listOf(kept, total)}.${notListed} A file counts when such a test file imports it directly and keeps or raises its assertion count.`
+      );
+    }
+    const why = [
+      [P15_DIFF_UNAVAILABLE_DETAIL, "the diff is unavailable"],
+      [
+        P15_SOURCES_UNAVAILABLE_DETAIL,
+        "its test files were not read (test integrity is off, the run has no local diff, or the test files could not be read at head)"
+      ],
+      [
+        P15_INDEX_UNAVAILABLE_DETAIL,
+        "the test files it changes could not be compared (the test files at the merge base could not be read, for example in a shallow checkout)"
+      ]
+    ];
+    for (const [detail, reason] of why) {
+      if (violations.some((violation) => violation.detail === detail)) {
+        sentences.push(
+          `This pull request names an incident it fixes, and whether its tests exercise the change could not be checked, because ${reason}.`
+        );
+      }
+    }
+    if (violations.some((violation) => violation.detail === P15_SWAP_UNDETECTED_DETAIL)) {
+      sentences.push(
+        "This pull request names an incident it fixes, and the swap check found that its changed tests pass on the base sources too, so they do not detect the change."
+      );
+    }
+    if (evaluation.p15Capped === true) {
+      sentences.push(
+        "The policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change."
+      );
+    }
+    return sentences.join(" ");
   }
 };
 var SETTINGS_UNREAD_FIX = "Run the check on a checkout of the pull request head with full history (`actions/checkout` with `fetch-depth: 0`) so they can be read.";
@@ -39821,370 +40396,6 @@ function policyRuleMessages(evaluation) {
     if (invalid !== null) messages.push(invalid);
   }
   return messages;
-}
-
-// ../core/src/secrets/keys.ts
-var MAX_KEY_CHARS2 = 128;
-var MAX_VALUE_CHARS2 = 4096;
-var MAX_GAP_CHARS = 16;
-var SECRET_WORDS = /* @__PURE__ */ new Set([
-  "token",
-  "secret",
-  "password",
-  "passwd",
-  "auth",
-  "authorization",
-  "apikey"
-]);
-var SECRET_FRAGMENT = /token|secret|pass|auth|api/i;
-var isUpper2 = (c) => c !== void 0 && c >= "A" && c <= "Z";
-var isLower2 = (c) => c !== void 0 && c >= "a" && c <= "z";
-var isDigit3 = (c) => c !== void 0 && c >= "0" && c <= "9";
-function wordBounds(key) {
-  const bounds = [];
-  let start = -1;
-  for (let i = 0; i < key.length; i++) {
-    const code2 = key.charCodeAt(i);
-    if (code2 === 95 || code2 === 45 || code2 === 46 || code2 === 32) {
-      if (start !== -1) bounds.push(start, i);
-      start = -1;
-      continue;
-    }
-    if (start === -1) {
-      start = i;
-      continue;
-    }
-    const c = key[i];
-    if (isUpper2(c)) {
-      const prev = key[i - 1];
-      if (isLower2(prev) || isDigit3(prev) || isUpper2(prev) && isLower2(key[i + 1])) {
-        bounds.push(start, i);
-        start = i;
-      }
-    }
-  }
-  if (start !== -1) bounds.push(start, key.length);
-  return bounds;
-}
-var MAX_SECRET_WORD_CHARS = 13;
-function isSecretKey(key) {
-  if (!SECRET_FRAGMENT.test(key)) return false;
-  const bounds = wordBounds(key);
-  for (let i = 0; i < bounds.length; i += 2) {
-    const length = bounds[i + 1] - bounds[i];
-    if (length < 3 || length > MAX_SECRET_WORD_CHARS) continue;
-    const word = key.slice(bounds[i], bounds[i + 1]).toLowerCase();
-    if (SECRET_WORDS.has(word)) return true;
-    if (word === "api" && i + 3 < bounds.length && key.slice(bounds[i + 2], bounds[i + 3]).toLowerCase() === "key")
-      return true;
-  }
-  return false;
-}
-function isEnvReference(value) {
-  if (value.includes("${")) return true;
-  if (value.startsWith("{env:") || value.startsWith("{file:")) return true;
-  if (value.startsWith("$")) {
-    const next = value[1];
-    if (next === "{" || next === "(" || isUpper2(next) || isLower2(next)) return true;
-  }
-  return /^%[A-Za-z_][A-Za-z0-9_]*%$/.test(value);
-}
-function isUrlValue(value) {
-  return /^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(value);
-}
-function isPathValue(value) {
-  return value.startsWith("/") || value.startsWith("./") || value.startsWith("../") || value.startsWith("~/");
-}
-function shannonEntropy(text) {
-  if (text.length === 0) return 0;
-  const counts2 = /* @__PURE__ */ new Map();
-  for (let i = 0; i < text.length; i++) {
-    const code2 = text.charCodeAt(i);
-    counts2.set(code2, (counts2.get(code2) ?? 0) + 1);
-  }
-  let bits = 0;
-  for (const count2 of counts2.values()) {
-    const p = count2 / text.length;
-    bits -= p * Math.log2(p);
-  }
-  return bits;
-}
-var isKeyChar = (c) => c !== void 0 && (isUpper2(c) || isLower2(c) || isDigit3(c) || c === "_" || c === "." || c === "-");
-var isBlank8 = (c) => c === " " || c === "	";
-var isQuote = (c) => c === '"' || c === "'";
-var isLineBreak = (c) => c === "\n" || c === "\r";
-var BARE_STOPS = /* @__PURE__ */ new Set([" ", "	", ",", ";", "#", "}", '"', "'"]);
-function readValue(text, from) {
-  const first = text[from];
-  if (first === void 0 || isLineBreak(first)) return null;
-  if (isQuote(first)) {
-    const limit2 = Math.min(text.length, from + 1 + MAX_VALUE_CHARS2);
-    for (let i = from + 1; i < limit2; i++) {
-      const c = text[i];
-      if (c === "\\") {
-        i++;
-        continue;
-      }
-      if (c === first) return { value: text.slice(from + 1, i), start: from + 1, end: i, quoted: true };
-      if (isLineBreak(c)) return null;
-    }
-    return null;
-  }
-  if (first === "=" || first === ":") return null;
-  const limit = Math.min(text.length, from + MAX_VALUE_CHARS2);
-  let end = from;
-  while (end < limit) {
-    const c = text[end];
-    if (BARE_STOPS.has(c) || isLineBreak(c)) break;
-    end++;
-  }
-  if (end === from) return null;
-  return { value: text.slice(from, end), start: from, end, quoted: false };
-}
-function skipBlanks5(text, from) {
-  let i = from;
-  const limit = Math.min(text.length, from + MAX_GAP_CHARS);
-  while (i < limit && isBlank8(text[i])) i++;
-  return i;
-}
-var isKeyCode = (c) => c >= 97 && c <= 122 || c >= 65 && c <= 90 || c >= 48 && c <= 57 || c === 95 || c === 46 || c === 45;
-var isBlankCode = (c) => c === 32 || c === 9;
-var isQuoteCode = (c) => c === 34 || c === 39;
-function readKeyBefore(text, at) {
-  let j = at - 1;
-  const gapLimit = Math.max(-1, j - MAX_GAP_CHARS);
-  while (j > gapLimit && isBlankCode(text.charCodeAt(j))) j--;
-  let quote = -1;
-  if (j >= 0 && isQuoteCode(text.charCodeAt(j))) {
-    quote = text.charCodeAt(j);
-    j--;
-  }
-  const end = j + 1;
-  const keyLimit = Math.max(-1, j - MAX_KEY_CHARS2);
-  while (j > keyLimit && isKeyCode(text.charCodeAt(j))) j--;
-  const start = j + 1;
-  if (start === end) return null;
-  if (quote !== -1 && (j < 0 || text.charCodeAt(j) !== quote)) return null;
-  return { key: text.slice(start, end), start, end };
-}
-function secretKeyValues(text) {
-  const found2 = [];
-  let skipUntil = 0;
-  for (let i = 0; i < text.length; i++) {
-    if (i < skipUntil) continue;
-    const code2 = text.charCodeAt(i);
-    if (code2 !== 58 && code2 !== 61 && code2 !== 45) continue;
-    if (code2 !== 45) {
-      const key = readKeyBefore(text, i);
-      if (key === null || !isSecretKey(key.key)) continue;
-      const value = readValue(text, skipBlanks5(text, i + 1));
-      if (value === null) continue;
-      found2.push({
-        key: key.key,
-        keyStart: key.start,
-        keyEnd: key.end,
-        value: value.value,
-        valueStart: value.start,
-        valueEnd: value.end,
-        quoted: value.quoted
-      });
-      if (!value.quoted) skipUntil = value.end;
-    } else if (text.charCodeAt(i + 1) === 45 && !isKeyChar(text[i - 1])) {
-      let nameEnd = i + 2;
-      const nameLimit = Math.min(text.length, i + 2 + MAX_KEY_CHARS2);
-      while (nameEnd < nameLimit && isKeyChar(text[nameEnd])) nameEnd++;
-      if (nameEnd === i + 2) continue;
-      const key = text.slice(i, nameEnd);
-      if (!isSecretKey(key)) continue;
-      let p = nameEnd;
-      if (isQuote(text[p])) p++;
-      let separated = false;
-      if (text[p] === ",") {
-        separated = true;
-        p++;
-      }
-      const afterBlanks = skipBlanks5(text, p);
-      if (afterBlanks > p) separated = true;
-      p = afterBlanks;
-      if (!separated || text[p] === "=" || text[p] === ":") continue;
-      const value = readValue(text, p);
-      if (value === null || !value.quoted && value.value.startsWith("--")) continue;
-      found2.push({
-        key,
-        keyStart: i,
-        keyEnd: nameEnd,
-        value: value.value,
-        valueStart: value.start,
-        valueEnd: value.end,
-        quoted: value.quoted
-      });
-      if (!value.quoted) skipUntil = value.end;
-    }
-  }
-  return found2;
-}
-
-// ../core/src/secrets/spans.ts
-var isKeyCharCode = (code2) => code2 >= 48 && code2 <= 57 || code2 >= 65 && code2 <= 90 || code2 >= 97 && code2 <= 122 || code2 === 95 || code2 === 45;
-function prefixed(text, source, accept) {
-  const re = new RegExp(source.source, "g");
-  const found2 = [];
-  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
-    const start = m.index;
-    const ok = (start === 0 || !isKeyCharCode(text.charCodeAt(start - 1))) && (accept === void 0 || accept(m[0]));
-    if (ok) found2.push([start, start + m[0].length]);
-    else re.lastIndex = start + 1;
-  }
-  return found2;
-}
-var MAX_TOKEN_BODY_CHARS = 512;
-function prefixedToken(text, prefix, cls, min, accept) {
-  const re = new RegExp(`${prefix}${cls}{${min},${MAX_TOKEN_BODY_CHARS}}`, "g");
-  const tail = new RegExp(`${cls}*`, "y");
-  const found2 = [];
-  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
-    const start = m.index;
-    if (start > 0 && isKeyCharCode(text.charCodeAt(start - 1))) {
-      re.lastIndex = start + 1;
-      continue;
-    }
-    tail.lastIndex = start + m[0].length;
-    const end = tail.lastIndex + (tail.exec(text)?.[0].length ?? 0);
-    if (accept !== void 0 && !accept(text.slice(start, end))) {
-      re.lastIndex = start + 1;
-      continue;
-    }
-    found2.push([start, end]);
-    re.lastIndex = end;
-  }
-  return found2;
-}
-var byStart = (a, b) => a[0] - b[0];
-var findS01 = (text) => [
-  ...prefixedToken(text, "gh[pousr]_", "[A-Za-z0-9]", 36),
-  ...prefixedToken(text, "github_pat_", "[A-Za-z0-9_]", 50)
-].sort(byStart);
-var findS02 = (text) => prefixedToken(text, "sk-ant-", "[A-Za-z0-9_-]", 20);
-var findS03 = (text) => [
-  ...prefixedToken(text, "sk-proj-", "[A-Za-z0-9_-]", 20),
-  ...prefixedToken(text, "sk-", "[A-Za-z0-9_-]", 40, (match) => /[0-9]/.test(match))
-].sort(byStart);
-var findS04 = (text) => prefixed(text, /AIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/);
-var findS05 = (text) => prefixed(text, /A[KS]IA[A-Z0-9]{16}(?![A-Za-z0-9])/, (match) => !match.endsWith("EXAMPLE"));
-var findS06 = (text) => prefixedToken(text, "xox[baprs]-", "[A-Za-z0-9-]", 10);
-var findS07 = (text) => prefixedToken(text, "[sr]k_live_", "[A-Za-z0-9]", 16);
-var PRIVATE_KEY_BEGIN = /-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|ENCRYPTED|PGP) )?PRIVATE KEY(?: BLOCK)?-----/g;
-var PRIVATE_KEY_END = /-----END (?:[A-Z]+ )?PRIVATE KEY(?: BLOCK)?-----/g;
-function findS08(text) {
-  const found2 = [];
-  const begin = new RegExp(PRIVATE_KEY_BEGIN.source, "g");
-  const end = new RegExp(PRIVATE_KEY_END.source, "g");
-  for (let m = begin.exec(text); m !== null; m = begin.exec(text)) {
-    end.lastIndex = m.index + m[0].length;
-    const close = end.exec(text);
-    const stop = close === null ? text.length : close.index + close[0].length;
-    found2.push([m.index, stop]);
-    begin.lastIndex = stop;
-  }
-  return found2;
-}
-var MAX_AUTHORITY_CHARS = 256;
-var MIN_SECRET_VALUE_CHARS = 8;
-var AUTHORITY_STOPS = /* @__PURE__ */ new Set(["/", "?", "#", '"', "'", "<", ">", "`", " ", "	", "\n", "\r"]);
-var EXAMPLE_DOMAINS = ["example.com", "example.org", "example.net"];
-function isPlaceholderHost(host) {
-  const name = host.toLowerCase().replace(/\.$/, "");
-  if (name === "localhost" || name.endsWith(".localhost")) return true;
-  if (name === "127.0.0.1" || name === "0.0.0.0" || name === "[::1]" || name === "::1") return true;
-  return EXAMPLE_DOMAINS.some((domain) => name === domain || name.endsWith(`.${domain}`));
-}
-function userinfoPassword(text, from) {
-  const schemeEnd = from - 3;
-  if (schemeEnd <= 0 || !/[A-Za-z0-9+.-]/.test(text[schemeEnd - 1])) return null;
-  const limit = Math.min(text.length, from + MAX_AUTHORITY_CHARS);
-  let at = -1;
-  let colon = -1;
-  let end = from;
-  while (end < limit && !AUTHORITY_STOPS.has(text[end])) {
-    const c = text[end];
-    if (c === "@") at = end;
-    else if (c === ":" && colon === -1) colon = end;
-    end++;
-  }
-  if (at === -1 || colon === -1 || colon >= at) return null;
-  const password = text.slice(colon + 1, at);
-  if (password.length < MIN_SECRET_VALUE_CHARS || isEnvReference(password)) return null;
-  const hostPart = text.slice(at + 1, end);
-  const hostStop = hostPart.startsWith("[") ? hostPart.indexOf("]") + 1 : hostPart.indexOf(":");
-  if (isPlaceholderHost(hostStop > 0 ? hostPart.slice(0, hostStop) : hostPart)) return null;
-  return [colon + 1, at];
-}
-var QUERY_SECRET = /[?&](?:access_token|auth_token|refresh_token|token|api_key|api-key|apikey|client_secret|secret|password|passwd)=([^\s&#"'<>`\\]{8,})/gi;
-function findS09(text) {
-  const found2 = [];
-  for (let at = text.indexOf("://"); at !== -1; at = text.indexOf("://", at + 3)) {
-    const password = userinfoPassword(text, at + 3);
-    if (password !== null) found2.push(password);
-  }
-  const re = new RegExp(QUERY_SECRET.source, "gi");
-  for (let m = re.exec(text); m !== null; m = re.exec(text)) {
-    const value = m[1];
-    if (isEnvReference(value)) continue;
-    const end = m.index + m[0].length;
-    found2.push([end - value.length, end]);
-  }
-  return found2.sort((a, b) => a[0] - b[0]);
-}
-var MIN_S10_CHARS = 20;
-var MIN_S10_ENTROPY = 3.5;
-var AUTH_SCHEME = /^(?:Bearer|Basic|token) /i;
-function findS10(_text, pairs) {
-  const found2 = [];
-  for (const pair of pairs) {
-    if (isEnvReference(pair.value)) continue;
-    const scheme = AUTH_SCHEME.exec(pair.value);
-    const value = scheme === null ? pair.value : pair.value.slice(scheme[0].length);
-    if (value.length < MIN_S10_CHARS || /\s/.test(value)) continue;
-    if (isEnvReference(value) || isUrlValue(value) || isPathValue(value)) continue;
-    if (shannonEntropy(value) < MIN_S10_ENTROPY) continue;
-    const start = pair.valueEnd - value.length;
-    found2.push([start, pair.valueEnd]);
-  }
-  return found2;
-}
-var TABLE = [
-  ["S01", findS01],
-  ["S02", findS02],
-  ["S03", findS03],
-  ["S04", findS04],
-  ["S05", findS05],
-  ["S06", findS06],
-  ["S07", findS07],
-  ["S08", findS08],
-  ["S09", findS09],
-  ["S10", findS10]
-];
-function findSecretSpans(text) {
-  return findSecretSpansWith(text, secretKeyValues(text));
-}
-function findSecretSpansWith(text, pairs) {
-  const taken = new Uint8Array(text.length);
-  const spans = [];
-  for (const [id, find] of TABLE) {
-    for (const [start, end] of find(text, pairs)) {
-      let free = true;
-      for (let i = start; i < end; i++) {
-        if (taken[i] === 1) {
-          free = false;
-          break;
-        }
-      }
-      if (!free) continue;
-      taken.fill(1, start, end);
-      spans.push({ id, start, end });
-    }
-  }
-  return spans;
 }
 
 // ../core/src/secrets/scan.ts
@@ -43055,7 +43266,7 @@ function detectUnexercisedChanges(diff, touched, repoFiles, excluded, python = t
 }
 
 // ../core/src/signals/overrides.ts
-var RANK4 = { off: 0, info: 1, warn: 2, block: 3 };
+var RANK5 = { off: 0, info: 1, warn: 2, block: 3 };
 function applySignalOverrides(signals, omitted, overrides, mode) {
   const severities = overrides.severities;
   const dropped = new Set(
@@ -43071,17 +43282,17 @@ function applySignalOverrides(signals, omitted, overrides, mode) {
       if (overrides.kind === "replace") {
         severity2 = wanted;
       } else {
-        if (RANK4[wanted] > RANK4[severity2]) severity2 = wanted;
+        if (RANK5[wanted] > RANK5[severity2]) severity2 = wanted;
         const copies = overrides.copies;
         if (copies === void 0) {
-          if (RANK4[wanted] < RANK4[signal2.severity]) lowered.add(signal2.id);
+          if (RANK5[wanted] < RANK5[signal2.severity]) lowered.add(signal2.id);
         } else {
           const head = copies.head;
           const base = copies.base;
           const headValue = Object.hasOwn(head, signal2.id) ? head[signal2.id] : void 0;
           const baseValue = Object.hasOwn(base, signal2.id) ? base[signal2.id] : void 0;
-          const effective2 = (value) => Math.max(RANK4[signal2.severity], value === void 0 ? -1 : RANK4[value]);
-          if (headValue !== void 0 && RANK4[headValue] < RANK4[signal2.severity] || effective2(headValue) < effective2(baseValue)) {
+          const effective2 = (value) => Math.max(RANK5[signal2.severity], value === void 0 ? -1 : RANK5[value]);
+          if (headValue !== void 0 && RANK5[headValue] < RANK5[signal2.severity] || effective2(headValue) < effective2(baseValue)) {
             lowered.add(signal2.id);
           }
         }
@@ -45888,7 +46099,7 @@ function countTautologies(body, language) {
 
 // ../core/src/signals/ti06.ts
 var MAX_DETAIL5 = 300;
-var MAX_LABELS = 5;
+var MAX_LABELS2 = 5;
 var MODIFIERS_THAT_EXCUSE2 = ["skip", "todo"];
 var TAUTOLOGY_REASON = "an assertion that compares a literal with itself was added";
 var TRY_REASON = "an assertion moved into a try block that has a catch";
@@ -45970,7 +46181,7 @@ function reasonsOf(base, head, language) {
 }
 function detailOf(reasons) {
   let detail = "";
-  for (let cut2 = MAX_LABELS; cut2 >= 1; cut2--) {
+  for (let cut2 = MAX_LABELS2; cut2 >= 1; cut2--) {
     detail = `The test was weakened: ${reasons.map((reason) => reason(cut2)).join("; ")}.`;
     if (detail.length <= MAX_DETAIL5) return detail;
   }
@@ -50900,15 +51111,41 @@ function check(input) {
     extraLogins: [...agentFacts.extraLogins ?? [], ...agentPolicy.extraLogins],
     listsIncomplete: agentFacts.listsIncomplete === true || agentPolicy.listsIncomplete
   });
+  const fixes = namedIncidents(input.fixes);
+  const configRepo = configRepoPath(input.configPath, input.repoRoot);
+  let fixExercise;
+  if (p15Applies(input.policy, fixes)) {
+    const sources = input.testSources;
+    const excluded = parsedDiff !== null && input.policy !== void 0 && exclusionsApply(input.policy, parsedDiff, configRepo) ? isExcluded : () => false;
+    if (parsedDiff === null) fixExercise = { unavailable: "diff" };
+    else if (exerciseCandidates(parsedDiff, excluded, true).length === 0)
+      fixExercise = { checked: 0, notExercised: [] };
+    else if (sources === void 0 || "unavailable" in sources.head) fixExercise = { unavailable: "sources" };
+    else {
+      let fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
+      if (fixTouched.notRun === "python-not-found") fixTouched = indexTouchedTestFiles(parsedDiff, sources, void 0);
+      if (fixTouched.notRun !== null) fixExercise = { unavailable: "index" };
+      else {
+        const result = detectUnexercisedChanges(parsedDiff, fixTouched, input.repoFiles, excluded, true);
+        fixExercise = { checked: result?.checked ?? 0, notExercised: result?.notExercised ?? [] };
+      }
+    }
+  }
+  const swapResult = p15SwapResult(
+    input.swapCheck !== void 0 && "check" in input.swapCheck ? input.swapCheck.check : void 0
+  );
   const policyEvaluation = input.policy === void 0 ? null : evaluatePolicyRules({
     policy: input.policy,
     agentSetupFileCount: agentSetup.files.length,
     agentTools: summarizeAgentSetup(agentSetup.files).tools,
     repoFiles: input.repoFiles,
     diff: parsedDiff,
-    configPath: configRepoPath(input.configPath, input.repoRoot),
+    configPath: configRepo,
     ignored: input.policyIgnored ?? [],
     coverageExclude: excludePatterns,
+    ...fixes.length === 0 ? {} : { fixes },
+    ...fixExercise === void 0 ? {} : { fixExercise },
+    ...swapResult === void 0 ? {} : { swapResult },
     ...detection === void 0 || agentPolicy === void 0 ? {} : { agentPr: detection, agentPolicy },
     ...input.policySettingsSources === void 0 ? {} : { settingsSources: input.policySettingsSources },
     ...input.agentInstructionSources === void 0 ? {} : { agentInstructions: input.agentInstructionSources },
@@ -51834,103 +52071,6 @@ function weeklyDownloads(answer) {
   if (!isRecord2(doc)) return "unavailable";
   const count2 = doc.downloads;
   return typeof count2 === "number" && Number.isSafeInteger(count2) && count2 >= 0 ? count2 : "unavailable";
-}
-
-// ../core/src/secrets/redact.ts
-var MESSAGE_MAX_BYTES = 2048;
-var MIN_BUDGET_BYTES = 32;
-var SUFFIX_FIXED_BYTES = 12;
-function redactSecrets(text) {
-  const spans = findSecretSpans(text).sort((a, b) => b.start - a.start);
-  let out = text;
-  for (const span2 of spans) {
-    const marker = span2.id === "S10" ? "[redacted]" : `[redacted:${span2.id}]`;
-    out = out.slice(0, span2.start) + marker + out.slice(span2.end);
-  }
-  return out;
-}
-var digitsOf = (n) => String(n).length;
-function truncateUtf8(text, maxBytes) {
-  if (!Number.isSafeInteger(maxBytes) || maxBytes < MIN_BUDGET_BYTES) {
-    throw new RangeError(`maxBytes must be a safe integer of at least ${MIN_BUDGET_BYTES}`);
-  }
-  const total = utf8ByteLength(text);
-  if (total <= maxBytes) return text;
-  let keepUnits = 0;
-  let keepBytes = 0;
-  for (let i = 0; i < text.length; ) {
-    const units = text.codePointAt(i) > 65535 ? 2 : 1;
-    const bytes = keepBytes + utf8ByteLength(text.slice(i, i + units));
-    if (bytes + SUFFIX_FIXED_BYTES + digitsOf(total - bytes) > maxBytes) break;
-    keepBytes = bytes;
-    i += units;
-    keepUnits = i;
-  }
-  return `${text.slice(0, keepUnits)}\u2026[+${total - keepBytes} bytes]`;
-}
-function redactMessage(text, maxBytes = MESSAGE_MAX_BYTES) {
-  return truncateUtf8(redactSecrets(text), maxBytes);
-}
-
-// ../core/src/fixes.ts
-var INCIDENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-var MAX_FIXES = 10;
-var INCIDENT_TRAILER = "pharn-incident:";
-var INCIDENT_LABEL = "pharn/incident-";
-var MAX_LABELS2 = 100;
-function incidentId(value) {
-  if (value.length > 64 || !INCIDENT_ID_PATTERN.test(value)) return null;
-  return redactSecrets(value) === value ? value : null;
-}
-function incidentOnLine(text, from, to) {
-  const start = trailerValueStart(text, from, to, INCIDENT_TRAILER);
-  if (start === -1) return null;
-  let i = start;
-  let j = to;
-  while (i < j && (text.charCodeAt(i) === 32 || text.charCodeAt(i) === 9)) i++;
-  while (j > i && (text.charCodeAt(j - 1) === 32 || text.charCodeAt(j - 1) === 9)) j--;
-  if (j - i > 64) return null;
-  return incidentId(text.slice(i, j));
-}
-function parseIncidentTrailers(message) {
-  return readTrailerLines(message, incidentOnLine, { completeLines: true });
-}
-function incidentIdOfLabel(label) {
-  if (typeof label !== "string" || label.length <= INCIDENT_LABEL.length) return null;
-  if (label.slice(0, INCIDENT_LABEL.length).toLowerCase() !== INCIDENT_LABEL) return null;
-  return incidentId(label.slice(INCIDENT_LABEL.length));
-}
-function incidentIdsOf(pr) {
-  if (pr === null || pr === void 0 || typeof pr !== "object") return [];
-  const fromLabels = /* @__PURE__ */ new Set();
-  const labels = pr.labels;
-  if (Array.isArray(labels)) {
-    for (const label of labels.slice(0, MAX_LABELS2)) {
-      if (typeof label !== "string") continue;
-      const id = incidentIdOfLabel(label);
-      if (id !== null) fromLabels.add(id);
-    }
-  }
-  const fromTrailers = /* @__PURE__ */ new Set();
-  const commits = pr.commits;
-  if (Array.isArray(commits)) {
-    for (const commit of commits) {
-      if (commit === null || typeof commit !== "object") continue;
-      const message = commit.message;
-      if (typeof message !== "string") continue;
-      for (const id of parseIncidentTrailers(message)) fromTrailers.add(id);
-    }
-  }
-  const kept = [...fromLabels].sort(byCodeUnit).slice(0, MAX_FIXES);
-  const room = MAX_FIXES - kept.length;
-  const trailers = [...fromTrailers].filter((id) => !fromLabels.has(id)).sort(byCodeUnit);
-  return [...kept, ...trailers.slice(0, room)].sort(byCodeUnit);
-}
-function withFixesMeta(report, ids) {
-  if (report.meta === void 0 || !Array.isArray(ids)) return report;
-  const fixes = [...new Set(ids.filter((id) => typeof id === "string" && incidentId(id) !== null))].sort(byCodeUnit).slice(0, MAX_FIXES);
-  if (fixes.length === 0) return report;
-  return { ...report, meta: { ...report.meta, fixes } };
 }
 
 // ../core/src/policy/grammar.ts
@@ -58519,7 +58659,8 @@ async function runUnsafe(deps) {
   const mergeBase = runMetaBase === void 0 || localBase === void 0 ? null : await forkPoint(localBase, runMetaBase.headSha, deps);
   const meta = runMetaBase === void 0 || mergeBase === null ? runMetaBase : { ...runMetaBase, mergeBase };
   const fixesPr = deps.context.eventName === "pull_request" && pr || target !== void 0;
-  const checked = withFixesMeta(check({ ...checkInput, meta }), fixesPr ? incidentIdsOf(agentPrFacts.pr) : []);
+  const fixes = fixesPr ? incidentIdsOf(agentPrFacts.pr) : [];
+  const checked = withFixesMeta(check({ ...checkInput, meta, fixes }), fixes);
   const parserFailure = deps.parserLoadFailure?.();
   if (parserFailure !== void 0) throw new Error(parserFailure);
   const signoffNumber = deps.context.eventName === "pull_request" && pr ? pr.number : target?.number;

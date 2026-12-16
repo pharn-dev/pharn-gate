@@ -23,7 +23,8 @@ export type PolicyRuleId =
   | "P11"
   | "P12"
   | "P13"
-  | "P14";
+  | "P14"
+  | "P15";
 
 export type PolicyRegistry = "npm" | "pypi";
 export type PolicyProtectedPathsMode = "block" | "warn";

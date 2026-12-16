@@ -38,7 +38,7 @@ describe("validatePolicyResponse skips what it does not know (CORE-118)", () => 
     policy.future_block = { anything: [1, 2, 3] };
     (policy.coverage as Record<string, unknown>).branches = 90;
     (policy.test_integrity?.signals as Record<string, unknown>).TI18 = "block";
-    (policy.policy?.rules as Record<string, unknown>).P15 = "warn";
+    (policy.policy?.rules as Record<string, unknown>).P16 = "warn";
     policy.setup = {
       expect: ["codex", "devin", "codex-next"],
       required_hooks: [{ event: "PreToolUse", matcher: "Bash", command: "audit" }],
@@ -49,7 +49,7 @@ describe("validatePolicyResponse skips what it does not know (CORE-118)", () => 
         "lastEditor",
         "policy.coverage.branches",
         "policy.future_block",
-        "policy.policy.rules.P15",
+        "policy.policy.rules.P16",
         "policy.setup.expect[codex-next]",
         "policy.setup.expect[devin]",
         "policy.setup.required_hooks[].command",

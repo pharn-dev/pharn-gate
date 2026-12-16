@@ -1,0 +1,11 @@
+{
+  "result": "tests-do-not-detect-change",
+  "mode": "base-only",
+  "base": "0123456789abcdef0123456789abcdef01234567",
+  "runner": "vitest",
+  "lockfileChanged": false,
+  "cases": [
+    { "path": "src/cart.test.ts", "id": "src/cart.test.ts::cart > adds an empty cart as zero (INC-42)", "outcome": "passed", "headPassed": true }
+  ],
+  "truncated": false
+}

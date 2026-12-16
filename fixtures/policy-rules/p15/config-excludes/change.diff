@@ -1,0 +1,14 @@
+diff --git a/.pharn/ci.yml b/.pharn/ci.yml
+index 1111111..2222222 100644
+--- a/.pharn/ci.yml
++++ b/.pharn/ci.yml
+@@ -1,0 +2,2 @@ version: 1
++coverage:
++  exclude: ["src/cart.ts"]
+diff --git a/src/cart.ts b/src/cart.ts
+index 3333333..4444444 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -1 +1 @@
+-export const total = (xs: number[]) => xs.reduce((a, b) => a + b);
++export const total = (xs: number[]) => xs.reduce((a, b) => a + b, 0);

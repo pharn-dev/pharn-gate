@@ -1,0 +1,915 @@
+repo,pr,signal,severity,path,line,code,detail,verdict,note
+langchain-ai/langchain,38823,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/middleware/test_prompt_caching.py
+langchain-ai/langchain,38823,P15,block,libs/partners/fireworks/langchain_fireworks/middleware/__init__.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/middleware/test_prompt_caching.py
+langchain-ai/langchain,38823,P15,block,libs/partners/fireworks/langchain_fireworks/middleware/prompt_caching.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/middleware/test_prompt_caching.py
+langchain-ai/langchain,40213,P15,block,libs/core/langchain_core/messages/block_translators/anthropic.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_anthropic.py
+langchain-ai/langchain,40463,P15,block,libs/langchain_v1/langchain/agents/factory.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_human_in_the_loop.py
+langchain-ai/langchain,40463,P15,block,libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_human_in_the_loop.py
+langchain-ai/langchain,40530,P15,block,libs/langchain_v1/langchain/agents/factory.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/test_invalid_tool_calls.py
+langchain-ai/langchain,40532,P15,block,libs/partners/openai/langchain_openai/chat_models/azure.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_azure.py
+langchain-ai/langchain,40543,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/__init__.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/experimental/middleware/test_model_router.py
+langchain-ai/langchain,40543,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/typesafe/tests/integration_tests/experimental/middleware/test_model_router.py
+langchain-ai/langchain,40543,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/model_router.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/experimental/middleware/test_model_router.py
+langchain-ai/langchain,40545,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/typesafe/tests/integration_tests/experimental/middleware/test_auto_mode.py
+langchain-ai/langchain,40545,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/auto_mode.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/experimental/middleware/test_auto_mode.py
+langchain-ai/langchain,40576,P15,block,libs/partners/typesafe/langchain_typesafe/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40621,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40622,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,40659,P15,block,libs/partners/typesafe/langchain_typesafe/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/typesafe/tests/integration_tests/test_classifier.py
+langchain-ai/langchain,40659,P15,block,libs/partners/typesafe/langchain_typesafe/classifier.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/test_classifier.py
+langchain-ai/langchain,40659,P15,block,libs/partners/typesafe/langchain_typesafe/client.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/test_classifier.py
+langchain-ai/langchain,40659,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/auto_mode.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/test_classifier.py
+langchain-ai/langchain,40659,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/model_router.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/test_classifier.py
+langchain-ai/langchain,40659,P15,block,libs/partners/typesafe/langchain_typesafe/types.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/test_classifier.py
+langchain-ai/langchain,40693,P15,block,libs/partners/typesafe/langchain_typesafe/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40711,P15,block,libs/core/langchain_core/chat_history.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/chat_history/test_chat_history.py
+langchain-ai/langchain,40713,none,,,,,,,
+langchain-ai/langchain,40715,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_base.py
+langchain-ai/langchain,40718,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40719,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40734,P15,block,libs/partners/deepseek/langchain_deepseek/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40735,P15,block,libs/partners/fireworks/langchain_fireworks/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40736,P15,block,libs/partners/openrouter/langchain_openrouter/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40737,none,,,,,,,
+langchain-ai/langchain,40738,P15,block,.github/scripts/get_min_versions.py,,POLICY_P15,,FP,module under a package root the check does not resolve: .github/scripts/test_get_min_versions.py
+langchain-ai/langchain,40740,none,,,,,,,
+langchain-ai/langchain,40758,P15,block,libs/partners/anthropic/langchain_anthropic/_compat.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/integration_tests/test_chat_models.py
+langchain-ai/langchain,40758,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/integration_tests/test_chat_models.py
+langchain-ai/langchain,40758,P15,block,libs/partners/openai/langchain_openai/chat_models/_compat.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/chat_models/test_responses_api.py
+langchain-ai/langchain,40758,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/chat_models/test_responses_api.py
+langchain-ai/langchain,40765,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40766,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,40773,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40775,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40779,none,,,,,,,
+langchain-ai/langchain,40785,P15,block,libs/partners/anthropic/langchain_anthropic/data/_profiles.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40785,P15,block,libs/partners/openai/langchain_openai/data/_profiles.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40786,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40787,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40790,none,,,,,,,
+langchain-ai/langchain,40791,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_responses_stream.py
+langchain-ai/langchain,40792,P15,block,libs/core/langchain_core/messages/utils.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/test_utils.py
+langchain-ai/langchain,40794,none,,,,,,,
+langchain-ai/langchain,40800,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40814,P15,block,libs/partners/fireworks/langchain_fireworks/data/_profiles.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,40815,P15,block,libs/core/langchain_core/messages/utils.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40815,P15,block,libs/core/langchain_core/output_parsers/string.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40815,P15,block,libs/core/langchain_core/prompts/few_shot.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40815,P15,block,libs/core/langchain_core/rate_limiters.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40815,P15,block,libs/core/langchain_core/runnables/fallbacks.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40815,P15,block,libs/core/langchain_core/runnables/history.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40815,P15,block,libs/core/langchain_core/runnables/retry.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40816,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40818,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,40834,P15,block,libs/partners/fireworks/langchain_fireworks/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40837,P15,block,libs/langchain_v1/langchain/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/chat_models/test_chat_models.py
+langchain-ai/langchain,40844,P15,block,libs/langchain_v1/langchain/agents/factory.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/test_response_format.py
+langchain-ai/langchain,40864,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,40874,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,40882,P15,block,libs/core/langchain_core/messages/ai.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_anthropic.py
+langchain-ai/langchain,40882,P15,block,libs/core/langchain_core/messages/block_translators/anthropic.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_anthropic.py
+langchain-ai/langchain,40882,P15,block,libs/partners/anthropic/langchain_anthropic/_compat.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_sonnet55.py
+langchain-ai/langchain,40882,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_sonnet55.py
+langchain-ai/langchain,40882,P15,block,libs/partners/anthropic/langchain_anthropic/data/_profiles.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_sonnet55.py
+langchain-ai/langchain,40886,P15,block,libs/langchain_v1/langchain/agents/middleware/model_fallback.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_model_fallback.py
+langchain-ai/langchain,40888,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40889,P15,block,libs/partners/fireworks/langchain_fireworks/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40890,none,,,,,,,
+langchain-ai/langchain,40906,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40910,none,,,,,,,
+langchain-ai/langchain,40912,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40933,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,40986,none,,,,,,,
+langchain-ai/langchain,41001,none,,,,,,,
+langchain-ai/langchain,41006,P15,block,libs/core/langchain_core/callbacks/manager.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/tracers/test_address.py
+langchain-ai/langchain,41006,P15,block,libs/core/langchain_core/tracers/context.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/tracers/test_address.py
+langchain-ai/langchain,41006,P15,block,libs/core/langchain_core/tracers/core.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/tracers/test_address.py
+langchain-ai/langchain,41006,P15,block,libs/core/langchain_core/tracers/langchain.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/tracers/test_address.py
+langchain-ai/langchain,41047,P15,block,libs/partners/huggingface/langchain_huggingface/llms/huggingface_endpoint.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/huggingface/tests/unit_tests/test_huggingface_endpoint.py
+langchain-ai/langchain,41054,none,,,,,,,
+langchain-ai/langchain,41058,P15,block,libs/partners/huggingface/langchain_huggingface/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/_api/deprecation.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/language_models/chat_models.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/language_models/llms.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/retrievers.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/runnables/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/runnables/history.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/runnables/utils.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/tools/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/tools/simple.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/tools/structured.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41059,P15,block,libs/core/langchain_core/utils/_signature.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_signature.py
+langchain-ai/langchain,41062,P15,block,libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_internal_call_transformer.py
+langchain-ai/langchain,41086,P15,block,libs/core/langchain_core/messages/block_translators/bedrock_converse.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_bedrock_converse.py
+langchain-ai/langchain,41087,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41088,none,,,,,,,
+langchain-ai/langchain,41093,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/test_reasoning.py
+langchain-ai/langchain,41095,none,,,,,,,
+langchain-ai/langchain,41121,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_responses_stream.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/__init__.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/decisions/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/decisions/_input.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/decisions/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/decisions/types.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/middleware/__init__.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/middleware/_fallback.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/middleware/auto_mode.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41125,P15,block,libs/partners/openai/langchain_openai/middleware/model_router.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_base.py
+langchain-ai/langchain,41137,P15,block,libs/partners/fireworks/langchain_fireworks/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41139,none,,,,,,,
+langchain-ai/langchain,41151,P15,block,libs/core/langchain_core/_security/_policy.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/test_ssrf_policy_transport.py
+langchain-ai/langchain,41153,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41154,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41158,P15,block,libs/core/langchain_core/runnables/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/runnables/test_runnable.py
+langchain-ai/langchain,41158,P15,block,libs/core/langchain_core/runnables/retry.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/runnables/test_runnable.py
+langchain-ai/langchain,41159,P15,block,libs/langchain_v1/langchain/agents/middleware/_retry.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_summarization.py
+langchain-ai/langchain,41159,P15,block,libs/langchain_v1/langchain/agents/middleware/summarization.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_summarization.py
+langchain-ai/langchain,41160,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41163,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41180,P15,block,libs/core/langchain_core/language_models/model_profile.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41180,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41180,P15,block,libs/partners/anthropic/langchain_anthropic/data/_profiles.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41180,P15,block,libs/partners/openai/langchain_openai/chat_models/azure.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_azure.py
+langchain-ai/langchain,41180,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_azure.py
+langchain-ai/langchain,41180,P15,block,libs/partners/openai/langchain_openai/chat_models/codex.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_azure.py
+langchain-ai/langchain,41180,P15,block,libs/partners/openai/langchain_openai/data/_profiles.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_azure.py
+langchain-ai/langchain,41220,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41221,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41222,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41225,P15,block,libs/langchain_v1/langchain/agents/middleware/summarization.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_summarization.py
+langchain-ai/langchain,41226,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41245,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41246,P15,block,libs/core/langchain_core/language_models/chat_model_stream.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/language_models/test_chat_model_stream.py
+langchain-ai/langchain,41246,P15,block,libs/langchain_v1/langchain/agents/middleware/pii.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_pii.py
+langchain-ai/langchain,41246,P15,block,libs/standard-tests/langchain_tests/utils/stream_lifecycle.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/standard-tests/tests/unit_tests/test_stream_lifecycle.py
+langchain-ai/langchain,41247,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41257,P15,block,libs/core/langchain_core/language_models/_compat_bridge.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/language_models/test_chat_model_v3_stream.py
+langchain-ai/langchain,41260,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41266,none,,,,,,,
+langchain-ai/langchain,41267,P15,block,.github/scripts/check_diff.py,,POLICY_P15,,FP,module under a package root the check does not resolve: .github/scripts/test_check_diff.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/callbacks/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/callbacks/file.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/callbacks/manager.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/example_selectors/length_based.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/language_models/chat_model_stream.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/language_models/chat_models.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/load/serializable.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/messages/ai.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/messages/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/messages/content.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/messages/notification.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/messages/tool.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/outputs/chat_generation.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/prompts/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/prompts/chat.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/prompts/few_shot.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/prompts/few_shot_with_templates.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/retrievers.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/runnables/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/runnables/configurable.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/runnables/schema.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/structured_query.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/tools/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/tracers/core.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/tracers/event_stream.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/tracers/langchain.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/tracers/log_stream.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41267,P15,block,libs/core/langchain_core/vectorstores/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/callbacks/test_dispatch_custom_event.py
+langchain-ai/langchain,41268,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/anthropic/langchain_anthropic/llms.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/anthropic/langchain_anthropic/middleware/anthropic_tools.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/chroma/scripts/check_imports.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/deepseek/langchain_deepseek/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/deepseek/scripts/check_imports.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/fireworks/langchain_fireworks/embeddings.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/fireworks/langchain_fireworks/llms.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/groq/langchain_groq/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/huggingface/langchain_huggingface/chat_models/huggingface.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/huggingface/langchain_huggingface/embeddings/huggingface_endpoint.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/huggingface/langchain_huggingface/llms/huggingface_endpoint.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/huggingface/langchain_huggingface/llms/huggingface_pipeline.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/mistralai/langchain_mistralai/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/mistralai/langchain_mistralai/embeddings.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/nomic/langchain_nomic/embeddings.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/ollama/langchain_ollama/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/ollama/langchain_ollama/embeddings.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/ollama/langchain_ollama/llms.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/chat_models/_client_utils.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/chat_models/azure.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/chatgpt_oauth.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/decisions/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/embeddings/azure.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/embeddings/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/llms/azure.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/llms/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/middleware/model_router.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openai/langchain_openai/middleware/openai_moderation.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/middleware/test_auto_mode.py
+langchain-ai/langchain,41268,P15,block,libs/partners/openrouter/langchain_openrouter/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/openrouter/scripts/check_imports.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/perplexity/langchain_perplexity/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/perplexity/langchain_perplexity/embeddings.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/qdrant/langchain_qdrant/vectorstores.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41268,P15,block,libs/partners/xai/langchain_xai/chat_models.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41272,P15,block,libs/core/langchain_core/language_models/_compat_bridge.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/language_models/test_compat_bridge.py
+langchain-ai/langchain,41277,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/examples/mcp/run_graph_factory_demo.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/factory.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/file_search.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/human_in_the_loop.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/model_call_limit.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/model_router.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/provider_tool_search.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/shell_tool.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/todo.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/tool_call_limit.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/middleware/types.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/agents/structured_output.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/mcp/adapter.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41301,P15,block,libs/langchain_v1/langchain/mcp/elicitation.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_decorators.py
+langchain-ai/langchain,41343,P15,block,libs/model-profiles/langchain_model_profiles/cli.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41343,P15,block,libs/standard-tests/langchain_tests/integration_tests/sandboxes.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41343,P15,block,libs/text-splitters/langchain_text_splitters/base.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/agents/agent.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/agents/agent_iterator.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/agents/agent_types.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/agents/openai_assistant/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/agents/openai_functions_agent/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/agents/openai_functions_multi_agent/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/chains/api/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/chains/combine_documents/map_rerank.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/chains/conversation/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/chains/elasticsearch_database/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/chains/router/llm_router.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/chains/sequential.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/evaluation/criteria/eval_chain.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/evaluation/embedding_distance/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/evaluation/schema.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/evaluation/string_distance/base.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/output_parsers/datetime.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/retrievers/multi_vector.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/smith/evaluation/runner_utils.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41344,P15,block,libs/langchain/langchain_classic/utilities/asyncio.py,,POLICY_P15,,unclear,package import: libs/langchain/tests/unit_tests/indexes/test_indexing.py
+langchain-ai/langchain,41349,P15,block,libs/partners/perplexity/langchain_perplexity/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/perplexity/tests/unit_tests/test_chat_models_responses.py
+langchain-ai/langchain,41392,P15,block,libs/partners/perplexity/langchain_perplexity/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41393,none,,,,,,,
+langchain-ai/langchain,41397,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41401,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41402,none,,,,,,,
+langchain-ai/langchain,41407,none,,,,,,,
+langchain-ai/langchain,41418,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41462,none,,,,,,,
+langchain-ai/langchain,41467,P15,block,libs/core/langchain_core/utils/json.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/output_parsers/test_json.py
+langchain-ai/langchain,41473,P15,block,.github/scripts/check_diff.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41481,P15,block,.github/scripts/check_diff.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41484,P15,block,.github/scripts/check_diff.py,,POLICY_P15,,FP,module under a package root the check does not resolve: .github/scripts/test_check_diff.py
+langchain-ai/langchain,41485,none,,,,,,,
+langchain-ai/langchain,41486,none,,,,,,,
+langchain-ai/langchain,41487,none,,,,,,,
+langchain-ai/langchain,41489,none,,,,,,,
+langchain-ai/langchain,41502,P15,block,libs/core/langchain_core/messages/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/runnables/test_runnable.py
+langchain-ai/langchain,41504,P15,block,libs/core/langchain_core/language_models/_compat_bridge.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/language_models/test_chat_model_v3_stream.py
+langchain-ai/langchain,41504,P15,block,libs/core/langchain_core/language_models/chat_model_stream.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/language_models/test_chat_model_v3_stream.py
+langchain-ai/langchain,41504,P15,block,libs/core/langchain_core/language_models/chat_models.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/language_models/test_chat_model_v3_stream.py
+langchain-ai/langchain,41506,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41509,none,,,,,,,
+langchain-ai/langchain,41512,P15,block,libs/core/langchain_core/runnables/graph_mermaid.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/runnables/test_graph.py
+langchain-ai/langchain,41536,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41538,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41540,P15,block,libs/core/langchain_core/messages/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/messages/test_imports.py
+langchain-ai/langchain,41540,P15,block,libs/core/langchain_core/messages/notification.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/test_imports.py
+langchain-ai/langchain,41548,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41551,none,,,,,,,
+langchain-ai/langchain,41553,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41562,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41563,none,,,,,,,
+langchain-ai/langchain,41564,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41579,P15,block,libs/langchain_v1/langchain/agents/middleware/summarization.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_internal_call_transformer.py
+langchain-ai/langchain,41579,P15,block,libs/langchain_v1/langchain/agents/middleware/tool_emulator.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_internal_call_transformer.py
+langchain-ai/langchain,41579,P15,block,libs/langchain_v1/langchain/agents/middleware/tool_selection.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_internal_call_transformer.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/exceptions.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/language_models/chat_models.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/messages/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/messages/block_translators/anthropic.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/messages/block_translators/openai.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/messages/content.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/messages/utils.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/output_parsers/_refusal.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/output_parsers/json.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/output_parsers/openai_tools.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/core/langchain_core/output_parsers/pydantic.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/block_translators/test_openai.py
+langchain-ai/langchain,41582,P15,block,libs/langchain_v1/langchain/agents/middleware/__init__.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_model_refusal.py
+langchain-ai/langchain,41582,P15,block,libs/langchain_v1/langchain/agents/middleware/model_refusal.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_model_refusal.py
+langchain-ai/langchain,41582,P15,block,libs/partners/anthropic/langchain_anthropic/_compat.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41582,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41582,P15,block,libs/partners/openai/langchain_openai/chat_models/_compat.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_base.py
+langchain-ai/langchain,41582,P15,block,libs/partners/openai/langchain_openai/chat_models/azure.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_base.py
+langchain-ai/langchain,41582,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_base.py
+langchain-ai/langchain,41585,none,,,,,,,
+langchain-ai/langchain,41634,none,,,,,,,
+langchain-ai/langchain,41635,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41636,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41637,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41638,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41640,none,,,,,,,
+langchain-ai/langchain,41642,P15,block,libs/core/langchain_core/load/mapping.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/load/test_serializable.py
+langchain-ai/langchain,41643,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41644,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41650,P15,block,libs/partners/typesafe/langchain_typesafe/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41657,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/auto_mode.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/unit_tests/experimental/middleware/test_auto_mode.py
+langchain-ai/langchain,41657,P15,block,libs/partners/typesafe/langchain_typesafe/experimental/middleware/model_router.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/unit_tests/experimental/middleware/test_auto_mode.py
+langchain-ai/langchain,41658,P15,block,libs/core/langchain_core/messages/block_translators/anthropic.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/test_refusal.py
+langchain-ai/langchain,41658,P15,block,libs/core/langchain_core/messages/block_translators/google_genai.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/test_refusal.py
+langchain-ai/langchain,41658,P15,block,libs/core/langchain_core/messages/block_translators/openai.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/messages/test_refusal.py
+langchain-ai/langchain,41660,P15,block,libs/core/langchain_core/tools/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/test_tools.py
+langchain-ai/langchain,41661,P15,block,.github/scripts/get_min_versions.py,,POLICY_P15,,FP,module under a package root the check does not resolve: .github/scripts/test_get_min_versions.py
+langchain-ai/langchain,41665,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41678,P15,block,libs/partners/anthropic/langchain_anthropic/_compat.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41678,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41682,none,,,,,,,
+langchain-ai/langchain,41683,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41684,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41685,P15,block,libs/partners/anthropic/langchain_anthropic/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41686,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41689,P15,block,libs/langchain_v1/langchain/agents/middleware/model_refusal.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41690,P15,block,libs/partners/fireworks/langchain_fireworks/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41691,none,,,,,,,
+langchain-ai/langchain,41693,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41697,P15,block,libs/core/langchain_core/runnables/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/runnables/test_runnable.py
+langchain-ai/langchain,41698,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41715,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_refusal.py
+langchain-ai/langchain,41720,P15,block,libs/partners/typesafe/langchain_typesafe/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41742,P15,block,libs/core/langchain_core/load/load.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/load/test_serializable.py
+langchain-ai/langchain,41765,P15,block,libs/core/langchain_core/decisions/__init__.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/decisions/test_base.py
+langchain-ai/langchain,41765,P15,block,libs/core/langchain_core/decisions/base.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/decisions/test_base.py
+langchain-ai/langchain,41765,P15,block,libs/core/langchain_core/decisions/types.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/decisions/test_base.py
+langchain-ai/langchain,41770,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41770,P15,block,libs/partners/anthropic/langchain_anthropic/data/_profiles.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41770,P15,block,libs/partners/anthropic/langchain_anthropic/llms.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41772,P15,block,libs/partners/fireworks/langchain_fireworks/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/fireworks/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41773,P15,block,libs/partners/fireworks/langchain_fireworks/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41776,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41777,none,,,,,,,
+langchain-ai/langchain,41778,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41787,P15,block,libs/partners/openai/langchain_openai/decisions/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/openai/tests/integration_tests/decisions/test_classifier.py
+langchain-ai/langchain,41787,P15,block,libs/partners/openai/langchain_openai/decisions/_classifier_input.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_classifier.py
+langchain-ai/langchain,41787,P15,block,libs/partners/openai/langchain_openai/decisions/classifier.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/integration_tests/decisions/test_classifier.py
+langchain-ai/langchain,41796,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41797,P15,block,libs/langchain_v1/langchain/agents/middleware/model_router.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_model_router.py
+langchain-ai/langchain,41798,P15,block,libs/langchain_v1/langchain/__init__.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41800,P15,block,libs/partners/typesafe/langchain_typesafe/_version.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/experimental/middleware/test_auto_mode.py
+langchain-ai/langchain,41800,P15,block,libs/partners/typesafe/langchain_typesafe/classifier.py,,POLICY_P15,,unclear,package import: libs/partners/typesafe/tests/integration_tests/experimental/middleware/test_auto_mode.py
+langchain-ai/langchain,41800,P15,block,libs/partners/typesafe/scripts/check_imports.py,,POLICY_P15,,TP,the changed tests do not reach it
+langchain-ai/langchain,41836,P15,block,libs/core/langchain_core/utils/_gateway.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/utils/test_gateway.py
+langchain-ai/langchain,41837,P15,block,libs/partners/groq/langchain_groq/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/groq/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41838,P15,block,libs/partners/xai/langchain_xai/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/xai/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41839,P15,block,libs/partners/deepseek/langchain_deepseek/chat_models.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/deepseek/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41840,P15,block,libs/partners/mistralai/langchain_mistralai/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/mistralai/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41841,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41855,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41856,P15,block,libs/partners/groq/langchain_groq/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41857,P15,block,libs/partners/xai/langchain_xai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41858,P15,block,libs/partners/deepseek/langchain_deepseek/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41859,P15,block,libs/partners/mistralai/langchain_mistralai/_version.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41863,none,,,,,,,
+langchain-ai/langchain,41879,P15,block,libs/langchain_v1/langchain/agents/middleware/types.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/core/test_overrides.py
+langchain-ai/langchain,41880,P15,block,libs/langchain_v1/langchain/agents/middleware/provider_tool_search.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_provider_tool_search.py
+langchain-ai/langchain,41880,P15,block,libs/langchain_v1/langchain/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/langchain_v1/tests/unit_tests/agents/middleware/implementations/test_provider_tool_search.py
+langchain-ai/langchain,41882,P15,block,libs/core/langchain_core/utils/pydantic.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/utils/test_pydantic.py
+langchain-ai/langchain,41884,none,,,,,,,
+langchain-ai/langchain,41885,none,,,,,,,
+langchain-ai/langchain,41886,none,,,,,,,
+langchain-ai/langchain,41887,P15,block,libs/partners/mistralai/langchain_mistralai/chat_models.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/partners/mistralai/tests/integration_tests/test_chat_models.py
+langchain-ai/langchain,41888,P15,block,libs/partners/mistralai/langchain_mistralai/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/mistralai/tests/integration_tests/test_standard.py
+langchain-ai/langchain,41894,P15,block,libs/core/langchain_core/output_parsers/base.py,,POLICY_P15,,TP,no test file changed
+langchain-ai/langchain,41900,P15,block,libs/core/langchain_core/utils/_gateway.py,,POLICY_P15,,FP,module under a package root the check does not resolve: libs/core/tests/unit_tests/utils/test_gateway.py
+langchain-ai/langchain,41900,P15,block,libs/core/langchain_core/version.py,,POLICY_P15,,unclear,package import: libs/core/tests/unit_tests/utils/test_gateway.py
+langchain-ai/langchain,41907,P15,block,libs/partners/anthropic/langchain_anthropic/chat_models.py,,POLICY_P15,,unclear,package import: libs/partners/anthropic/tests/unit_tests/test_chat_models.py
+langchain-ai/langchain,41922,P15,block,libs/partners/openai/langchain_openai/data/_profiles.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_responses_stream.py
+langchain-ai/langchain,41923,P15,block,libs/partners/openai/langchain_openai/chat_models/base.py,,POLICY_P15,,unclear,package import: libs/partners/openai/tests/unit_tests/chat_models/test_responses_stream.py
+langchain-ai/langchain,41924,P15,block,libs/partners/openai/langchain_openai/_version.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,12924,P15,block,pydantic-core/python/pydantic_core/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: pydantic-core/tests/test_fields_set.py
+pydantic/pydantic,12924,P15,block,pydantic/deprecated/copy_internals.py,,POLICY_P15,,unclear,package import: tests/test_main.py
+pydantic/pydantic,12924,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/test_main.py
+pydantic/pydantic,12924,P15,block,pydantic/root_model.py,,POLICY_P15,,unclear,package import: tests/test_main.py
+pydantic/pydantic,13275,none,,,,,,,
+pydantic/pydantic,13459,P15,block,pydantic/_internal/_decorators.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13459,P15,block,pydantic/_internal/_fields.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13459,P15,block,pydantic/experimental/pipeline.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13459,P15,block,pydantic/fields.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13459,P15,block,pydantic/functional_serializers.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13459,P15,block,pydantic/functional_validators.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13459,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13459,P15,block,pydantic/type_adapter.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13672,none,,,,,,,
+pydantic/pydantic,13686,none,,,,,,,
+pydantic/pydantic,13757,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/serializers/test_any.py
+pydantic/pydantic,13757,P15,block,pydantic/_internal/_core_utils.py,,POLICY_P15,,unclear,package import: tests/test_validators.py
+pydantic/pydantic,13757,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_validators.py
+pydantic/pydantic,13757,P15,block,pydantic/_internal/_known_annotated_metadata.py,,POLICY_P15,,unclear,package import: tests/test_validators.py
+pydantic/pydantic,13757,P15,block,pydantic/json_schema.py,,POLICY_P15,,unclear,package import: tests/test_validators.py
+pydantic/pydantic,13772,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13772,P15,block,pydantic/_internal/_known_annotated_metadata.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13773,P15,block,pydantic/_internal/_validate_call.py,,POLICY_P15,,unclear,package import: tests/test_validate_call.py
+pydantic/pydantic,13776,P15,block,pydantic/_internal/_typing_extra.py,,POLICY_P15,,unclear,package import: tests/test_lazy_imports.py
+pydantic/pydantic,13779,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/serializers/test_missing_sentinel.py
+pydantic/pydantic,13779,P15,block,pydantic/_internal/_discriminated_union.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13779,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13779,P15,block,pydantic/json_schema.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13782,P15,block,pydantic-core/python/pydantic_core/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: tests/test_missing_sentinel.py
+pydantic/pydantic,13782,P15,block,pydantic/types.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13782,P15,block,pydantic/warnings.py,,POLICY_P15,,unclear,package import: tests/test_missing_sentinel.py
+pydantic/pydantic,13785,P15,block,pydantic/_internal/_decorators.py,,POLICY_P15,,unclear,package import: tests/test_freethreaded.py
+pydantic/pydantic,13785,P15,block,pydantic/_internal/_namespace_utils.py,,POLICY_P15,,unclear,package import: tests/test_freethreaded.py
+pydantic/pydantic,13785,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/test_freethreaded.py
+pydantic/pydantic,13789,none,,,,,,,
+pydantic/pydantic,13790,P15,block,pydantic/version.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13792,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/test_schema_functions.py
+pydantic/pydantic,13796,P15,block,docs/plugins/conversion_table.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,13796,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/serializers/test_any.py
+pydantic/pydantic,13796,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/types/test_defaultdict.py
+pydantic/pydantic,13796,P15,block,pydantic/_internal/_known_annotated_metadata.py,,POLICY_P15,,unclear,package import: tests/types/test_defaultdict.py
+pydantic/pydantic,13796,P15,block,pydantic/_internal/_validators.py,,POLICY_P15,,unclear,package import: tests/types/test_defaultdict.py
+pydantic/pydantic,13796,P15,block,pydantic/experimental/pipeline.py,,POLICY_P15,,unclear,package import: tests/types/test_defaultdict.py
+pydantic/pydantic,13796,P15,block,pydantic/json_schema.py,,POLICY_P15,,unclear,package import: tests/types/test_defaultdict.py
+pydantic/pydantic,13800,none,,,,,,,
+pydantic/pydantic,13804,P15,block,pydantic/config.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13804,P15,block,pydantic/networks.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13805,none,,,,,,,
+pydantic/pydantic,13812,none,,,,,,,
+pydantic/pydantic,13815,none,,,,,,,
+pydantic/pydantic,13819,none,,,,,,,
+pydantic/pydantic,13820,none,,,,,,,
+pydantic/pydantic,13821,none,,,,,,,
+pydantic/pydantic,13824,P15,block,docs/plugins/conversion_table.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,13824,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/serializers/test_any.py
+pydantic/pydantic,13824,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/types/test_counter.py
+pydantic/pydantic,13824,P15,block,pydantic/_internal/_known_annotated_metadata.py,,POLICY_P15,,unclear,package import: tests/types/test_counter.py
+pydantic/pydantic,13824,P15,block,pydantic/_internal/_validators.py,,POLICY_P15,,unclear,package import: tests/types/test_counter.py
+pydantic/pydantic,13824,P15,block,pydantic/experimental/pipeline.py,,POLICY_P15,,unclear,package import: tests/types/test_counter.py
+pydantic/pydantic,13824,P15,block,pydantic/json_schema.py,,POLICY_P15,,unclear,package import: tests/types/test_counter.py
+pydantic/pydantic,13825,P15,block,pydantic/_internal/_signature.py,,POLICY_P15,,unclear,package import: tests/test_config.py
+pydantic/pydantic,13827,P15,block,pydantic/deprecated/json.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13828,none,,,,,,,
+pydantic/pydantic,13829,P15,block,pydantic/plugin/__init__.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13848,none,,,,,,,
+pydantic/pydantic,13850,P15,block,pydantic/types.py,,POLICY_P15,,unclear,package import: tests/test_types.py
+pydantic/pydantic,13853,P15,block,pydantic/main.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13858,P15,block,pydantic/_internal/_decorators.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13859,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_edge_cases.py
+pydantic/pydantic,13862,none,,,,,,,
+pydantic/pydantic,13863,none,,,,,,,
+pydantic/pydantic,13864,none,,,,,,,
+pydantic/pydantic,13865,none,,,,,,,
+pydantic/pydantic,13866,none,,,,,,,
+pydantic/pydantic,13871,P15,block,pydantic/_internal/_fields.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13873,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: tests/types/test_fraction.py
+pydantic/pydantic,13873,P15,block,pydantic/_internal/_known_annotated_metadata.py,,POLICY_P15,,unclear,package import: tests/types/test_fraction.py
+pydantic/pydantic,13874,P15,block,pydantic/_internal/_docs_extraction.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13879,none,,,,,,,
+pydantic/pydantic,13890,P15,block,pydantic/json_schema.py,,POLICY_P15,,unclear,package import: tests/test_type_adapter.py
+pydantic/pydantic,13891,none,,,,,,,
+pydantic/pydantic,13892,none,,,,,,,
+pydantic/pydantic,13893,none,,,,,,,
+pydantic/pydantic,13894,none,,,,,,,
+pydantic/pydantic,13895,P15,block,pydantic/errors.py,,POLICY_P15,,unclear,package import: tests/test_create_model.py
+pydantic/pydantic,13895,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/test_create_model.py
+pydantic/pydantic,13896,none,,,,,,,
+pydantic/pydantic,13897,none,,,,,,,
+pydantic/pydantic,13898,P15,block,pydantic/_internal/_dataclasses.py,,POLICY_P15,,unclear,package import: tests/test_dataclasses.py
+pydantic/pydantic,13899,none,,,,,,,
+pydantic/pydantic,13903,P15,block,pydantic-core/python/pydantic_core/__init__.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13904,none,,,,,,,
+pydantic/pydantic,13911,none,,,,,,,
+pydantic/pydantic,13912,P15,block,pydantic/_internal/_validators.py,,POLICY_P15,,unclear,package import: tests/types/test_zoneinfo.py
+pydantic/pydantic,13921,none,,,,,,,
+pydantic/pydantic,13922,P15,block,pydantic/_internal/_mock_val_ser.py,,POLICY_P15,,unclear,package import: tests/test_construction.py
+pydantic/pydantic,13924,none,,,,,,,
+pydantic/pydantic,13926,none,,,,,,,
+pydantic/pydantic,13929,none,,,,,,,
+pydantic/pydantic,13930,none,,,,,,,
+pydantic/pydantic,13931,none,,,,,,,
+pydantic/pydantic,13935,none,,,,,,,
+pydantic/pydantic,13936,P15,block,docs/plugins/algolia.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13940,none,,,,,,,
+pydantic/pydantic,13941,none,,,,,,,
+pydantic/pydantic,13942,none,,,,,,,
+pydantic/pydantic,13944,none,,,,,,,
+pydantic/pydantic,13945,none,,,,,,,
+pydantic/pydantic,13948,P15,block,pydantic/version.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13951,P15,block,pydantic/json_schema.py,,POLICY_P15,,unclear,package import: tests/test_type_adapter.py
+pydantic/pydantic,13951,P15,block,pydantic/type_adapter.py,,POLICY_P15,,unclear,package import: tests/test_type_adapter.py
+pydantic/pydantic,13952,none,,,,,,,
+pydantic/pydantic,13953,none,,,,,,,
+pydantic/pydantic,13954,none,,,,,,,
+pydantic/pydantic,13955,none,,,,,,,
+pydantic/pydantic,13956,none,,,,,,,
+pydantic/pydantic,13958,P15,block,pydantic/version.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13960,none,,,,,,,
+pydantic/pydantic,13964,P15,block,pydantic/_internal/_typing_extra.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13966,none,,,,,,,
+pydantic/pydantic,13967,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_types_typeddict.py
+pydantic/pydantic,13972,P15,block,pydantic/_internal/_known_annotated_metadata.py,,POLICY_P15,,unclear,package import: tests/types/test_decimal.py
+pydantic/pydantic,13972,P15,block,pydantic/_internal/_validators.py,,POLICY_P15,,unclear,package import: tests/types/test_decimal.py
+pydantic/pydantic,13973,none,,,,,,,
+pydantic/pydantic,13978,P15,block,pydantic/_internal/_validators.py,,POLICY_P15,,unclear,package import: tests/types/test_sequence.py
+pydantic/pydantic,13979,P15,block,docs/plugins/conversion_table.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13980,none,,,,,,,
+pydantic/pydantic,13982,P15,block,release/prepare.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13982,P15,block,release/shared.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,13989,none,,,,,,,
+pydantic/pydantic,13990,none,,,,,,,
+pydantic/pydantic,13994,none,,,,,,,
+pydantic/pydantic,13995,P15,block,pydantic/types.py,,POLICY_P15,,unclear,package import: tests/test_types.py
+pydantic/pydantic,13996,none,,,,,,,
+pydantic/pydantic,13997,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/test_json_schema.py
+pydantic/pydantic,14000,none,,,,,,,
+pydantic/pydantic,14003,none,,,,,,,
+pydantic/pydantic,14006,none,,,,,,,
+pydantic/pydantic,14007,none,,,,,,,
+pydantic/pydantic,14008,P15,block,pydantic/main.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14024,P15,block,pydantic-core/wasm-preview/run_tests.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14024,P15,block,pydantic-core/wasm-preview/worker.js,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14027,P15,block,pydantic/mypy.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14028,none,,,,,,,
+pydantic/pydantic,14029,none,,,,,,,
+pydantic/pydantic,14033,P15,block,pydantic/_internal/_serializers.py,,POLICY_P15,,unclear,package import: tests/types/test_sequence.py
+pydantic/pydantic,14035,none,,,,,,,
+pydantic/pydantic,14037,P15,block,pydantic/type_adapter.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14039,none,,,,,,,
+pydantic/pydantic,14050,none,,,,,,,
+pydantic/pydantic,14051,none,,,,,,,
+pydantic/pydantic,14052,P15,block,pydantic/_internal/_docs_extraction.py,,POLICY_P15,,unclear,package import: tests/test_docs_extraction.py
+pydantic/pydantic,14054,P15,block,pydantic/_internal/_fields.py,,POLICY_P15,,unclear,package import: tests/test_forward_ref.py
+pydantic/pydantic,14054,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_forward_ref.py
+pydantic/pydantic,14057,none,,,,,,,
+pydantic/pydantic,14059,none,,,,,,,
+pydantic/pydantic,14065,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_types_self.py
+pydantic/pydantic,14067,none,,,,,,,
+pydantic/pydantic,14077,none,,,,,,,
+pydantic/pydantic,14079,none,,,,,,,
+pydantic/pydantic,14082,none,,,,,,,
+pydantic/pydantic,14083,none,,,,,,,
+pydantic/pydantic,14084,none,,,,,,,
+pydantic/pydantic,14090,none,,,,,,,
+pydantic/pydantic,14092,none,,,,,,,
+pydantic/pydantic,14094,none,,,,,,,
+pydantic/pydantic,14095,none,,,,,,,
+pydantic/pydantic,14109,none,,,,,,,
+pydantic/pydantic,14111,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14112,none,,,,,,,
+pydantic/pydantic,14113,none,,,,,,,
+pydantic/pydantic,14114,P15,block,pydantic/v1/dataclasses.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14114,P15,block,pydantic/v1/datetime_parse.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14114,P15,block,pydantic/v1/mypy.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14114,P15,block,pydantic/v1/types.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14114,P15,block,pydantic/v1/version.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14115,none,,,,,,,
+pydantic/pydantic,14116,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/test_construction.py
+pydantic/pydantic,14117,none,,,,,,,
+pydantic/pydantic,14119,none,,,,,,,
+pydantic/pydantic,14126,none,,,,,,,
+pydantic/pydantic,14128,none,,,,,,,
+pydantic/pydantic,14129,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_fields.py
+pydantic/pydantic,14130,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/types/test_fixed_schema_handlers.py
+pydantic/pydantic,14132,none,,,,,,,
+pydantic/pydantic,14133,none,,,,,,,
+pydantic/pydantic,14135,none,,,,,,,
+pydantic/pydantic,14136,none,,,,,,,
+pydantic/pydantic,14137,none,,,,,,,
+pydantic/pydantic,14138,none,,,,,,,
+pydantic/pydantic,14139,P15,block,pydantic/_internal/_config.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14139,P15,block,pydantic/_internal/_decorators.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14139,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14139,P15,block,pydantic/_internal/_model_construction.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14139,P15,block,pydantic/_internal/_utils.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14139,P15,block,pydantic/config.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14139,P15,block,pydantic/dataclasses.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14139,P15,block,pydantic/mypy.py,,POLICY_P15,,FP,module under a package root the check does not resolve: tests/mypy/test_mypy.py
+pydantic/pydantic,14141,none,,,,,,,
+pydantic/pydantic,14142,none,,,,,,,
+pydantic/pydantic,14145,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14148,none,,,,,,,
+pydantic/pydantic,14149,none,,,,,,,
+pydantic/pydantic,14156,none,,,,,,,
+pydantic/pydantic,14158,P15,block,docs/plugins/griffe_model_metaclass.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,14158,P15,block,docs/plugins/main.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,14158,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/serializers/test_definitions.py
+pydantic/pydantic,14158,P15,block,pydantic/_internal/_config.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/_internal/_decorators.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/_internal/_model_construction.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/_internal/_typing_extra.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/_internal/_utils.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/config.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/errors.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/fields.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/functional_validators.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14158,P15,block,pydantic/json_schema.py,,POLICY_P15,,unclear,package import: tests/mypy/test_mypy.py
+pydantic/pydantic,14159,P15,block,pydantic/fields.py,,POLICY_P15,,unclear,package import: tests/test_dataclasses.py
+pydantic/pydantic,14160,none,,,,,,,
+pydantic/pydantic,14161,P15,block,pydantic/main.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14162,P15,block,pydantic/main.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14163,P15,block,pydantic/dataclasses.py,,POLICY_P15,,unclear,package import: tests/test_create_model.py
+pydantic/pydantic,14163,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/test_create_model.py
+pydantic/pydantic,14164,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/serializers/test_any.py
+pydantic/pydantic,14165,none,,,,,,,
+pydantic/pydantic,14167,none,,,,,,,
+pydantic/pydantic,14169,none,,,,,,,
+pydantic/pydantic,14171,none,,,,,,,
+pydantic/pydantic,14172,none,,,,,,,
+pydantic/pydantic,14173,none,,,,,,,
+pydantic/pydantic,14175,none,,,,,,,
+pydantic/pydantic,14176,P15,block,pydantic/types.py,,POLICY_P15,,unclear,package import: tests/test_types.py
+pydantic/pydantic,14186,P15,block,pydantic-core/python/pydantic_core/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: pydantic-core/tests/benchmarks/test_complete_benchmark.py
+pydantic/pydantic,14186,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/benchmarks/test_complete_benchmark.py
+pydantic/pydantic,14186,P15,block,pydantic-core/wasm-preview/run_tests.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,14195,P15,block,pydantic/_internal/_typing_extra.py,,POLICY_P15,,unclear,package import: tests/test_forward_ref.py
+pydantic/pydantic,14196,P15,block,pydantic/_internal/_known_annotated_metadata.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14199,P15,block,pydantic/_internal/_config.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14199,P15,block,pydantic/_internal/_contextlib.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14199,P15,block,pydantic/_internal/_dataclasses.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14199,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14199,P15,block,pydantic/_internal/_generics.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14199,P15,block,pydantic/_internal/_namespace_utils.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14200,none,,,,,,,
+pydantic/pydantic,14201,none,,,,,,,
+pydantic/pydantic,14202,P15,block,pydantic/_internal/_contextlib.py,,POLICY_P15,,TP,no test file changed
+pydantic/pydantic,14207,none,,,,,,,
+pydantic/pydantic,14209,none,,,,,,,
+pydantic/pydantic,14213,none,,,,,,,
+pydantic/pydantic,14215,none,,,,,,,
+pydantic/pydantic,14219,none,,,,,,,
+pydantic/pydantic,14220,none,,,,,,,
+pydantic/pydantic,14221,none,,,,,,,
+pydantic/pydantic,14223,none,,,,,,,
+pydantic/pydantic,14225,none,,,,,,,
+pydantic/pydantic,14226,none,,,,,,,
+pydantic/pydantic,14244,none,,,,,,,
+pydantic/pydantic,14246,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/benchmarks/test_micro_benchmarks.py
+pydantic/pydantic,14246,P15,block,pydantic/_internal/_generate_schema.py,,POLICY_P15,,unclear,package import: tests/test_experimental_arguments_schema.py
+pydantic/pydantic,14247,none,,,,,,,
+pydantic/pydantic,14248,none,,,,,,,
+pydantic/pydantic,14249,P15,block,docs/plugins/conversion_table.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,14250,P15,block,docs/plugins/main.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,14250,P15,block,docs/plugins/using_update.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,14250,P15,block,pydantic-core/python/pydantic_core/__init__.py,,POLICY_P15,,FP,module under a package root the check does not resolve: pydantic-core/tests/benchmarks/test_micro_benchmarks.py
+pydantic/pydantic,14250,P15,block,pydantic-core/python/pydantic_core/core_schema.py,,POLICY_P15,,unclear,package import: pydantic-core/tests/benchmarks/test_micro_benchmarks.py
+pydantic/pydantic,14250,P15,block,pydantic-core/wasm-preview/run_tests.py,,POLICY_P15,,TP,the changed tests do not reach it
+pydantic/pydantic,14250,P15,block,pydantic/_internal/_generics.py,,POLICY_P15,,unclear,package import: tests/benchmarks/test_model_corpus.py
+pydantic/pydantic,14250,P15,block,pydantic/main.py,,POLICY_P15,,unclear,package import: tests/benchmarks/test_model_corpus.py
+pydantic/pydantic,14250,P15,block,pydantic/mypy.py,,POLICY_P15,,unclear,package import: tests/benchmarks/test_model_corpus.py
+pydantic/pydantic,14250,P15,block,pydantic/plugin/_schema_validator.py,,POLICY_P15,,unclear,package import: tests/benchmarks/test_model_corpus.py
+pydantic/pydantic,14250,P15,block,pydantic/root_model.py,,POLICY_P15,,unclear,package import: tests/benchmarks/test_model_corpus.py
+pydantic/pydantic,14253,none,,,,,,,
+pydantic/pydantic,14254,none,,,,,,,
+pydantic/pydantic,14255,P15,block,pydantic/_internal/_signature.py,,POLICY_P15,,unclear,package import: tests/test_model_signature.py
+pydantic/pydantic,14256,none,,,,,,,
+pydantic/pydantic,14260,none,,,,,,,
+pydantic/pydantic,14261,none,,,,,,,
+pydantic/pydantic,14268,none,,,,,,,
+pydantic/pydantic,14287,none,,,,,,,
+pydantic/pydantic,14293,none,,,,,,,
+pydantic/pydantic,14294,none,,,,,,,
+pydantic/pydantic,14299,none,,,,,,,
+python-poetry/poetry,10715,P15,block,src/poetry/console/commands/show.py,,POLICY_P15,,unclear,package import: tests/console/commands/self/test_show.py
+python-poetry/poetry,10715,P15,block,src/poetry/installation/installer.py,,POLICY_P15,,unclear,package import: tests/console/commands/self/test_show.py
+python-poetry/poetry,10716,none,,,,,,,
+python-poetry/poetry,10720,none,,,,,,,
+python-poetry/poetry,10721,none,,,,,,,
+python-poetry/poetry,10724,none,,,,,,,
+python-poetry/poetry,10728,none,,,,,,,
+python-poetry/poetry,10731,none,,,,,,,
+python-poetry/poetry,10736,none,,,,,,,
+python-poetry/poetry,10739,none,,,,,,,
+python-poetry/poetry,10740,P15,block,src/poetry/installation/executor.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10742,none,,,,,,,
+python-poetry/poetry,10748,P15,block,src/poetry/utils/authenticator.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10749,none,,,,,,,
+python-poetry/poetry,10753,none,,,,,,,
+python-poetry/poetry,10757,none,,,,,,,
+python-poetry/poetry,10759,none,,,,,,,
+python-poetry/poetry,10766,none,,,,,,,
+python-poetry/poetry,10769,P15,block,src/poetry/console/commands/publish.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_publish.py
+python-poetry/poetry,10771,P15,block,src/poetry/vcs/git/backend.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10772,P15,block,src/poetry/vcs/git/backend.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10777,none,,,,,,,
+python-poetry/poetry,10783,none,,,,,,,
+python-poetry/poetry,10784,P15,block,src/poetry/utils/env/python/manager.py,,POLICY_P15,,unclear,package import: tests/utils/env/test_env_manager.py
+python-poetry/poetry,10785,none,,,,,,,
+python-poetry/poetry,10787,P15,block,src/poetry/layouts/layout.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_init.py
+python-poetry/poetry,10790,none,,,,,,,
+python-poetry/poetry,10791,none,,,,,,,
+python-poetry/poetry,10792,none,,,,,,,
+python-poetry/poetry,10794,P15,block,src/poetry/console/commands/env/remove.py,,POLICY_P15,,unclear,package import: tests/utils/test_compat.py
+python-poetry/poetry,10794,P15,block,src/poetry/console/commands/python/list.py,,POLICY_P15,,unclear,package import: tests/utils/test_compat.py
+python-poetry/poetry,10794,P15,block,src/poetry/installation/wheel_installer.py,,POLICY_P15,,unclear,package import: tests/utils/test_compat.py
+python-poetry/poetry,10794,P15,block,src/poetry/utils/env/python/manager.py,,POLICY_P15,,unclear,package import: tests/utils/test_compat.py
+python-poetry/poetry,10795,none,,,,,,,
+python-poetry/poetry,10798,P15,block,src/poetry/mixology/version_solver.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10799,P15,block,src/poetry/vcs/git/backend.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10800,none,,,,,,,
+python-poetry/poetry,10801,none,,,,,,,
+python-poetry/poetry,10802,P15,block,src/poetry/console/commands/publish.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_publish.py
+python-poetry/poetry,10803,none,,,,,,,
+python-poetry/poetry,10804,none,,,,,,,
+python-poetry/poetry,10805,none,,,,,,,
+python-poetry/poetry,10806,none,,,,,,,
+python-poetry/poetry,10807,P15,block,src/poetry/console/commands/debug/resolve.py,,POLICY_P15,,unclear,package import: tests/console/commands/debug/test_resolve.py
+python-poetry/poetry,10808,none,,,,,,,
+python-poetry/poetry,10809,none,,,,,,,
+python-poetry/poetry,10810,P15,block,src/poetry/installation/chef.py,,POLICY_P15,,unclear,package import: tests/inspection/test_info.py
+python-poetry/poetry,10811,P15,block,src/poetry/console/commands/show.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,10816,P15,block,src/poetry/utils/authenticator.py,,POLICY_P15,,unclear,package import: tests/repositories/test_pypi_repository.py
+python-poetry/poetry,10817,none,,,,,,,
+python-poetry/poetry,10818,P15,block,src/poetry/inspection/info.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10818,P15,block,src/poetry/installation/chef.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10821,none,,,,,,,
+python-poetry/poetry,10824,P15,block,src/poetry/puzzle/solver.py,,POLICY_P15,,unclear,package import: tests/config/test_config.py
+python-poetry/poetry,10835,none,,,,,,,
+python-poetry/poetry,10837,none,,,,,,,
+python-poetry/poetry,10839,none,,,,,,,
+python-poetry/poetry,10843,P15,block,src/poetry/vcs/git/backend.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10844,none,,,,,,,
+python-poetry/poetry,10845,P15,block,src/poetry/config/config.py,,POLICY_P15,,unclear,package import: tests/config/test_dict_config_source.py
+python-poetry/poetry,10845,P15,block,src/poetry/publishing/publisher.py,,POLICY_P15,,unclear,package import: tests/config/test_dict_config_source.py
+python-poetry/poetry,10845,P15,block,src/poetry/utils/authenticator.py,,POLICY_P15,,unclear,package import: tests/config/test_dict_config_source.py
+python-poetry/poetry,10845,P15,block,src/poetry/utils/password_manager.py,,POLICY_P15,,unclear,package import: tests/config/test_dict_config_source.py
+python-poetry/poetry,10847,none,,,,,,,
+python-poetry/poetry,10848,P15,block,src/poetry/utils/env/base_env.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10851,none,,,,,,,
+python-poetry/poetry,10852,none,,,,,,,
+python-poetry/poetry,10858,none,,,,,,,
+python-poetry/poetry,10860,P15,block,src/poetry/repositories/installed_repository.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10864,none,,,,,,,
+python-poetry/poetry,10865,none,,,,,,,
+python-poetry/poetry,10866,none,,,,,,,
+python-poetry/poetry,10868,none,,,,,,,
+python-poetry/poetry,10869,none,,,,,,,
+python-poetry/poetry,10870,none,,,,,,,
+python-poetry/poetry,10871,P15,block,src/poetry/config/file_config_source.py,,POLICY_P15,,unclear,package import: tests/config/test_config_source.py
+python-poetry/poetry,10872,P15,block,src/poetry/plugins/plugin_manager.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10873,none,,,,,,,
+python-poetry/poetry,10874,none,,,,,,,
+python-poetry/poetry,10876,none,,,,,,,
+python-poetry/poetry,10877,P15,block,src/poetry/console/commands/add.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10877,P15,block,src/poetry/console/commands/source/add.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10877,P15,block,src/poetry/console/commands/source/remove.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10877,P15,block,src/poetry/layouts/layout.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10877,P15,block,src/poetry/plugins/plugin_manager.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10877,P15,block,src/poetry/pyproject/toml.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10877,P15,block,src/poetry/toml/exceptions.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10879,none,,,,,,,
+python-poetry/poetry,10881,P15,block,src/poetry/repositories/http_repository.py,,POLICY_P15,,unclear,package import: tests/mixology/version_solver/test_unsolvable.py
+python-poetry/poetry,10883,none,,,,,,,
+python-poetry/poetry,10884,none,,,,,,,
+python-poetry/poetry,10885,none,,,,,,,
+python-poetry/poetry,10886,none,,,,,,,
+python-poetry/poetry,10887,none,,,,,,,
+python-poetry/poetry,10888,none,,,,,,,
+python-poetry/poetry,10891,none,,,,,,,
+python-poetry/poetry,10893,none,,,,,,,
+python-poetry/poetry,10895,none,,,,,,,
+python-poetry/poetry,10896,P15,block,src/poetry/repositories/link_sources/json.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10900,none,,,,,,,
+python-poetry/poetry,10901,P15,block,src/poetry/console/commands/add.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10901,P15,block,src/poetry/console/commands/remove.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10901,P15,block,src/poetry/console/commands/source/add.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10901,P15,block,src/poetry/console/commands/version.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10901,P15,block,src/poetry/layouts/layout.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10901,P15,block,src/poetry/pyproject/toml.py,,POLICY_P15,,unclear,package import: tests/config/test_file_config_source.py
+python-poetry/poetry,10903,P15,block,src/poetry/repositories/link_sources/html.py,,POLICY_P15,,unclear,package import: tests/repositories/link_sources/test_base.py
+python-poetry/poetry,10903,P15,block,src/poetry/repositories/link_sources/json.py,,POLICY_P15,,unclear,package import: tests/repositories/link_sources/test_base.py
+python-poetry/poetry,10905,P15,block,src/poetry/utils/env/base_env.py,,POLICY_P15,,unclear,package import: tests/utils/test_wheel.py
+python-poetry/poetry,10905,P15,block,src/poetry/utils/env/mock_env.py,,POLICY_P15,,unclear,package import: tests/utils/test_wheel.py
+python-poetry/poetry,10906,P15,block,src/poetry/repositories/link_sources/base.py,,POLICY_P15,,unclear,package import: tests/repositories/test_repository.py
+python-poetry/poetry,10906,P15,block,src/poetry/repositories/repository.py,,POLICY_P15,,unclear,package import: tests/repositories/test_repository.py
+python-poetry/poetry,10907,none,,,,,,,
+python-poetry/poetry,10908,none,,,,,,,
+python-poetry/poetry,10909,none,,,,,,,
+python-poetry/poetry,10913,none,,,,,,,
+python-poetry/poetry,10914,none,,,,,,,
+python-poetry/poetry,10915,P15,block,src/poetry/console/application.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10916,none,,,,,,,
+python-poetry/poetry,10917,none,,,,,,,
+python-poetry/poetry,10921,none,,,,,,,
+python-poetry/poetry,10923,none,,,,,,,
+python-poetry/poetry,10926,none,,,,,,,
+python-poetry/poetry,10929,none,,,,,,,
+python-poetry/poetry,10931,none,,,,,,,
+python-poetry/poetry,10933,P15,block,src/poetry/utils/env/site_packages.py,,POLICY_P15,,unclear,package import: tests/utils/env/test_env_site_packages.py
+python-poetry/poetry,10936,none,,,,,,,
+python-poetry/poetry,10937,none,,,,,,,
+python-poetry/poetry,10938,none,,,,,,,
+python-poetry/poetry,10940,none,,,,,,,
+python-poetry/poetry,10941,none,,,,,,,
+python-poetry/poetry,10943,none,,,,,,,
+python-poetry/poetry,10944,P15,block,src/poetry/mixology/version_solver.py,,POLICY_P15,,unclear,package import: tests/puzzle/test_solver.py
+python-poetry/poetry,10949,P15,block,src/poetry/repositories/link_sources/base.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10949,P15,block,src/poetry/repositories/link_sources/html.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10949,P15,block,src/poetry/repositories/link_sources/json.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10951,P15,block,src/poetry/repositories/link_sources/html.py,,POLICY_P15,,unclear,package import: tests/repositories/link_sources/test_base.py
+python-poetry/poetry,10951,P15,block,src/poetry/repositories/link_sources/json.py,,POLICY_P15,,unclear,package import: tests/repositories/link_sources/test_base.py
+python-poetry/poetry,10953,P15,block,src/poetry/repositories/link_sources/html.py,,POLICY_P15,,unclear,package import: tests/repositories/link_sources/test_base.py
+python-poetry/poetry,10953,P15,block,src/poetry/repositories/link_sources/json.py,,POLICY_P15,,unclear,package import: tests/repositories/link_sources/test_base.py
+python-poetry/poetry,10954,P15,block,src/poetry/mixology/term.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10954,P15,block,src/poetry/repositories/http_repository.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10958,P15,block,src/poetry/installation/wheel_installer.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10959,P15,block,src/poetry/utils/authenticator.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10973,none,,,,,,,
+python-poetry/poetry,10975,none,,,,,,,
+python-poetry/poetry,10982,P15,block,src/poetry/console/commands/show.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,10984,none,,,,,,,
+python-poetry/poetry,10986,none,,,,,,,
+python-poetry/poetry,10987,none,,,,,,,
+python-poetry/poetry,10988,none,,,,,,,
+python-poetry/poetry,10990,P15,block,src/poetry/repositories/installed_repository.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,10994,P15,block,src/poetry/utils/env/mock_env.py,,POLICY_P15,,unclear,package import: tests/console/commands/debug/test_info.py
+python-poetry/poetry,11000,none,,,,,,,
+python-poetry/poetry,11003,P15,block,src/poetry/console/commands/show.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11004,P15,block,src/poetry/installation/executor.py,,POLICY_P15,,unclear,package import: tests/console/test_application.py
+python-poetry/poetry,11004,P15,block,src/poetry/packages/direct_origin.py,,POLICY_P15,,unclear,package import: tests/console/test_application.py
+python-poetry/poetry,11008,P15,block,src/poetry/puzzle/solver.py,,POLICY_P15,,unclear,package import: tests/puzzle/test_solver.py
+python-poetry/poetry,11014,none,,,,,,,
+python-poetry/poetry,11020,none,,,,,,,
+python-poetry/poetry,11022,none,,,,,,,
+python-poetry/poetry,11024,none,,,,,,,
+python-poetry/poetry,11025,P15,block,src/poetry/repositories/http_repository.py,,POLICY_P15,,unclear,package import: tests/repositories/test_legacy_repository.py
+python-poetry/poetry,11026,none,,,,,,,
+python-poetry/poetry,11027,none,,,,,,,
+python-poetry/poetry,11029,P15,block,src/poetry/repositories/http_repository.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,11029,P15,block,src/poetry/utils/cache.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,11030,none,,,,,,,
+python-poetry/poetry,11032,none,,,,,,,
+python-poetry/poetry,11033,P15,block,src/poetry/json/__init__.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,11037,none,,,,,,,
+python-poetry/poetry,11038,none,,,,,,,
+python-poetry/poetry,11040,none,,,,,,,
+python-poetry/poetry,11041,none,,,,,,,
+python-poetry/poetry,11042,P15,block,src/poetry/utils/env/base_env.py,,POLICY_P15,,unclear,package import: tests/inspection/test_info.py
+python-poetry/poetry,11042,P15,block,src/poetry/utils/env/generic_env.py,,POLICY_P15,,unclear,package import: tests/inspection/test_info.py
+python-poetry/poetry,11042,P15,block,src/poetry/utils/env/system_env.py,,POLICY_P15,,unclear,package import: tests/inspection/test_info.py
+python-poetry/poetry,11042,P15,block,src/poetry/utils/env/virtual_env.py,,POLICY_P15,,unclear,package import: tests/inspection/test_info.py
+python-poetry/poetry,11043,none,,,,,,,
+python-poetry/poetry,11044,none,,,,,,,
+python-poetry/poetry,11045,none,,,,,,,
+python-poetry/poetry,11046,none,,,,,,,
+python-poetry/poetry,11049,none,,,,,,,
+python-poetry/poetry,11050,P15,block,src/poetry/utils/env/env_manager.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,11055,none,,,,,,,
+python-poetry/poetry,11064,none,,,,,,,
+python-poetry/poetry,11068,P15,block,src/poetry/installation/uninstaller.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,11071,none,,,,,,,
+python-poetry/poetry,11072,none,,,,,,,
+python-poetry/poetry,11073,none,,,,,,,
+python-poetry/poetry,11074,none,,,,,,,
+python-poetry/poetry,11075,none,,,,,,,
+python-poetry/poetry,11076,none,,,,,,,
+python-poetry/poetry,11077,P15,block,src/poetry/utils/env/null_env.py,,POLICY_P15,,unclear,package import: tests/installation/test_uninstaller.py
+python-poetry/poetry,11077,P15,block,src/poetry/utils/env/system_env.py,,POLICY_P15,,unclear,package import: tests/installation/test_uninstaller.py
+python-poetry/poetry,11077,P15,block,src/poetry/utils/env/virtual_env.py,,POLICY_P15,,unclear,package import: tests/installation/test_uninstaller.py
+python-poetry/poetry,11078,none,,,,,,,
+python-poetry/poetry,11079,none,,,,,,,
+python-poetry/poetry,11081,none,,,,,,,
+python-poetry/poetry,11085,none,,,,,,,
+python-poetry/poetry,11087,none,,,,,,,
+python-poetry/poetry,11093,P15,block,src/poetry/installation/installer.py,,POLICY_P15,,unclear,package import: tests/installation/test_installer.py
+python-poetry/poetry,11099,none,,,,,,,
+python-poetry/poetry,11105,none,,,,,,,
+python-poetry/poetry,11107,none,,,,,,,
+python-poetry/poetry,11114,none,,,,,,,
+python-poetry/poetry,11119,none,,,,,,,
+python-poetry/poetry,11129,none,,,,,,,
+python-poetry/poetry,11131,none,,,,,,,
+python-poetry/poetry,11133,none,,,,,,,
+python-poetry/poetry,11141,P15,block,src/poetry/console/commands/remove.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_remove.py
+python-poetry/poetry,11143,none,,,,,,,
+python-poetry/poetry,11145,none,,,,,,,
+python-poetry/poetry,11149,none,,,,,,,
+python-poetry/poetry,11150,none,,,,,,,
+python-poetry/poetry,11152,P15,block,src/poetry/utils/env/python/manager.py,,POLICY_P15,,TP,no test file changed
+python-poetry/poetry,11161,none,,,,,,,
+python-poetry/poetry,11162,none,,,,,,,
+python-poetry/poetry,11163,none,,,,,,,
+python-poetry/poetry,11168,P15,block,src/poetry/console/commands/show.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11168,P15,block,src/poetry/installation/operations/operation.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11168,P15,block,src/poetry/packages/locker.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11168,P15,block,src/poetry/plugins/plugin_manager.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11168,P15,block,src/poetry/puzzle/solver.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11168,P15,block,src/poetry/utils/_compat.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11168,P15,block,src/poetry/utils/env/python/providers.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_show.py
+python-poetry/poetry,11169,none,,,,,,,
+python-poetry/poetry,11171,P15,block,src/poetry/console/commands/publish.py,,POLICY_P15,,unclear,package import: tests/console/commands/test_publish.py
+python-poetry/poetry,11175,P15,block,src/poetry/console/commands/source/add.py,,POLICY_P15,,unclear,package import: tests/console/commands/source/test_add.py
+python-poetry/poetry,11177,none,,,,,,,
+python-poetry/poetry,11183,none,,,,,,,
+python-poetry/poetry,11204,P15,block,src/poetry/utils/env/python/manager.py,,POLICY_P15,,unclear,package import: tests/utils/test_python_manager.py
+python-poetry/poetry,11204,P15,block,src/poetry/utils/env/python/providers.py,,POLICY_P15,,unclear,package import: tests/utils/test_python_manager.py
+python-poetry/poetry,11210,none,,,,,,,
+python-poetry/poetry,11211,none,,,,,,,
+python-poetry/poetry,11212,none,,,,,,,
+python-poetry/poetry,11213,none,,,,,,,
+python-poetry/poetry,11217,none,,,,,,,
+python-poetry/poetry,11218,P15,block,src/poetry/console/commands/config.py,,POLICY_P15,,unclear,package import: tests/config/test_config.py
+python-poetry/poetry,11219,none,,,,,,,
+python-poetry/poetry,11231,none,,,,,,,

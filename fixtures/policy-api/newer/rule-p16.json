@@ -7,7 +7,7 @@
     "coverage": { "threshold": 85, "exclude": ["gen/**"] },
     "setup": { "expect": ["codex"] },
     "test_integrity": { "mode": "block", "signals": { "TI01": "block" } },
-    "policy": { "rules": { "P11": "block", "P15": "block" } },
+    "policy": { "rules": { "P11": "block", "P16": "block" } },
     "agents": { "labels": ["agent-pr"], "protected_paths": ["src/**"] }
   },
   "quarantine": [],

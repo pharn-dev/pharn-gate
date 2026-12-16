@@ -92,6 +92,7 @@ one tool and does not refuse a name it knew before.
 | `POLICY_P06` | A settings directory lacks a command hook the org policy requires, or `disableAllHooks` is set (`error`, or the level the policy sets for P06). The text names up to 20 locations and the count |
 | `POLICY_SETTINGS_INVALID` | P02 to P06 could not fully use an agent settings or MCP file, or did not run: the files were not read, a file was dropped, unparseable or has an entry the grammar does not know (`warn`; `error` for a file Pharn Guard could not read, a problem a required list depends on, or settings not read at all under a required app policy or a policy that sets `forbidden_permissions`, `required_permissions_deny`, `allowed_mcp_servers`, `forbidden_mcp_servers` or `required_hooks` with its rule at block). The text names up to 20 problems as path, line and reason, never file text |
 | `POLICY_P14` | An agent pull request changes more files or lines than the org policy's `agents.max_files` or `agents.max_changed_lines` allow, not counting lockfiles, snapshots, `*.generated.*` files and `coverage.exclude` paths, or could not be checked because the diff, or the policy file at the base commit, could not be read (`error`, or the level the policy sets for P14). The text names the counts, the caps, up to 10 top-level directories and the evidence as fixed words, never file text |
+| `POLICY_P15` | A pull request that names an incident it fixes ([`meta.fixes`](#incidents-a-pull-request-fixes)) changes a source file that no test file it adds or modifies imports directly while keeping or raising its assertion count, or whose [swap check](#swap-check) result is `tests-do-not-detect-change` (a `proof` satisfies P15 for the whole pull request), or could not be checked because the diff or its test files could not be read ([org policy](policy.md#p15-a-fix-must-change-a-test-that-exercises-it) rule P15, off unless the policy sets `policy.rules.P15`; `warn`, or `info` when the policy sets it: this release applies a `block` as `warn` and the text says so). The text names up to 20 paths and the count, never an incident id |
 | `INJECTION_PI01` | An added line carries an invisible or bidirectional Unicode character ([Prompt-injection scan](checks/prompt-injection.md)) (`error`, which fails the check; or the level an app policy sets). The text names up to 5 paths and lines; each signal names the character and its code point, never file text |
 | `INJECTION_PI02` | An HTML comment, reference definition or link title added to a Markdown or agent instruction file holds a phrase that addresses an agent (`warn`, or the level the policy sets). Each signal names the phrase id and the kind of hidden text |
 | `INJECTION_PI03` | An added line holds a known prompt-injection phrase, or one of the org policy's `injection.phrases` (`warn`, or the level the policy sets). Each signal names the phrase id |
@@ -298,9 +299,11 @@ It is read only on a `pull_request` run or a pr-number run, from the commits and
 with the same bounds (50 trailers and 65,536 code units of a message). A push, `merge_group` or `pull_request_target`
 run sets no `meta.fixes`, even when a commit carries the trailer, and the CLI never sets it. The upload's `meta.json`
 carries the same list ([`docs/upload.md`](upload.md)). The ids appear nowhere else: not in the log, the PR comment, the
-job summary or an output. A claim is not proof: it changes no verdict, message or exit code (see
-[`docs/LIMITS.md`](LIMITS.md) §9 and [`docs/THREAT-MODEL.md`](THREAT-MODEL.md), A5). A `Pharn-Fix-Task:` trailer is
-not read into the report.
+job summary or an output. A claim is not proof: on its own it changes no verdict, message or exit code (see
+[`docs/LIMITS.md`](LIMITS.md) §9 and [`docs/THREAT-MODEL.md`](THREAT-MODEL.md), A5). The one exception is policy rule
+[P15](policy.md#p15-a-fix-must-change-a-test-that-exercises-it), off unless a policy turns it on: it judges only a pull
+request that names an incident, so a claim can make the check stricter, never looser, and `POLICY_P15` never names the
+id. A `Pharn-Fix-Task:` trailer is not read into the report.
 
 ## Swap check
 

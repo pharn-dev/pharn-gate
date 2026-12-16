@@ -20,6 +20,8 @@ const SIGNAL_KINDS: Record<string, string> = Object.fromEntries([
   ...ids("TI08 TI12 TI15 TI16 P02 P03 P04 P05 P06 P08 P11 D04").map((id) => [id, "request-review"]),
   ...range("PI", 1, 5).map((id) => [id, "request-review"]),
   ["P14", "split-pr"],
+  // CORE-470 (L3.3): P15 asks for a test the fix pull request adds or changes.
+  ["P15", "add-test"],
   ...ids("D01 D02 D03 D05").map((id) => [id, "remove-dependency"]),
   ...ids("SI01 SI02 SI03 SI04 P01 P07 P10").map((id) => [id, "none"]),
 ]);
@@ -126,7 +128,7 @@ describe("fix hints: the kind of every code and signal id", () => {
       ],
       "request-review",
     );
-    expectKind(["DIFF_COVERAGE_BELOW_THRESHOLD", "TESTS_NOT_EXERCISING_CHANGES"], "add-test");
+    expectKind(["DIFF_COVERAGE_BELOW_THRESHOLD", "TESTS_NOT_EXERCISING_CHANGES", "P15", "POLICY_P15"], "add-test");
     expectKind(["P14"], "split-pr");
     expectKind(ids("D01 D02 D03 D05"), "remove-dependency");
     expectKind([...ids("SI01 SI02 SI03 SI04 P01 P07 P10"), ...OPERATIONAL], "none");

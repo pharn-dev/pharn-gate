@@ -124,7 +124,7 @@ const withoutUnknown = (report: Report) => report.messages.filter((m) => m.code 
 /** The five inputs of the ticket (and the envelope fixture that used to void the policy), each with what it names. */
 const INPUTS: { name: string; envelope: () => string; names: string[] }[] = [
   { name: "1: signals.TI18", envelope: () => newer("signal-ti18.json"), names: ["policy.test_integrity.signals.TI18"] },
-  { name: "2: rules.P15", envelope: () => newer("rule-p15.json"), names: ["policy.policy.rules.P15"] },
+  { name: "2: rules.P16", envelope: () => newer("rule-p16.json"), names: ["policy.policy.rules.P16"] },
   { name: "3: a new envelope key", envelope: () => newer("envelope-key.json"), names: ["policyFormat"] },
   // An RFC 3339 time with a numeric offset is valid, not unknown: it is applied with nothing to skip and no warning.
   { name: "4: updatedAt with +00:00", envelope: () => newer("updated-at-offset.json"), names: [] },

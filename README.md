@@ -55,7 +55,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx vitest run --coverage --coverage.reporter=lcov
-      - uses: pharn-dev/pharn-guard@v0.15.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-guard@v0.16.0 # or, better, the tag's full commit SHA
         timeout-minutes: 5
         with:
           coverage-file: coverage/lcov.info
@@ -90,7 +90,7 @@ Every choice above is explained in [Quick start](docs/quick-start.md); other run
 [Coverage](docs/coverage.md). Working with Claude Code? The `pharn-guard-install` skill can do this setup for you; see
 [Agent skills](docs/agent-skills.md).
 
-**Status:** pre-1.0; the latest release is `v0.15.0`, the first whose CLI is on npm as `pharn-guard` ([changelog](CHANGELOG.md)), and the [versioning policy](docs/RELEASING.md#inputs-outputs-and-message-codes) says what may change before 1.0.
+**Status:** pre-1.0; the latest release is `v0.16.0`, the first whose report names its tool `pharn-guard` ([changelog](CHANGELOG.md)), and the [versioning policy](docs/RELEASING.md#inputs-outputs-and-message-codes) says what may change before 1.0.
 
 ## The PR comment
 

@@ -49,7 +49,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npx vitest run --coverage --coverage.reporter=lcov
-      - uses: pharn-dev/pharn-guard@v0.15.0 # or, better, the tag's full commit SHA
+      - uses: pharn-dev/pharn-guard@v0.16.0 # or, better, the tag's full commit SHA
         timeout-minutes: 5
         with:
           coverage-file: coverage/lcov.info

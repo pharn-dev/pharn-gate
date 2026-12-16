@@ -54544,7 +54544,7 @@ function buildUploadTar(entries) {
 }
 
 // ../core/src/version.ts
-var VERSION7 = "0.15.0";
+var VERSION7 = "0.16.0";
 
 // ../core/src/workflowSources.ts
 function selectWorkflowSourcePaths(diff) {

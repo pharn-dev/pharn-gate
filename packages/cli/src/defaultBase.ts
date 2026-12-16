@@ -4,6 +4,18 @@
  * nothing is fetched and a ref that resolves here resolves the same commit as `--base <ref>` would.
  */
 
+/**
+ * The `git rev-parse` call that resolves `ref` to a commit, with the arguments `runRevisions` itself uses, so its output
+ * can stand in for that call: for each default base here, and for a `--base` the caller names (main.ts).
+ */
+export const commitProbe = (ref: string): string[] => [
+  "rev-parse",
+  "--verify",
+  "--quiet",
+  "--end-of-options",
+  `${ref}^{commit}`,
+];
+
 /** The default bases, in the order they are tried. */
 export const DEFAULT_BASES = ["origin/main", "origin/master", "main", "master"] as const;
 
@@ -16,7 +28,7 @@ export async function findDefaultBase(
 ): Promise<{ ref: string; printed: string } | null> {
   for (const ref of DEFAULT_BASES) {
     try {
-      const printed = await git(["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`]);
+      const printed = await git(commitProbe(ref));
       return { ref, printed };
     } catch {
       // This ref does not resolve; try the next one.

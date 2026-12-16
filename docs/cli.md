@@ -60,7 +60,10 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
   `origin/main` does not resolve, the CLI asks for `origin/master`, then `main`, then `master`, and takes the first that
   resolves in the local repository (it never fetches). It then prints `base: <ref> (origin/main not found)` on stderr.
   When none of the four resolves, the run exits `2` with a message that names `--base <branch>`. A `--base` you name
-  never falls back: if it does not resolve, the run exits `2`. An empty `--base` (`--base ""`, `--base=` or only
+  never falls back: when git cannot resolve it to a commit (`git rev-parse --verify <base>^{commit}` fails, as it does
+  for a branch that is not fetched or for a `:/<text>` search of the commit messages), the run exits `2` before the
+  diff.
+  An empty `--base` (`--base ""`, `--base=` or only
   spaces, which is what `--base "$BASE"` gives when the variable is unset) exits `2` before any git call; leave the flag
   out to use the fallback. When the base taken is the commit `HEAD` is on (a local
   repository with no remote and `HEAD` on `main`), the run reports that there is no change to measure.

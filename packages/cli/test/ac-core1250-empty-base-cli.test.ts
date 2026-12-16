@@ -12,7 +12,10 @@ import { coverage, fakeDeps } from "./fake-deps.js";
 // CORE-1250: `pharn-guard check --base "$BASE"` with BASE unset passes an empty --base. git could not resolve it, the
 // diff range became `...HEAD`, which git reads as HEAD...HEAD, and the empty diff passed as NO_COVERABLE_CHANGES with
 // exit 0 whatever the change. An empty or blank --base now exits 2 before any git call; leaving the flag out still
-// takes the fallback (origin/main, origin/master, main, master), and a named ref is handled as before.
+// takes the fallback (origin/main, origin/master, main, master), a named ref that resolves is measured as before, and
+// one git cannot resolve to a commit exits 2 before the diff. `--base ':/feature'` is the case that passed silently:
+// `:/feature^{commit}` searches the commit messages for other text and does not resolve, while `git diff` read
+// `:/feature` as HEAD, whose message is "feature", and the empty diff passed as NO_COVERABLE_CHANGES.
 
 const MESSAGE = "--base must not be empty";
 const codes = (report: Report) => report.messages.map((m) => m.code);
@@ -108,6 +111,97 @@ describe("cli: an empty --base (real git repo)", () => {
       '--base "HEAD" resolves to HEAD or a descendant of HEAD',
     );
     expect(codes(report)).not.toContain("NO_COVERABLE_CHANGES");
+  });
+
+  it('":/feature", which git diff read as HEAD, exits 2 before the diff with no report', async () => {
+    // The setup: git diff took `:/feature` as HEAD, while the commit probe of the run does not resolve it.
+    expect(sh("rev-parse", "--verify", ":/feature").trim()).toBe(sh("rev-parse", "HEAD").trim());
+    expect(() => sh("rev-parse", "--verify", "--quiet", ":/feature^{commit}")).toThrow();
+
+    const { code, stdout, stderr } = await runCli([
+      "--base",
+      ":/feature",
+      "--threshold",
+      "80",
+      "--test-integrity",
+      "block",
+      "--format",
+      "json",
+    ]);
+
+    expect(code, stderr).toBe(EXIT_ERROR);
+    expect(stdout).toBe("");
+    expect(stderr).toContain('pharn-guard: could not diff against ":/feature": git cannot resolve it to a commit');
+    expect(stderr).toContain("git rev-parse --verify --quiet --end-of-options :/feature^{commit}");
+    expect(stderr).not.toContain("NO_COVERABLE_CHANGES");
+  });
+
+  it.each([":/base", "no-such-branch"])("a --base git cannot resolve to a commit exits 2 (%s)", async (base) => {
+    if (base === ":/base") {
+      // git diff took `:/base` as the commit on main, so the old run measured a real change with the reads of the test
+      // and test-config files from git skipped.
+      expect(sh("rev-parse", "--verify", ":/base").trim()).toBe(sh("rev-parse", "main").trim());
+    }
+
+    const { code, stdout, stderr } = await runCli(["--base", base, "--threshold", "80", "--format", "json"]);
+
+    expect(code, stderr).toBe(EXIT_ERROR);
+    expect(stdout).toBe("");
+    expect(stderr).toContain(`could not diff against "${base}"`);
+  });
+});
+
+describe("cli: a named --base is resolved to a commit once, before the diff", () => {
+  const BASE_OID = "e".repeat(40);
+  const HEAD_OID = "c".repeat(40);
+  const MERGE_BASE_OID = "d".repeat(40);
+  const args = ["check", "--coverage", "lcov.info", "--base", "develop", "--threshold", "80", "--format", "json"];
+  const probe = (ref: string) => ["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`];
+
+  it("exits 2 before any diff when git cannot resolve it", async () => {
+    const deps = fakeDeps(coverage);
+    const fallback = deps.git.bind(deps);
+    deps.git = async (gitArgs) => {
+      if (gitArgs.at(-1) === "develop^{commit}") {
+        deps.gitCalls.push(gitArgs);
+        throw new Error("fatal: Needed a single revision");
+      }
+      return fallback(gitArgs);
+    };
+
+    expect(await main(args, deps)).toBe(EXIT_ERROR);
+    expect(deps.gitCalls).toEqual([["rev-parse", "--show-toplevel"], probe("develop")]);
+    expect(deps.err).toContain('could not diff against "develop": git cannot resolve it to a commit');
+    expect(deps.err).toContain(
+      "git rev-parse --verify --quiet --end-of-options develop^{commit}: fatal: Needed a single revision",
+    );
+    expect(deps.out).toBe("");
+  });
+
+  it("passes the probe's answer on: the base is asked once and the diff names the commit ids", async () => {
+    const deps = fakeDeps(coverage);
+    const fallback = deps.git.bind(deps);
+    deps.git = async (gitArgs) => {
+      if (gitArgs[0] === "merge-base" || (gitArgs[0] === "rev-parse" && gitArgs.at(-1)?.endsWith("^{commit}"))) {
+        deps.gitCalls.push(gitArgs);
+        if (gitArgs[0] === "merge-base") return `${MERGE_BASE_OID}\n`;
+        return `${gitArgs.at(-1) === "HEAD^{commit}" ? HEAD_OID : BASE_OID}\n`;
+      }
+      return fallback(gitArgs);
+    };
+
+    await main(args, deps);
+
+    // The probe's output stands in for the base call of `runRevisions`, so the base is asked of git once.
+    expect(deps.gitCalls.filter((a) => a.at(-1) === "develop^{commit}")).toEqual([probe("develop")]);
+    expect(deps.gitCalls.slice(0, 4)).toEqual([
+      ["rev-parse", "--show-toplevel"],
+      probe("develop"),
+      probe("HEAD"),
+      ["merge-base", BASE_OID, HEAD_OID],
+    ]);
+    expect(deps.gitCalls.find((a) => a[0] === "diff")?.at(-1)).toBe(`${BASE_OID}...${HEAD_OID}`);
+    expect(JSON.parse(deps.out)).toMatchObject({ schemaVersion: 2 });
   });
 });
 

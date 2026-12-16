@@ -86,9 +86,14 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   fixes", `docs/precision/core-470-rerun/`).
 - `pharn-guard check --base ""` and `--base=` (what `--base "$BASE"` gives when the variable is unset), and a `--base`
   of only spaces, exit `2` with `--base must not be empty` before any git call (CORE-1250). An empty base made git diff
-  `...HEAD`, which it reads as `HEAD...HEAD`: an empty diff that passed as `NO_COVERABLE_CHANGES` with exit `0`
-  whatever the change, with or without a threshold. Without `--base` the fallback (`origin/main`, `origin/master`,
-  `main`, `master`) is unchanged, and so is a named ref.
+  `...HEAD`, which it reads as `HEAD...HEAD`: an empty diff that passed as `NO_COVERABLE_CHANGES` with exit `0` whatever
+  the change, with or without a threshold. A named `--base` that git cannot resolve to a commit now exits `2` before the
+  diff, as `docs/cli.md` already said, with `could not diff against "<base>": git cannot resolve it to a commit`. The
+  diff used to run with the name as written: `--base ':/<text>'`, a search of the commit messages, was read by
+  `git diff` as the newest commit whose message matched, HEAD itself when the last one matched, and passed as
+  `NO_COVERABLE_CHANGES`; against an older commit the change was measured, but the test and test-config files were not
+  read from git, so `TESTS_NOT_EXERCISING_CHANGES` and the other test-integrity signals that read them were lost.
+  Without `--base` the fallback (`origin/main`, `origin/master`, `main`, `master`) is unchanged.
 
 ### Security
 

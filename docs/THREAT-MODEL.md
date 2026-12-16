@@ -522,11 +522,13 @@ and the tests cite them.
     measures nothing: when the local diff is empty and the merge base of the base and HEAD is HEAD itself, the report
     says `DIFF_UNAVAILABLE`, an error with a threshold or in `test-integrity: block`, never a `NO_COVERABLE_CHANGES`
     pass (`packages/action/test/ac-review-medium-inputs.test.ts`; the CLI's `--base HEAD` in
-    `packages/cli/test/ac-review-medium-cli-base.test.ts`; an empty or blank `--base`, which git read as `HEAD...HEAD`,
-    exits `2` before any git call, `packages/cli/test/ac-core1250-empty-base-cli.test.ts`). A base that is an ancestor
-    of HEAD still measures only the commits after it, so a base moved closer to HEAD shrinks the diff, and a workflow
-    edit before the new base is outside it, as are the signals that read the diff (`CONFIG_CHANGED_IN_DIFF`, TI11,
-    TI14, P09, P11).
+    `packages/cli/test/ac-review-medium-cli-base.test.ts`). In the CLI, an empty or blank `--base`, which git read as
+    `HEAD...HEAD`, exits `2` before any git call, and a `--base` git cannot resolve to a commit exits `2` before the
+    diff: passed on as written, `:/<text>` (a search of the commit messages) was read by `git diff` as HEAD when the
+    last commit message matched, an empty diff that passed as `NO_COVERABLE_CHANGES`
+    (`packages/cli/test/ac-core1250-empty-base-cli.test.ts`). A base that is an ancestor of HEAD still measures only the
+    commits after it, so a base moved closer to HEAD shrinks the diff, and a workflow edit before the new base is
+    outside it, as are the signals that read the diff (`CONFIG_CHANGED_IN_DIFF`, TI11, TI14, P09, P11).
     **Residual:** the base is as honest as the workflow file that names it; review workflow changes, and protect the
     workflow path with P11 or CODEOWNERS.
 39. **P13 judges what the governance files declare, not what they run.** (C7) Rule P13 blocks an agent pull request

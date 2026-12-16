@@ -36,7 +36,7 @@ import {
   readSwapReport,
   runRevisions,
 } from "@pharn-guard/node-io";
-import { fallbackLine, findDefaultBase, noDefaultBaseMessage } from "./defaultBase.js";
+import { commitProbe, fallbackLine, findDefaultBase, noDefaultBaseMessage } from "./defaultBase.js";
 import { readJunit, readQuarantineFile, runTestCommand } from "./testCommand.js";
 
 /** Everything the CLI touches outside itself; injected so tests can fake it. */
@@ -306,13 +306,22 @@ async function runCheck(values: Values, deps: CliDeps): Promise<number> {
 
   // The diff is read before the config (CORE-95): with --base, the paths it changes decide which copy of the config
   // applies, as in the action.
-  // Without --base the first of origin/main, origin/master, main and master that git resolves locally is the base
-  // (CORE-418); the output of that probe stands in for the base `rev-parse` of `runRevisions`. A named --base is never
-  // probed and never falls back.
+  // The base is resolved to a commit here, with the `rev-parse` arguments of `runRevisions`, whose base call the output
+  // then stands in for, so the run asks git no more often. Without --base the first of origin/main, origin/master, main
+  // and master that resolves is the base (CORE-418). A --base you name never falls back: one git cannot resolve to a
+  // commit exits 2 before the diff (CORE-1250). Handed to `git diff` as written, git read the name on its own terms:
+  // `:/<text>`, a search of the commit messages that the `^{commit}` suffix turns into a search for other text, became
+  // the newest matching commit, HEAD itself when the last message matched, and that empty diff passed as
+  // NO_COVERABLE_CHANGES with no test file read from git.
   let base: string;
-  let printedBase: string | undefined;
+  let printedBase: string;
   if (values.base !== undefined) {
     base = values.base;
+    printedBase = await git(
+      deps,
+      commitProbe(base),
+      `could not diff against "${base}": git cannot resolve it to a commit in this repository (fetch it, or pass --base <ref>)`,
+    );
   } else {
     const found = await findDefaultBase((args) => deps.git(args));
     if (found === null) throw new Error(noDefaultBaseMessage());

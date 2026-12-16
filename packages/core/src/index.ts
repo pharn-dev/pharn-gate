@@ -76,6 +76,7 @@ export { modifiedTestSourcePaths, pythonNotFoundStopsComparison } from "./signal
 export { SOURCE_COPY_LIMITS, selectSourceCopyPaths } from "./sourceCopies.js";
 export { selectSubjectSourcePaths } from "./subjectSources.js";
 export { isRootCoverageFile, rootCoverageFilesBySide, touchesRootCoverage } from "./testConfig/rootCoverage.js";
+export { isTestFile } from "./testFiles.js";
 export { oneLineDetail, pythonRunOutcome } from "./testIndex/pythonOutcome.js";
 export { planPythonIndex, planPythonSources, pythonIndexStdin } from "./testIndex/pythonPlan.js";
 export { type PythonTestIndex, pythonTestIndexFromRun, pythonTestSourceFiles } from "./testIndex/pythonSides.js";

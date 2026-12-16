@@ -15,6 +15,7 @@ import {
 } from "@pharn-guard/core";
 import { type FileStamp, fileStamp, matchJunitFiles, readJunitFiles } from "@pharn-guard/node-io";
 import type { CliDeps } from "./main.js";
+import { runSwapCheck } from "./swapCheck.js";
 
 export const TEST_HELP = `Usage:
   pharn-guard test [options] -- <command> [args...]
@@ -29,6 +30,13 @@ Options:
   --junit <file|glob>      JUnit XML the command writes, relative to here (repeatable)
   --quarantine-file <path> A JSON array of test ids (<classname>::<name>) to treat as quarantined
   --dry-run                Print what would run and be read, without running anything
+  --swap-base <rev>        SPIKE (CORE-471): after the run, run the changed tests on the merge base with <rev>
+  --head-junit <glob>      SPIKE: base-only mode, the head run's JUnit files; the command runs on the base only
+  --swap-link <path>       SPIKE: symlink this path of the head tree into the base tree (repeatable)
+  --swap-setup <command>   SPIKE: run this in the base tree first (split on spaces, no shell)
+  --swap-only-changed      SPIKE: append the changed test files to the command on the base
+  --swap-support           SPIKE: also lay over changed files under test and fixture directories
+  --swap-json <path>       SPIKE: write the swap report here
   -h, --help               Show this help
 `;
 
@@ -164,7 +172,19 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
   const at = argv.indexOf("--");
   const own = at === -1 ? argv : argv.slice(0, at);
   const command = at === -1 ? [] : argv.slice(at + 1);
-  let values: { junit?: string[]; "quarantine-file"?: string; "dry-run"?: boolean; help?: boolean };
+  let values: {
+    junit?: string[];
+    "quarantine-file"?: string;
+    "dry-run"?: boolean;
+    help?: boolean;
+    "swap-base"?: string;
+    "head-junit"?: string[];
+    "swap-link"?: string[];
+    "swap-setup"?: string;
+    "swap-only-changed"?: boolean;
+    "swap-support"?: boolean;
+    "swap-json"?: string;
+  };
   try {
     values = parseArgs({
       args: own,
@@ -175,6 +195,13 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
         "quarantine-file": { type: "string" },
         "dry-run": { type: "boolean" },
         help: { type: "boolean", short: "h" },
+        "swap-base": { type: "string" },
+        "head-junit": { type: "string", multiple: true },
+        "swap-link": { type: "string", multiple: true },
+        "swap-setup": { type: "string" },
+        "swap-only-changed": { type: "boolean" },
+        "swap-support": { type: "boolean" },
+        "swap-json": { type: "string" },
       },
     }).values;
   } catch (err) {
@@ -216,6 +243,36 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
     deps.stderr("pharn-guard: running a command is not available here\n");
     return 2;
   }
+  const swapBase = values["swap-base"];
+  const swap = async (code: number): Promise<number> => {
+    if (swapBase === undefined) return code;
+    const started = performance.now();
+    const report = await runSwapCheck(
+      deps.cwd,
+      [program, ...args],
+      {
+        base: swapBase,
+        junit: patterns,
+        ...(values["head-junit"] === undefined ? {} : { headJunit: values["head-junit"] }),
+        links: values["swap-link"] ?? [],
+        ...(values["swap-setup"] === undefined ? {} : { setup: values["swap-setup"] }),
+        onlyChanged: values["swap-only-changed"] === true,
+        support: values["swap-support"] === true,
+      },
+      (line) => deps.stderr(`pharn-guard: ${line}\n`),
+    );
+    report.timings.swapTotal = Math.round(performance.now() - started);
+    const json = `${JSON.stringify(report, null, 2)}\n`;
+    const out = values["swap-json"];
+    if (out !== undefined) {
+      const { writeFile } = await import("node:fs/promises");
+      await writeFile(deps.resolvePath(deps.cwd, out), json);
+    }
+    deps.stderr(`pharn-guard: swap check: ${report.result} (${JSON.stringify(report.timings)})\n`);
+    return code;
+  };
+  if (swapBase !== undefined && values["head-junit"] !== undefined) return swap(0);
+  const headStarted = performance.now();
   // Before the command starts: what every matched JUnit file looks like now, to tell later which ones it wrote.
   const before = patterns.length === 0 ? undefined : await recordJunitFiles(deps, patterns);
   let ended: { code: number | null; signal: string | null };
@@ -231,6 +288,10 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
     return code;
   }
   const code = ended.code ?? 1;
+  if (swapBase !== undefined) {
+    deps.stderr(`pharn-guard: head run took ${Math.round(performance.now() - headStarted)} ms\n`);
+    return swap(code);
+  }
   if (patterns.length === 0) return code;
 
   let results: JunitResults;

@@ -3,7 +3,7 @@ import { COMMENT_MARKER, commentScopeLine, ownComments, run } from "../src/run.j
 import { harness } from "./harness.js";
 
 // CORE-788 Scope 7 / AC 6: a pull request that already has a pharn-ci comment gets that comment updated in place by
-// pharn-gate rather than receiving a second comment.
+// Pharn Guard rather than receiving a second comment.
 
 const BOT = { login: "github-actions[bot]" };
 const LEGACY_MARKER = "<!-- pharn-ci -->";
@@ -24,8 +24,8 @@ describe("CORE-788: sticky PR comment updates across the pharn-ci to pharn-gate 
     expect(h.comments).toHaveLength(1);
     expect(h.comments[0]?.id).toBe(42);
     expect(h.comments[0]?.body?.startsWith(`${COMMENT_MARKER}\n${NEW_SCOPE}\n`)).toBe(true);
-    expect(h.comments[0]?.body).toContain("## 🛡️ pharn-gate ·");
-    expect(h.infos).toContain("updated pharn-gate comment 42");
+    expect(h.comments[0]?.body).toContain("## 🛡️ Pharn Guard ·");
+    expect(h.infos).toContain("updated Pharn Guard comment 42");
   });
 
   it("updates an existing unscoped legacy pharn-ci comment in place", async () => {
@@ -58,7 +58,7 @@ describe("CORE-788: sticky PR comment updates across the pharn-ci to pharn-gate 
     expect(h.comments[1]?.body?.startsWith(`${COMMENT_MARKER}\n${NEW_SCOPE}\n`)).toBe(true);
   });
 
-  it("recognizes both legacy pharn-ci and pharn-gate markers in ownComments for the same scope", () => {
+  it("recognizes both the legacy pharn-ci marker and the current marker in ownComments for the same scope", () => {
     const matched = ownComments(
       [
         { id: 1, body: `${LEGACY_MARKER}\n${LEGACY_SCOPE}\nold`, user: BOT },

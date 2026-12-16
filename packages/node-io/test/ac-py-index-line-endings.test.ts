@@ -1,4 +1,4 @@
-import type { TestIndexResult as Result } from "@pharn-gate/core";
+import type { TestIndexResult as Result } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 
 // indexPythonTests is loaded inside the test body: this test is written before it exists, so nothing the build adds

@@ -53,7 +53,7 @@ async function inUse(diff: ReturnType<typeof file>[] | null, base: string | null
 }
 
 beforeAll(() => {
-  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-config-copies-")));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "pharn-guard-config-copies-")));
   sh("init", "-q", "-b", "main");
   sh("config", "user.email", "test@example.com");
   sh("config", "user.name", "test");

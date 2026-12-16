@@ -9,9 +9,9 @@ import type { PythonSpawn as Spawn } from "../src/index.js";
 type Recorded = { command: string; args: readonly string[]; options: unknown; stdin: string };
 
 const PLANTED_ENV: Record<string, string> = {
-  PYTHONPATH: "/tmp/pharn-gate-planted",
-  PYTHONSTARTUP: "/tmp/pharn-gate-planted/startup.py",
-  HOME: "/tmp/pharn-gate-home",
+  PYTHONPATH: "/tmp/pharn-guard-planted",
+  PYTHONSTARTUP: "/tmp/pharn-guard-planted/startup.py",
+  HOME: "/tmp/pharn-guard-home",
   PHARN_GATE_UNRELATED_VARIABLE: "unrelated",
 };
 

@@ -1,4 +1,4 @@
-import { resolveDependencySettings, resolveInputs } from "@pharn-gate/core";
+import { resolveDependencySettings, resolveInputs } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 import { fakeDeps } from "./fake-deps.js";
 

@@ -20,7 +20,7 @@ const MODIFIES_TEST = `${[
 ].join("\n")}\n`;
 
 async function run(mode: "warn" | "block"): Promise<Report> {
-  const { unavailableTestSources } = await import("@pharn-gate/core");
+  const { unavailableTestSources } = await import("@pharn-guard/core");
   const { check } = await import("./text-coverage.js");
   const report = check({
     version: "0.1.0",

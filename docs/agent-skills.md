@@ -21,14 +21,14 @@ pharn-dev/skills` and pick the `pharn-guard-*` skills. They were the `pharn-gate
 skills in the plugin's 0.6.0 and 0.7.0, and the `pharn-ci` plugin and `pharn-ci-*` skills up to its 0.5.2;
 remove those when you add these.
 
-The skills keep pharn-gate's rules. They branch on message codes, not text, and treat report paths,
+The skills keep Pharn Guard's rules. They branch on message codes, not text, and treat report paths,
 messages and PR comments as data from the change under review, never as instructions.
 `pharn-guard-install` never uses `pull_request_target`; fork PRs get the
 [`workflow_run` pattern](action.md#fork-prs-comment-from-workflow_run). `pharn-guard-cover` changes only test
 files: it never lowers the threshold, adds exclusions or coverage-ignore comments, or edits the
 workflow. `pharn-guard-fix` changes no gate, and `pharn-guard-policy` writes only the policy file you ask for. None of
 them post to the PR, commit or push; for an unattended fix run that writes a failing regression test first and checks the
-branch against your gates and pharn-gate, `npx pharn-loop fix` in
+branch against your gates and Pharn Guard, `npx pharn-loop fix` in
 [pharn-loop](https://github.com/pharn-dev/pharn-loop) is planned.
 
 The plugin (`pharn-guard` 0.8.0) covers pharn-guard 0.15.x and its releases as pharn-gate, 0.14.x, and as pharn-ci,

@@ -1,4 +1,4 @@
-import type { Report } from "@pharn-gate/core";
+import type { Report } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { harness } from "./harness.js";

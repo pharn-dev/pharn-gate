@@ -68,7 +68,7 @@ function goldenInputs(dir: string): TextCheckInput {
 
 describe("reports with no policy, or a policy of source none", () => {
   it("AC-26: are byte-identical to the base goldens; a timeout policy appends one POLICY_UNAVAILABLE warning last", async () => {
-    const { parseConfig } = await import("@pharn-gate/core");
+    const { parseConfig } = await import("@pharn-guard/core");
     const { check } = await import("./text-coverage.js");
     const config = parseConfig(fixture("golden-exclusions/ci.yml")) as { coverage?: { exclude?: string[] } };
     expect(config.coverage?.exclude).toEqual(["src/generated/**", "*.gen.ts"]);

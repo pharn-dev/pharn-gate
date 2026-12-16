@@ -52,7 +52,7 @@ afterEach(() => {
 describe("check(): an exception from our own JSON value conversion", () => {
   it("AC-6: a TypeError thrown while converting a parsed jest.config.json escapes check() in mode block and is never reported as invalid-json; a jest.config.json that is not JSON is still refused as invalid-json", async () => {
     const core = {
-      ...(await import("@pharn-gate/core")),
+      ...(await import("@pharn-guard/core")),
       check: (await import("./text-coverage.js")).check,
     };
     expect(() => JSON.parse(HEAD), "the head config is valid JSON").not.toThrow();

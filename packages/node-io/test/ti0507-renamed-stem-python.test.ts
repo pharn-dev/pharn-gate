@@ -1,17 +1,17 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Report, TestSourceFile as SourceFile } from "@pharn-gate/core";
+import type { Report, TestSourceFile as SourceFile } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 import { expectValidReport } from "../../core/test/schema.js";
 import { check } from "../../core/test/text-coverage.js";
 import { indexPythonTestSources } from "../src/index.js";
 
 // TI07 and TI05 on a Python test file renamed with its stem, through the real Python test index. The review of
-// pharn-dev/pharn-gate#384 at 91b668a8 (issuecomment-7712189815) found that `"userProfile"` to `"memberprofile"` in a
+// pharn-dev/pharn-guard#384 at 91b668a8 (issuecomment-7712189815) found that `"userProfile"` to `"memberprofile"` in a
 // `git mv` of `tests/test_user_profile.py` to `tests/test_member_profile.py` read as unchanged (finding 1), and that a
 // stem that is an assertion root (`test_assert.py` to `test_check.py`) hid a dropped `assert` from TI05 (finding 2).
-// Both fixtures were built with a real `git mv` and pharn-gate's own `git diff` arguments.
+// Both fixtures were built with a real `git mv` and Pharn Guard's own `git diff` arguments.
 
 const FIXTURES = fileURLToPath(new URL("../../../fixtures/test-integrity-precision/TI02/", import.meta.url));
 const COVERAGE = fileURLToPath(new URL("../../../fixtures/test-files-deleted/coverage.info", import.meta.url));

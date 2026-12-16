@@ -11,7 +11,7 @@ import { expectValidReport } from "./schema.js";
 /** U+1F6E1 U+FE0F, the brand mark, and U+00B7, the separator, as the SPEC writes them. */
 const SHIELD = "\u{1F6E1}️";
 const DOT = "·";
-const HEADING_PREFIX = `## ${SHIELD} pharn-gate ${DOT} `;
+const HEADING_PREFIX = `## ${SHIELD} Pharn Guard ${DOT} `;
 
 const AGENTS: AgentSetupFile = { path: "AGENTS.md", kind: "agents-md" };
 

@@ -85,10 +85,10 @@ describe("golden reports and the coverage format", () => {
     const withoutFooter = (markdown: string) => markdown.trimEnd().split("\n").slice(0, -1);
     expect(withoutFooter(renderMarkdown(report))).toEqual(withoutFooter(renderMarkdown(lcovReport)));
     expect(lastLine(renderMarkdown(report))).toBe(
-      "<sub>pharn-gate 0.1.0 · report schema v2 · coverage format cobertura</sub>",
+      "<sub>pharn-guard 0.1.0 · report schema v2 · coverage format cobertura</sub>",
     );
     expect(lastLine(renderMarkdown(lcovReport))).toBe(
-      "<sub>pharn-gate 0.1.0 · report schema v2 · coverage format lcov</sub>",
+      "<sub>pharn-guard 0.1.0 · report schema v2 · coverage format lcov</sub>",
     );
 
     await expect(asFile(report)).toMatchFileSnapshot("../../../fixtures/golden-cobertura/report.json");

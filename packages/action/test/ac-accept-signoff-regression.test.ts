@@ -294,7 +294,7 @@ const UNCHANGED_HINTS: Record<string, string> = {
   TI01: "  - Hint: Restore the deleted test file, or move its tests to a test file that still runs them.",
   TI04: "  - Hint: Remove the focused-run marker (.only, fit or fdescribe) so every test in the file runs again.",
   TI11: "  - Hint: Revert the workflow change so CI runs the tests on pull requests as before.",
-  TI14: "  - Hint: Revert the change to the coverage settings of the pharn-gate config so the gate measures the same files as before.",
+  TI14: "  - Hint: Revert the change to the coverage settings of the Pharn Guard config so the gate measures the same files as before.",
 };
 
 /** CORE-50: the detail of a deleted test file that git shows as binary, and the sentence its hint gains. */
@@ -360,7 +360,7 @@ describe("the accept label leaves the existing signals, hints, golden outputs an
     const committed = read("packages/action/dist/index.js");
     expect(committed).toContain("accept-label");
     expect(committed).toContain("TEST_INTEGRITY_ACCEPT_IGNORED");
-    const out = mkdtempSync(join(tmpdir(), "pharn-gate-bundle-"));
+    const out = mkdtempSync(join(tmpdir(), "pharn-guard-bundle-"));
     try {
       const outfile = join(out, "index.js");
       execFileSync(process.execPath, ["../../scripts/bundle.mjs", "src/index.ts", outfile], { cwd: actionDir });
@@ -392,7 +392,7 @@ describe("the accept label leaves the existing signals, hints, golden outputs an
     }
 
     // Every test-integrity fixture gives the signals and messages it gave, with the same TI01/TI04/TI11/TI14 hints.
-    const { renderMarkdown } = await import("@pharn-gate/core");
+    const { renderMarkdown } = await import("@pharn-guard/core");
     const { check } = await import("../../core/test/text-coverage.js");
     const records: unknown[] = [];
     for (const dir of readdirSync(new URL("fixtures/test-integrity/", ROOT)).sort()) {

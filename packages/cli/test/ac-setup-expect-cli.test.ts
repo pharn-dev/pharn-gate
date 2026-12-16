@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-gate/core";
+import type { Report } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 import { requiredDeps, type StreamedFake } from "../../node-io/test/required-deps.js";
 
@@ -74,7 +74,7 @@ async function runCli(flags: string[], config?: string) {
   return { code, stdout: out, stderr: err, gitCalls };
 }
 
-describe("pharn-gate check --expect-agent-setup", () => {
+describe("pharn-guard check --expect-agent-setup", () => {
   it("AC-8: names the expected tools with no setup file in the JSON report and exits 0, adding to setup.expect", async () => {
     const { EXIT_OK } = await import("../src/main.js");
     for (const [label, flags, config, missing] of [

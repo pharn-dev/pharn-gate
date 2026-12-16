@@ -14,7 +14,7 @@ export const POLICY_PATH = ".pharn/policy.json";
 
 const META: ReportMeta = {
   event: "pull_request",
-  repository: "pharn-dev/pharn-gate",
+  repository: "pharn-dev/pharn-guard",
   repositoryId: 123,
   prNumber: 68,
   headSha: "b".repeat(40),

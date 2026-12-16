@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Report } from "@pharn-gate/core";
+import type { Report } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 import type { Message } from "../../core/src/report.js";
 import { VERSION } from "../../core/src/version.js";
@@ -185,7 +185,7 @@ describe("the org policy request", () => {
     expect(call.headers).toEqual([
       ["accept", "application/json"],
       ["authorization", `Bearer ${TOKEN}`],
-      ["user-agent", `pharn-gate/${VERSION}`],
+      ["user-agent", `pharn-guard/${VERSION}`],
     ]);
     expect(call.body).toBeNull();
     expect(call.redirect).toBe("error");

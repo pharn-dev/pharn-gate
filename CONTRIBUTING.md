@@ -1,13 +1,13 @@
-# Contributing to pharn-gate
+# Contributing to Pharn Guard
 
-Thanks for your interest in pharn-gate, the CI check that tells you whether AI coding agents can
+Thanks for your interest in Pharn Guard, the CI check that tells you whether AI coding agents can
 safely work in your repo.
 
 ## Project shape
 
-pharn-gate is a pnpm monorepo with four packages: `packages/core` (pure functions: parsers, diff
+Pharn Guard is a pnpm monorepo with four packages: `packages/core` (pure functions: parsers, diff
 coverage, the agent setup scan, test-integrity signals, org policy rules, the Report v2 builder and
-the markdown renderer), `packages/cli` (`pharn-gate check`), `packages/action` (the GitHub Action) and
+the markdown renderer), `packages/cli` (`pharn-guard check`), `packages/action` (the GitHub Action) and
 `packages/node-io` (private shared Node I/O for the CLI and the Action, bundled into their dists).
 `schema/report.v2.json` is the source of truth for all output (`schema/report.v1.json` is the
 earlier version). [`AGENTS.md`](./AGENTS.md) describes the layout and holds the
@@ -15,7 +15,7 @@ hard rules every change follows; read it before your first PR.
 
 ## Getting set up
 
-pharn-gate uses **pnpm** (the version is pinned in `package.json` `packageManager`) and Node 24
+Pharn Guard uses **pnpm** (the version is pinned in `package.json` `packageManager`) and Node 24
 (`.nvmrc`).
 
 ```bash
@@ -25,7 +25,7 @@ pnpm test             # vitest (all packages)
 pnpm test:coverage    # vitest with lcov output in coverage/
 pnpm lint             # biome check + typecheck
 pnpm format           # biome autofix
-pnpm pharn-gate check   # run the built CLI on this repo
+pnpm pharn-guard check   # run the built CLI on this repo
 ```
 
 Commit `pnpm-lock.yaml` changes together with the `package.json` change that caused them.
@@ -36,7 +36,7 @@ These are required status checks on `main`:
 
 | Check                                | What it runs                                                                                                       |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `ci`                                 | `pnpm audit --prod`, `pnpm lint`, `pnpm test:coverage`, `pnpm build`, a check that `packages/action/dist` is current, then pharn-gate on its own PR (threshold 80%) |
+| `ci`                                 | `pnpm audit --prod`, `pnpm lint`, `pnpm test:coverage`, `pnpm build`, a check that `packages/action/dist` is current, then Pharn Guard on its own PR (threshold 80%) |
 | `Action pins`                        | `node scripts/check-action-pins.mjs`: every third-party action is pinned to a commit SHA                           |
 | `gitleaks`                           | Secret scan of the full git history, with a pinned and checksum-verified gitleaks binary                           |
 | `Analyze (javascript-typescript)`    | CodeQL                                                                                                             |
@@ -88,7 +88,7 @@ Example: a new `@pytest.mark` form the Python test index must read is one more c
 the package's `tsconfig.json`. Core's extends `tsconfig.base.json` instead, since its tests use Node: core's own
 `tsconfig.json` keeps `"types": []`, so `packages/core/src` stays pure. In a test:
 
-- import report and input types from `@pharn-gate/core`, or from `../../core/src/<module>.js` for one it does not
+- import report and input types from `@pharn-guard/core`, or from `../../core/src/<module>.js` for one it does not
   export (core's own tests import from `../src/<module>.js`); never copy a type into the test;
 - no `as unknown as`: a dynamic `await import(...)` is typed already. Keep a cast only where the test builds a
   deliberately invalid or partial value, with a comment that says so.
@@ -97,14 +97,14 @@ the package's `tsconfig.json`. Core's extends `tsconfig.base.json` instead, sinc
 
 The `pharn-guard` plugin in [pharn-dev/skills](https://github.com/pharn-dev/skills) branches on message
 codes and, from Report v2, on fix kinds, and its evals replay reports, comments and CLI output generated with
-pharn-gate releases. A change to message codes, the comment layout, coverage discovery or path mapping
+Pharn Guard releases. A change to message codes, the comment layout, coverage discovery or path mapping
 can make those skills stale: say so in the PR description so the plugin can be updated when it moves to the release
 that ships the change.
 
 The eval fixtures are pinned to releases, one commit per version in the plugin's
 `plugins/pharn-guard/evals/fixtures/manifest.json`, so they can be checked against those releases only, not against an
 unreleased change. From the skills repo, with one checkout per pinned version, each at its release tag and built with
-`pnpm install --frozen-lockfile && pnpm --filter @pharn-gate/cli... build` (`@pharn-ci/cli...` before 0.14.0), and
+`pnpm install --frozen-lockfile && pnpm --filter @pharn-gate/cli... build` (`@pharn-ci/cli...` before 0.14.0, `@pharn-guard/cli...` after 0.15.0), and
 on the Node version the manifest pins,
 `node plugins/pharn-guard/evals/fixtures/regen.mjs --check --pharn-guard 0.1.0=<checkout> --pharn-guard 0.2.0=<checkout> --pharn-guard 0.4.0=<checkout> --pharn-guard 0.9.0=<checkout> --pharn-guard 0.13.0=<checkout> --pharn-guard 0.14.0=<checkout> --pharn-guard 0.15.0=<checkout>`
 shows whether the fixtures still match those releases. It exits 0 when they do, 1 with a diff when they do not, and 2
@@ -113,7 +113,7 @@ plugin pins; the [skills README](https://github.com/pharn-dev/skills#development
 
 ## Threat model and limits
 
-pharn-gate's security design is in [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md) and what it does
+Pharn Guard's security design is in [`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md) and what it does
 not guarantee is in [`docs/LIMITS.md`](./docs/LIMITS.md). A change that adds parsing of untrusted
 input, a new place the Action writes to, or a new GitHub API call needs a row in the threat model in
 the same PR.

@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
-import type { AgentPrFacts } from "@pharn-gate/core";
+import type { AgentPrFacts } from "@pharn-guard/core";
 import { describe, expect, it } from "vitest";
 import { requiredDeps, type StreamedFake } from "../../node-io/test/required-deps.js";
 import { commentScopeLine, type IssueComment, ownComments, prWriterLogins, run } from "../src/run.js";
 
-// CORE-120: with an unknown viewer (the default GITHUB_TOKEN or an App token), pharn-gate does not adopt a marker comment
+// CORE-120: with an unknown viewer (the default GITHUB_TOKEN or an App token), Pharn Guard does not adopt a marker comment
 // written by a bot that wrote the pull request (its author, or the author or committer of one of its commits), except
-// `github-actions[bot]`, the login pharn-gate itself comments as on the default token. A known viewer is unchanged.
+// `github-actions[bot]`, the login Pharn Guard itself comments as on the default token. A known viewer is unchanged.
 
 const FIXTURES = new URL("../../../fixtures/", import.meta.url);
 const fixture = (p: string) => readFileSync(new URL(p, FIXTURES), "utf8");
 
 const WORKSPACE = "/home/runner/work/demo/demo";
-const MARKER = "<!-- pharn-gate -->";
+const MARKER = "<!-- pharn-guard -->";
 const SCOPE = commentScopeLine("CI", "pharn");
 const TOKEN_BOT = "github-actions[bot]";
 const AGENT_BOT = "coding-agent[bot]";
@@ -21,16 +21,26 @@ const OTHER_BOT = "pharn-app[bot]";
 const PERSON = "octocat";
 const KNOWN_VIEWER = "release-bot";
 
-const scoped = (id: number, login: string): IssueComment => ({
-  id,
-  body: `${MARKER}\n${SCOPE}\n## pharn-gate: pass (an earlier run)`,
-  user: { login },
-});
-const legacy = (id: number, login: string): IssueComment => ({
-  id,
-  body: `${MARKER}\n## pharn-gate: pass (an earlier version)`,
-  user: { login },
-});
+/**
+ * The markers a stored comment may carry: this version's, and those of the releases before each rename (pharn-gate
+ * 0.14.0 to 0.15.x, pharn-ci 0.13.x and earlier). The CORE-120 cases run once with stored comments of each (CORE-1222).
+ */
+const STORED = [{ name: "pharn-guard" }, { name: "pharn-gate" }, { name: "pharn-ci" }] as const;
+
+/** Stored-comment builders for one marker family: a scoped comment of this job and an unscoped (legacy) one. */
+function storedComments({ name }: (typeof STORED)[number]) {
+  const scoped = (id: number, login: string): IssueComment => ({
+    id,
+    body: `<!-- ${name} -->\n<!-- ${name} scope: CI/pharn -->\n## ${name}: pass (an earlier run)`,
+    user: { login },
+  });
+  const legacy = (id: number, login: string): IssueComment => ({
+    id,
+    body: `<!-- ${name} -->\n## ${name}: pass (an earlier version)`,
+    user: { login },
+  });
+  return { scoped, legacy };
+}
 
 /** Facts of a pull request by `author` whose commits are listed in full. */
 const facts = (
@@ -72,7 +82,8 @@ describe("CORE-120: prWriterLogins", () => {
   });
 });
 
-describe("CORE-120: ownComments, viewer x comment author", () => {
+describe.each(STORED)("CORE-120: ownComments, viewer x comment author, stored marker $name", (family) => {
+  const { scoped, legacy } = storedComments(family);
   const writers = prWriterLogins(AGENT_PR);
   // [viewer, comment author, adopted]
   const table: [string, string | null, string, boolean][] = [
@@ -211,8 +222,10 @@ const HUMAN_AUTHOR = { login: PERSON, type: "User" };
 const AGENT_COMMITS = [{ author: { login: COMMIT_BOT }, committer: { login: "web-flow" } }];
 const thisRun = (body: string | null | undefined) => (body ?? "").startsWith(`${MARKER}\n${SCOPE}\n`);
 
-describe("CORE-120: the action does not adopt the agent's comment", () => {
-  it("unknown viewer: a marker comment by the PR author's bot is not adopted; pharn-gate posts its own", async () => {
+describe.each(STORED)("CORE-120: the action does not adopt the agent's comment, stored marker $name", (family) => {
+  const { scoped } = storedComments(family);
+
+  it("unknown viewer: a marker comment by the PR author's bot is not adopted; Pharn Guard posts its own", async () => {
     const agentComment = scoped(5, AGENT_BOT);
     const store = [{ ...agentComment }];
     const calls = await runOnce(store, { viewer: null, author: AGENT_AUTHOR, commits: AGENT_COMMITS });

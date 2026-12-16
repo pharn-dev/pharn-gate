@@ -25687,7 +25687,7 @@ var TEST_INTEGRITY_SIGNALS = [
     id: "TI14",
     fix: {
       kind: "revert-config",
-      hint: "Revert the change to the coverage settings of the pharn-gate config so the gate measures the same files as before."
+      hint: "Revert the change to the coverage settings of the Pharn Guard config so the gate measures the same files as before."
     },
     accept: "block",
     binary: true,
@@ -26003,7 +26003,7 @@ var MESSAGE_FIXES = {
   },
   JUNIT_NOT_FOUND: {
     kind: "none",
-    hint: "Check that the test step writes JUnit XML where `junit-paths` or `--junit` points, and that the pharn-gate step runs after it with `if: always()`."
+    hint: "Check that the test step writes JUnit XML where `junit-paths` or `--junit` points, and that the pharn-guard step runs after it with `if: always()`."
   },
   JUNIT_INVALID: {
     kind: "none",
@@ -26032,7 +26032,7 @@ var MESSAGE_FIXES = {
   },
   POLICY_KEYS_UNKNOWN: {
     kind: "none",
-    hint: "Update the pharn-gate pin in the workflow to a release that knows the org policy's newer keys."
+    hint: "Update the Pharn Guard pin in the workflow to a release that knows the org policy's newer keys."
   }
 };
 
@@ -30508,7 +30508,7 @@ function buildReport(input) {
       messages.push({
         level,
         code: "COVERAGE_FORMAT_UNSUPPORTED",
-        text: `${where} is not in a recognized coverage format; pharn-gate reads lcov and Cobertura XML.`
+        text: `${where} is not in a recognized coverage format; Pharn Guard reads lcov and Cobertura XML.`
       });
     } else if (missing.reason === "coverage-paths-unmatched") {
       messages.push({ level, code: "COVERAGE_PATHS_UNMATCHED", text: unmatchedText(missing) });
@@ -30564,7 +30564,7 @@ function buildReport(input) {
       messages.push({
         level: "error",
         code: "CONFIG_BASE_UNREADABLE",
-        text: `The pharn-gate config ${codeSpan(config)} could not be read at the merge base (for example a shallow checkout without the base commit, or no regular file of at most 1 MiB of UTF-8 text there), and this change edits, deletes or renames it away, so this check fails: it cannot run with the config the repository has. On a shallow checkout, check out the full history (${codeSpan("fetch-depth: 0")} on actions/checkout) so it can be read. A copy at the merge base that is not such a file fails every change to it, the change that replaces it included, until such a change is merged.`
+        text: `The Pharn Guard config ${codeSpan(config)} could not be read at the merge base (for example a shallow checkout without the base commit, or no regular file of at most 1 MiB of UTF-8 text there), and this change edits, deletes or renames it away, so this check fails: it cannot run with the config the repository has. On a shallow checkout, check out the full history (${codeSpan("fetch-depth: 0")} on actions/checkout) so it can be read. A copy at the merge base that is not such a file fails every change to it, the change that replaces it included, until such a change is merged.`
       });
     }
   }
@@ -30830,7 +30830,7 @@ function configSourceText(source, config, error2) {
 }
 function configName(path) {
   if (path === void 0 || path === ".pharn/ci.yml") return ".pharn/ci.yml";
-  return path === null ? "The pharn-gate config" : codeSpan(path);
+  return path === null ? "The Pharn Guard config" : codeSpan(path);
 }
 function textTruncatedLevel(mode, cutFiles) {
   if (cutFiles.length === 0 || mode === "off") return null;
@@ -37278,7 +37278,7 @@ function junitReport(results, quarantine) {
     messages.push({
       level: "warn",
       code: "JUNIT_NOT_FOUND",
-      text: "No JUnit XML file matched the JUnit paths, so the test results are not reported. Check that the test step writes its JUnit report where the paths point, and that it ran before pharn-gate."
+      text: "No JUnit XML file matched the JUnit paths, so the test results are not reported. Check that the test step writes its JUnit report where the paths point, and that it ran before Pharn Guard."
     });
   }
   if (results.invalid.length > 0) {
@@ -37308,7 +37308,7 @@ function junitReport(results, quarantine) {
     messages.push({
       level: "info",
       code: "FLAKY_QUARANTINED_FAILURES",
-      text: `${tally.quarantinedFailures} of ${formatCount(tally.failed, "failed test is", "failed tests are")} on the org's quarantine list. pharn-gate never fails a check because a test failed; the test step decides.`
+      text: `${tally.quarantinedFailures} of ${formatCount(tally.failed, "failed test is", "failed tests are")} on the org's quarantine list. Pharn Guard never fails a check because a test failed; the test step decides.`
     });
   }
   return {
@@ -37650,14 +37650,14 @@ function policyKeysUnknownMessage(unknown) {
   return {
     level: "warn",
     code: "POLICY_KEYS_UNKNOWN",
-    text: `The org policy holds keys this version of pharn-gate does not know, so they were skipped and the rest of the policy applies: ${list}. Update the pharn-gate pin to apply them.`
+    text: `The org policy holds keys this version of Pharn Guard does not know, so they were skipped and the rest of the policy applies: ${list}. Update the Pharn Guard pin to apply them.`
   };
 }
 function agentPrIncompleteMessage(reason) {
   return {
     level: "warn",
     code: "AGENT_PR_DETECTION_INCOMPLETE",
-    text: `This pull request counts as an agent PR because pharn-gate could not read all of its evidence (\`${reason}\`), so the org policy's protected paths apply to it.`
+    text: `This pull request counts as an agent PR because Pharn Guard could not read all of its evidence (\`${reason}\`), so the org policy's protected paths apply to it.`
   };
 }
 function policyOverrideIgnoredMessage(ignored) {
@@ -39663,7 +39663,7 @@ var RULE_MESSAGES = {
     const total = kept.length + omitted;
     if (total > 0) {
       sentences.push(
-        `This agent pull request widens what an agent may do, or changes a file that governs it in a way pharn-gate could not compare, in ${counted(total, "file", "files")}: ${listOf(kept, total)}. What each one widens is in the report's policy violations.`
+        `This agent pull request widens what an agent may do, or changes a file that governs it in a way Pharn Guard could not compare, in ${counted(total, "file", "files")}: ${listOf(kept, total)}. What each one widens is in the report's policy violations.`
       );
     }
     if (violations.some((violation) => violation.detail === P13_DIFF_UNAVAILABLE_DETAIL)) {
@@ -39778,7 +39778,7 @@ function settingsInvalidMessage(settings2) {
   return {
     level: settings2.problems.some((problem) => problem.level === "error") ? "error" : "warn",
     code: "POLICY_SETTINGS_INVALID",
-    text: `P02\u2013P06 could not fully use these agent settings files: ${listed2}. Claude Code skips an unparseable file or entry; pharn-gate never guesses what it meant, and a file it could not read counts against the policy.`
+    text: `P02\u2013P06 could not fully use these agent settings files: ${listed2}. Claude Code skips an unparseable file or entry; Pharn Guard never guesses what it meant, and a file it could not read counts against the policy.`
   };
 }
 function policyRuleMessages(evaluation) {
@@ -48811,7 +48811,7 @@ function ifExpressionWhole(value) {
 var DISABLING_IF = /^(?:false|github\.event_name\s*(?:!=\s*['"]pull_request['"]|==\s*['"](?:push|schedule|workflow_dispatch)['"]))$/i;
 var SENTENCES2 = {
   testStep: "A step that runs tests was removed from a workflow.",
-  changed: "A step's test command was changed to one pharn-gate cannot read as the same test run.",
+  changed: "A step's test command was changed to one Pharn Guard cannot read as the same test run.",
   trigger: "The pull_request trigger was removed from a workflow, so it no longer runs on pull requests.",
   triggerTarget: "The pull_request_target trigger was removed from a workflow, so it no longer runs on pull_request_target events.",
   triggerBoth: "The pull_request and pull_request_target triggers were removed from a workflow, so it no longer runs on pull requests.",
@@ -52897,7 +52897,7 @@ function parsePolicyJson(text) {
 
 // ../core/src/render/logo.ts
 var LOGO_COMMIT = "515998146a22a1886341d94236e4138e1777c13a";
-var LOGO_MARKUP = `<img src="https://raw.githubusercontent.com/pharn-dev/pharn-gate/${LOGO_COMMIT}/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">`;
+var LOGO_MARKUP = `<img src="https://raw.githubusercontent.com/pharn-dev/pharn-guard/${LOGO_COMMIT}/docs/assets/pharn-logo.svg" alt="pharn" width="48" height="48">`;
 function logoMarkup() {
   return LOGO_MARKUP;
 }
@@ -52923,7 +52923,7 @@ var BRAND = "\u{1F6E1}\uFE0F";
 var COVERAGE_FORMAT_LABEL = { lcov: "lcov", cobertura: "cobertura" };
 var MAX_UNCOVERED_RANGES = 20;
 var LEVEL_ICON = { info: "\u2139\uFE0F", warn: "\u26A0\uFE0F", error: "\u274C" };
-var FULL_REPORT_NOTE = "_Full list in report.json: the Action's `report-path` output, or `pharn-gate check --format json`._";
+var FULL_REPORT_NOTE = "_Full list in report.json: the Action's `report-path` output, or `pharn-guard check --format json`._";
 function acceptLabelOf(report) {
   const configured = report.testIntegrity.acceptLabel;
   return typeof configured === "string" && configured !== "" ? configured : DEFAULT_ACCEPT_LABEL;
@@ -53375,7 +53375,7 @@ function renderMarkdown(report, options = {}) {
   const out = [];
   const logo = logoMarkup();
   if (logo !== "") out.push(logo, "");
-  out.push(`## ${BRAND} pharn-gate \xB7 ${VERDICT_ICON[report.verdict]} ${VERDICT_LABEL[report.verdict]}`, "");
+  out.push(`## ${BRAND} Pharn Guard \xB7 ${VERDICT_ICON[report.verdict]} ${VERDICT_LABEL[report.verdict]}`, "");
   out.push(VERDICT_ALERT[report.verdict], `> **${VERDICT_LABEL[report.verdict]}** \xB7 ${overviewLine(report)}`, "");
   out.push(...summaryLines(report));
   out.push("### \u{1F9EA} Diff coverage", "");
@@ -53474,7 +53474,7 @@ function renderMarkdown(report, options = {}) {
     out.push("Install the Pharn GitHub App for org policy, history and flaky detection.", "");
   }
   out.push("---", "");
-  out.push(`<sub>pharn-gate ${report.tool.version} \xB7 report schema v${report.schemaVersion}${formatNote}</sub>`);
+  out.push(`<sub>pharn-guard ${report.tool.version} \xB7 report schema v${report.schemaVersion}${formatNote}</sub>`);
   return `${out.join("\n")}
 `;
 }
@@ -54084,7 +54084,7 @@ function lastLine(stderr) {
   }
   return "";
 }
-var TOO_OLD_LINE = /^pharn-gate-python-too-old (\S+)$/;
+var TOO_OLD_LINE = /^pharn-guard-python-too-old (\S+)$/;
 function pythonRunOutcome(result, count2, command, sources = 0) {
   if (result.errorCode === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" || result.stdout.length > PYTHON_INDEX_MAX_STDOUT_BYTES || utf8ByteLength(result.stdout) > PYTHON_INDEX_MAX_STDOUT_BYTES) {
     return unavailable("output-too-large", "the interpreter wrote more than 64 MiB");
@@ -55010,9 +55010,9 @@ import { tmpdir } from "node:os";
 // ../node-io/src/pythonIndexScript.ts
 var PYTHON_BOOTSTRAP = `import sys
 if sys.version_info < (3, 8):
-    sys.stderr.write("pharn-gate-python-too-old " + ".".join([str(part) for part in sys.version_info[:3]]) + chr(10))
+    sys.stderr.write("pharn-guard-python-too-old " + ".".join([str(part) for part in sys.version_info[:3]]) + chr(10))
     sys.exit(3)
-exec(compile(sys.argv[1], "<pharn-gate-python-index>", "exec"), {"__name__": "__pharn_gate__"})
+exec(compile(sys.argv[1], "<pharn-guard-python-index>", "exec"), {"__name__": "__pharn_guard__"})
 `;
 var PYTHON_INDEX_SCRIPT = `import ast
 import json
@@ -55605,7 +55605,7 @@ def build(text):
     text = text.replace(CR + LF, LF).replace(CR, LF)
     if text.startswith(BOM):
         text = text[1:]
-    tree = ast.parse(text, "<pharn-gate-python-index>")
+    tree = ast.parse(text, "<pharn-guard-python-index>")
     if deeper_than_cap(tree):
         return {"parsed": False, "reason": "too-deep"}
     source = Source(text)
@@ -56130,7 +56130,7 @@ def source_build(text):
     text = text.replace(CR + LF, LF).replace(CR, LF)
     if text.startswith(BOM):
         text = text[1:]
-    tree = ast.parse(text, "<pharn-gate-python-index>")
+    tree = ast.parse(text, "<pharn-guard-python-index>")
     if deeper_than_cap(tree):
         return {"parsed": False, "reason": "too-deep"}
     defs = source_definitions(tree, text.split(LF))
@@ -56553,7 +56553,7 @@ async function gatherSources(deps, options) {
       out.pythonTestIndex = pythonTestIndex;
       if (!pythonTestIndex.available) {
         options.log(
-          "parsed" in options.diff && pythonNotFoundStopsComparison(options.diff.parsed, pythonTestIndex) ? "pharn-gate: no Python interpreter was found (python-not-found), so TI02 and TI05 did not run" : `pharn-gate: the Python test index is unavailable (${pythonTestIndex.reason}), so .py test files are not compared, which fails the run in mode block`
+          "parsed" in options.diff && pythonNotFoundStopsComparison(options.diff.parsed, pythonTestIndex) ? "pharn-guard: no Python interpreter was found (python-not-found), so TI02 and TI05 did not run" : `pharn-guard: the Python test index is unavailable (${pythonTestIndex.reason}), so .py test files are not compared, which fails the run in mode block`
         );
       }
     }
@@ -56596,7 +56596,7 @@ async function gatherBaseGitattributes(deps, options) {
   if (copy.kind === "text") return copy.text;
   if (copy.kind === "unreadable") {
     options.log(
-      "pharn-gate: could not read .gitattributes at the merge base, so no file is exempt as linguist-vendored"
+      "pharn-guard: could not read .gitattributes at the merge base, so no file is exempt as linguist-vendored"
     );
   }
   return void 0;
@@ -56609,7 +56609,7 @@ async function readHeadTree(deps, warn) {
   try {
     return await deps.git(["ls-tree", "-r", "-l", "-z", "--full-tree", "HEAD"]);
   } catch (err) {
-    warn(`pharn-gate: git ls-tree failed, so empty agent setup files are not reported: ${firstLine(err)}`);
+    warn(`pharn-guard: git ls-tree failed, so empty agent setup files are not reported: ${firstLine(err)}`);
     return null;
   }
 }
@@ -56641,7 +56641,7 @@ async function gatherTestSources(deps, options) {
   const sources = await readTestSources(deps, { revisions, diff: diff.parsed, repoFiles: options.repoFiles });
   if ("unavailable" in sources.base) {
     options.log(
-      `pharn-gate: could not read the test and test-config files from git, so they are not compared: ${sources.base.unavailable}`
+      `pharn-guard: could not read the test and test-config files from git, so they are not compared: ${sources.base.unavailable}`
     );
     return sources;
   }
@@ -56679,7 +56679,7 @@ async function gatherSourceCopies(deps, options) {
   });
   if ("unavailable" in sources.base) {
     options.log(
-      `pharn-gate: could not read the changed source files from git, so TI13 judged them from their diff lines: ${sources.base.unavailable}`
+      `pharn-guard: could not read the changed source files from git, so TI13 judged them from their diff lines: ${sources.base.unavailable}`
     );
   }
   return sources;
@@ -56692,7 +56692,7 @@ async function gatherAgentConfigSources(deps, options) {
   const sources = await readAgentConfigSources(deps, paths);
   if ("unavailable" in sources) {
     options.log(
-      `pharn-gate: could not read the agent config files from git, so they are not scanned for secrets: ${sources.unavailable}`
+      `pharn-guard: could not read the agent config files from git, so they are not scanned for secrets: ${sources.unavailable}`
     );
   }
   return sources;
@@ -56706,7 +56706,7 @@ async function gatherAgentInstructionSources(deps, options) {
   const sources = await readAgentConfigSources(deps, paths);
   if ("unavailable" in sources) {
     options.log(
-      `pharn-gate: could not read the agent instruction files from git, so P07 did not compare them: ${sources.unavailable}`
+      `pharn-guard: could not read the agent instruction files from git, so P07 did not compare them: ${sources.unavailable}`
     );
   }
   return sources;
@@ -56722,7 +56722,7 @@ async function gatherPolicySettingsSources(deps, options, lsTree) {
   const sources = await readPolicySettingsSources(deps, paths, lsTree === null ? null : parseLsTreeSymlinks(lsTree));
   if ("unavailable" in sources) {
     options.log(
-      `pharn-gate: could not read the agent settings files from git, so they are not checked against the org policy: ${sources.unavailable}`
+      `pharn-guard: could not read the agent settings files from git, so they are not checked against the org policy: ${sources.unavailable}`
     );
   }
   return sources;
@@ -56759,7 +56759,7 @@ async function readChangedSources(deps, options, read2) {
     limits: read2.limits
   });
   if ("unavailable" in sources.base) {
-    options.log(`pharn-gate: could not read ${read2.what} from git, so ${read2.effect}: ${sources.base.unavailable}`);
+    options.log(`pharn-guard: could not read ${read2.what} from git, so ${read2.effect}: ${sources.base.unavailable}`);
   }
   return sources;
 }
@@ -56781,12 +56781,12 @@ async function gatherStaleInstructionSources(deps, options) {
   });
   if (sources !== void 0 && "unavailable" in sources.instructions) {
     options.log(
-      `pharn-gate: could not read the agent instruction files from git, so stale instructions are not checked: ${sources.instructions.unavailable}`
+      `pharn-guard: could not read the agent instruction files from git, so stale instructions are not checked: ${sources.instructions.unavailable}`
     );
   }
   if (sources?.settings !== void 0 && "unavailable" in sources.settings) {
     options.log(
-      `pharn-gate: could not read the agent settings files from git, so their hook commands are not checked: ${sources.settings.unavailable}`
+      `pharn-guard: could not read the agent settings files from git, so their hook commands are not checked: ${sources.settings.unavailable}`
     );
   }
   return sources;
@@ -56837,7 +56837,7 @@ function localGitArgs(args) {
   const subcommand = LOCAL_GIT_SUBCOMMANDS.find((name) => name === args[0]);
   if (subcommand === void 0) {
     throw new Error(
-      `git ${args[0] ?? ""} is not allowed: pharn-gate runs only these git subcommands: ${LOCAL_GIT_SUBCOMMANDS.join(", ")}`
+      `git ${args[0] ?? ""} is not allowed: Pharn Guard runs only these git subcommands: ${LOCAL_GIT_SUBCOMMANDS.join(", ")}`
     );
   }
   const safe = [subcommand];
@@ -57298,7 +57298,7 @@ function parseAppUrl(value) {
   }
   return url;
 }
-var NO_TOKEN_LINE = "pharn-gate: no OIDC token is available for the org policy; grant the job `permissions: id-token: write` to use it";
+var NO_TOKEN_LINE = "pharn-guard: no OIDC token is available for the org policy; grant the job `permissions: id-token: write` to use it";
 function oidcOffered(deps) {
   return deps.hasOidcEnv === true && deps.getIDToken !== void 0 && deps.setSecret !== void 0;
 }
@@ -57319,7 +57319,7 @@ function errorClassOf(error2) {
   return typeof name === "string" && ERROR_CLASS.test(name) ? name : "Error";
 }
 function tokenFailedLine(errorClass) {
-  return `pharn-gate: the job grants \`id-token: write\`, but the OIDC token request for the org policy failed (${errorClass})`;
+  return `pharn-guard: the job grants \`id-token: write\`, but the OIDC token request for the org policy failed (${errorClass})`;
 }
 async function requestAppToken(deps, noTokenLine) {
   const { getIDToken: getIDToken2, setSecret: setSecret2 } = deps;
@@ -57368,7 +57368,7 @@ async function attempt(deps, request2) {
         Accept: "application/json",
         Authorization: `Bearer ${request2.token}`,
         ...post ? { "Content-Type": "application/json" } : {},
-        "User-Agent": `pharn-gate/${VERSION7}`
+        "User-Agent": `pharn-guard/${VERSION7}`
       },
       ...post && request2.body !== void 0 ? { body: request2.body } : {},
       redirect: "error",
@@ -57416,7 +57416,7 @@ async function fetchAppPolicy(deps, options) {
   const required = options.mode === "required";
   const unavailable2 = (reason, extra = {}) => {
     if (extra.requestId !== void 0)
-      deps.info(`pharn-gate: the org policy request failed (request id ${extra.requestId})`);
+      deps.info(`pharn-guard: the org policy request failed (request id ${extra.requestId})`);
     const policy = {
       source: "none",
       version: null,
@@ -57565,7 +57565,7 @@ async function resolvePrNumberTarget(deps, { prNumber, headSha }) {
 var REGISTRY_TIMEOUT_MS = 5e3;
 var REGISTRY_DEADLINE_MS = 6e4;
 var REGISTRY_CONCURRENCY = 4;
-var REGISTRY_USER_AGENT = "pharn-gate";
+var REGISTRY_USER_AGENT = "pharn-guard";
 function allowedLookupUrl(url) {
   let parsed;
   try {
@@ -57697,10 +57697,10 @@ function runMeta(context3, opts) {
 
 // src/upload.ts
 import { gzipSync } from "node:zlib";
-var UPLOAD_NO_TOKEN_LINE = "pharn-gate: the run is not uploaded to pharn.dev: no OIDC token is available";
-var NO_INSTALLATION_LINE = "pharn-gate: the run is not uploaded to pharn.dev: the Pharn GitHub App is not installed for this repository";
-var PULL_REQUEST_TARGET_LINE = "pharn-gate: the run is not uploaded to pharn.dev: a pull_request_target run is never uploaded";
-var NO_COMMENT_LINE = "pharn-gate: could not read the pull request comments, so the upload carries no comment link";
+var UPLOAD_NO_TOKEN_LINE = "pharn-guard: the run is not uploaded to pharn.dev: no OIDC token is available";
+var NO_INSTALLATION_LINE = "pharn-guard: the run is not uploaded to pharn.dev: the Pharn GitHub App is not installed for this repository";
+var PULL_REQUEST_TARGET_LINE = "pharn-guard: the run is not uploaded to pharn.dev: a pull_request_target run is never uploaded";
+var NO_COMMENT_LINE = "pharn-guard: could not read the pull request comments, so the upload carries no comment link";
 var PUT_TIMEOUT_MS = 12e4;
 var REQUEST_TIMEOUT_MS = 6e4;
 var UPLOAD_DEADLINE_MS = 9e4;
@@ -57740,24 +57740,24 @@ function logOutcome(deps, step) {
   const { outcome } = step;
   const id = step.requestId;
   if (outcome.status === "ok") {
-    deps.info(`pharn-gate: the run was uploaded to pharn.dev${id === void 0 ? "" : ` (request id ${id})`}`);
+    deps.info(`pharn-guard: the run was uploaded to pharn.dev${id === void 0 ? "" : ` (request id ${id})`}`);
   } else if (outcome.status === "skipped") {
     if (outcome.reason === "no-installation") deps.info(NO_INSTALLATION_LINE);
     else if (outcome.reason === "pull-request-target") deps.info(PULL_REQUEST_TARGET_LINE);
   } else if (outcome.status === "failed") {
     const detail = (step.errorClass === void 0 ? "" : `, ${step.errorClass}`) + (id === void 0 ? "" : `, request id ${id}`);
     deps.warning(
-      `pharn-gate: the run was not uploaded to pharn.dev (failed: ${outcome.reason}${detail}); the check is not affected`
+      `pharn-guard: the run was not uploaded to pharn.dev (failed: ${outcome.reason}${detail}); the check is not affected`
     );
     if (outcome.refusal !== void 0) {
       const { code: code2, url } = outcome.refusal;
-      deps.info(`pharn-gate: pharn.dev refused the run with ${code2}: ${REFUSAL_LOG_REASON[code2]} ${url}`);
+      deps.info(`pharn-guard: pharn.dev refused the run with ${code2}: ${REFUSAL_LOG_REASON[code2]} ${url}`);
     }
     if (step.limit !== void 0) {
-      deps.info(`pharn-gate: pharn.dev refused the run with ${step.limit}: ${LIMIT_LOG_REASON[step.limit]}`);
+      deps.info(`pharn-guard: pharn.dev refused the run with ${step.limit}: ${LIMIT_LOG_REASON[step.limit]}`);
     }
   } else {
-    deps.warning("pharn-gate: the run was not uploaded to pharn.dev (too_large); the check is not affected");
+    deps.warning("pharn-guard: the run was not uploaded to pharn.dev (too_large); the check is not affected");
   }
 }
 async function uploadSteps(deps, input, remainingMs) {
@@ -57984,7 +57984,7 @@ async function putBundle(deps, url, bytes, remainingMs) {
   try {
     response = await deps.fetch(url, {
       method: "PUT",
-      headers: { "Content-Type": "application/gzip", "User-Agent": `pharn-gate/${VERSION7}` },
+      headers: { "Content-Type": "application/gzip", "User-Agent": `pharn-guard/${VERSION7}` },
       body: bytes,
       redirect: "error",
       signal: signal2
@@ -58020,12 +58020,13 @@ function parseUploadInput(value) {
 }
 
 // src/run.ts
-var COMMENT_MARKER = "<!-- pharn-gate -->";
-var LEGACY_COMMENT_MARKER = "<!-- pharn-ci -->";
-var SCOPE_LINE_PREFIX = "<!-- pharn-gate scope:";
-var LEGACY_SCOPE_LINE_PREFIX = "<!-- pharn-ci scope:";
+var COMMENT_MARKER = "<!-- pharn-guard -->";
+var LEGACY_COMMENT_MARKERS = ["<!-- pharn-gate -->", "<!-- pharn-ci -->"];
+var SCOPE_LINE_PREFIX = "<!-- pharn-guard scope:";
+var LEGACY_SCOPE_LINE_PREFIXES = ["<!-- pharn-gate scope:", "<!-- pharn-ci scope:"];
 function hasOwnMarker(body) {
-  return body?.startsWith(COMMENT_MARKER) === true || body?.startsWith(LEGACY_COMMENT_MARKER) === true;
+  if (body === null || body === void 0) return false;
+  return body.startsWith(COMMENT_MARKER) || LEGACY_COMMENT_MARKERS.some((marker) => body.startsWith(marker));
 }
 var DEFAULT_TOKEN_LOGIN = "github-actions[bot]";
 function commentScopeLine(workflow, job) {
@@ -58054,7 +58055,7 @@ async function run(actionDeps) {
   try {
     return await runUnsafe(deps);
   } catch (err) {
-    deps.setFailed(`pharn-gate: ${err instanceof Error ? err.message : String(err)}`);
+    deps.setFailed(`pharn-guard: ${err instanceof Error ? err.message : String(err)}`);
     return void 0;
   }
 }
@@ -58194,7 +58195,7 @@ async function runUnsafe(deps) {
   const defaultDetection = detectAgentPr(agentPrFacts);
   if (defaultDetection.incomplete !== null) {
     deps.info(
-      `pharn-gate: agent PR detection could not read all of the pull request's evidence (${defaultDetection.incomplete}), so it counts as an agent PR`
+      `pharn-guard: agent PR detection could not read all of the pull request's evidence (${defaultDetection.incomplete}), so it counts as an agent PR`
     );
   }
   const junit = junitPatterns.length === 0 ? void 0 : await gatherJunit(deps, junitPatterns);
@@ -58241,7 +58242,7 @@ async function runUnsafe(deps) {
     const fromPolicy = validateAcceptLabel(application.acceptLabel);
     if (fromPolicy.ok) label = fromPolicy.label;
     else
-      deps.warning("pharn-gate: the org policy's accept label is not usable here, so the accept-label input applies");
+      deps.warning("pharn-guard: the org policy's accept label is not usable here, so the accept-label input applies");
   }
   const push2 = deps.context.eventName === "pull_request" && pr && deps.context.payload.action === "synchronize" ? { at: pr.updated_at, labels: pr.labels } : void 0;
   const labelled = await applyAcceptLabel(deps, checked, label, { pullNumber: signoffNumber, push: push2 });
@@ -58290,7 +58291,7 @@ async function runUnsafe(deps) {
   await deps.writeSummary(summary2).catch((err) => deps.warning(`could not write job summary: ${String(err)}`));
   if (outcome.status === "ok" && outcome.appCommented === true) {
     deps.info(
-      "pharn-gate: the Pharn GitHub App comments on the pull request for this run, so pharn-gate posts no comment"
+      "pharn-guard: the Pharn GitHub App comments on the pull request for this run, so Pharn Guard posts no comment"
     );
     if (commentNumber !== void 0) {
       await pointOwnComment(deps, findOwn(commentNumber), `${COMMENT_MARKER}
@@ -58300,7 +58301,7 @@ ${scopeLine}
   } else if (comment && issueNumber !== void 0) {
     if (outcome.status === "ok") {
       deps.info(
-        "pharn-gate: the Pharn GitHub App did not comment on the pull request for this run, so pharn-gate does"
+        "pharn-guard: the Pharn GitHub App did not comment on the pull request for this run, so Pharn Guard does"
       );
     }
     const body = fitMarkdown(report, {
@@ -58313,10 +58314,10 @@ ${scopeLine}
     });
     await upsertComment(deps, issueNumber, body, scopeLine, listOnce(issueNumber), writers);
   }
-  deps.info(`pharn-gate verdict: ${report.verdict}`);
+  deps.info(`pharn-guard verdict: ${report.verdict}`);
   if (report.verdict === "fail" && failOnVerdict) {
     const errors = report.messages.filter((m) => m.level === "error").map((m) => m.text);
-    deps.setFailed(`pharn-gate: ${errors.join(" ")}`);
+    deps.setFailed(`pharn-guard: ${errors.join(" ")}`);
   }
   return report;
 }
@@ -58351,7 +58352,7 @@ async function gatherJunit(deps, patterns) {
   const sources = await readJunitFiles(deps, { patterns, label: "junit-paths", baseDir: deps.workspace });
   const results = parseJunitSources(sources);
   deps.info(
-    `pharn-gate: read ${results.parsed} JUnit XML file(s) with ${results.cases.length} test case(s)` + (results.invalid.length > 0 ? `; ${results.invalid.length} file(s) refused` : "") + (results.dropped.length > 0 ? `; ${results.dropped.length} file(s) over the limits` : "")
+    `pharn-guard: read ${results.parsed} JUnit XML file(s) with ${results.cases.length} test case(s)` + (results.invalid.length > 0 ? `; ${results.invalid.length} file(s) refused` : "") + (results.dropped.length > 0 ? `; ${results.dropped.length} file(s) over the limits` : "")
   );
   return results;
 }
@@ -58369,7 +58370,7 @@ async function gatherDependencyLookups(deps, from) {
   }
   if (plan.planned.length > 0) {
     deps.info(
-      `pharn-gate: looking up ${plan.planned.length} added ${plan.planned.length === 1 ? "package" : "packages"} in the public registries (${REGISTRY_LOOKUP_HOSTS.join(", ")}); only package names are sent`
+      `pharn-guard: looking up ${plan.planned.length} added ${plan.planned.length === 1 ? "package" : "packages"} in the public registries (${REGISTRY_LOOKUP_HOSTS.join(", ")}); only package names are sent`
     );
   }
   const results = await lookupDependencies(
@@ -58401,7 +58402,7 @@ async function getDiff(baseRefInput, deps, target, configInput = "") {
     if (localHead !== null && localHead !== pr.head.sha) {
       return {
         diff: {
-          unavailable: "pull_request_target cannot be measured safely: run pharn-gate on pull_request (fork PRs get the job summary only); see SECURITY.md"
+          unavailable: "pull_request_target cannot be measured safely: run Pharn Guard on pull_request (fork PRs get the job summary only); see SECURITY.md"
         },
         checkout: "unknown"
       };
@@ -58528,7 +58529,7 @@ async function upsertComment(deps, issueNumber, body, scopeLine, listed2 = listC
     const [existing, ...rest] = ownComments(comments, viewer, scopeLine, writers);
     if (existing) {
       await deps.api.updateComment(existing.id, body);
-      deps.info(`updated pharn-gate comment ${existing.id}`);
+      deps.info(`updated Pharn Guard comment ${existing.id}`);
       const scope = commentScope(existing, scopeLine);
       await deleteDuplicates(
         deps,
@@ -58537,7 +58538,7 @@ async function upsertComment(deps, issueNumber, body, scopeLine, listed2 = listC
       return;
     }
     const createdLogin = await deps.api.createComment(issueNumber, body) ?? viewer;
-    deps.info("created pharn-gate comment");
+    deps.info("created Pharn Guard comment");
     if (createdLogin !== null && (viewer !== null || mayAdopt(createdLogin, "same", null, writers))) {
       await removeRaceDuplicates(deps, issueNumber, createdLogin, body, scopeLine);
     }
@@ -58550,10 +58551,13 @@ async function upsertComment(deps, issueNumber, body, scopeLine, listed2 = listC
 function commentScope(comment, scopeLine) {
   const second = (comment.body ?? "").split("\n")[1]?.replace(/\r$/, "");
   if (second === scopeLine) return "same";
-  if (scopeLine.startsWith(SCOPE_LINE_PREFIX) && second === `${LEGACY_SCOPE_LINE_PREFIX}${scopeLine.slice(SCOPE_LINE_PREFIX.length)}`) {
-    return "same";
+  if (second === void 0) return "legacy";
+  if (scopeLine.startsWith(SCOPE_LINE_PREFIX)) {
+    const rest = scopeLine.slice(SCOPE_LINE_PREFIX.length);
+    if (LEGACY_SCOPE_LINE_PREFIXES.some((prefix) => second === `${prefix}${rest}`)) return "same";
   }
-  return second?.startsWith(SCOPE_LINE_PREFIX) || second?.startsWith(LEGACY_SCOPE_LINE_PREFIX) ? "other" : "legacy";
+  const scoped = second.startsWith(SCOPE_LINE_PREFIX) || LEGACY_SCOPE_LINE_PREFIXES.some((prefix) => second.startsWith(prefix));
+  return scoped ? "other" : "legacy";
 }
 function ownComments(comments, viewer, scopeLine, writers) {
   return comments.filter((c) => {
@@ -58591,10 +58595,10 @@ async function pointOwnComment(deps, lookup2, prefix, runUrl) {
     if (existing === void 0) return;
     await deps.api.updateComment(existing.id, `${prefix}${APP_POINTER_LINE} ${runUrl}
 `);
-    deps.info(`updated pharn-gate comment ${existing.id} to point to the run on pharn.dev`);
+    deps.info(`updated Pharn Guard comment ${existing.id} to point to the run on pharn.dev`);
   } catch (err) {
     deps.warning(
-      `could not update the earlier pharn-gate comment (${errorText2(err)}); it may still show an earlier run's verdict`
+      `could not update the earlier Pharn Guard comment (${errorText2(err)}); it may still show an earlier run's verdict`
     );
   }
 }
@@ -58605,19 +58609,19 @@ async function removeRaceDuplicates(deps, issueNumber, createdLogin, body, scope
     await deleteDuplicates(deps, duplicates);
     if (keep.body !== body) {
       await deps.api.updateComment(keep.id, body);
-      deps.info(`updated pharn-gate comment ${keep.id}`);
+      deps.info(`updated Pharn Guard comment ${keep.id}`);
     }
   } catch (err) {
-    deps.warning(`could not remove duplicate pharn-gate comments: ${errorText2(err)}`);
+    deps.warning(`could not remove duplicate Pharn Guard comments: ${errorText2(err)}`);
   }
 }
 async function deleteDuplicates(deps, duplicates) {
   for (const dup of duplicates) {
     try {
       await deps.api.deleteComment(dup.id);
-      deps.info(`deleted duplicate pharn-gate comment ${dup.id}`);
+      deps.info(`deleted duplicate Pharn Guard comment ${dup.id}`);
     } catch (err) {
-      deps.warning(`could not delete duplicate pharn-gate comment ${dup.id}: ${errorText2(err)}`);
+      deps.warning(`could not delete duplicate Pharn Guard comment ${dup.id}: ${errorText2(err)}`);
     }
   }
 }

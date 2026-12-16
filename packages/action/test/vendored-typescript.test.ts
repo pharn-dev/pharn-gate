@@ -22,7 +22,7 @@ const MODULE = [
 let dir: string;
 let file: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), "pharn-gate-vendored-ts-"));
+  dir = mkdtempSync(join(tmpdir(), "pharn-guard-vendored-ts-"));
   file = join(dir, "typescript.js");
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));

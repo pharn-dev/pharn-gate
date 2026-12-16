@@ -6,7 +6,7 @@ import {
   scanAgentSetup,
   staleInstructionPaths,
   staleSettingsPaths,
-} from "@pharn-gate/core";
+} from "@pharn-guard/core";
 import { readAgentConfigSources } from "./agentConfigSources.js";
 import { batchCheck, batchRead, type GitBatchDeps } from "./gitBlobs.js";
 import type { RunRevisions } from "./revisions.js";

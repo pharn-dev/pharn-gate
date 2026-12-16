@@ -14,8 +14,8 @@ installed in the project it runs in, so to verify a copy, install the same versi
 (`npm install --save-dev pharn-guard@<version>`) and run `npm audit signatures` there
 ([SECURITY.md](../SECURITY.md#security-surface)).
 
-The `pharn-guard` package also installs the `pharn-gate` and `pharn-ci` commands until 1.0, and its help, messages and
-reports still name the tool pharn-gate. The old npm packages `pharn-gate` (up to 0.14.0, CORE-1210) and `pharn-ci` (up
+The `pharn-guard` package also installs the `pharn-gate` and `pharn-ci` commands until 1.0. Its help and messages name
+the tool pharn-guard; the report's `tool.name` is still `pharn-gate` until pharn.dev accepts the new name (CORE-1223). The old npm packages `pharn-gate` (up to 0.14.0, CORE-1210) and `pharn-ci` (up
 to 0.13.0) are deprecated, with their published versions left on npm. 0.14.1, released on GitHub only, is
 [built from source](#build-from-source) at its tag.
 
@@ -29,13 +29,13 @@ node packages/cli/dist/index.js check --coverage coverage/lcov.info --threshold 
 ## Usage
 
 ```text
-pharn-gate check [--coverage <file|glob>]... [--coverage-format lcov|cobertura|auto] [--coverage-root <dir>]
+pharn-guard check [--coverage <file|glob>]... [--coverage-format lcov|cobertura|auto] [--coverage-root <dir>]
                [--base <ref>] [--threshold <n>] [--format md|json] [--config <path>]
                [--exclude <glob>]... [--require-agent-setup] [--expect-agent-setup <tool>]...
                [--test-integrity block|warn|off] [--dependencies auto|lookup|never]
                [--dependency-allowed-host <host>]... [--policy-file <path>]
                [--no-policy] [--junit <file|glob>]... [--quarantine-file <path>] [-h|--help] [-v|--version]
-pharn-gate test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
+pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
 ```
 
 - `--coverage <file|glob>` is repeatable. A glob (`*`, `**`, `?`) is relative to the current
@@ -88,7 +88,7 @@ pharn-gate test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run] 
 - `--junit <file|glob>` is repeatable and reads JUnit XML relative to the current directory into the report's `flaky`
   object and the Flaky section; `--quarantine-file <path>` names a JSON array of test ids treated as quarantined. A
   pattern outside the current directory, or a quarantine file that is missing, over 1 MiB or not such an array, exits
-  `2`. `pharn-gate test` wraps a test command with the same two flags. It exits `0` for a failed command only when
+  `2`. `pharn-guard test` wraps a test command with the same two flags. It exits `0` for a failed command only when
   every failed test is quarantined and every matched JUnit file was written by this run: a file whose modification
   time and sha256 are both unchanged since before the command started is stale, and keeps the command's code, with
   one stderr line naming it. A quarantined failure next to an unrelated one keeps the command's code too. See

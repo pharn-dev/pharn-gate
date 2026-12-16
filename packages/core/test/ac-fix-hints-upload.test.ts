@@ -23,7 +23,7 @@ type Core = Omit<typeof import("../src/index.js"), "check"> & { check: typeof im
 
 const META: ReportMeta = {
   event: "pull_request",
-  repository: "pharn-dev/pharn-gate",
+  repository: "pharn-dev/pharn-guard",
   repositoryId: 123,
   prNumber: 68,
   headSha: "b".repeat(40),

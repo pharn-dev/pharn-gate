@@ -151,7 +151,7 @@ describe("the pharn.dev client over real HTTP (appRequest, fetchPolicy)", { time
     expect(request?.url).toBe("/api/v1/policy?repo=acme%2Fwidgets");
     expect(request?.headers.authorization).toBe(`Bearer ${TOKEN}`);
     expect(request?.headers.accept).toBe("application/json");
-    expect(request?.headers["user-agent"]).toBe(`pharn-gate/${VERSION}`);
+    expect(request?.headers["user-agent"]).toBe(`pharn-guard/${VERSION}`);
     expect(request?.body.byteLength).toBe(0);
   });
 

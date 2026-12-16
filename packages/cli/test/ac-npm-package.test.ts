@@ -34,7 +34,7 @@ let staged: string;
 let staging: Ran;
 
 beforeAll(() => {
-  tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-gate-npm-package-")));
+  tmp = realpathSync(mkdtempSync(join(tmpdir(), "pharn-guard-npm-package-")));
   bundle = join(tmp, "bundle", "index.js");
   execFileSync(process.execPath, ["../../scripts/bundle.mjs", "src/index.ts", bundle, "--shebang"], {
     cwd: CLI_DIR,
@@ -105,12 +105,12 @@ describe("node scripts/npm-package.mjs <dir> stages the npm package pharn-guard"
   );
 
   it(
-    "AC-4: the staged index.js runs: check --help prints the usage naming pharn-gate check, --version prints the staged version",
+    "AC-4: the staged index.js runs: check --help prints the usage naming pharn-guard check, --version prints the staged version",
     () => {
       const version = stagedManifest().version;
       const help = node([join(staged, "index.js"), "check", "--help"]);
       expect(help.status, help.stderr).toBe(0);
-      expect(help.stdout).toContain("pharn-gate check");
+      expect(help.stdout).toContain("pharn-guard check");
       const printed = node([join(staged, "index.js"), "--version"]);
       expect(printed.status, printed.stderr).toBe(0);
       expect(printed.stdout.trim()).toBe(version);

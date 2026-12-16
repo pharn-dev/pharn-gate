@@ -1,0 +1,10 @@
+{
+  "result": "no-proof",
+  "mode": "two-run",
+  "base": "0123456789abcdef0123456789abcdef01234567",
+  "reason": "no-head-case",
+  "runner": "vitest",
+  "lockfileChanged": false,
+  "cases": [],
+  "truncated": false
+}

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { evaluatePolicyRules } from "../src/policy/rules/evaluate.js";
-import { policyRuleMessages } from "../src/policy/rules/messages.js";
 import {
   P15_DIFF_UNAVAILABLE_DETAIL,
   P15_INDEX_UNAVAILABLE_DETAIL,
@@ -11,8 +10,10 @@ import {
 } from "../src/policy/rules/p15.js";
 import type { PolicyRuleInput } from "../src/policy/rules/types.js";
 import { renderMarkdown } from "../src/render/markdown.js";
+import { parseSwapReport } from "../src/swap/parse.js";
 import { fixture } from "./helpers.js";
 import { appPolicy, filePolicy, p15, p15Messages, p15Policy, runP15 } from "./p15-run.js";
+import type { TextCheckInput } from "./text-coverage.js";
 
 // CORE-470 (L3.3): policy rule P15. A pull request that names an incident it fixes (`meta.fixes`, L3.2) must change a
 // test that exercises what it changes: each changed source file the tests-exercise check asks about must be imported
@@ -278,37 +279,90 @@ describe("P15 fails closed only for a change it asks about (second review of PR 
   });
 });
 
-describe("P15 and the swap check seam (L3.5, CORE-786; nothing sets it yet)", () => {
-  const input = (swapResult: PolicyRuleInput["swapResult"]): PolicyRuleInput => ({
-    policy: BLOCK,
-    agentSetupFileCount: 1,
-    agentTools: [],
-    repoFiles: ["src/cart.ts"],
-    diff: [],
-    configPath: null,
-    ignored: [],
-    fixes: FIX,
-    fixExercise: { notExercised: ["src/cart.ts"] },
-    ...(swapResult === undefined ? {} : { swapResult }),
+describe("P15 takes the swap check's result as evidence (L3.5, CORE-786)", () => {
+  /** A swap report fixture as check() takes it, parsed by core's own reader. */
+  const swap = (name: string): NonNullable<TextCheckInput["swapCheck"]> => {
+    const parsed = parseSwapReport(fixture(`policy-rules/p15/${name}`));
+    if (!parsed.ok) throw new Error(`fixture ${name} is not a swap report: ${parsed.reason}`);
+    return { check: parsed.check };
+  };
+
+  it("an integration test with no direct import of the changed module and a swap result of proof gives no P15 violation", () => {
+    const report = runP15({
+      case: "integration",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { swapCheck: swap("swap-proof.json") },
+    });
+    expect(p15(report)).toEqual([]);
+    expect(p15Messages(report)).toEqual([]);
+    expect(report.swapCheck?.result).toBe("proof");
+    // Control: the same change without the swap report is a violation (no direct import).
+    expect(p15(runP15({ case: "integration", policy: BLOCK, fixes: FIX }))).toEqual([pathFinding("src/cart.ts")]);
   });
 
-  it("proof clears P15; tests-do-not-detect-change adds a finding; no-proof and not-applicable change nothing", () => {
-    for (const result of [undefined, "no-proof", "not-applicable"] as const) {
-      expect(
-        evaluatePolicyRules(input(result)).violations.map((v) => v.path),
-        String(result),
-      ).toEqual(["src/cart.ts"]);
-    }
-    expect(evaluatePolicyRules(input("proof")).violations).toEqual([]);
-    const violated = evaluatePolicyRules({ ...input("tests-do-not-detect-change"), fixExercise: { notExercised: [] } });
-    expect(violated.violations.map((v) => [v.path, v.detail])).toEqual([[null, P15_SWAP_UNDETECTED_DETAIL]]);
-    expect(policyRuleMessages(violated).map((m) => [m.code, m.level, m.text])).toEqual([
-      [
-        "POLICY_P15",
-        "warn",
-        `This pull request names an incident it fixes, and the swap check found that its changed tests pass on the base sources too, so they do not detect the change. ${CAPPED}`,
-      ],
+  it("tests-do-not-detect-change is a violation even when the test imports the file and adds an assertion", () => {
+    const report = runP15({
+      case: "imports",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { swapCheck: swap("swap-undetected.json") },
+    });
+    expect(p15(report)).toEqual([
+      { id: "P15", severity: "warn", path: null, line: null, detail: P15_SWAP_UNDETECTED_DETAIL },
     ]);
+    expect(p15Messages(report)[0]?.text).toBe(
+      `This pull request names an incident it fixes, and the swap check found that its changed tests pass on the base sources too, so they do not detect the change. ${CAPPED}`,
+    );
+    // Control: without the swap report the import and the assertion count satisfy P15.
+    expect(p15(runP15({ case: "imports", policy: BLOCK, fixes: FIX }))).toEqual([]);
+  });
+
+  it("no-proof falls back to the import and the assertion count", () => {
+    const flagged = runP15({
+      case: "integration",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { swapCheck: swap("swap-no-proof.json") },
+    });
+    expect(p15(flagged)).toEqual([pathFinding("src/cart.ts")]);
+    const passing = runP15({
+      case: "imports",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { swapCheck: swap("swap-no-proof.json") },
+    });
+    expect(p15(passing)).toEqual([]);
+  });
+
+  it("a change with no source file P15 asks about gives nothing, whatever the swap result", () => {
+    for (const name of ["swap-proof.json", "swap-undetected.json", "swap-no-proof.json"]) {
+      const report = runP15({ case: "config-only", policy: BLOCK, fixes: FIX, extra: { swapCheck: swap(name) } });
+      expect(p15(report), name).toEqual([]);
+    }
+  });
+
+  it("proof clears P15 for the whole pull request, every flagged file at once, and fail-closed cases too", () => {
+    const input = (swapResult: PolicyRuleInput["swapResult"], fixExercise: PolicyRuleInput["fixExercise"]) =>
+      evaluatePolicyRules({
+        policy: BLOCK,
+        agentSetupFileCount: 1,
+        agentTools: [],
+        repoFiles: ["src/a.ts", "src/b.ts"],
+        diff: [],
+        configPath: null,
+        ignored: [],
+        fixes: FIX,
+        ...(fixExercise === undefined ? {} : { fixExercise }),
+        ...(swapResult === undefined ? {} : { swapResult }),
+      }).violations.map((v) => v.path);
+    const two = { checked: 2, notExercised: ["src/a.ts", "src/b.ts"] };
+    expect(input(undefined, two)).toEqual(["src/a.ts", "src/b.ts"]);
+    expect(input("not-applicable", two)).toEqual(["src/a.ts", "src/b.ts"]);
+    expect(input("proof", two)).toEqual([]);
+    expect(input("proof", { unavailable: "sources" })).toEqual([]);
+    expect(input("tests-do-not-detect-change", { checked: 2, notExercised: [] })).toEqual([null]);
+    expect(input("tests-do-not-detect-change", { checked: 0, notExercised: [] })).toEqual([]);
   });
 });
 

@@ -285,13 +285,24 @@ same files and the same evidence as the tests-exercise warning, with three diffe
 file through an `index.ts`, a workspace package name or a package directory that is not a source root carry no direct
 import. So `warn` and `info` apply as set, and `block` is accepted and applies as `warn`: the violations are warnings,
 the check does not fail on them, and the `POLICY_P15` message says the policy asked for `block`. A later release that
-measures under 1 % (for example with the swap check's evidence, which P15 does not read yet) makes `block` apply as
+measures under 1 % (for example with the swap check's evidence, below) makes `block` apply as
 written; a policy that sets `block` today needs no change then.
 
 An app policy's value applies as given; a `file:` policy can turn P15 on, and when the pull request edits the file, the
 stricter of its value at the base commit and at head applies (a lower head value, a deleted key, is named in
-`POLICY_OVERRIDE_IGNORED`). A P15 violation or message never names an incident id. The evidence is an import and an
-assertion count, not a run of the tests; what P15 misses is in [`docs/LIMITS.md`](LIMITS.md#what-p15-misses).
+`POLICY_OVERRIDE_IGNORED`). A P15 violation or message never names an incident id.
+
+**The swap check as evidence.** When the run reads a swap report (`pharn-guard check --swap-report`, the Action's
+`swap-report` input; [Swap check](output.md#swap-check)), P15 reads its `result` and nothing else. `proof` (a changed
+test passed on the head and failed on the base code) satisfies P15 for the whole pull request: no violation, even for
+an integration test that imports no changed file directly, and even for flagged files that test never reaches.
+`tests-do-not-detect-change` (the changed tests pass on the base too) is one path-less violation even when the imports
+and the assertion counts are there. `no-proof`, `not-applicable` or no swap report leave the import and the assertion
+count as the evidence, and a change with no source file P15 asks about gives nothing, whatever the result. A `proof` is
+evidence, never a pass by itself: the pull request writes the tests that run on the base, so a test written to fail
+there forges one ([`docs/THREAT-MODEL.md`](THREAT-MODEL.md), residual 53); it removes P15's own violations and nothing
+else. Otherwise the evidence is an import and an assertion count, not a run of the tests; what P15 misses is in
+[`docs/LIMITS.md`](LIMITS.md#what-p15-misses).
 
 ## Policy mode
 

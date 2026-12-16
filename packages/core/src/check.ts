@@ -708,7 +708,8 @@ export function check(input: CheckInput): Report {
         ? isExcluded
         : () => false;
     if (parsedDiff === null) fixExercise = { unavailable: "diff" };
-    else if (exerciseCandidates(parsedDiff, excluded, true).length === 0) fixExercise = { notExercised: [] };
+    else if (exerciseCandidates(parsedDiff, excluded, true).length === 0)
+      fixExercise = { checked: 0, notExercised: [] };
     else if (sources === undefined || "unavailable" in sources.head) fixExercise = { unavailable: "sources" };
     else {
       let fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
@@ -716,7 +717,7 @@ export function check(input: CheckInput): Report {
       if (fixTouched.notRun !== null) fixExercise = { unavailable: "index" };
       else {
         const result = detectUnexercisedChanges(parsedDiff, fixTouched, input.repoFiles, excluded, true);
-        fixExercise = { notExercised: result?.notExercised ?? [] };
+        fixExercise = { checked: result?.checked ?? 0, notExercised: result?.notExercised ?? [] };
       }
     }
   }
@@ -735,6 +736,10 @@ export function check(input: CheckInput): Report {
           coverageExclude: excludePatterns,
           ...(fixes.length === 0 ? {} : { fixes }),
           ...(fixExercise === undefined ? {} : { fixExercise }),
+          // P15 reads only the swap check's result: `proof` satisfies it, `tests-do-not-detect-change` violates it.
+          ...(input.swapCheck !== undefined && "check" in input.swapCheck
+            ? { swapResult: input.swapCheck.check.result }
+            : {}),
           ...(detection === undefined || agentPolicy === undefined ? {} : { agentPr: detection, agentPolicy }),
           ...(input.policySettingsSources === undefined ? {} : { settingsSources: input.policySettingsSources }),
           ...(input.agentInstructionSources === undefined ? {} : { agentInstructions: input.agentInstructionSources }),

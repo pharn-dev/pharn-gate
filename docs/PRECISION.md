@@ -970,7 +970,8 @@ What the numbers say:
   the check itself (it is not in this change); the second needs a source root the check does not know.
 - **The unclear rows are tests that go through an index or a package.** `TanStack/query` tests import from `'..'`, and
   most Python tests import the top package (`from pydantic import BaseModel`). Whether they run the changed code is what
-  the swap check (L3.5) answers by running the tests, and P15 does not read it yet.
+  the swap check (L3.5) answers by running the tests; P15 reads its result when the run is given a swap report, and the
+  corpus runs had none.
 - **Most P15 PRs change no test at all.** 108 of the 213 TypeScript P15 PRs and 127 of the 298 Python ones; these
   corpora hold ordinary merged pull requests, not fixes, so that share says nothing about fix pull requests.
 

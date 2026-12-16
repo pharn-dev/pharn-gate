@@ -728,7 +728,9 @@ and the tests cite them.
     step that writes it and the step that reads it. None of this can be closed by a check that runs tests the pull
     request writes, so `proof` is evidence a reviewer reads and the org policy may weigh, never a pass by itself: the
     report's verdict does not change with it, the proving tests are named in `swapCheck.cases`, and the forgery has to
-    be written into the diff. The other direction cannot be forged to the author's benefit: a base run in which every
+    be written into the diff. The one rule that weighs it, org policy rule P15 (CORE-470), treats `proof` as satisfying
+    it for the whole pull request, so a forged `proof` removes P15's violations and nothing else; P15 applies `warn` at
+    most in this release, so that is a warning, never a block. The other direction cannot be forged to the author's benefit: a base run in which every
     changed test passed is never `proof`, whatever the head files say (`ac-swap-check-result.test.ts`).
 
 ## 4. Keeping this document honest

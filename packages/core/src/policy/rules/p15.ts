@@ -1,3 +1,4 @@
+import type { SwapCheck } from "../../swap/types.js";
 import type { ResolvedPolicy } from "../resolved.js";
 import { resolveOptInSeverity } from "./severity.js";
 import type { PolicyRuleInput, PolicyViolationSeverity, RuleFinding } from "./types.js";
@@ -14,31 +15,32 @@ export const P15_SOURCES_UNAVAILABLE_DETAIL =
 /** The detail of the one violation for changed test files that could not be compared (the merge-base side unreadable). */
 export const P15_INDEX_UNAVAILABLE_DETAIL =
   "changed test files not compared; whether the fix PR's tests exercise its change could not be checked";
-/** The detail of the one violation a swap check result of `tests-do-not-detect-change` gives (see `P15SwapResult`). */
+/** The detail of the one violation a swap check result of `tests-do-not-detect-change` gives (`swapResult`). */
 export const P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed tests pass on the base sources too";
 
 /**
- * What the tests-exercise check found for P15, as `check()` computes it for a fix pull request: the changed source
- * files it asks about (`exerciseCandidates`, Python included) that no test file the pull request adds or modifies
- * imports directly while keeping or raising its assertion count (sorted, uncapped; empty when nothing is asked or every
- * file is exercised), or why it could not run: `diff` (no diff), `sources` (the test files were not read: test integrity
+ * What the tests-exercise check found for P15, as `check()` computes it for a fix pull request: how many changed source
+ * files it asks about (`exerciseCandidates`, Python included; 0 means nothing is asked, so P15 gives nothing whatever
+ * the swap check says) and those that no test file the pull request adds or modifies imports directly while keeping or
+ * raising its assertion count (sorted, uncapped; empty when every file is exercised), or why it could not run: `diff` (no diff), `sources` (the test files were not read: test integrity
  * off, a compare-API diff, PR-number mode, or the head side unreadable) or `index` (the changed test files could not be
- * compared: the merge-base side of the sources is unreadable). `check()` gives `notExercised: []` without reading
- * anything when the change asks about no source file, so only a change with a file to ask about fails closed.
+ * compared: the merge-base side of the sources is unreadable). `check()` gives `checked: 0` without reading anything
+ * when the change asks about no source file, so only a change with a file to ask about fails closed.
  */
-export type P15Exercise = { notExercised: readonly string[] } | { unavailable: "diff" | "sources" | "index" };
+export type P15Exercise =
+  | { checked: number; notExercised: readonly string[] }
+  | { unavailable: "diff" | "sources" | "index" };
 
 /**
- * The seam for the swap check of L3.5 (CORE-786): the `result` of the report's `swapCheck` section, the only part of it
- * P15 reads. Nothing sets it today (the `swapResult` input of `evaluatePolicyRules` is absent everywhere). `proof`: the
- * changed tests fail on the base sources, which satisfies P15 even when no test imports the file directly (an
- * integration test). `tests-do-not-detect-change`: they pass there too, a violation even when the imports and assertion
- * counts are there. `no-proof`, `not-applicable` or absent: the import and the assertion count are the evidence.
- *
- * TODO(CORE-786): replace this local union with core's `SwapCheck["result"]` once L3.5 lands, and pass
- * `swapCheck?.result` from `check()`.
+ * What P15 reads of the swap check (L3.5, CORE-786): only the `result` of the report's `swapCheck`, which `check()` passes
+ * as `swapResult`. `proof`: a changed test passed on the head and failed on the base sources, which satisfies P15 for the
+ * whole pull request, every flagged file at once, even when no test imports a file directly (an integration test).
+ * `tests-do-not-detect-change`: the changed tests pass on the base too, a violation even when the imports and assertion
+ * counts are there. `no-proof`, `not-applicable` or absent: the import and the assertion count are the evidence. Either
+ * result counts only when the change has a source file P15 asks about. A `proof` is evidence, never a pass by itself: a
+ * test written to fail on the base produces one (docs/LIMITS.md, What P15 misses).
  */
-export type P15SwapResult = "proof" | "tests-do-not-detect-change" | "no-proof" | "not-applicable";
+export type P15SwapResult = SwapCheck["result"];
 
 /**
  * The strictest level P15 applies in this release: `warn`. Its evidence (a direct import and an assertion count) was
@@ -90,8 +92,8 @@ const UNAVAILABLE_DETAIL = {
  * pull request adds or modifies imports directly while keeping or raising its assertion count (`fixExercise`). When the
  * check could not run (no diff, test files not read or not compared), or `check()` gave no result, one path-less finding
  * says so: a demand that cannot be checked is not met (fail closed). A config-only change asks about nothing and gives
- * nothing. The swap check's result (`swapResult`, absent today) overrides that evidence: `proof` gives nothing, and
- * `tests-do-not-detect-change` adds one path-less finding. The severity is resolved here, so each finding's `fallback` is its severity.
+ * nothing, whatever the swap check says. Otherwise the swap check's result (`swapResult`) overrides that evidence:
+ * `proof` gives nothing, and `tests-do-not-detect-change` adds one path-less finding. The severity is resolved here, so each finding's `fallback` is its severity.
  * Nothing here names an incident id or repeats file text.
  */
 export function detectP15(input: PolicyRuleInput): RuleFinding[] {
@@ -105,9 +107,10 @@ export function detectP15(input: PolicyRuleInput): RuleFinding[] {
     line: null,
     detail,
   });
+  const exercise: P15Exercise = input.fixExercise ?? { unavailable: input.diff === null ? "diff" : "sources" };
+  if ("checked" in exercise && exercise.checked === 0) return [];
   if (input.swapResult === "proof") return [];
   const findings: RuleFinding[] = [];
-  const exercise: P15Exercise = input.fixExercise ?? { unavailable: input.diff === null ? "diff" : "sources" };
   if ("unavailable" in exercise) findings.push(finding(null, UNAVAILABLE_DETAIL[exercise.unavailable]));
   else for (const path of exercise.notExercised) findings.push(finding(path, P15_PATH_DETAIL));
   if (input.swapResult === "tests-do-not-detect-change") findings.push(finding(null, P15_SWAP_UNDETECTED_DETAIL));

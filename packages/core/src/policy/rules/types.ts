@@ -74,8 +74,8 @@ export interface PolicyRuleInput {
    */
   fixExercise?: P15Exercise;
   /**
-   * The seam for the swap check of L3.5 (CORE-786): the report's `swapCheck.result`, for rule P15. Nothing sets it
-   * today; see `P15SwapResult`.
+   * The result of the swap check (L3.5, CORE-786), the report's `swapCheck.result`, for rule P15 (see `P15SwapResult`).
+   * Absent when the run read no usable swap report.
    */
   swapResult?: P15SwapResult;
 }

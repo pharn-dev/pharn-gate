@@ -39970,9 +39970,10 @@ function detectP15(input) {
     line: null,
     detail
   });
+  const exercise = input.fixExercise ?? { unavailable: input.diff === null ? "diff" : "sources" };
+  if ("checked" in exercise && exercise.checked === 0) return [];
   if (input.swapResult === "proof") return [];
   const findings = [];
-  const exercise = input.fixExercise ?? { unavailable: input.diff === null ? "diff" : "sources" };
   if ("unavailable" in exercise) findings.push(finding2(null, UNAVAILABLE_DETAIL[exercise.unavailable]));
   else for (const path of exercise.notExercised) findings.push(finding2(path, P15_PATH_DETAIL));
   if (input.swapResult === "tests-do-not-detect-change") findings.push(finding2(null, P15_SWAP_UNDETECTED_DETAIL));
@@ -51112,7 +51113,8 @@ function check(input) {
     const sources = input.testSources;
     const excluded = parsedDiff !== null && input.policy !== void 0 && exclusionsApply(input.policy, parsedDiff, configRepo) ? isExcluded : () => false;
     if (parsedDiff === null) fixExercise = { unavailable: "diff" };
-    else if (exerciseCandidates(parsedDiff, excluded, true).length === 0) fixExercise = { notExercised: [] };
+    else if (exerciseCandidates(parsedDiff, excluded, true).length === 0)
+      fixExercise = { checked: 0, notExercised: [] };
     else if (sources === void 0 || "unavailable" in sources.head) fixExercise = { unavailable: "sources" };
     else {
       let fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
@@ -51120,7 +51122,7 @@ function check(input) {
       if (fixTouched.notRun !== null) fixExercise = { unavailable: "index" };
       else {
         const result = detectUnexercisedChanges(parsedDiff, fixTouched, input.repoFiles, excluded, true);
-        fixExercise = { notExercised: result?.notExercised ?? [] };
+        fixExercise = { checked: result?.checked ?? 0, notExercised: result?.notExercised ?? [] };
       }
     }
   }
@@ -51135,6 +51137,8 @@ function check(input) {
     coverageExclude: excludePatterns,
     ...fixes.length === 0 ? {} : { fixes },
     ...fixExercise === void 0 ? {} : { fixExercise },
+    // P15 reads only the swap check's result: `proof` satisfies it, `tests-do-not-detect-change` violates it.
+    ...input.swapCheck !== void 0 && "check" in input.swapCheck ? { swapResult: input.swapCheck.check.result } : {},
     ...detection === void 0 || agentPolicy === void 0 ? {} : { agentPr: detection, agentPolicy },
     ...input.policySettingsSources === void 0 ? {} : { settingsSources: input.policySettingsSources },
     ...input.agentInstructionSources === void 0 ? {} : { agentInstructions: input.agentInstructionSources },

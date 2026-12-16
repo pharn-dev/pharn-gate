@@ -2897,8 +2897,19 @@ so it misses what that check misses. What it misses:
 - **The evidence is a direct import and an assertion count, not a run.** A test file that imports the changed file and
   adds an assertion that never reaches the fix passes; an integration test that reaches the fix through other modules,
   a re-export from an `index.ts`, a workspace package name or a tsconfig alias does not count, and the file is a
-  violation. A test that would fail without the fix is not told apart from one that passes either way. The swap check
-  (the changed tests run on the base sources, L3.5) is not read yet.
+  violation. A test that would fail without the fix is not told apart from one that passes either way, unless the run
+  read a swap report (below).
+- **A swap check `proof` clears the whole pull request, not each file.** When the report carries `swapCheck` with the
+  result `proof` ([Swap check](#swap-check)), P15 gives no violation at all: one changed test that passed on the head
+  and failed on the base clears every flagged file, including files that test never reaches. A result of
+  `tests-do-not-detect-change` is one path-less violation even when the imports and the assertion counts are there;
+  `no-proof` and `not-applicable` leave the import evidence alone. A change with no source file P15 asks about gives
+  nothing, whatever the swap result.
+- **A `proof` can be forged.** The pull request writes the tests that run on the base, so a test written to fail on
+  the base (reading a file the change edits, telling the base tree from the head) produces `proof` without exercising
+  the change (`docs/THREAT-MODEL.md`, residual 53). It is evidence, never a pass by itself: it only removes P15's own
+  violations, the proving tests are named in `swapCheck.cases` for a reviewer, and while P15 applies `warn` at most, a
+  forged `proof` removes a warning, never a block.
 - **JavaScript, TypeScript and Python only.** A changed Go, Java or Ruby file, or any other language, is not asked, so
   a fix written only in one of them is not judged. A Python source root other than the repository root and `src/` is
   not resolved, so its tests do not count.

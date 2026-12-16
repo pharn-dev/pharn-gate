@@ -122,7 +122,7 @@ export const SIGNAL_FIXES: Readonly<Record<FixSignalId, FixEntry>> = {
   },
   P15: {
     kind: "add-test",
-    hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes.",
+    hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes, so it fails on the code before the fix.",
   },
   SI01: {
     kind: "none",

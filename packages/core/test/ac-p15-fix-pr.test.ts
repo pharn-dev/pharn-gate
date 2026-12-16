@@ -49,7 +49,7 @@ describe("P15 on a fix pull request (the issue's fixtures)", () => {
     expect(violation?.fix).toEqual({
       kind: "add-test",
       target: "src/cart.ts",
-      hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes.",
+      hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes, so it fails on the code before the fix.",
     });
     const messages = p15Messages(report);
     expect(messages).toHaveLength(1);
@@ -411,7 +411,7 @@ describe("P15 in the PR comment", () => {
     const markdown = renderMarkdown(report);
     expect(markdown).toContain(`**P15** \`src/cart.ts\` — ${P15_PATH_DETAIL}`);
     expect(markdown).toContain(
-      "  - Hint: Add or change a test file that imports the changed source file directly and asserts on what the fix changes.",
+      "  - Hint: Add or change a test file that imports the changed source file directly and asserts on what the fix changes, so it fails on the code before the fix.",
     );
     expect(markdown).not.toContain("INC-ZQ77");
     expect(JSON.stringify(report)).not.toContain("INC-ZQ77");

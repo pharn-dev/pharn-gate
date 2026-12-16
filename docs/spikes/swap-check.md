@@ -273,8 +273,10 @@ every exception as `proof` would also count timeouts and missing APIs. The rule 
 chose for L3.5 (DECISIONS 2026-12-16, point 3(d)):
 
 - an exception raised from a source file of the repository (the top frame of the stack is not a test file, which both
-  runners' failure text shows) counts as `proof`, reported per case as `fails-on-base-by-error`;
-- a missing export, attribute, module, parameter or fixture is `cannot-run`;
+  runners' failure text shows) counts as `proof`, reported per case (the spike's name for it:
+  `fails-on-base-by-error`);
+- a missing export, attribute, module, parameter or fixture is `cannot-run`, also when repository source raises it
+  (click's module `__getattr__`): the missing-API rules apply before the top-frame rule;
 - a timeout is indeterminate.
 
 ## Gameability
@@ -382,10 +384,12 @@ base run fails, hangs (timeout) or leaves processes behind. L3.5's THREAT-MODEL 
    with each case's reason (`cannot-run`, `timeout`, `fails-on-head`, `not-in-head-run`). `not-applicable` when no test
    file or no other file changed. This widens CORE-786's definitions, which it calls the only ones (there, `no-proof`
    means only that no changed test could load and `not-applicable` only that no test file changed). The owner accepted
-   the wider definition as condition (d) of the decision states it (DECISIONS 2026-12-16, point 3): an exception
+   only the wider `proof`, as condition (d) of the decision states it (DECISIONS 2026-12-16, point 3): an exception
    raised from the repository's own source on the base counts as `proof`, like a failed assertion, and each case
    reports which it was; a missing API, an import or collection error or a missing file stays `cannot-run`; a timeout
-   is indeterminate.
+   is indeterminate. The wider `no-proof` and `not-applicable` put forward here (and in note 1 and
+   [Gameability](#gameability)) are not decided, nor is which result a timed-out case gives: CORE-786's definitions
+   stand until the owner decides otherwise.
 6. **Base-only mode.** `--head-junit <glob>` replaces the head run. The files only say which tests passed on the head.
    Read them before the base run and stamp them as the wrapper stamps `--junit` files today. The CLI documents that
    this mode trusts the caller, and the Action does not offer it.

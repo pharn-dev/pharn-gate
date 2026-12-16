@@ -201,6 +201,7 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
     const { validate, incident, finding } = compile();
     const EXPECTED: Record<string, string[]> = {
       "base-commit-grammar": ["/base_commit pattern"],
+      "branch-prefix-git-refused": ["/allowed_actions/branch_prefix pattern"],
       "branch-prefix-grammar": ["/allowed_actions/branch_prefix pattern"],
       "cannot-tell-matched": ["/match/outcome enum"],
       "class-name-sentence": ["/incident/class_name pattern"],

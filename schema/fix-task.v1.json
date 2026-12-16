@@ -448,9 +448,9 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}/(?!\\.{1,2}$)[A-Za-z0-9._-]{1,100}$"
         },
         "branch_prefix": {
-          "description": "The only branches the run may push: names starting with this prefix, such as pharn-fix/.",
+          "description": "The only branches the run may push: names starting with this prefix, such as pharn-fix/. No .. and no component ending in .lock, which git refuses in a branch name.",
           "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9._-]{0,31}/$"
+          "pattern": "^(?![a-z0-9._-]{0,31}\\.\\.)(?![a-z0-9._-]{0,27}\\.lock/$)[a-z0-9][a-z0-9._-]{0,31}/$"
         },
         "may_open_pull_request": { "type": "boolean" },
         "may_push_default_branch": {

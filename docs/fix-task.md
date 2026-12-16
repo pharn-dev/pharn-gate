@@ -148,6 +148,6 @@ an escaped character outside the BMP); some with `allowed_paths` and some withou
 `fixtures/fix-task/invalid/` holds one refused task per rule: an unknown key, a string outside its grammar, an unknown
 `source`, an `untrusted` item without a source or hash, a text over its cap or not fenced, a tag character, a
 variation selector, an escape that decodes to a printable character, a fourth `untrusted` item,
-`may_push_default_branch: true`, a rule its trust or match contradicts, `lines_covered` with no line to cover, an
-impossible time, an integer past 2^53 - 1, and the incident and finding variants confused.
+`may_push_default_branch: true`, a branch prefix git refuses, a rule its trust or match contradicts, `lines_covered`
+with no line to cover, an impossible time, an integer past 2^53 - 1, and the incident and finding variants confused.
 `packages/core/test/fix-task-schema.test.ts` checks each against the schema.

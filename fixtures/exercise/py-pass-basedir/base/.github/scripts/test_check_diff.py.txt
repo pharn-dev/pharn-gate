@@ -1,0 +1,5 @@
+from check_diff import changed_dirs
+
+
+def test_none():
+    assert changed_dirs([]) == set()

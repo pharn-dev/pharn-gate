@@ -978,6 +978,114 @@ What the numbers say:
 Limits of this run: no PR of the corpora names an incident, so the denominator is every PR rather than fix PRs;
 verdicts come from a rule over imports, with rows sampled by hand, not from running the tests.
 
+### P15 after the resolution fixes (CORE-470 follow-up, 2026-12-16)
+
+The two gaps the run above found were closed as false-positive fixes of the tests-exercise check, each pinned by a
+fixture: the bare `.` and `..` now resolve to the directory's `index` file (`fixtures/exercise/pass-dot-index`,
+`pass-dot-dot-index`, and `warn-dot-sibling` for what they never name), and a Python module name now also resolves
+under the directories nearest the test that hold its top-level package and under the test file's pytest base directory
+(`fixtures/exercise/py-pass-package-root`, `py-pass-basedir`; `py-warn-namespace-root` for a package with no
+`__init__.py` and `py-warn-other-root` for another service's copy of a package). Both corpora ran again the same way:
+the CLI built from this change, the same recorder, Python 3.13 as `python3`, `--test-integrity block`, 1,200 PRs with
+0 errors. The Python corpus ran a second time after the nearest-root rule was added in review (the TypeScript corpus
+touches no `.py` file, so the rule cannot move it).
+
+```
+pnpm build
+REPORT_DIR=<dir>/reports-ts node scripts/corpus-run.mjs --jobs 2 --cli <recorder> --out run-ts.csv
+REPORT_DIR=<dir>/reports-py node scripts/corpus-run.mjs --corpus docs/precision/corpus-python --jobs 2 --cli <recorder> --out run-py.csv
+python3 -I docs/precision/core-470-rerun/verdicts.py ts <dir>/reports-ts <corpus cache> docs/precision/core-470-rerun/review-ts.csv
+python3 -I docs/precision/core-470-rerun/verdicts.py py <dir>/reports-py <corpus cache> docs/precision/core-470-rerun/review-py.csv
+node scripts/corpus-rate.mjs docs/precision/core-470-rerun/review-ts.csv
+node scripts/corpus-rate.mjs docs/precision/core-470-rerun/review-py.csv
+```
+
+The committed CSVs have the detail column emptied afterwards, as before: every P15 row has the same fixed detail.
+
+**Nothing else moved.** Compared PR by PR with the reports of the run above, no test-integrity signal changed in any of
+the 1,200 PRs (TI12, which shares the JS/TS resolver, included: no PR mocks `.` or `..`), and no message other than
+`TESTS_NOT_EXERCISING_CHANGES` changed. The tests-exercise list got shorter in 27 TypeScript and 90 Python PRs and
+longer in none; the warning went away in 23 and 56 of them. The Python corpus ran a second time with the nearest-root rule and gave the same reports, PR by PR.
+
+**The verdict script.** `docs/precision/core-470-rerun/verdicts.py` is the script that wrote the CSVs of the run above,
+with four corrections that make it apply the stated rule, and the fixes listed after them (`verdicts-corrections.diff` beside it shows them):
+
+- `.`, `..` and a specifier ending in `/` reach only the directory's `index`, and an import the check resolves counts
+  as a direct import, so the rule's growth test applies to it (a direct import whose test file lost lines is
+  `unclear`, as before for `./` and `../`).
+- A Python module name the check maps to the file (the repository root, `src/`, the nearest package roots and the
+  base directory, worked out from the head tree's `__init__.py` files) is a direct import too. A one-part name that
+  the check does not map to the file is another module of that name, not the file: the script had matched the
+  standard library's `types`, `json` and `datetime` and the third-party `mypy` to `…/decisions/types.py`,
+  `…/utils/json.py`, `…/output_parsers/datetime.py` and `pydantic/mypy.py` by their last part.
+- A package import needs the imported top-level name among the file's package directories, not as its last part.
+- Every import that reaches a flagged file is judged and the strongest verdict is kept (FP over `unclear`), where the
+  script kept the first import's: a package import listed before a direct import had hidden it (found by this
+  change's second review).
+
+Review of this change also made the script follow the check more closely, with no effect on either corpus: a failed
+`git` read stops the run instead of reading as a test that imports nothing; a specifier with an explicit extension
+names that file or its TypeScript twin, as in the check (`'./a.ts'` is `a.ts`, `'./a.js'` is `a.ts` too, neither is
+`a.tsx`); a Python test's imports are read with Python's `ast`, so a parenthesized list over several lines counts
+whole; a relative Python import (`from .a import f`, `from . import a`) is resolved from the test's directory; and
+Python names follow the check's built-in modules and nearest roots, so a file under another root's copy of the
+package is not reached.
+
+The first three corrections were checked on the reports of the run above: they change 1 TypeScript and 9 Python rows
+from FP to `unclear`, six direct imports whose test file lost lines (hono#4961, langchain#41267, #41301, #41582,
+pydantic#14186, #14250) and the four name matches above (langchain#41344, #41467, #41765, pydantic#14139, the row the
+second review of that run doubted), so that run would have read 37 TypeScript PRs (6.2 %) and 22 Python PRs (3.7 %).
+The fourth makes langchain#41467 a false block again (its test imports `langchain_core.utils.json` directly and grew),
+so at least 23 Python PRs (3.8 %); the reports of that run sat in a scratch directory that has since been cleared, so
+its TypeScript figure was not recomputed with the fourth. On the new reports the original script finds 14
+TypeScript and 3 Python false-block PRs, the corrected one 16 and 0. The CSVs are
+`docs/precision/core-470-rerun/review-ts.csv` and `review-py.csv`, the detail column left empty as before. Sampled rows
+of each kind were read against the real diff, by one AI agent acting as the maintainer's delegate, and a second agent
+that did not write the change re-ran both scripts on the recorded reports.
+
+| Corpus | PRs | P15 PRs | No test file changed | FP PRs | Unclear-only PRs | False-block rate | Before (run above) | Decision |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| TypeScript | 600 | 190 | 108 | 16 (14 with the original script) | 30 | **2.7 %** (2.3 % with the original script; 7.7 % with unclear) | 6.3 % | warn only |
+| Python | 600 | 242 | 127 | 0 (3 with the original script) | 113 | **0.0 %** (0.5 % with the original script; 18.8 % with unclear) | 5.2 % | under 1 % |
+
+| Repository | P15 PRs | FP PRs | Unclear-only PRs |
+|---|---:|---:|---:|
+| `TanStack/query` | 66 | 2 | 3 |
+| `honojs/hono` | 62 | 9 | 20 |
+| `shadcn-ui/ui` | 62 | 5 | 7 |
+| `langchain-ai/langchain` | 110 | 0 | 34 |
+| `pydantic/pydantic` | 71 | 0 | 41 |
+| `python-poetry/poetry` | 61 | 0 | 38 |
+
+What the numbers say:
+
+- **P15 still ships at `warn` only.** Python is under the bar with either script, but TypeScript falsely blocks 16 of
+  600 PRs, 2.7 %, so `P15_STRICTEST` stays `warn`. The `.` and `..` fix took out every `from '.'` false block of
+  `honojs/hono` (32 FP PRs down to 9), and the package roots took out every Python one.
+- **The 16 TypeScript PRs that remain, by cause.** Nine are tests that import only types from the changed file
+  (`import type { … } from './types'`: hono#4865, #4906, #5103, #5142, #5154, #5463, shadcn#11414, #11484, #11616);
+  the check leaves type-only imports out on purpose (`fixtures/exercise/warn-type-only`), so counting them is a
+  decision about the evidence, not a false-positive fix. The tests of hono#5103 and of one file of #5154 also have no
+  counted assertion: their checks are `expectTypeOf` type tests. Three flag a fixture or a test-support package
+  (`build/fixtures/` in hono#5486 and #5557, `packages/query-test-utils/` in TanStack#12293; #5557 also flags hono's
+  shipped `src/helper/testing`, which the script calls a test helper by its name). Two are moves whose test file moved
+  with its source but was not edited (shadcn#12087, #12192), one is a type test whose `expectTypeOf` and `assertType`
+  calls are not counted as assertions (TanStack#11921), and one is a modified test whose assertion count fell
+  (hono#5426).
+- **No one change brings TypeScript under 1 %.** Counting a type-only import as evidence would clear 7 of the 16 (the
+  test index counts the same assertions at base and head, or more, in each), leaving 9 (1.5 %); also leaving files
+  under a `fixtures/` directory unasked would leave 8, or 7 if hono's `src/helper/testing` is read as product code
+  (1.3 % or 1.2 %). The rest (type tests whose `expectTypeOf` and `assertType` are not counted, tests moved unedited
+  with their source, a fallen assertion count, a test-utils package) each need a decision of their own, and each
+  loosens what the check accepts.
+- **The swap check is still the stronger evidence.** The unclear rows are tests that reach the file through an index,
+  a workspace package name or a package; none of the corpus runs read a swap report.
+
+Limits of this run: as above, no PR names an incident, verdicts come from a rule over imports with rows sampled by
+hand, and the first three corrections were written by the agent that made the fixes, after it saw the rows they move.
+Those three move rows from FP to `unclear` only, the fourth from `unclear` to FP; with the original script the
+decision is the same.
+
 ### Limits
 
 - **Base branch is the default branch today.** A PR whose base was changed after it merged is not

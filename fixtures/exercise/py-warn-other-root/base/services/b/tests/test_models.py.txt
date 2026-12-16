@@ -1,0 +1,5 @@
+from app.models import Order
+
+
+def test_empty():
+    assert Order().total() == 0

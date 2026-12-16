@@ -1,0 +1,188 @@
+# The corrections and fixes docs/PRECISION.md names ("P15 after the resolution fixes"): the CORE-470 verdict script (left) and
+# docs/precision/core-470-rerun/verdicts.py (right), from the line that reads the arguments on (the header and paths aside).
+14a15
+> EXT = re.compile(r"\.([cm]?[jt]sx?)$")
+15a17,42
+> def py_imports(txt):
+>     # The module names a Python test imports, as the check's Python index gives them (packages/node-io's indexer, with
+>     # `ast`): `import a.b` gives `a.b`, `from a import b, c` gives `a`, `a.b` and `a.c`, `from . import b` gives `.b`, and
+>     # a parenthesized list over several lines is read whole. A file that does not parse falls back to IMPORT_PY.
+>     import ast
+>     try:
+>         tree = ast.parse(txt)
+>     except (SyntaxError, ValueError):
+>         names = []
+>         for frm, what, imp in IMPORT_PY.findall(txt):
+>             if imp: names.append(imp)
+>             else:
+>                 names.append(frm)
+>                 sep = "" if frm.endswith(".") else "."
+>                 names += [f"{frm}{sep}{w.strip().split()[0]}" for w in what.split(",") if w.strip()]
+>         return names
+>     names = []
+>     for node in ast.walk(tree):
+>         if isinstance(node, ast.Import):
+>             names += [alias.name for alias in node.names]
+>         elif isinstance(node, ast.ImportFrom):
+>             base = "." * node.level + (node.module or "")
+>             if node.module: names.append(base)
+>             sep = "" if base.endswith(".") else "."
+>             names += [f"{base}{sep}{alias.name}" for alias in node.names if alias.name != "*"]
+>     return list(dict.fromkeys(names))
+17c44,54
+<     return subprocess.run(["git", "-C", cache, *args], capture_output=True, text=True, timeout=120).stdout
+---
+>     # A failed read (a commit the cache lacks) stops the run: an empty answer would read as "imports nothing".
+>     r = subprocess.run(["git", "-C", cache, *args], capture_output=True, text=True, timeout=120)
+>     if r.returncode != 0:
+>         raise SystemExit(f"git {' '.join(args[:2])} failed in {cache}: {r.stderr.strip()[:300]}")
+>     return r.stdout
+> # The modules CPython builds into the interpreter, as the check's PYTHON_BUILTIN_MODULES (packages/core/src/signals/exercise.ts).
+> BUILTINS = {"_abc", "_ast", "_codecs", "_collections", "_functools", "_imp", "_io", "_locale", "_operator", "_signal",
+>             "_sre", "_stat", "_string", "_suggestions", "_symtable", "_sysconfig", "_thread", "_tokenize",
+>             "_tracemalloc", "_typing", "_warnings", "_weakref", "_winapi", "atexit", "builtins", "errno",
+>             "faulthandler", "gc", "itertools", "marshal", "msvcrt", "nt", "posix", "pwd", "sys", "time", "winreg",
+>             "xxsubtype"}
+36,38c73,81
+<         if spec in (".", "..") and tnoext == res + "/index":
+<             return "bare relative specifier '" + spec + "' (the directory's index) not resolved"
+<         if tnoext == res or tnoext == res + "/index": return "direct"
+---
+>         last = spec.rsplit("/", 1)[-1]
+>         if last in ("", ".", ".."):
+>             if tnoext == res + "/index" or (res == "" and tnoext == "index"): return "direct"
+>         # As the check's resolver: a path with a JS/TS extension names that file or its TypeScript twin (`./a.js` names
+>         # `a.ts`, `./a.mjs` names `a.mts`), never another extension; a path without one names any extension or `/index`.
+>         elif EXT.search(res):
+>             ext = EXT.search(res).group(1)
+>             if target == res or ("j" in ext and target == res[: -len(ext)] + ext.replace("j", "t", 1)): return "direct"
+>         elif tnoext == res or tnoext == res + "/index": return "direct"
+46c89
+< def reaches_py(spec, target):
+---
+> def reaches_py(spec, target, test, resolved, other_copy):
+47a91,94
+>     if target in resolved(test, spec):
+>         # The check maps this name, relative or absolute, to the file (pythonModulePaths with the package layout): a
+>         # direct import whose evidence it did not count.
+>         return "direct import not counted (assertions, type test or count)"
+50c97,103
+<         return "module under a package root the check does not resolve"
+---
+>         # A one-part name the check does not map to the file is another module of that name (stdlib `types`, `json`,
+>         # `datetime`, third-party `mypy`), not this file; a longer name is this module under a root the check misses,
+>         # unless the file is another root's copy of the package, which the test does not run (services/a/app for a
+>         # test in services/b).
+>         if "." in spec and not other_copy(spec, target):
+>             return "module under a package root the check does not resolve"
+>         if "." in spec: return None
+52c105,106
+<     if ("." + top + ".") in ("." + mod + "."): return "package import"
+---
+>     packages = mod.rsplit(".", 1)[0] if "." in mod else ""
+>     if ("." + top + ".") in ("." + packages + "."): return "package import"
+66a121,167
+>     inits = None
+>     def layout():
+>         global inits
+>         if inits is None:
+>             inits = [l for l in git(cache, "ls-tree", "-r", "--name-only", p["headSha"]).splitlines() if l.endswith("/__init__.py")]
+>         packages = {i[: -len("/__init__.py")] for i in inits}
+>         roots = {}
+>         for d in packages:
+>             parent = d.rsplit("/", 1)[0] if "/" in d else ""
+>             if parent in packages: continue
+>             roots.setdefault(d.rsplit("/", 1)[-1], []).append(parent)
+>         return packages, roots
+>     def nearest(roots_of, test):
+>         dirs = test.split("/")[:-1]
+>         def rank(root):
+>             if root == "": return 0
+>             parts = root.split("/"); shared = 0
+>             while shared < len(parts) and shared < len(dirs) and parts[shared] == dirs[shared]: shared += 1
+>             return len(dirs) + 1 + shared if shared == len(parts) else shared
+>         if len(roots_of) <= 1: return list(roots_of)
+>         best = max(rank(r) for r in roots_of)
+>         return [r for r in roots_of if rank(r) == best]
+>     def resolver(test, spec):
+>         packages, roots = layout()
+>         dots = len(spec) - len(spec.lstrip("."))
+>         rest = spec[dots:]
+>         parts = rest.split(".") if rest else []
+>         dirs = test.split("/")[:-1]
+>         if dots:
+>             up = dots - 1
+>             if up > len(dirs): return set()
+>             base = dirs[: len(dirs) - up]
+>             if not parts: return {"/".join(base + ["__init__.py"])}
+>             m = "/".join(base + parts)
+>             return {m + ".py", m + "/__init__.py"}
+>         if not parts or parts[0] in BUILTINS: return set()
+>         base = "/".join(dirs)
+>         while base and base in packages: base = base.rsplit("/", 1)[0] if "/" in base else ""
+>         out = set()
+>         for root in ["", "src", *nearest(roots.get(parts[0], []), test), base]:
+>             pre = root + "/" if root else ""
+>             out |= {pre + "/".join(parts) + ".py", pre + "/".join(parts) + "/__init__.py"}
+>         return out
+>     def other_copy(spec, target):
+>         packages, roots = layout()
+>         top = spec.split(".")[0]
+>         return any(target.startswith((r + "/" if r else "") + top + "/") for r in roots.get(top, []))
+71,76c172
+<             names = []
+<             for frm, what, imp in IMPORT_PY.findall(txt):
+<                 if imp: names.append(imp)
+<                 else:
+<                     names.append(frm)
+<                     names += [f"{frm}.{w.strip().split()[0]}" for w in what.split(",") if w.strip()]
+---
+>             names = py_imports(txt)
+83,84c179,193
+<             how = None
+<             if FIXTURE.search(x): how = "the flagged file is a test fixture or test helper"
+---
+>             # Every way a changed test reaches the file is judged, and the strongest verdict is kept (FP over
+>             # unclear), so a package import listed before a direct import does not hide it.
+>             def judge(how):
+>                 if how.startswith(("package import", "directory import", "workspace package name")):
+>                     # The test reaches the file only through a package or an index that re-exports it: it may or
+>                     # may not run the changed code, so it is not counted as a false block.
+>                     return "unclear", how
+>                 if how.startswith("direct import not counted"):
+>                     t = how.split(": ", 1)[1]
+>                     st = git(cache, "diff", "--numstat", p["baseSha"], p["headSha"], "--", t).split()
+>                     grew = len(st) >= 2 and st[0].isdigit() and st[1].isdigit() and int(st[0]) > int(st[1])
+>                     return ("FP", how) if grew else ("unclear", how + " (the test file lost lines)")
+>                 return "FP", how
+>             hows = []
+>             if FIXTURE.search(x): hows.append("the flagged file is a test fixture or test helper")
+86d194
+<                 if how: break
+87a196
+>                     how = None
+89c198
+<                         if x.endswith(".py"): how = reaches_py(spec, x)
+---
+>                         if x.endswith(".py"): how = reaches_py(spec, x, t, resolver, other_copy)
+93,94c202,204
+<                     if how: how = f"{how}: {t}"; break
+<             if how is None:
+---
+>                     if how: hows.append(f"{how}: {t}")
+>             judged = [judge(how) for how in dict.fromkeys(hows)]
+>             if not judged:
+96,104d205
+<             elif how.startswith(("package import", "directory import", "workspace package name")):
+<                 # The test reaches the file only through a package or an index that re-exports it: it may or may not
+<                 # run the changed code, so it is not counted as a false block.
+<                 verdict, note = "unclear", how
+<             elif how.startswith("direct import not counted"):
+<                 t = how.split(": ", 1)[1]
+<                 st = git(cache, "diff", "--numstat", p["baseSha"], p["headSha"], "--", t).split()
+<                 grew = len(st) >= 2 and st[0].isdigit() and st[1].isdigit() and int(st[0]) > int(st[1])
+<                 verdict, note = ("FP", how) if grew else ("unclear", how + " (the test file lost lines)")
+106c207
+<                 verdict, note = "FP", how
+---
+>                 verdict, note = max(judged, key=lambda vn: {"FP": 2, "unclear": 1}[vn[0]])

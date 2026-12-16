@@ -60,6 +60,24 @@ describe("the tests-exercise check runs in linear time", { timeout: 300_000 }, (
     await linear("specifiers", small, large);
   });
 
+  // CodeRabbit on #410: each Python import tries every tied root of its package once, not once per root already tried.
+  it("many roots of one Python package: 2,000 tied roots take under 8 times as long as 500", async () => {
+    const make = (n: number) => {
+      const repoFiles = Array.from(
+        { length: n },
+        (_, i) => `packages/p${String(i).padStart(5, "0")}/common/__init__.py`,
+      );
+      const imports = Array.from({ length: 200 }, (_, i) => `common.m${i}`);
+      const diff = [changed("src/other.py"), { ...changed("test_x.py"), status: "added" as const }];
+      return () =>
+        detectUnexercisedChanges(diff, { pairs: [], added: [addedTest("test_x.py", imports)] }, repoFiles, () => false);
+    };
+    const small = make(500);
+    const large = make(2_000);
+    for (const run of [small, large]) expect(run()).toEqual({ checked: 1, notExercised: ["src/other.py"] });
+    await linear("tied roots", small, large);
+  });
+
   it("one long specifier: 400,000 characters take under 8 times as long as 100,000", async () => {
     const make = (size: number) => {
       const specifier = `./${"d/".repeat(Math.floor((size - 3) / 2))}a`;

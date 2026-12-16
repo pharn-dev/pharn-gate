@@ -446,7 +446,9 @@ and the tests cite them.
     unreadable or truncated commits, an edited `file:` policy whose merge-base version cannot be read) makes a pull
     request count as an agent PR, so under protected paths a person's pull request can be blocked by an API failure.
     `AGENT_PR_DETECTION_INCOMPLETE` says why, with one fixed word. Re-running the job usually clears it; a pull
-    request of more than 250 commits always counts as an agent PR.
+    request of more than 250 commits always counts as an agent PR. The same edit makes P15 judge a pull request that
+    names an incident at its strictest level, whatever the head copy sets, since the base copy may have set P15
+    (CORE-470); a repository that never set P15 can then get P15 findings on such a pull request.
 30. **P02 to P06 are text guards, not a security boundary.** They compare rules with rules, never with what a command
     does: a `Bash(curl:*)` deny does not stop `/usr/bin/curl`, `sh -c` or a script that calls it, and an MCP server
     that is on the allowlist can still do anything its code does. Sandboxing is the boundary; the rules only keep the

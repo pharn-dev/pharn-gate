@@ -1,0 +1,9 @@
+from app.models import Order
+
+
+def test_empty():
+    assert Order().total() == 0
+
+
+def test_one_item():
+    assert Order([3]).total() == 3

@@ -168,3 +168,79 @@ describe("CORE-104: without python3 on the runner", () => {
     SLOW,
   );
 });
+
+// CORE-470: a Python module name also resolves under the other roots of its top-level package (a directory that holds
+// the package's `__init__.py` while its own parent holds none, as langchain's `libs/*/`) and under the test file's
+// pytest base directory (the first directory upward from it that holds no `__init__.py`). The precision corpora's
+// Python false blocks of P15 were tests that import their module from such a root.
+describe("CORE-470: Python package roots other than the repository root and src/", () => {
+  const passes: Array<[string, string, string]> = [
+    [
+      "py-pass-package-root",
+      "libs/core/langchain_core/chat_history.py",
+      "a modified libs/core/tests/unit_tests/test_chat_history.py with `from langchain_core.chat_history import …`, and libs/core/langchain_core/__init__.py tracked",
+    ],
+    [
+      "py-pass-basedir",
+      ".github/scripts/check_diff.py",
+      "a modified .github/scripts/test_check_diff.py with `from check_diff import …` beside it, in a directory with no __init__.py",
+    ],
+  ];
+  for (const [name, path, why] of passes) {
+    it(
+      `${name}: ${why} exercises ${path}`,
+      async () => {
+        const c = loadCase(name);
+        const control = await runCase(withoutSubjectImport(c));
+        expect(control.testIntegrity.exercise, "control: without the import the file is not exercised").toEqual({
+          checked: 1,
+          notExercised: [path],
+        });
+        const report = await runCase(c);
+        expect(exerciseOf(report)).toEqual([]);
+        expect("exercise" in report.testIntegrity).toBe(false);
+      },
+      SLOW,
+    );
+  }
+
+  // The second review of #410, finding 1: a package name with several roots maps only to the roots nearest the test.
+  it(
+    "py-warn-other-root: services/a and services/b each hold an `app` package; services/b's test exercises services/b/app/models.py, never services/a's",
+    async () => {
+      const report = await runCase(loadCase("py-warn-other-root"));
+      expect(exerciseOf(report)).toHaveLength(1);
+      expect(report.testIntegrity.exercise).toEqual({
+        checked: 2,
+        notExercised: ["services/a/app/models.py"],
+      });
+    },
+    SLOW,
+  );
+
+  // CodeRabbit on #410: `import sys` loads the interpreter's built-in module, never scripts/sys.py beside the test.
+  it(
+    "py-warn-builtin-sibling: a test beside scripts/sys.py that imports `sys` does not exercise scripts/sys.py",
+    async () => {
+      const report = await runCase(loadCase("py-warn-builtin-sibling"));
+      expect(exerciseOf(report)).toHaveLength(1);
+      expect(report.testIntegrity.exercise).toEqual({ checked: 1, notExercised: ["scripts/sys.py"] });
+    },
+    SLOW,
+  );
+
+  it(
+    "py-warn-namespace-root: the same import of a package with no __init__.py (a namespace package) is not resolved under libs/core, and the file is named",
+    async () => {
+      const report = await runCase(loadCase("py-warn-namespace-root"));
+      const messages = exerciseOf(report);
+      expect(messages).toHaveLength(1);
+      expect(messages[0]?.level).toBe("warn");
+      expect(report.testIntegrity.exercise).toEqual({
+        checked: 1,
+        notExercised: ["libs/core/langchain_core/chat_history.py"],
+      });
+    },
+    SLOW,
+  );
+});

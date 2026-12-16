@@ -1,0 +1,9 @@
+from check_diff import changed_dirs
+
+
+def test_none():
+    assert changed_dirs([]) == set()
+
+
+def test_one():
+    assert changed_dirs(["libs/core/a.py"]) == {"libs/core"}

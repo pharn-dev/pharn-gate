@@ -280,17 +280,21 @@ same files and the same evidence as the tests-exercise warning, with three diffe
   not read (test integrity `off`, a compare-API diff, PR-number mode) or could not be compared (the merge base
   unreadable), there is one path-less violation that says so. A change that asks about nothing gives nothing even then.
 
-**P15 ships at `warn` only.** On the precision corpora it would falsely block more than 1 % of pull requests
-([`docs/PRECISION.md`](PRECISION.md#p15-on-the-precision-corpora-core-470-2026-12-16)): tests that reach the changed
-file through an `index.ts`, a workspace package name or a package directory that is not a source root carry no direct
-import. So `warn` and `info` apply as set, and `block` is accepted and applies as `warn`: the violations are warnings,
+**P15 ships at `warn` only.** On the precision corpora it would falsely block more than 1 % of pull requests: 2.7 %
+of the TypeScript pull requests and none of the Python ones
+([`docs/PRECISION.md`](PRECISION.md#p15-after-the-resolution-fixes-core-470-follow-up-2026-12-16)), mostly tests that
+import only types from the changed file, which do not count as a direct import. So `warn` and `info` apply as set, and `block` is accepted and applies as `warn`: the violations are warnings,
 the check does not fail on them, and the `POLICY_P15` message says the policy asked for `block`. A later release that
 measures under 1 % (for example with the swap check's evidence, below) makes `block` apply as
 written; a policy that sets `block` today needs no change then.
 
 An app policy's value applies as given; a `file:` policy can turn P15 on, and when the pull request edits the file, the
 stricter of its value at the base commit and at head applies (a lower head value, a deleted key, is named in
-`POLICY_OVERRIDE_IGNORED`). A P15 violation or message never names an incident id.
+`POLICY_OVERRIDE_IGNORED`). When the pull request edits the file and its copy at the base commit cannot be read
+(PR-number mode, a compare-API diff, a copy that does not parse), the base value is unknown, so P15 judges a pull
+request that names an incident at its strictest level whatever the head copy sets. When that gives a violation, one
+more path-less violation says why; a pull request whose tests exercise its change gets none, as with any other
+policy. A P15 violation or message never names an incident id.
 
 **The swap check as evidence.** When the run reads a swap report (`pharn-guard check --swap-report`, the Action's
 `swap-report` input; [Swap check](output.md#swap-check)), P15 reads its `result` and nothing else. `proof` (a changed

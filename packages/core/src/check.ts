@@ -40,7 +40,7 @@ import { evaluatePolicyRules } from "./policy/rules/evaluate.js";
 import { policyRuleMessages } from "./policy/rules/messages.js";
 import { NO_SETUP_DETAIL } from "./policy/rules/p01.js";
 import { exclusionsApply } from "./policy/rules/p14.js";
-import { type P15Exercise, p15Applies, p15SwapResult } from "./policy/rules/p15.js";
+import { type P15Exercise, p15Applies, p15SwapResult, policyFileBaseUnknown } from "./policy/rules/p15.js";
 import { levelOf, strongest } from "./policy/rules/severity.js";
 import type { PolicySettingsSources } from "./policy/settings/types.js";
 import {
@@ -698,10 +698,13 @@ export function check(input: CheckInput): Report {
   // no source file gives nothing before anything is read, so only a change with a file to ask about fails closed. A
   // compared Python test file with no Python interpreter stops the comparison of every file (`notRun`); P15 then indexes
   // again without the Python index, so the JS/TS evidence still counts and only the Python test files give none.
+  // A pull request that edits the `file:` policy whose merge-base copy was not read is judged as if that copy set P15 at
+  // its strictest (`policyFileBaseUnknown`), so deleting or lowering the key in its own copy changes nothing.
   const fixes = namedIncidents(input.fixes);
   const configRepo = configRepoPath(input.configPath, input.repoRoot);
+  const p15BaseUnknown = policyFileBaseUnknown(input.policy, parsedDiff, input.policyFileBase);
   let fixExercise: P15Exercise | undefined;
-  if (p15Applies(input.policy, fixes)) {
+  if (p15Applies(input.policy, fixes, p15BaseUnknown)) {
     const sources = input.testSources;
     const excluded =
       parsedDiff !== null && input.policy !== undefined && exclusionsApply(input.policy, parsedDiff, configRepo)
@@ -742,6 +745,7 @@ export function check(input: CheckInput): Report {
           ...(fixes.length === 0 ? {} : { fixes }),
           ...(fixExercise === undefined ? {} : { fixExercise }),
           ...(swapResult === undefined ? {} : { swapResult }),
+          ...(p15BaseUnknown ? { policyFileBaseUnknown: true as const } : {}),
           ...(detection === undefined || agentPolicy === undefined ? {} : { agentPr: detection, agentPolicy }),
           ...(input.policySettingsSources === undefined ? {} : { settingsSources: input.policySettingsSources }),
           ...(input.agentInstructionSources === undefined ? {} : { agentInstructions: input.agentInstructionSources }),

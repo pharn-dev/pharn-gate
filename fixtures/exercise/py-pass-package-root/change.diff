@@ -1,0 +1,20 @@
+diff --git a/libs/core/langchain_core/chat_history.py b/libs/core/langchain_core/chat_history.py
+index 3333333..4444444 100644
+--- a/libs/core/langchain_core/chat_history.py
++++ b/libs/core/langchain_core/chat_history.py
+@@ -6,0 +7,3 @@ class InMemoryHistory:
++
++    def clear(self):
++        self.messages = []
+diff --git a/libs/core/tests/unit_tests/test_chat_history.py b/libs/core/tests/unit_tests/test_chat_history.py
+index 1111111..2222222 100644
+--- a/libs/core/tests/unit_tests/test_chat_history.py
++++ b/libs/core/tests/unit_tests/test_chat_history.py
+@@ -5,0 +6,7 @@ def test_empty():
++
++
++def test_clear():
++    history = InMemoryHistory()
++    history.add("hi")
++    history.clear()
++    assert history.messages == []

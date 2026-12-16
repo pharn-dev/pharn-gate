@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BASES, fallbackLine, findDefaultBase, noDefaultBaseMessage } from "../src/defaultBase.js";
+import { commitProbe, DEFAULT_BASES, fallbackLine, findDefaultBase, noDefaultBaseMessage } from "../src/defaultBase.js";
 import { EXIT_ERROR, main } from "../src/main.js";
 import { coverage, fakeDeps } from "./fake-deps.js";
 
@@ -48,6 +48,14 @@ describe("an explicit --base", () => {
     for (const ref of DEFAULT_BASES) expect(probed).not.toContain(`${ref}^{commit}`);
     expect(deps.err.split("\n").filter((l) => l.startsWith("base:"))).toEqual([]);
     expect(deps.err).toContain('could not diff against "develop"');
+  });
+});
+
+describe("commitProbe", () => {
+  // CORE-1250: a named --base is probed with the same call, and its output stands in for the base call of runRevisions,
+  // so the arguments must be exactly the ones runRevisions uses, with the ref after --end-of-options.
+  it("is the runRevisions rev-parse of the ref as a commit, for a default base and a named one alike", () => {
+    for (const ref of [...DEFAULT_BASES, "develop", ":/feature", "-x"]) expect(commitProbe(ref)).toEqual(probe(ref));
   });
 });
 

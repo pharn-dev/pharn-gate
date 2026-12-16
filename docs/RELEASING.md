@@ -150,13 +150,15 @@ that worked on the previous release. Before 1.0 the rules are:
      version on 2026-12-15, and npm deprecates versions, not the name, so a new version would become `latest` without
      the deprecation. The jobs pack and publish `pharn-guard` only, and the owner never publishes `pharn-gate` by hand.
 
-     **Until npm fixes [npm/cli#9969](https://github.com/npm/cli/issues/9969), this job cannot publish.** This
-     repository was created after 2026-07-15, so GitHub gives it OIDC tokens with an immutable subject
+     **The job publishes since 0.16.0.** On 2026-12-16 it published `pharn-guard` 0.16.0 with a provenance
+     attestation (run 49783534278), the first release version it published, with the Trusted Publisher set that day
+     (CORE-1224). Before that it failed every time with `E404`
+     ([npm/cli#9969](https://github.com/npm/cli/issues/9969)): this repository was created after 2026-07-15, so GitHub gives it OIDC tokens with an immutable subject
      (`repo:pharn-dev@282059132/pharn-guard@1415506954:…`; the owner id and the repository id stayed the same when
-     `pharn-gate` was renamed `pharn-guard`), which cannot be switched off. npm's token exchange rejects that subject
-     with "package not found", and the job fails with the same `E404` however the Trusted Publisher is set. The 0.14.0 run failed this way three times, the 0.14.1 run once (run 49542257569) and the
-     `pharn-guard` 0.15.0 run once (run 49569326166). Until then the owner publishes the tarball the job could not, by
-     hand and within a day, while the artifact is kept:
+     `pharn-gate` was renamed `pharn-guard`), which cannot be switched off. npm's token exchange rejected that subject
+     with "package not found", and the job failed with the same `E404` however the Trusted Publisher was set. The 0.14.0 run failed this way three times, the 0.14.1 run once (run
+     49542257569) and the `pharn-guard` 0.15.0 run once (run 49569326166). If the job fails with `E404` again, the
+     owner publishes the tarball the job could not, by hand and within a day, while the artifact is kept:
 
      ```bash
      gh run download <run-id> -n npm-tarball -D ~/pharn-guard-X.Y.Z-tgz
@@ -249,14 +251,18 @@ this order:
    Trusted Publisher belongs to one package: one set for `pharn-gate` does not carry over to `pharn-guard`. The
    same values can be set from the command line (npm 11.15.0 or later, with the second factor; one Trusted Publisher
    per package, so run `npm trust list pharn-guard` first and remove an old one with
-   `npm trust revoke --id <id> pharn-guard`):
+   `npm trust revoke --id <id> pharn-guard`). An older npm (11.12.1, for one) refuses `--allow-publish` and
+   `--allow-stage-publish` as unknown flags, and without them the registry answers `E400` on
+   `POST /-/package/pharn-guard/trust`; then use the form on npmjs.com (the package's Settings, Trusted Publisher,
+   GitHub Actions), as the owner did on 2026-12-16:
 
    ```bash
    npm trust github pharn-guard --file release.yml --repo pharn-dev/pharn-guard --env npm-publish --allow-publish --allow-stage-publish
    ```
 
-   From then on `Release npm publish` publishes each release version, with provenance, once npm/cli#9969 lets it;
-   until then the owner publishes the workflow's tarball by hand (step 3 of the release), and the release notes say so.
+   From then on `Release npm publish` publishes each release version with provenance, as it did 0.16.0. If it fails
+   with `E404` (npm/cli#9969), the owner publishes the workflow's tarball by hand (step 3 of the release), and the
+   release notes say so.
 4. In the package's settings on npmjs.com, set its publishing access to require two-factor authentication and
    disallow tokens. From then on no npm token, the owner's included, can publish a version, and the Trusted Publisher
    of step 3 still can. This is a setting on npmjs.com that nothing in this repository enforces or checks, and it does

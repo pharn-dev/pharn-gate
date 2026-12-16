@@ -32,10 +32,12 @@ coordinated disclosure of any vulnerability in this repository.
   and the commit, which `npm audit signatures` checks in a project where the package is installed. The tarball holds
   only the bundle (`index.js`), `LICENSE`, `README.md` and a `package.json` with no install scripts (no scripts at all)
   and no dependencies. The placeholder versions `0.0.0-stage` and `0.0.0` of each name, published by hand to hold it,
-  have nothing to run and carry no provenance attestation. While npm's Trusted Publishing rejects this repository's
-  OIDC tokens ([npm/cli#9969](https://github.com/npm/cli/issues/9969)), the owner publishes the tarball the workflow
-  built by hand from their account (its `shasum` equals the `Release npm pack` log), and such a version carries no
-  provenance attestation either; its release notes say so. `pharn-guard` 0.15.0 is such a version (CORE-1224). The
+  have nothing to run and carry no provenance attestation. `pharn-guard` 0.16.0 is the first version the workflow
+  published, with provenance (2026-12-16, CORE-1224). Before it, npm's Trusted Publishing rejected this repository's
+  OIDC tokens ([npm/cli#9969](https://github.com/npm/cli/issues/9969)), and the owner published the tarball the
+  workflow built by hand from their account (its `shasum` equal to the `Release npm pack` log), so `pharn-guard`
+  0.15.0 carries no provenance attestation; its release notes say so. If the workflow fails that way again, a version
+  published by hand has none either, and its release notes say so. The
   old package `pharn-gate` is deprecated (CORE-1210) and `release.yml` never publishes it again: it stops at 0.14.0,
   published by hand without provenance and older than the latest release, so
   [Supported versions](#supported-versions) does not cover it. `0.14.1` is not on npm; build it from source

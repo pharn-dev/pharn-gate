@@ -13,6 +13,12 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Security
 
+- `pharn-guard@0.16.0` on npm carries a provenance attestation: the release workflow's `Release npm publish`
+  published it on 2026-12-16 through the Trusted Publisher of `pharn-guard` (`pharn-dev/pharn-guard`, `release.yml`,
+  environment `npm-publish`), the first release version it published. `docs/RELEASING.md`, `SECURITY.md` and
+  `docs/THREAT-MODEL.md` (row G3, item 50) say so, and `docs/RELEASING.md` says what to do when an older npm refuses
+  the `npm trust github` flags (CORE-1224).
+
 ## [0.16.0] - 2026-12-16
 
 ### Changed

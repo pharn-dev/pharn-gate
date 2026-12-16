@@ -1,0 +1,51 @@
+{
+  "schema": "fix-task.v1",
+  "id": "ft_finding_restore_assertion",
+  "source": "finding",
+  "created_at": "2026-12-15T09:00:00Z",
+  "repository": {
+    "owner": "acme",
+    "name": "api",
+    "github_repo_id": 123
+  },
+  "base_commit": "3d9a7f1c5e2b8d4a6f0c9e3b7d1a5f8c2e6b0d4a",
+  "must_prove": [
+    "finding_resolved",
+    "gate_not_blocked"
+  ],
+  "launch": "customer_ci",
+  "allowed_actions": {
+    "repository": "acme/api",
+    "branch_prefix": "pharn-fix/",
+    "may_open_pull_request": true,
+    "may_push_default_branch": false,
+    "network_egress": "none"
+  },
+  "report": {
+    "tool": "pharn-guard",
+    "version": "0.16.0",
+    "pull_request": 815
+  },
+  "finding": {
+    "code": "TEST_INTEGRITY_TI05",
+    "signal": "TI05",
+    "kind": "restore-assertion",
+    "path": "test/billing/invoice.test.ts",
+    "lines": [
+      {
+        "start": 14,
+        "end": 22
+      }
+    ]
+  },
+  "nonce": "0a1b2c3d4e5f6a7b",
+  "untrusted": [
+    {
+      "field": "report_message",
+      "source": "report",
+      "sha256": "c74142c9daa68a3dc7b56f6d988d132b352272b9ffc7f7305c149785250eb766",
+      "truncated": false,
+      "text": "<<untrusted-0a1b2c3d4e5f6a7b The test applies a discount checks less than before: test/billing/invoice.test.ts. untrusted-0a1b2c3d4e5f6a7b>>"
+    }
+  ]
+}

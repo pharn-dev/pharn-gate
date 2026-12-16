@@ -25,8 +25,8 @@ policy from pharn.dev and uploads the redacted report there (rule 5).
   config, manifest, agent and changed workflow files, and the JS/TS source modules a change edits next to a JS/TS
   test file, at the merge base and `HEAD`); bundled into their dists.
 - `schema/` — JSON Schemas: `report.v2.json` (the report the tools write; `report.v1.json` is the earlier version),
-  `policy.v1.json` (the org policy) and `upload-meta.v1.json` (the upload's `meta.json`). **Source of truth for all
-  output.**
+  `policy.v1.json` (the org policy), `upload-meta.v1.json` (the upload's `meta.json`) and `fix-task.v1.json` (the fix
+  task pharn-app and pharn-loop write and pharn-loop reads; `docs/fix-task.md`). **Source of truth for all output.**
 - `fixtures/` — hand-written lcov files, diffs and golden outputs used by tests.
 - `action.yml` — Action metadata; runs `packages/action/dist/index.js`.
 

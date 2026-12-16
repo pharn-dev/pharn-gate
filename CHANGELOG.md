@@ -9,6 +9,13 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Added
 
+- `schema/fix-task.v1.json` defines the fix task once, for a production incident (written by pharn-app) and for a
+  finding of a report (written by pharn-loop's converter); pharn-loop reads both. `source` decides which closed
+  variant applies, every string has a grammar or a length cap, free text appears only in a nonce-fenced `untrusted`
+  list (at most 3 items of 512 characters), `may_push_default_branch: true` is refused, and the fix-task and incident
+  ids follow `^[A-Za-z0-9_-]{1,64}$`. `docs/fix-task.md` says who writes and reads it and lists each field;
+  `fixtures/fix-task/` holds the accepted and refused examples. The Action and the CLI do not change (CORE-798).
+
 ### Changed
 
 ### Security

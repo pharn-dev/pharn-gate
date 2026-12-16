@@ -27,7 +27,34 @@ for f in glob.glob(f"{corpus_dir}/*.json"):
 REAL_TEST = re.compile(r"(\.(test|spec|test-d|bench)\.[cm]?[jt]sx?$)|((^|/)test_[^/]*\.py$)|(_test\.py$)|((^|/)__tests__/[^/]*\.[cm]?[jt]sx?$)")
 FIXTURE = re.compile(r"(^|/)(__testfixtures__|fixtures?|__fixtures__|testdata|test-utils|testing)(/|$)|query-test-utils/")
 IMPORT_JS = re.compile(r"""(?:from|import|require\(|import\()\s*['"]([^'"]+)['"]""")
+EXT = re.compile(r"\.([cm]?[jt]sx?)$")
 IMPORT_PY = re.compile(r"^\s*(?:from\s+([\w.]+)\s+import\s+\(?\s*([\w, \t]+)|import\s+([\w.]+))", re.M)
+def py_imports(txt):
+    # The module names a Python test imports, as the check's Python index gives them (packages/node-io's indexer, with
+    # `ast`): `import a.b` gives `a.b`, `from a import b, c` gives `a`, `a.b` and `a.c`, `from . import b` gives `.b`, and
+    # a parenthesized list over several lines is read whole. A file that does not parse falls back to IMPORT_PY.
+    import ast
+    try:
+        tree = ast.parse(txt)
+    except (SyntaxError, ValueError):
+        names = []
+        for frm, what, imp in IMPORT_PY.findall(txt):
+            if imp: names.append(imp)
+            else:
+                names.append(frm)
+                sep = "" if frm.endswith(".") else "."
+                names += [f"{frm}{sep}{w.strip().split()[0]}" for w in what.split(",") if w.strip()]
+        return names
+    names = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names += [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = "." * node.level + (node.module or "")
+            if node.module: names.append(base)
+            sep = "" if base.endswith(".") else "."
+            names += [f"{base}{sep}{alias.name}" for alias in node.names if alias.name != "*"]
+    return list(dict.fromkeys(names))
 def git(cache, *args):
     # A failed read (a commit the cache lacks) stops the run: an empty answer would read as "imports nothing".
     r = subprocess.run(["git", "-C", cache, *args], capture_output=True, text=True, timeout=120)
@@ -61,8 +88,12 @@ def reaches_js(test, spec, target):
         last = spec.rsplit("/", 1)[-1]
         if last in ("", ".", ".."):
             if tnoext == res + "/index" or (res == "" and tnoext == "index"): return "direct"
-        # An explicit extension and a JavaScript spelling of a TypeScript file name the same file (`./a.ts`, `./a.js`).
-        elif tnoext == re.sub(r"\.[cm]?[jt]sx?$", "", res) or tnoext == res + "/index": return "direct"
+        # As the check's resolver: a path with a JS/TS extension names that file or its TypeScript twin (`./a.js` names
+        # `a.ts`, `./a.mjs` names `a.mts`), never another extension; a path without one names any extension or `/index`.
+        elif EXT.search(res):
+            ext = EXT.search(res).group(1)
+            if target == res or ("j" in ext and target == res[: -len(ext)] + ext.replace("j", "t", 1)): return "direct"
+        elif tnoext == res or tnoext == res + "/index": return "direct"
         if (target.startswith(res + "/")): return "directory import (index re-export)"
         return None
     m = re.match(r"(@[^/]+/[^/]+|[^@./][^/]*)", spec)
@@ -153,14 +184,7 @@ for (repo, num), p in sorted(prs.items()):
     for t in tests:
         txt = git(cache, "show", f"{p['headSha']}:{t}")
         if t.endswith(".py"):
-            names = []
-            for frm, what, imp in IMPORT_PY.findall(txt):
-                if imp: names.append(imp)
-                else:
-                    names.append(frm)
-                    # `from . import a` names `.a`, `from pkg import a` names `pkg.a`.
-                    sep = "" if frm.endswith(".") else "."
-                    names += [f"{frm}{sep}{w.strip().split()[0]}" for w in what.split(",") if w.strip()]
+            names = py_imports(txt)
             heads[t] = names
         else:
             heads[t] = IMPORT_JS.findall(txt)

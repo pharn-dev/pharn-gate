@@ -171,8 +171,11 @@ function nearestRoots(roots: readonly string[], testPath: string): readonly stri
     // A root that holds the test ranks above every root that does not, whatever its depth.
     return shared === parts.length ? testDirs.length + 1 + shared : shared;
   };
-  const best = Math.max(...roots.map(rank));
-  return roots.filter((root) => rank(root) === best);
+  // A loop, not `Math.max(...ranks)`: a spread of some 200,000 roots exceeds the engine's argument limit (CodeRabbit, #410).
+  const ranks = roots.map(rank);
+  let best = 0;
+  for (const value of ranks) if (value > best) best = value;
+  return roots.filter((_, i) => ranks[i] === best);
 }
 
 /**

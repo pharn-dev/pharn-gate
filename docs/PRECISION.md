@@ -1024,10 +1024,12 @@ with four corrections that make it apply the stated rule, and the fixes listed a
   change's second review).
 
 Review of this change also made the script follow the check more closely, with no effect on either corpus: a failed
-`git` read stops the run instead of reading as a test that imports nothing; an explicit extension (`'./a.ts'`) is a
-direct import like `'./a'`; a relative Python import (`from .a import f`, `from . import a`) is resolved from the
-test's directory; and Python names follow the check's built-in modules and nearest roots, so a file under another
-root's copy of the package is not reached.
+`git` read stops the run instead of reading as a test that imports nothing; a specifier with an explicit extension
+names that file or its TypeScript twin, as in the check (`'./a.ts'` is `a.ts`, `'./a.js'` is `a.ts` too, neither is
+`a.tsx`); a Python test's imports are read with Python's `ast`, so a parenthesized list over several lines counts
+whole; a relative Python import (`from .a import f`, `from . import a`) is resolved from the test's directory; and
+Python names follow the check's built-in modules and nearest roots, so a file under another root's copy of the
+package is not reached.
 
 The first three corrections were checked on the reports of the run above: they change 1 TypeScript and 9 Python rows
 from FP to `unclear`, six direct imports whose test file lost lines (hono#4961, langchain#41267, #41301, #41582,

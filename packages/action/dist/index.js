@@ -43294,8 +43294,10 @@ function nearestRoots(roots, testPath) {
     while (shared < parts.length && shared < testDirs.length && parts[shared] === testDirs[shared]) shared++;
     return shared === parts.length ? testDirs.length + 1 + shared : shared;
   };
-  const best = Math.max(...roots.map(rank));
-  return roots.filter((root) => rank(root) === best);
+  const ranks = roots.map(rank);
+  let best = 0;
+  for (const value of ranks) if (value > best) best = value;
+  return roots.filter((_, i) => ranks[i] === best);
 }
 function pytestBasedir(testPath, packages) {
   let dir = testPath.slice(0, Math.max(0, testPath.lastIndexOf("/")));

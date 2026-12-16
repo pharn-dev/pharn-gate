@@ -188,6 +188,15 @@ describe("CORE-470: Python package roots and the pytest base directory", () => {
     ]);
   });
 
+  it("200,000 tied roots of one package name do not overflow the engine's argument limit (CodeRabbit on #410)", () => {
+    const many = exercise.pythonPackageLayout(
+      Array.from({ length: 200_000 }, (_, i) => `packages/p${String(i).padStart(6, "0")}/common/__init__.py`),
+    );
+    const paths = exercise.pythonModulePaths("test_x.py", "common.x", many);
+    expect(paths).toHaveLength(2 * (2 + 200_000));
+    expect(paths.at(-2)).toBe("packages/p199999/common/x.py");
+  });
+
   it("a module built into the interpreter maps to no file, at any root or beside the test (CodeRabbit on #410)", () => {
     const map = exercise.pythonModulePaths;
     const scripts = exercise.pythonPackageLayout(["scripts/check_diff.py", "scripts/sys.py"]);

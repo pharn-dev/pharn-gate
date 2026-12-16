@@ -11,6 +11,12 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+### Security
+
+## [0.16.0] - 2026-12-16
+
+### Changed
+
 - The report's `tool.name` and the upload `meta.json`'s `tool.name` are `pharn-guard` (CORE-1223). Releases 0.14.0 to
   0.15.0 wrote `pharn-gate`, and releases through 0.13.0 wrote `pharn-ci`. `schema/report.v2.json` and
   `schema/upload-meta.v1.json` accept all three names, so a report from an older release still validates. A tool that
@@ -40,6 +46,10 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `SECURITY.md` and `docs/THREAT-MODEL.md` (row G3, residual 50) name it, and `docs/RELEASING.md` gives the
   `npm trust github` command that binds the Trusted Publisher of `pharn-guard` to `pharn-dev/pharn-guard`,
   `release.yml` and the environment `npm-publish` (CORE-1224).
+- `pharn-guard@0.16.0` on npm carries a provenance attestation only if the release workflow's `Release npm publish`
+  publishes it. While [npm/cli#9969](https://github.com/npm/cli/issues/9969) is open it cannot, and the owner publishes
+  the tarball the workflow built by hand, after checking its shasum against the `Release npm pack` log, without
+  provenance.
 
 ## [0.15.0] - 2026-12-15
 

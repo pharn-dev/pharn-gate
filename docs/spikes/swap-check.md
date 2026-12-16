@@ -9,9 +9,21 @@ the branch [`spike/core-471-swap-prototype`](https://github.com/pharn-dev/pharn-
 
 ## Decision
 
-**Yes: L3.5 builds the check**, with the design notes at the end of this page. Whether the signal freeze lets L3.5
-start now is a separate owner question, still open on CORE-786; this spike does not answer it. The yes holds only under
-these conditions:
+**Accepted by the owner on 2026-12-16, with conditions (DECISIONS 2026-12-16, point 3): the check is built in L3.5.**
+The conditions: (a) on the base, only the pull request's changed test files run, with their support files (helper,
+fixture and mock files under test, fixture and mock directories, and `conftest.py`; never configuration); (b) `proof`
+is evidence for policy rule P15, never a pass by itself, so the bar "cannot be made to pass by the pull request" is met
+for the check's controls, not for what the tests contain; (c) the base-only mode (the caller passes its own head JUnit
+files) is CLI-only, not offered in the Action, because it trusts the caller; (d) an exception raised from the
+repository's own source on the base counts as `proof`, like a failed assertion, and each case reports which it was,
+while a missing API, an import or collection error or a missing file stays `cannot-run` and a timeout is
+indeterminate. The signal freeze does not hold L3.5 back: the swap check is a named exception to it (DECISIONS
+2026-12-16, point 2).
+
+What the spike put forward, as written before the owner decided:
+
+**Yes: L3.5 builds the check**, with the design notes at the end of this page. The yes holds only under these
+conditions:
 
 1. **Only the changed test files run on the base.** Run that way, the swap check cost 4 to 23 % of one normal test run
    on click (median 8 %), 1 to 4 % of the full run on Pharn Guard and 0.5 to 3.7 % on pharn-app. Running the same full
@@ -257,8 +269,8 @@ The three repositories cover two runners: pharn-app uses vitest too. Jest, Playw
 CORE-786 says `proof` needs a failed assertion. In click, 2 of 12 fixes fixed a crash, and their tests fail on the base
 with the crash itself: `TypeError: a bytes-like object is required` (`4d3db84`) and `ValueError: … is not a valid
 Sentinel` (`f58ca3e`). Under the strict rule both are `no-proof`, though they are as good as any assertion. Counting
-every exception as `proof` would also count timeouts and missing APIs. The rule the data supports, for the owner to
-choose in L3.5:
+every exception as `proof` would also count timeouts and missing APIs. The rule the data supports, which the owner
+chose for L3.5 (DECISIONS 2026-12-16, point 3(d)):
 
 - an exception raised from a source file of the repository (the top frame of the stack is not a test file, which both
   runners' failure text shows) counts as `proof`, reported per case as `fails-on-base-by-error`;
@@ -365,12 +377,15 @@ base run fails, hangs (timeout) or leaves processes behind. L3.5's THREAT-MODEL 
    through the dotted `classname` (`tests.test_x`), or `name` for a collection error, or the `file` attribute under
    `junit_family=xunit1`.
 5. **The result.** `proof` needs at least one changed test that passed on the head and failed an assertion on the base
-   (plus, if the owner agrees, an exception raised by repository source). `tests-do-not-detect-change` needs at least
+   (or, by condition (d), raised an exception from repository source). `tests-do-not-detect-change` needs at least
    one changed test that ran and passed on the base, and none that failed or timed out. Everything else is `no-proof`,
    with each case's reason (`cannot-run`, `timeout`, `fails-on-head`, `not-in-head-run`). `not-applicable` when no test
    file or no other file changed. This widens CORE-786's definitions, which it calls the only ones (there, `no-proof`
-   means only that no changed test could load and `not-applicable` only that no test file changed); the owner decides
-   before L3.5 adopts them.
+   means only that no changed test could load and `not-applicable` only that no test file changed). The owner accepted
+   the wider definition as condition (d) of the decision states it (DECISIONS 2026-12-16, point 3): an exception
+   raised from the repository's own source on the base counts as `proof`, like a failed assertion, and each case
+   reports which it was; a missing API, an import or collection error or a missing file stays `cannot-run`; a timeout
+   is indeterminate.
 6. **Base-only mode.** `--head-junit <glob>` replaces the head run. The files only say which tests passed on the head.
    Read them before the base run and stamp them as the wrapper stamps `--junit` files today. The CLI documents that
    this mode trusts the caller, and the Action does not offer it.

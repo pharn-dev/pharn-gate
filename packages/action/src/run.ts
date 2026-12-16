@@ -46,6 +46,7 @@ import {
   readCoverageFiles,
   readDiscoveredCoverage,
   readJunitFiles,
+  readSwapReport,
   runRevisions,
 } from "@pharn-guard/node-io";
 import { applyAcceptLabel } from "./accept-label.js";
@@ -336,6 +337,8 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
   // The JUnit paths are the workflow's alone (never .pharn/ci.yml); a bad pattern fails here, before anything is read.
   const junitPatterns = splitPatternList(input("junit-paths"));
   for (const pattern of junitPatterns) parseExcludePattern(pattern, "junit-paths");
+  // The swap report is the workflow's alone too (never .pharn/ci.yml): a file that cannot be used is a report message.
+  const swapReportPath = input("swap-report");
   // Read once: the config, the diff reader and check() all name the same file.
   const configInput = input("config");
   const baseRefInput = input("base-ref");
@@ -491,6 +494,16 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
   }
   // The JUnit results the test step wrote: read from the workspace, never through a symbolic link, under the run's caps.
   const junit = junitPatterns.length === 0 ? undefined : await gatherJunit(deps, junitPatterns);
+  // The swap check a test step wrote (`pharn-guard test --swap-check`), read only when the input names it.
+  const swapCheck =
+    swapReportPath === "" ? undefined : await readSwapReport(deps, { baseDir: deps.workspace, path: swapReportPath });
+  if (swapCheck !== undefined) {
+    deps.info(
+      "check" in swapCheck
+        ? `pharn-guard: read the swap check: ${swapCheck.check.result}`
+        : `pharn-guard: the swap report could not be used (${swapCheck.unusable})`,
+    );
+  }
 
   const checkInput: CheckInput = {
     version: VERSION,
@@ -519,6 +532,7 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
     junit,
     // Only the app's own answer carries a quarantine list; a pull request has no way to add one.
     quarantine,
+    swapCheck,
     dependencySettings,
     dependencyLookups,
   };

@@ -23,6 +23,19 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   the optional field. A claim only links the run to an incident on pharn.dev and changes no verdict; it appears
   nowhere but `report.json` and `meta.json` (`docs/output.md`, `docs/upload.md`, `docs/LIMITS.md` §9,
   `docs/THREAT-MODEL.md` A5).
+- The swap check (CORE-786): `pharn-guard test --swap-check --swap-base <ref> --swap-report <path> --junit <glob> --
+  <command>` runs the command, then runs the pull request's added or changed test files again on the base code, in a
+  temporary git worktree at the merge base with the changed test and support files written in from HEAD and the head's
+  `node_modules` linked in (workspace packages re-linked to the base tree; for pytest the base tree first on
+  `PYTHONPATH`). Only those files run there (vitest, jest and pytest commands). It reads the base JUnit per case and
+  writes `proof`, `tests-do-not-detect-change`, `no-proof` or `not-applicable`, with each case's outcome
+  (`assertion-failed`, `exception-failed`, `passed`, `cannot-run`, `indeterminate`), to the report file, and prints one
+  summary line; the exit code stays the command's. `--swap-head-junit` is a base-only mode for a caller that ran the
+  head itself (CLI only). `pharn-guard check --swap-report <path>` and the Action's new `swap-report` input read the
+  file into the report's new optional `swapCheck`, with the new codes `SWAP_CHECK_RESULT` (info) and
+  `SWAP_REPORT_UNUSABLE` (warn). A `proof` is evidence for a reviewer, never a pass: the verdict does not change with
+  it (`docs/output.md` Swap check, `docs/cli.md`, `docs/action.md`, `docs/LIMITS.md` Swap check,
+  `docs/THREAT-MODEL.md` A13, C13 and residual 53). Without the flags and the input every report is byte-identical.
 
 ### Changed
 

@@ -2501,6 +2501,77 @@ What they miss:
   recorded before the run (the glob walk hits its limit, a file cannot be read), no file is fresh. `junit-include-output` is not shipped: no output is ever read
   or sent.
 
+## Swap check
+
+The swap check (`pharn-guard test --swap-check`, [`docs/output.md`](output.md#swap-check)) runs the pull request's
+added or changed test files against the code at the merge base. Its `proof` says that a changed test that passed on the
+head failed on the base. What that does not show, and what the check misses:
+
+- **A failing test on the base does not prove the fix.** It proves the test can tell the base from the head, not that
+  it exercises the change. The pull request writes the test, and a test can be written to fail on the base on purpose:
+  one that reads a source file the change edits and asserts its new text, one that tells the base tree from the head
+  (a git worktree has a `.git` file, not a directory; its path is a temporary directory; `git rev-parse HEAD` differs),
+  or one that asserts on any file the change adds. A laid-over `conftest.py` or helper runs on the base too, so one
+  `conftest.py` can make every changed test fail there. The spike (CORE-471, `docs/spikes/swap-check.md`) forged
+  `proof` three ways in a few lines each. No check built on tests the pull request writes can close that, so `proof` is
+  evidence a reviewer reads and the org policy may count, never a pass by itself; the report's verdict does not change
+  with it. The forgery has to be written into the diff, where a reviewer sees it, and the failing tests are named in
+  `swapCheck.cases`.
+- **The swap report file can be rewritten.** The test step writes it into the job's workspace (or wherever
+  `--swap-report` points), and any later code of the same job, the pull request's included, can overwrite it before
+  `pharn-guard check` or the Action reads it. The reader checks its shape and that its result follows from its cases,
+  not who wrote it: one more reason `proof` is only evidence. The wrapper removes a file already at the path before the
+  command runs, so a committed or stale report is not read as the run's when the run writes none. Write it to `${{ runner.temp }}` and read it in the next
+  step to keep the window short.
+- **Base-only mode trusts the caller's head files.** With `--swap-head-junit`, the files say which tests passed on the
+  head. A file that lies can make a test that fails everywhere count as `proof` (the spike's third forgery); it cannot
+  turn a base run in which every changed test passed into `proof`. The mode is for a caller that is itself the trusted
+  runner (pharn-loop's own gate), so the Action does not offer it.
+- **`tests-do-not-detect-change` can be honest.** A test that checks only output may pass on the base of a timing fix,
+  and a fix whose real tests run in another suite (a database suite the unit command does not run) shows none of them:
+  such files have no case in the head JUnit and do not run on the base. The result says the changed tests the command
+  runs do not detect the change, not that no test does.
+- **Three runners, read by command words.** The command must name vitest, jest or pytest (`npm test` or another package
+  script hides the runner: `runner-unknown`). vitest's positional words are file filters, so a command that already
+  filters (`vitest run packages/core`) runs those files on the base too; their cases are left out of the result, but
+  they cost time. A vitest command without `run` outside CI starts watch mode and ends at the timeout. jest is mapped to
+  files only through jest-junit's `file` attribute (`addFileAttribute`); without it no case maps and the result is
+  `no-head-case`. Go, Playwright, unittest and the rest are not supported. The command must write its JUnit to a path
+  relative to its directory (the `--junit` patterns are read in the base tree): a command that writes to an absolute
+  path writes the base results over the head's file (the wrapper writes the head JUnit files it read back afterwards,
+  but not other files such as coverage written to an absolute path), and the base tree then has none (every changed
+  file `cannot-run`).
+- **Telling an assertion from a load error reads the runner's text.** The rules are the JUnit shapes of vitest 5 and
+  pytest 9 (`fixtures/swap/junit`): a `type` attribute, the start of a message, the stack frames in the failure text. A
+  missing API raised some other way (a module `__getattr__` that raises a bare `AttributeError: name`, a library error
+  about an unknown option) reads as an exception, and is `exception-failed` when the innermost repository frame is a
+  source file. An exception raised in the test file itself (for example `TypeError: Cannot read properties of undefined`
+  when the base returns `undefined`) is `indeterminate` (an owner decision, DECISIONS 2026-12-16 point 3), though it may
+  well be the change it detects; so is one the runtime raises with no source frame on the stack (click's `f58ca3e`:
+  `pickle` rebuilds an enum member and `enum.py` raises `ValueError`, because the fix added a method the base lacks).
+  pytest's `--tb=no` or `--tb=line` leaves fewer frames, so more exceptions are `indeterminate`. The pytest timeout rule
+  follows pytest-timeout's message and was not checked against a real run.
+- **Dependencies come from the head.** The base tree gets the head checkout's installed `node_modules` linked in (each
+  workspace package re-linked to its copy in the base tree) and, for pytest, the base tree's root, command directory
+  and their `src` directories first on `PYTHONPATH`. A lockfile changed between the merge base and HEAD means the base
+  sources run with the head's dependencies (`lockfileChanged`). A Python project whose package lives elsewhere (`lib/`)
+  and is installed in editable mode imports the head's code on the base, and every test then passes there
+  (`tests-do-not-detect-change`, silently): set `PYTHONPATH` for that layout yourself. A stack frame that points into
+  the head checkout makes that case `indeterminate`, but a passing case shows nothing. Build steps (a generated file,
+  a compiled package) are not re-run in the base tree.
+- **Only what the change lays over.** Test files, support files under the test, fixture and mock directories, and
+  `conftest.py` are written in from HEAD; configuration (`package.json`, `vitest.config.*`, `pyproject.toml`, lockfiles
+  and the like), symbolic links and submodules never are. A test that needs a changed config or a new helper outside
+  those directories fails on the base for that reason: `cannot-run` when it is a missing module or file, an exception
+  otherwise. A test that reads a fixture the change edited compares with the edited copy (laid over), so a change of
+  tests and fixtures alone is `not-applicable` (`no-source-change`), never a false `proof`.
+- **A whole-run timeout is coarse.** The base run gets one timeout (15 minutes, or twice the head run when longer, or
+  `--swap-timeout`); past it every changed file is `indeterminate`, though some tests may have finished. On POSIX the
+  run's process group is killed; a process that left the group survives it.
+- **Cost.** The base run is the changed test files only, plus a worktree of the merge base (a full checkout of its
+  tracked files) and its removal. On a large repository the worktree is the larger part; it is still far less than
+  running the whole command twice.
+
 ## Dependency safety
 
 Dependency safety (D01 to D05, `DEPENDENCY_*`) reads the manifests and lockfiles a change touches, at the merge base

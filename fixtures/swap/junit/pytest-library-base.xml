@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.011" timestamp="2026-12-16T12:00:00.000000+00:00" hostname="runner"><testcase classname="tests.test_calc" name="test_parses_the_empty_text_as_zero" time="0.000"><failure message="ValueError: invalid literal">def test_parses_the_empty_text_as_zero():
+&gt;       assert calc.parse("") == 0
+
+tests/test_calc.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/calc/__init__.py:7: in parse
+    return numlib.to_number(text)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def to_number(text):
+&gt;       raise ValueError("invalid literal")
+E       ValueError: invalid literal
+
+/head/.venv/lib/python3.13/site-packages/numlib/core.py:10: ValueError</failure></testcase><testcase classname="tests.test_calc" name="test_looks_a_key_up" time="0.000"><failure message="ValueError: invalid literal">def test_looks_a_key_up():
+&gt;       assert numlib.to_number("k") == 1
+
+tests/test_calc.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def to_number(text):
+&gt;       raise ValueError("invalid literal")
+E       ValueError: invalid literal
+
+/head/.venv/lib/python3.13/site-packages/numlib/core.py:10: ValueError</failure></testcase></testsuite></testsuites>

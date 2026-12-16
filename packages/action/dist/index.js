@@ -25527,7 +25527,7 @@ function createGitHubApi(opts) {
 
 // src/node-io.ts
 import { mkdir as mkdir2, writeFile as writeFile2 } from "node:fs/promises";
-import { dirname as dirname2, resolve } from "node:path";
+import { dirname as dirname3, resolve } from "node:path";
 
 // ../core/src/signals/registry.ts
 var TEST_INTEGRITY_SIGNALS = [
@@ -26016,6 +26016,14 @@ var MESSAGE_FIXES = {
   FLAKY_QUARANTINED_FAILURES: {
     kind: "none",
     hint: "Check the quarantined tests that failed and whether they are still flaky."
+  },
+  SWAP_CHECK_RESULT: {
+    kind: "none",
+    hint: "Read the changed tests that failed on the base: a proof shows they tell the base from the head, not that they exercise the fix."
+  },
+  SWAP_REPORT_UNUSABLE: {
+    kind: "none",
+    hint: "Check that `pharn-guard test --swap-check` ran before this step and wrote the file `swap-report` or `--swap-report` names."
   },
   DEPENDENCY_D01: S.D01,
   DEPENDENCY_D02: S.D02,
@@ -26610,9 +26618,9 @@ function readLine(text, from, state, found2) {
         }
         const after = skipBlanks(text, i);
         state.expectKey = false;
-        const sep2 = text.charAt(after);
+        const sep3 = text.charAt(after);
         state.current = null;
-        if (sep2 === ":" || sep2 === "(") {
+        if (sep3 === ":" || sep3 === "(") {
           if (found2.has(name) || found2.size < MAX_ALWAYS_TRUE_NAMES) {
             state.current = { name, passes: 0, trues: 0 };
             if (!found2.has(name)) found2.set(name, true);
@@ -28514,7 +28522,7 @@ function runnerStart(words) {
   }
   return -1;
 }
-function narrowsByPositionals(value, tests) {
+function narrowsByPositionals(value, tests2) {
   let runnerCommands = 0;
   let positionals = 0;
   let everyCommandNames = true;
@@ -28538,7 +28546,7 @@ function narrowsByPositionals(value, tests) {
       positionals += 1;
       if (positionals > MAX_POSITIONALS) return true;
       const path = normalisePositional(word);
-      if (path !== "" && !path.includes("*") && (hasTestBasename(path) || tests.under.has(path))) {
+      if (path !== "" && !path.includes("*") && (hasTestBasename(path) || tests2.under.has(path))) {
         names = true;
         named.push(path);
       }
@@ -28546,14 +28554,14 @@ function narrowsByPositionals(value, tests) {
     if (!names) everyCommandNames = false;
   }
   if (runnerCommands === 0 || !everyCommandNames) return false;
-  if (tests.size === 0) return named.some(isTestName);
+  if (tests2.size === 0) return named.some(isTestName);
   const distinct = [...new Set(named)];
   let matched = 0;
-  for (const file of tests.files) {
+  for (const file of tests2.files) {
     const rooted = `/${file}`;
     if (distinct.some((path) => rooted.endsWith(`/${path}`) || rooted.includes(`/${path}/`))) matched += 1;
   }
-  return matched < tests.size;
+  return matched < tests2.size;
 }
 
 // ../core/src/signals/ti10Coverage.ts
@@ -28806,7 +28814,7 @@ function scan(value, model) {
   };
   const endCommand = (next) => {
     endWord();
-    const tests = runsTests(words);
+    const tests2 = runsTests(words);
     const xargs = words.some((w2) => w2.slice(w2.lastIndexOf("/") + 1) === "xargs");
     const give = (kind, keep) => {
       found2.add(kind);
@@ -28830,7 +28838,7 @@ function scan(value, model) {
       pipelineExcusable = excusable && operator === "&&" && lastTestReached;
       pipelinePiped = false;
     }
-    pipelineExcusable &&= words.length > 0 && !tests && !xargs;
+    pipelineExcusable &&= words.length > 0 && !tests2 && !xargs;
     if (next === "|") {
       pipelinePiped = true;
     } else if (pipelinePiped) {
@@ -28839,7 +28847,7 @@ function scan(value, model) {
     }
     if (next === "&" && listExcused) found2.add("status-lost");
     if (next === "&" || next === ";" || next === "") listExcused = false;
-    if (next === "&" && tests) found2.add("status-lost");
+    if (next === "&" && tests2) found2.add("status-lost");
     lastTestReached = startsTestRun(words) && (operator === "" || operator === "&&" || operator === ";");
     words = [];
   };
@@ -28893,9 +28901,9 @@ function scan(value, model) {
   endCommand("");
   return { kinds: found2, kept };
 }
-function kindsOf(value, tests, positional) {
+function kindsOf(value, tests2, positional) {
   const found2 = scanKinds(value);
-  if (positional && narrowsByPositionals(value, tests)) {
+  if (positional && narrowsByPositionals(value, tests2)) {
     found2.now.add("path-filter");
     found2.old.add("path-filter");
   }
@@ -28907,10 +28915,10 @@ function reported(kind, head, base) {
 }
 function detectTI10(diff, options) {
   const noTestFiles = options.repoFiles.length > 0 && !options.repoFiles.some((path) => isTestFile(path)) && deletedTestFiles(diff).length === 0;
-  let tests;
+  let tests2;
   const testFiles = () => {
-    tests ??= testFilesOf(options.repoFiles);
-    return tests;
+    tests2 ??= testFilesOf(options.repoFiles);
+    return tests2;
   };
   const signals = [];
   for (const file of diff) {
@@ -28947,14 +28955,14 @@ function scriptsOf(sources, file) {
   const head = readPackageScripts(headText);
   return base === null || head === null ? null : { base, head };
 }
-function scriptsObjectFindings(base, head, noTestFiles, tests) {
+function scriptsObjectFindings(base, head, noTestFiles, tests2) {
   const found2 = /* @__PURE__ */ new Map();
   const add = (line, kind) => found2.set(`${line}\0${kind}`, { line, kind });
   for (const [key, value] of head.values) {
     if (!key.startsWith("test")) continue;
     const baseValue = base.values.get(key);
-    const before = baseValue === void 0 ? NO_KINDS() : kindsOf(baseValue, tests, true);
-    const now = kindsOf(value, tests, baseValue !== void 0);
+    const before = baseValue === void 0 ? NO_KINDS() : kindsOf(baseValue, tests2, true);
+    const now = kindsOf(value, tests2, baseValue !== void 0);
     for (const kind of now.now) {
       if (!reported(kind, now, before)) continue;
       if (kind === "pass-with-no-tests" && noTestFiles) continue;
@@ -28970,7 +28978,7 @@ function scriptsObjectFindings(base, head, noTestFiles, tests) {
   return [...found2.values()];
 }
 var MAX_COVERAGE_READINGS = 16;
-function diffLineFindings(hunks, noTestFiles, tests) {
+function diffLineFindings(hunks, noTestFiles, tests2) {
   const removedKinds = /* @__PURE__ */ new Map();
   const removedCoverage = /* @__PURE__ */ new Map();
   const removedHooks = [];
@@ -28982,7 +28990,7 @@ function diffLineFindings(hunks, noTestFiles, tests) {
       if (script === null) continue;
       if (script.key.startsWith("test")) {
         const kinds = removedKinds.get(script.key) ?? NO_KINDS();
-        const read2 = kindsOf(script.value, tests, true);
+        const read2 = kindsOf(script.value, tests2, true);
         for (const kind of read2.now) kinds.now.add(kind);
         for (const kind of read2.old) kinds.old.add(kind);
         removedKinds.set(script.key, kinds);
@@ -29007,7 +29015,7 @@ function diffLineFindings(hunks, noTestFiles, tests) {
       addedKeys.add(script.key);
       if (!script.key.startsWith("test")) continue;
       const before = removedKinds.get(script.key);
-      const readings = kindsOf(script.value, tests, before !== void 0);
+      const readings = kindsOf(script.value, tests2, before !== void 0);
       for (const kind of readings.now) {
         if (!reported(kind, readings, before ?? NO_KINDS())) continue;
         if (kind === "pass-with-no-tests" && noTestFiles) continue;
@@ -30683,6 +30691,7 @@ function buildReport(input) {
   messages.push(...input.dependencies?.messages ?? []);
   messages.push(...input.policyMessages ?? []);
   messages.push(...input.flakyMessages ?? []);
+  messages.push(...input.swapMessages ?? []);
   const injectionSignals = input.injectionSignals ?? [];
   return withFixHints({
     schemaVersion: 2,
@@ -30734,7 +30743,8 @@ function buildReport(input) {
       }
     },
     ...input.dependencies === void 0 ? {} : { dependencies: input.dependencies.report },
-    ...input.meta === void 0 ? {} : { meta: input.meta }
+    ...input.meta === void 0 ? {} : { meta: input.meta },
+    ...input.swapCheck === void 0 ? {} : { swapCheck: input.swapCheck }
   });
 }
 var exercisePathCap = 200;
@@ -33317,14 +33327,14 @@ function matchCoveragePaths(coverage2, repoFiles, coverageRoot) {
   };
 }
 function suggestRoot(unmatched, repoFiles, coverageRoot) {
-  const relative = new Set(unmatched.filter((path) => !isAbsolutePath(path)));
-  if (relative.size === 0) return null;
+  const relative2 = new Set(unmatched.filter((path) => !isAbsolutePath(path)));
+  if (relative2.size === 0) return null;
   const rootPrefix = coverageRoot === void 0 || coverageRoot === "." ? null : `${coverageRoot}/`;
   let best = null;
   for (const file of repoFiles) {
     for (let i = file.indexOf("/"); i > 0; i = file.indexOf("/", i + 1)) {
       const suffix = file.slice(i + 1);
-      if (!relative.has(suffix)) continue;
+      if (!relative2.has(suffix)) continue;
       const prefix = file.slice(0, i);
       const candidate = rootPrefix !== null && suffix.startsWith(rootPrefix) ? `${prefix}/${coverageRoot}` : prefix;
       if (best === null || candidate < best) best = candidate;
@@ -34040,9 +34050,9 @@ var ALLOWED_RESOLVE_HOSTS = [
   "files.pythonhosted.org"
 ];
 function urlParts(url) {
-  const sep2 = url.indexOf("://");
-  if (sep2 <= 0) return null;
-  const scheme = url.slice(0, sep2).toLowerCase();
+  const sep3 = url.indexOf("://");
+  if (sep3 <= 0) return null;
+  const scheme = url.slice(0, sep3).toLowerCase();
   for (let i = 0; i < scheme.length; i++) {
     const c = scheme.charCodeAt(i);
     const ok = c >= 97 && c <= 122 || c >= 48 && c <= 57 || c === 43 || c === 45 || c === 46;
@@ -34050,10 +34060,10 @@ function urlParts(url) {
   }
   let end = url.length;
   for (const stop of ["/", "?", "#"]) {
-    const at2 = url.indexOf(stop, sep2 + 3);
+    const at2 = url.indexOf(stop, sep3 + 3);
     if (at2 !== -1 && at2 < end) end = at2;
   }
-  let authority = url.slice(sep2 + 3, end);
+  let authority = url.slice(sep3 + 3, end);
   const at = authority.lastIndexOf("@");
   const userinfo = at !== -1;
   if (userinfo) authority = authority.slice(at + 1);
@@ -40733,7 +40743,7 @@ function classifyPath(raw, kind, requireShape, line) {
   if (!allChars(token, false)) return null;
   if (token.startsWith("/") || token.startsWith("-") || token.includes("//")) return null;
   if (isVersion(token)) return null;
-  const relative = token.startsWith("./") || token.startsWith("../");
+  const relative2 = token.startsWith("./") || token.startsWith("../");
   while (token.startsWith("./")) token = token.slice(2);
   if (token === "" || token === "." || token === "..") return null;
   const trimmed = token.endsWith("/") ? token.slice(0, -1) : token;
@@ -40750,13 +40760,13 @@ function classifyPath(raw, kind, requireShape, line) {
   if (requireShape && !slash && !known2) return null;
   if (!slash && PRODUCT_NAMES.has(name.toLowerCase())) return null;
   const first = segments[0];
-  if (slash && !relative && first.indexOf(".") > 0) return null;
+  if (slash && !relative2 && first.indexOf(".") > 0) return null;
   return {
     kind,
     token: trimmed,
     line,
-    relative,
-    bare: !slash && !relative,
+    relative: relative2,
+    bare: !slash && !relative2,
     extensionless: !known2
   };
 }
@@ -42978,9 +42988,9 @@ function exerciseCandidates(diff, excluded, python = true) {
   }
   return [...paths].sort(byCodeUnit);
 }
-function assertionsOf(tests) {
+function assertionsOf(tests2) {
   let total = 0;
-  for (const test2 of tests) total += test2.assertionCount;
+  for (const test2 of tests2) total += test2.assertionCount;
   return total;
 }
 function moduleSegmentOk(segment) {
@@ -50636,6 +50646,64 @@ function splitVendoredFiles(diff, baseGitattributes, configPath, repoRoot) {
   return { signalDiff, skipped: [...skipped].sort(byCodeUnit) };
 }
 
+// ../core/src/swap/messages.ts
+var REASON_WORDS = {
+  "no-changed-test": "the change adds or changes no test file the test command runs",
+  "no-source-change": "the change touches only test and support files, so there is nothing for a test to detect",
+  "runner-unknown": "the test command runs none of vitest, jest or pytest, so it was not run on the base",
+  "no-head-case": "no changed test file has a case in the head JUnit",
+  "worktree-failed": "the base tree could not be made",
+  "base-run-failed-to-start": "the test command could not be started in the base tree",
+  "base-timeout": "the base run did not end within its timeout",
+  "cannot-run": "a changed test could not run on the base code, and none failed there",
+  indeterminate: "a changed test ended on the base with no answer (a timeout, or an exception that did not come from the repository's source), and none failed there",
+  "no-comparable-case": "no changed test both passed on the head and ran on the base"
+};
+var UNUSABLE_WORDS = {
+  "not-found": "the file does not exist",
+  "not-a-file": "it is not a regular file",
+  "too-large": "it is larger than 1 MiB",
+  "not-json": "it is not JSON",
+  invalid: "it is not a swap check report",
+  inconsistent: "its result does not follow from its own cases",
+  unreadable: "it could not be read"
+};
+var tests = (n) => `${n} changed test${n === 1 ? "" : "s"}`;
+function swapCheckSummary(check2) {
+  const counted2 = check2.cases.filter((c) => c.headPassed);
+  const atLeast2 = check2.truncated ? "at least " : "";
+  if (check2.result === "proof") {
+    const assertion = counted2.filter((c) => c.outcome === "assertion-failed").length;
+    const exception = counted2.filter((c) => c.outcome === "exception-failed").length;
+    const cut2 = check2.truncated && assertion + exception === check2.cases.length ? "at least " : "";
+    return `Swap check: proof. ${cut2}${tests(assertion + exception)} that passed on the head failed on the base code (${assertion} by a failed assertion, ${exception} by an exception from the repository's source).`;
+  }
+  if (check2.result === "tests-do-not-detect-change") {
+    return `Swap check: tests-do-not-detect-change. ${atLeast2}${tests(counted2.length)} that passed on the head also passed on the base code, so they do not detect this change.`;
+  }
+  const reason = check2.reason === void 0 ? "" : ` (${REASON_WORDS[check2.reason]})`;
+  return `Swap check: ${check2.result}${reason}.`;
+}
+function swapCheckMessages(input) {
+  if ("unusable" in input) {
+    return [
+      {
+        level: "warn",
+        code: "SWAP_REPORT_UNUSABLE",
+        text: `The swap report could not be used (${UNUSABLE_WORDS[input.unusable]}), so this report has no swap check.`
+      }
+    ];
+  }
+  const { check: check2 } = input;
+  let text = swapCheckSummary(check2);
+  if (check2.result === "proof") {
+    text += " This is evidence, not a pass: a test can be written to fail on the base without exercising the change, so read the tests that failed.";
+  }
+  if (check2.mode === "base-only") text += " The head results came from the caller (base-only mode).";
+  if (check2.lockfileChanged) text += " A lockfile changed, so the base code ran with the head's dependencies.";
+  return [{ level: "info", code: "SWAP_CHECK_RESULT", text }];
+}
+
 // ../core/src/testIndex/pythonSides.ts
 function sideFiles(side) {
   if ("unavailable" in side) return [];
@@ -50964,7 +51032,9 @@ function check(input) {
     dependencies: dependencyResult,
     policyMessages,
     flaky: junit?.flaky,
-    flakyMessages: junit?.messages
+    flakyMessages: junit?.messages,
+    swapCheck: input.swapCheck !== void 0 && "check" in input.swapCheck ? input.swapCheck.check : void 0,
+    swapMessages: input.swapCheck === void 0 ? void 0 : swapCheckMessages(input.swapCheck)
   };
   if ("unavailable" in input.diff) {
     return buildReport({
@@ -52420,7 +52490,8 @@ function readTime(value) {
   const n = Number(trimmed);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
-function parseJunitXml(text, maxCases) {
+function parseJunitXml(text, maxCases, options = {}) {
+  const details = options.details === true;
   const stack = [];
   const suites = [];
   const cases = [];
@@ -52436,6 +52507,7 @@ function parseJunitXml(text, maxCases) {
       return;
     }
     const message = current.status === "failed" || current.status === "error" ? current.message ?? (current.text === "" ? void 0 : current.text) : void 0;
+    const failed2 = current.status === "failed" || current.status === "error";
     cases.push({
       id: junitTestId(current),
       suite: current.suite,
@@ -52443,7 +52515,9 @@ function parseJunitXml(text, maxCases) {
       name: current.name,
       time: current.time,
       status: current.status,
-      ...message === void 0 ? {} : { message }
+      ...message === void 0 ? {} : { message },
+      ...details ? { file: current.file } : {},
+      ...details && failed2 ? { failureType: current.failureType, failureText: current.text } : {}
     });
   };
   const onStart = (event) => {
@@ -52468,6 +52542,7 @@ function parseJunitXml(text, maxCases) {
         time: readTime(attrs.get("time")),
         status: "passed",
         message: void 0,
+        failureType: "",
         collectDepth: -1,
         text: ""
       };
@@ -52492,6 +52567,7 @@ function parseJunitXml(text, maxCases) {
           if (status !== "skipped") {
             const message = attrs.get("message");
             open3.message = message === void 0 ? void 0 : message.slice(0, JUNIT_MESSAGE_READ_UNITS);
+            open3.failureType = (attrs.get("type") ?? "").slice(0, JUNIT_MESSAGE_READ_UNITS);
             open3.text = "";
             if (!event.selfClosing) open3.collectDepth = stack.length + 1;
           }
@@ -52552,7 +52628,7 @@ function parseJunitXml(text, maxCases) {
 var JUNIT_MAX_FILES = 50;
 var JUNIT_MAX_TOTAL_BYTES = 26214400;
 var JUNIT_MAX_CASES = 2e4;
-function parseJunitSources(sources) {
+function parseJunitSources(sources, options = {}) {
   const cases = [];
   const invalid = [];
   const dropped = [];
@@ -52572,7 +52648,7 @@ function parseJunitSources(sources) {
       dropped.push(file.path);
       return;
     }
-    const result = parseJunitXml(file.text, JUNIT_MAX_CASES - cases.length);
+    const result = parseJunitXml(file.text, JUNIT_MAX_CASES - cases.length, options);
     if (!result.ok) {
       invalid.push({ path: file.path, reason: result.reason });
       return;
@@ -53390,9 +53466,9 @@ var UNQUARANTINED_ROWS = 20;
 function flakyLines(report, maxRows) {
   const flaky2 = flakyOf(report);
   if (flaky2 === null) return [];
-  const tests = countOf(flaky2.testCount, "test", "tests");
+  const tests2 = countOf(flaky2.testCount, "test", "tests");
   const failed2 = flaky2.failed === 0 ? "none failed" : `${flaky2.failed} failed \xB7 ${flaky2.quarantinedFailures} of ${countOf(flaky2.failed, "failure", "failures")} quarantined`;
-  const lines = ["### \u{1F9EB} Flaky", "", `${tests} \xB7 ${failed2}`, ""];
+  const lines = ["### \u{1F9EB} Flaky", "", `${tests2} \xB7 ${failed2}`, ""];
   const open3 = flaky2.unquarantined ?? [];
   if (open3.length > 0) {
     lines.push(
@@ -53805,6 +53881,100 @@ function selectSubjectSourcePaths(diff) {
   return { base: [...base].sort(byCodeUnit), head: [...head].sort(byCodeUnit) };
 }
 
+// ../core/src/swap/types.ts
+var SWAP_RESULTS = ["proof", "tests-do-not-detect-change", "no-proof", "not-applicable"];
+var SWAP_MODES = ["two-run", "base-only"];
+var SWAP_OUTCOMES = ["assertion-failed", "exception-failed", "passed", "cannot-run", "indeterminate"];
+var SWAP_RUNNERS = ["vitest", "jest", "pytest"];
+var SWAP_REASONS = [
+  "no-changed-test",
+  "no-source-change",
+  "runner-unknown",
+  "no-head-case",
+  "worktree-failed",
+  "base-run-failed-to-start",
+  "base-timeout",
+  "cannot-run",
+  "indeterminate",
+  "no-comparable-case"
+];
+var SWAP_CASES_CAP = 200;
+var SWAP_PATH_MAX_UNITS = 1024;
+
+// ../core/src/swap/parse.ts
+var SWAP_REPORT_MAX_BYTES = 1048576;
+var OBJECT_ID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
+var KEYS = /* @__PURE__ */ new Set(["result", "mode", "base", "reason", "runner", "lockfileChanged", "cases", "truncated"]);
+var CASE_KEYS = /* @__PURE__ */ new Set(["path", "id", "outcome", "headPassed"]);
+var isRecord3 = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var oneOf = (list, value) => typeof value === "string" && list.includes(value);
+var hasControl2 = (text) => {
+  for (let i = 0; i < text.length; i++) {
+    const code2 = text.charCodeAt(i);
+    if (code2 <= 31 || code2 >= 127 && code2 <= 159) return true;
+  }
+  return false;
+};
+function readCase(value) {
+  if (!isRecord3(value) || Object.keys(value).some((key) => !CASE_KEYS.has(key))) return null;
+  const { path, id, outcome, headPassed } = value;
+  if (typeof path !== "string" || path.length > SWAP_PATH_MAX_UNITS || isUnsafeTestSourcePath(path)) return null;
+  if (typeof id !== "string" || id === "" || id.length > TEST_ID_MAX_UNITS || hasControl2(id)) return null;
+  if (!oneOf(SWAP_OUTCOMES, outcome) || typeof headPassed !== "boolean") return null;
+  return { path, id, outcome, headPassed };
+}
+function parseSwapReport(text) {
+  if (utf8ByteLength(text) > SWAP_REPORT_MAX_BYTES) return { ok: false, reason: "too-large" };
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return { ok: false, reason: "not-json" };
+  }
+  const invalid = { ok: false, reason: "invalid" };
+  if (!isRecord3(value) || Object.keys(value).some((key) => !KEYS.has(key))) return invalid;
+  const { result, mode, base, reason, runner, lockfileChanged, cases, truncated } = value;
+  if (!oneOf(SWAP_RESULTS, result) || !oneOf(SWAP_MODES, mode)) return invalid;
+  if (typeof base !== "string" || !OBJECT_ID.test(base)) return invalid;
+  if (reason !== void 0 && !oneOf(SWAP_REASONS, reason)) return invalid;
+  if (runner !== void 0 && !oneOf(SWAP_RUNNERS, runner)) return invalid;
+  if (typeof lockfileChanged !== "boolean" || typeof truncated !== "boolean") return invalid;
+  if (!Array.isArray(cases) || cases.length > SWAP_CASES_CAP) return invalid;
+  const read2 = [];
+  for (const item of cases) {
+    const one = readCase(item);
+    if (one === null) return invalid;
+    read2.push(one);
+  }
+  const check2 = {
+    result,
+    mode,
+    base,
+    ...reason === void 0 ? {} : { reason },
+    ...runner === void 0 ? {} : { runner },
+    lockfileChanged,
+    cases: read2,
+    truncated
+  };
+  return consistent(check2) ? { ok: true, check: check2 } : { ok: false, reason: "inconsistent" };
+}
+var notApplicable = (reason) => reason === "no-changed-test" || reason === "no-source-change";
+function consistent(check2) {
+  const counted2 = check2.cases.filter((c) => c.headPassed || c.outcome === "cannot-run");
+  const proving = counted2.some((c) => c.outcome === "assertion-failed" || c.outcome === "exception-failed");
+  const hasReason = check2.reason !== void 0;
+  switch (check2.result) {
+    case "proof":
+      return proving && !hasReason;
+    case "tests-do-not-detect-change":
+      return !hasReason && counted2.length > 0 && counted2.every((c) => c.outcome === "passed");
+    case "not-applicable":
+      return notApplicable(check2.reason) && check2.cases.length === 0;
+    case "no-proof":
+      return hasReason && !notApplicable(check2.reason) && !proving;
+  }
+}
+
 // ../core/src/testIndex/pythonTypes.ts
 var PYTHON_INDEX_TIMEOUT_MS = 3e4;
 var PYTHON_INDEX_MAX_STDOUT_BYTES = 67108864;
@@ -54126,12 +54296,12 @@ function mapEntry(value, index) {
   if (raw.id !== index) return bad(where, "id is not its position");
   if (raw.parsed !== true) return bad(where, "parsed is not a boolean");
   const normalized = checkString(raw.normalized, where, "normalized");
-  const tests = checkArray(raw.tests, where, "tests").map(
+  const tests2 = checkArray(raw.tests, where, "tests").map(
     (block, i) => mapBlock(block, normalized, `${where} test ${i}`)
   );
   const mocks = checkArray(raw.mocks, where, "mocks").map((mock, i) => mapMock(mock, `${where} mock ${i}`));
   return {
-    result: { parsed: true, syntaxErrors: 0, tests, mocks },
+    result: { parsed: true, syntaxErrors: 0, tests: tests2, mocks },
     imports: mapImports(raw, where),
     aliases: mapAliases(raw, where)
   };
@@ -54639,22 +54809,22 @@ function selectWorkflowReadPaths(diff, repoFiles) {
   const head = /* @__PURE__ */ new Set([...selected.head, ROOT_PACKAGE_JSON]);
   return { base: selected.base, head: [...head].sort(byCodeUnit) };
 }
-function mergeSide(tests, workflows) {
-  if ("unavailable" in tests || "unavailable" in workflows) return tests;
-  const held = /* @__PURE__ */ new Set([...tests.files.map((file) => file.path), ...tests.dropped.map((drop) => drop.path)]);
-  const files = [...tests.files, ...workflows.files.filter((file) => !held.has(file.path))];
-  const dropped = [...tests.dropped, ...workflows.dropped.filter((drop) => !held.has(drop.path))];
+function mergeSide(tests2, workflows) {
+  if ("unavailable" in tests2 || "unavailable" in workflows) return tests2;
+  const held = /* @__PURE__ */ new Set([...tests2.files.map((file) => file.path), ...tests2.dropped.map((drop) => drop.path)]);
+  const files = [...tests2.files, ...workflows.files.filter((file) => !held.has(file.path))];
+  const dropped = [...tests2.dropped, ...workflows.dropped.filter((drop) => !held.has(drop.path))];
   return {
     files: files.sort((a, b) => byCodeUnit(a.path, b.path)),
     dropped: dropped.sort((a, b) => byCodeUnit(a.path, b.path))
   };
 }
-function mergeWorkflowSources(tests, workflows) {
-  return { base: mergeSide(tests.base, workflows.base), head: mergeSide(tests.head, workflows.head) };
+function mergeWorkflowSources(tests2, workflows) {
+  return { base: mergeSide(tests2.base, workflows.base), head: mergeSide(tests2.head, workflows.head) };
 }
 
 // ../node-io/src/gitBlobs.ts
-var OBJECT_ID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
+var OBJECT_ID2 = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 var OBJECT_LINE = /^([0-9a-f]{40}(?:[0-9a-f]{24})?) (\S+) (\d+)$/;
 var MAX_REASON_CHARS2 = 300;
 var StepFailed = class extends Error {
@@ -56423,11 +56593,11 @@ async function indexPythonTests(files, deps = {}, changed = []) {
 
 // ../node-io/src/pythonSources.ts
 var defaultPythonIndexer = (files, changed) => indexPythonTests(files, {}, changed ?? []);
-async function indexPythonSources(tests, changed, index = defaultPythonIndexer) {
-  const files = pythonTestSourceFiles(tests);
+async function indexPythonSources(tests2, changed, index = defaultPythonIndexer) {
+  const files = pythonTestSourceFiles(tests2);
   if (files.length === 0) return void 0;
   const run2 = changed.length === 0 ? await index(files) : await index(files, changed);
-  return pythonTestIndexFromRun(tests, run2);
+  return pythonTestIndexFromRun(tests2, run2);
 }
 
 // ../node-io/src/revisions.ts
@@ -56450,7 +56620,7 @@ function runRevisions(deps, base, printedBase) {
       }
     }
     const oid = out.trim();
-    if (!OBJECT_ID.test(oid))
+    if (!OBJECT_ID2.test(oid))
       throw new StepFailed(`git rev-parse could not resolve the ${label}: no commit id was printed`);
     return oid;
   };
@@ -56465,7 +56635,7 @@ function runRevisions(deps, base, printedBase) {
         throw new StepFailed(`git merge-base failed: ${firstLine(err)}`);
       }
       const mergeBase = out.trim();
-      if (!OBJECT_ID.test(mergeBase)) throw new StepFailed("git merge-base failed: no commit id was printed");
+      if (!OBJECT_ID2.test(mergeBase)) throw new StepFailed("git merge-base failed: no commit id was printed");
       return { base: baseOid, head: headOid, mergeBase };
     } catch (err) {
       return { unresolved: err instanceof StepFailed ? err.message : `git could not be read: ${firstLine(err)}` };
@@ -57097,6 +57267,39 @@ async function matchJunitFiles(deps, options) {
   return { paths, walkLimit: false };
 }
 
+// ../node-io/src/swapReport.ts
+import { dirname as dirname2, isAbsolute, join as join2, relative, sep as sep2 } from "node:path";
+async function swapReportParentsReal(lstat3, baseDir, absolute) {
+  const rel = relative(baseDir, dirname2(absolute));
+  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) return true;
+  let at = baseDir;
+  for (const segment of rel.split(sep2)) {
+    at = join2(at, segment);
+    const stat2 = await lstat3(at);
+    if (stat2 === null) return true;
+    if (stat2.kind !== "directory") return false;
+  }
+  return true;
+}
+async function readSwapReport(deps, options) {
+  try {
+    const absolute = deps.resolvePath(options.baseDir, options.path);
+    if (!await swapReportParentsReal(deps.lstat, deps.resolvePath(options.baseDir), absolute)) {
+      return { unusable: "not-a-file" };
+    }
+    const stat2 = await deps.lstat(absolute);
+    if (stat2 === null) return { unusable: "not-found" };
+    if (stat2.kind !== "file") return { unusable: "not-a-file" };
+    if (stat2.size > SWAP_REPORT_MAX_BYTES) return { unusable: "too-large" };
+    const text = await deps.readFile(absolute);
+    if (text === null) return { unusable: "not-found" };
+    const parsed = parseSwapReport(text);
+    return parsed.ok ? { check: parsed.check } : { unusable: parsed.reason };
+  } catch {
+    return { unusable: "unreadable" };
+  }
+}
+
 // src/node-io.ts
 function createNodeIo(workspace2, opts = {}) {
   const timeout = opts.gitTimeoutMs ?? GIT_TIMEOUT_MS;
@@ -57109,7 +57312,7 @@ function createNodeIo(workspace2, opts = {}) {
     listDir,
     lstat: lstatPath,
     writeFile: async (path, text) => {
-      await mkdir2(dirname2(path), { recursive: true });
+      await mkdir2(dirname3(path), { recursive: true });
       await writeFile2(path, text);
     },
     resolvePath: (...segments) => resolve(...segments),
@@ -58165,6 +58368,7 @@ async function runUnsafe(deps) {
   const uploadChoice = parseUploadInput(input("upload"));
   const junitPatterns = splitPatternList(input("junit-paths"));
   for (const pattern of junitPatterns) parseExcludePattern(pattern, "junit-paths");
+  const swapReportPath = input("swap-report");
   const configInput = input("config");
   const baseRefInput = input("base-ref");
   const prNumberMode = !pr && prNumber !== void 0;
@@ -58273,6 +58477,12 @@ async function runUnsafe(deps) {
     );
   }
   const junit = junitPatterns.length === 0 ? void 0 : await gatherJunit(deps, junitPatterns);
+  const swapCheck = swapReportPath === "" ? void 0 : await readSwapReport(deps, { baseDir: deps.workspace, path: swapReportPath });
+  if (swapCheck !== void 0) {
+    deps.info(
+      "check" in swapCheck ? `pharn-guard: read the swap check: ${swapCheck.check.result}` : `pharn-guard: the swap report could not be used (${swapCheck.unusable})`
+    );
+  }
   const checkInput = {
     version: VERSION7,
     coverage: coverage2,
@@ -58300,6 +58510,7 @@ async function runUnsafe(deps) {
     junit,
     // Only the app's own answer carries a quarantine list; a pull request has no way to add one.
     quarantine,
+    swapCheck,
     dependencySettings,
     dependencyLookups
   };
@@ -58545,7 +58756,7 @@ async function getTargetDiff(baseRefInput, target, deps) {
 async function forkPoint(base, head, deps) {
   try {
     const mergeBase = (await deps.git(["merge-base", "--end-of-options", base, head])).trim();
-    return OBJECT_ID.test(mergeBase) ? mergeBase : null;
+    return OBJECT_ID2.test(mergeBase) ? mergeBase : null;
   } catch {
     return null;
   }

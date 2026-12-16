@@ -1,0 +1,1 @@
+{ "result": "no-proof", "mode": "two-run", "base": "0123456789abcdef0123456789abcdef01234567", "reason": "cannot-run", "lockfileChanged": false, "cases": [ { "path": "../etc/passwd", "id": "x", "outcome": "cannot-run", "headPassed": false } ], "truncated": false }

@@ -355,6 +355,14 @@ export const MESSAGE_FIXES: Readonly<Record<MessageCode, FixEntry>> = {
     kind: "none",
     hint: "Check the quarantined tests that failed and whether they are still flaky.",
   },
+  SWAP_CHECK_RESULT: {
+    kind: "none",
+    hint: "Read the changed tests that failed on the base: a proof shows they tell the base from the head, not that they exercise the fix.",
+  },
+  SWAP_REPORT_UNUSABLE: {
+    kind: "none",
+    hint: "Check that `pharn-guard test --swap-check` ran before this step and wrote the file `swap-report` or `--swap-report` names.",
+  },
   DEPENDENCY_D01: S.D01,
   DEPENDENCY_D02: S.D02,
   DEPENDENCY_D03: S.D03,

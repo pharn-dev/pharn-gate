@@ -172,6 +172,10 @@ tighten.
 - `packages/core/src/dependencies/registry.ts` and `packages/core/src/dependencies/lookup.ts`: the hosts a lookup may
   call and what it sends.
 - `packages/node-io/src/httpBody.ts`: how the Action reads the app's and the registries' answers.
+- The swap check: `packages/core/src/swap/**` (what `swapCheck` holds and the `proof` the org policy reads; it leaves
+  the job in `report.json`), `packages/node-io/src/swapReport.ts` (how its file is read), and
+  `packages/node-io/src/swapTree.ts` with `packages/cli/src/swapCheck.ts` (where pull request code runs a second time,
+  THREAT-MODEL C13).
 
 **(d) Repository protection**: what guards this repository and its releases.
 

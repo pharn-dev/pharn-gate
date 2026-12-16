@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="8" failures="7" errors="0" time="0.210418458">
+    <testsuite name="test/calc.test.ts" timestamp="2026-12-16T12:00:00.000Z" hostname="runner" tests="7" failures="6" errors="0" skipped="0" time="0.210418458">
+        <testcase classname="test/calc.test.ts" name="calc &gt; adds" time="0.003429542">
+            <failure message="expected -1 to be 3 // Object.is equality" type="AssertionError">
+AssertionError: expected -1 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ -1
+
+ ❯ test/calc.test.ts:6:28
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; parses the empty text as zero" time="0.000335167">
+            <failure message="empty input" type="RangeError">
+RangeError: empty input
+ ❯ Module.parse src/calc.ts:5:26
+ ❯ test/calc.test.ts:9:17
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; looks a key up" time="0.000144333">
+            <failure message="Cannot read properties of undefined (reading &apos;value&apos;)" type="TypeError">
+TypeError: Cannot read properties of undefined (reading &apos;value&apos;)
+ ❯ test/calc.test.ts:13:18
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; uses an export the change adds" time="0.000134875">
+            <failure message="multiply is not a function" type="TypeError">
+TypeError: multiply is not a function
+ ❯ test/calc.test.ts:16:80
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; reads a fixture the change adds" time="0.000251">
+            <failure message="ENOENT: no such file or directory, open &apos;/repo/test/fixtures/new.json&apos;" type="Error">
+Error: ENOENT: no such file or directory, open &apos;/repo/test/fixtures/new.json&apos;
+ ❯ test/calc.test.ts:19:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -2, code: &apos;ENOENT&apos;, syscall: &apos;open&apos;, path: &apos;/repo/test/fixtures/new.json&apos; }
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; answers in time" time="0.204405041">
+            <failure message="Test timed out in 200ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="TestTimeoutError">
+TestTimeoutError: Test timed out in 200ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+ ❯ test/calc.test.ts:21:3
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; parses a number" time="0.000551375">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/missing.test.ts" timestamp="2026-12-16T12:00:00.000Z" hostname="runner" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="test/missing.test.ts" name="test/missing.test.ts" time="0">
+            <failure message="Cannot find module &apos;../src/subtract&apos; imported from /repo/test/missing.test.ts" type="Error">
+Error: Cannot find module &apos;../src/subtract&apos; imported from /repo/test/missing.test.ts
+ ❯ test/missing.test.ts:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &apos;ERR_MODULE_NOT_FOUND&apos; }
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="3" failures="3" errors="0" time="0.01">
+    <testsuite name="test/calc.test.ts" timestamp="2026-12-16T12:00:00.000Z" hostname="runner" tests="3" failures="3" errors="0" skipped="0" time="0.01">
+        <testcase classname="test/calc.test.ts" name="calc &gt; parses the empty text as zero" time="0.001">
+            <failure message="Expected number, received string" type="ZodError">
+ZodError: Expected number, received string
+ ❯ ZodNumber.parse /head/node_modules/.pnpm/zod@3.25.0/node_modules/zod/lib/types.js:192:23
+ ❯ Module.parse src/calc.ts:5:26
+ ❯ test/calc.test.ts:9:17
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; looks a key up" time="0.001">
+            <failure message="Expected number, received string" type="ZodError">
+ZodError: Expected number, received string
+ ❯ ZodNumber.parse /head/node_modules/.pnpm/zod@3.25.0/node_modules/zod/lib/types.js:192:23
+ ❯ test/calc.test.ts:13:18
+            </failure>
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; parses a number" time="0.001">
+            <failure message="bad number" type="RangeError">
+RangeError: bad number
+ ❯ Module.parse /head/src/calc.ts:7:11
+ ❯ Module.parse src/calc.ts:5:26
+ ❯ test/calc.test.ts:17:12
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

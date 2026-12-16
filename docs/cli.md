@@ -34,8 +34,11 @@ pharn-guard check [--coverage <file|glob>]... [--coverage-format lcov|cobertura|
                [--exclude <glob>]... [--require-agent-setup] [--expect-agent-setup <tool>]...
                [--test-integrity block|warn|off] [--dependencies auto|lookup|never]
                [--dependency-allowed-host <host>]... [--policy-file <path>]
-               [--no-policy] [--junit <file|glob>]... [--quarantine-file <path>] [-h|--help] [-v|--version]
-pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
+               [--no-policy] [--junit <file|glob>]... [--quarantine-file <path>] [--swap-report <path>]
+               [-h|--help] [-v|--version]
+pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
+               [--swap-check --swap-base <ref> --swap-report <path> [--swap-head-junit <glob>]... [--swap-timeout <s>]]
+               -- <command> [args...]
 ```
 
 - `--coverage <file|glob>` is repeatable. A glob (`*`, `**`, `?`) is relative to the current
@@ -93,5 +96,22 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
   time and sha256 are both unchanged since before the command started is stale, and keeps the command's code, with
   one stderr line naming it. A quarantined failure next to an unrelated one keeps the command's code too. See
   [Flaky tests and JUnit results](checks/flaky-tests.md).
+- `pharn-guard test --swap-check` also runs the [swap check](output.md#swap-check): after the command, the pull
+  request's added or changed test files run again on the base code, in a temporary git worktree at the merge base of
+  `--swap-base <ref>` and HEAD, with the changed test and support files written in from HEAD, the head checkout's
+  `node_modules` linked in (a workspace package resolves to the base tree's copy) and, for pytest, the base tree first
+  on `PYTHONPATH`. Only the changed test files run there, appended to the same command, which must run vitest, jest or
+  pytest. The result goes to `--swap-report <path>` as JSON and one summary line goes to stderr; `--junit` is required.
+  The worktree is removed and `git worktree prune` runs afterwards, also when the command fails, cannot start or runs
+  past `--swap-timeout <seconds>` (default 900, or twice the head run when that is longer). The exit code stays the
+  command's own. `--swap-head-junit <glob>` is the base-only mode: it names the JUnit files of a head run you made
+  yourself, the command runs once (on the base), and `pharn-guard test` exits `0` once the report is written. It trusts
+  those files to say which tests passed on the head (they can make a base failure count, never turn a base run in
+  which every changed test passed into `proof`); the Action does not offer it. A swap flag without `--swap-check`,
+  a missing `--swap-base`, `--swap-report` or `--junit`, a base that does not resolve, or a `--swap-report` path that is
+  a directory or goes through a linked directory exits `2` before anything runs; a file already at that path is
+  removed first, so a run that writes no report leaves none. `pharn-guard check --swap-report <path>` reads the file
+  into the report's `swapCheck`; a file that cannot be used is a `SWAP_REPORT_UNUSABLE` warning, not an exit `2`.
+  `proof` is evidence, not a pass ([`docs/LIMITS.md`](LIMITS.md), Swap check).
 - `--format json` prints only the report to stdout, for agents and scripts.
 - Exit codes: `0` pass or warn, `1` fail, `2` usage or runtime error.

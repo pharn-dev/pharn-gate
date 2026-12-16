@@ -1,0 +1,12 @@
+{
+  "result": "proof",
+  "mode": "base-only",
+  "base": "0123456789abcdef0123456789abcdef01234567",
+  "runner": "pytest",
+  "lockfileChanged": false,
+  "cases": [
+    { "path": "tests/test_calc.py", "id": "tests.test_calc::test_parses_a_number", "outcome": "passed", "headPassed": true },
+    { "path": "tests/test_calc.py", "id": "tests.test_calc::test_adds", "outcome": "assertion-failed", "headPassed": false }
+  ],
+  "truncated": false
+}

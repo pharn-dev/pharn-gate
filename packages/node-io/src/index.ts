@@ -56,4 +56,18 @@ export { diffEnds, type Revisions, type RunRevisions, runRevisions } from "./rev
 export { alignRootCoverageFiles } from "./rootCoverageAtHead.js";
 export { readStaleInstructionSources, type StaleInstructionGitDeps } from "./staleInstructions.js";
 export { type FileStamp, fileStamp } from "./stamp.js";
+export { readSwapReport, type SwapReportDeps, swapReportParentsReal } from "./swapReport.js";
+export {
+  addSwapTree,
+  linkSwapDependencies,
+  packageDirs,
+  removeSwapTree,
+  runGitWorktree,
+  runSwapCommand,
+  type SwapCommandEnd,
+  type SwapTree,
+  swapPythonPath,
+  writeFileReplacing,
+  writeSwapFiles,
+} from "./swapTree.js";
 export { type ReadTestSourcesOptions, readTestSources } from "./testSources.js";

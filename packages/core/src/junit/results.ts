@@ -1,5 +1,5 @@
 import { byCodeUnit, utf8ByteLength } from "../text.js";
-import { type JunitCase, type JunitInvalidReason, parseJunitXml } from "./parse.js";
+import { type JunitCase, type JunitInvalidReason, type JunitParseOptions, parseJunitXml } from "./parse.js";
 
 /** The most JUnit XML files one run reads. */
 export const JUNIT_MAX_FILES = 50;
@@ -43,9 +43,10 @@ export interface JunitResults {
 /**
  * Every file of the sources parsed in order under the run's caps: the first 50 files, the first 25 MiB of UTF-8 (a file
  * that would go past it is left out, and so is every later one), and the first 20,000 test cases. A file the reader
- * already dropped stays dropped. The caps are applied here again, so a direct caller gets the same results.
+ * already dropped stays dropped. The caps are applied here again, so a direct caller gets the same results. `options`
+ * goes to every `parseJunitXml` call (the swap check asks for `details`).
  */
-export function parseJunitSources(sources: JunitSources): JunitResults {
+export function parseJunitSources(sources: JunitSources, options: JunitParseOptions = {}): JunitResults {
   const cases: JunitCase[] = [];
   const invalid: JunitResults["invalid"] = [];
   const dropped: string[] = [];
@@ -65,7 +66,7 @@ export function parseJunitSources(sources: JunitSources): JunitResults {
       dropped.push(file.path);
       return;
     }
-    const result = parseJunitXml(file.text, JUNIT_MAX_CASES - cases.length);
+    const result = parseJunitXml(file.text, JUNIT_MAX_CASES - cases.length, options);
     if (!result.ok) {
       invalid.push({ path: file.path, reason: result.reason });
       return;

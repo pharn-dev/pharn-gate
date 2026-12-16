@@ -48,6 +48,7 @@ export { type ConfigSource, configDiffState, configRepoPath } from "./gateInputs
 export { type DirEntry, type WalkBudget, WalkLimitError, walkGlob } from "./globWalk.js";
 export { gitDiffArgs, type InputErrorText, type RawInputs, resolveInputs } from "./inputs.js";
 export { failuresAllQuarantined, junitReport, tallyJunit } from "./junit/flaky.js";
+export type { JunitCase } from "./junit/parse.js";
 export { parseQuarantineList, QUARANTINE_FILE_MAX_BYTES } from "./junit/quarantine.js";
 export {
   JUNIT_MAX_FILES,
@@ -76,6 +77,12 @@ export { selectPythonSourcePaths } from "./signals/pythonSourceFiles.js";
 export { modifiedTestSourcePaths, pythonNotFoundStopsComparison } from "./signals/testPairs.js";
 export { SOURCE_COPY_LIMITS, selectSourceCopyPaths } from "./sourceCopies.js";
 export { selectSubjectSourcePaths } from "./subjectSources.js";
+export type { SwapTreeRoots } from "./swap/classify.js";
+export { parseRawDiffZ } from "./swap/files.js";
+export { type SwapCheckInput, swapCheckSummary } from "./swap/messages.js";
+export { parseSwapReport, SWAP_REPORT_MAX_BYTES } from "./swap/parse.js";
+export { finishSwapCheck, planSwapCheck, type SwapBaseRun } from "./swap/result.js";
+export type { SwapCheck, SwapMode } from "./swap/types.js";
 export { isRootCoverageFile, rootCoverageFilesBySide, touchesRootCoverage } from "./testConfig/rootCoverage.js";
 export { oneLineDetail, pythonRunOutcome } from "./testIndex/pythonOutcome.js";
 export { planPythonIndex, planPythonSources, pythonIndexStdin } from "./testIndex/pythonPlan.js";

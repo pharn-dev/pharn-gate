@@ -1,0 +1,12 @@
+{
+  "result": "proof",
+  "mode": "two-run",
+  "base": "0123456789abcdef0123456789abcdef01234567",
+  "runner": "vitest",
+  "lockfileChanged": false,
+  "cases": [
+    { "path": "test/calc.test.ts", "id": "test/calc.test.ts::calc > adds", "outcome": "assertion-failed", "headPassed": true },
+    { "path": "test/calc.test.ts", "id": "test/calc.test.ts::calc > parses a number", "outcome": "passed", "headPassed": true }
+  ],
+  "truncated": false
+}

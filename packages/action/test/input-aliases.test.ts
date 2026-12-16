@@ -53,6 +53,8 @@ const SHIPPED_INPUTS = [
   "dependencies",
   // Added by the D05 private-registry allow-list.
   "dependency-allowed-hosts",
+  // Added by L3.5 (the swap check's report file, CORE-786).
+  "swap-report",
 ];
 // "run-url" was added by E3 item 21 (the run upload).
 const SHIPPED_OUTPUTS = ["report-path", "verdict", "diff-coverage", "run-url"];

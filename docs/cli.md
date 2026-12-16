@@ -60,7 +60,9 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
   `origin/main` does not resolve, the CLI asks for `origin/master`, then `main`, then `master`, and takes the first that
   resolves in the local repository (it never fetches). It then prints `base: <ref> (origin/main not found)` on stderr.
   When none of the four resolves, the run exits `2` with a message that names `--base <branch>`. A `--base` you name
-  never falls back: if it does not resolve, the run exits `2`. When the base taken is the commit `HEAD` is on (a local
+  never falls back: if it does not resolve, the run exits `2`. An empty `--base` (`--base ""`, `--base=` or only
+  spaces, which is what `--base "$BASE"` gives when the variable is unset) exits `2` before any git call; leave the flag
+  out to use the fallback. When the base taken is the commit `HEAD` is on (a local
   repository with no remote and `HEAD` on `main`), the run reports that there is no change to measure.
 - `--threshold <n>` defaults to `coverage.threshold` from the config. When both are set the larger applies: the config
   may raise the flag, never lower it.
@@ -111,7 +113,8 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
   a missing `--swap-base`, `--swap-report` or `--junit`, a base that does not resolve, or a `--swap-report` path that is
   a directory or goes through a linked directory exits `2` before anything runs; a file already at that path is
   removed first, so a run that writes no report leaves none. `pharn-guard check --swap-report <path>` reads the file
-  into the report's `swapCheck`; a file that cannot be used is a `SWAP_REPORT_UNUSABLE` warning, not an exit `2`.
-  `proof` is evidence, not a pass ([`docs/LIMITS.md`](LIMITS.md), Swap check).
+  into the report's `swapCheck`; an empty path exits `2`, as in `pharn-guard test`, and a file that cannot be used is a
+  `SWAP_REPORT_UNUSABLE` warning, not an exit `2`. `proof` is evidence, not a pass ([`docs/LIMITS.md`](LIMITS.md),
+  Swap check).
 - `--format json` prints only the report to stdout, for agents and scripts.
 - Exit codes: `0` pass or warn, `1` fail, `2` usage or runtime error.

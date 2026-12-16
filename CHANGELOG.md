@@ -31,11 +31,12 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   writes `proof`, `tests-do-not-detect-change`, `no-proof` or `not-applicable`, with each case's outcome
   (`assertion-failed`, `exception-failed`, `passed`, `cannot-run`, `indeterminate`), to the report file, and prints one
   summary line; the exit code stays the command's. `--swap-head-junit` is a base-only mode for a caller that ran the
-  head itself (CLI only). `pharn-guard check --swap-report <path>` and the Action's new `swap-report` input read the
-  file into the report's new optional `swapCheck`, with the new codes `SWAP_CHECK_RESULT` (info) and
-  `SWAP_REPORT_UNUSABLE` (warn). A `proof` is evidence for a reviewer, never a pass: the verdict does not change with
-  it (`docs/output.md` Swap check, `docs/cli.md`, `docs/action.md`, `docs/LIMITS.md` Swap check,
-  `docs/THREAT-MODEL.md` A13, C13 and residual 53). Without the flags and the input every report is byte-identical.
+  head itself (CLI only). `pharn-guard check --swap-report <path>` (an empty path exits `2`) and the Action's new
+  `swap-report` input read the file into the report's new optional `swapCheck`, with the new codes
+  `SWAP_CHECK_RESULT` (info) and `SWAP_REPORT_UNUSABLE` (warn). A `proof` is evidence for a reviewer, never a pass:
+  the verdict does not change with it (`docs/output.md` Swap check, `docs/cli.md`, `docs/action.md`, `docs/LIMITS.md`
+  Swap check, `docs/THREAT-MODEL.md` A13, C13 and residual 53). Without the flags and the input every report is
+  byte-identical.
 - Org policy rule P15, a fix pull request must change a test that exercises what it changes (CORE-470; a named
   exception to the feature freeze, DECISIONS 2026-12-16). Off by default: `policy.rules.P15` (`block`, `warn`, `info`
   or `off`) turns it on, so a policy that does not set it gives the same report as before. It ships at `warn` only:
@@ -83,6 +84,11 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   pull requests (6.3 % before) and none of the Python ones (5.2 % before), so P15 still applies `block` as `warn`. No
   test-integrity signal changed in any of the 1,200 pull requests (`docs/PRECISION.md` "P15 after the resolution
   fixes", `docs/precision/core-470-rerun/`).
+- `pharn-guard check --base ""` and `--base=` (what `--base "$BASE"` gives when the variable is unset), and a `--base`
+  of only spaces, exit `2` with `--base must not be empty` before any git call (CORE-1250). An empty base made git diff
+  `...HEAD`, which it reads as `HEAD...HEAD`: an empty diff that passed as `NO_COVERABLE_CHANGES` with exit `0`
+  whatever the change, with or without a threshold. Without `--base` the fallback (`origin/main`, `origin/master`,
+  `main`, `master`) is unchanged, and so is a named ref.
 
 ### Security
 

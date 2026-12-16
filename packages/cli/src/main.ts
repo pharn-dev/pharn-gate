@@ -265,8 +265,22 @@ async function runCheck(values: Values, deps: CliDeps): Promise<number> {
     flagsAlone.ok ? undefined : flagsAlone.errors.find((e) => e.input === input);
   const formatError = flagError("coverageFormat");
   if (formatError) throw formatError;
+  // An empty or blank --base (`--base "$BASE"` with BASE unset) would reach git as the range `...HEAD`, which git reads
+  // as HEAD...HEAD: an empty diff that passed as NO_COVERABLE_CHANGES whatever the change (CORE-1250). No ref is blank,
+  // so it is refused before any git call; leaving the flag out takes the fallback below.
+  if (values.base?.trim() === "") {
+    throw new ConfigError(
+      "--base must not be empty: pass the branch or commit the change is based on, or leave --base out to use origin/main, origin/master, main or master",
+    );
+  }
   // A leading "-" would reach git as an option (e.g. --output=<file>), not a revision.
   if (values.base?.startsWith("-")) throw new ConfigError(`--base "${values.base}" must not start with "-"`);
+  // A blank --swap-report would be read as no swap report at all, a silent no-op; `pharn-guard test` refuses it too.
+  if (values["swap-report"]?.trim() === "") {
+    throw new ConfigError(
+      "--swap-report must not be empty: name the file pharn-guard test --swap-check wrote, or leave --swap-report out",
+    );
+  }
   // Without the flag, "no coverage file" may be answered by the config, so it is not an error yet.
   const coverageFileError = raw.coverageFile === undefined ? undefined : flagError("coverageFile");
   if (coverageFileError) throw coverageFileError;
@@ -446,9 +460,7 @@ async function runCheck(values: Values, deps: CliDeps): Promise<number> {
   // SWAP_REPORT_UNUSABLE warning in the report, never an exit 2 and never a swapCheck.
   const swapReport = values["swap-report"];
   const swapCheck =
-    swapReport === undefined || swapReport.trim() === ""
-      ? undefined
-      : await readSwapReport(deps, { baseDir: deps.cwd, path: swapReport });
+    swapReport === undefined ? undefined : await readSwapReport(deps, { baseDir: deps.cwd, path: swapReport });
 
   const input: CheckInput = {
     version: VERSION,

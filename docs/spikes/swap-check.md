@@ -9,13 +9,14 @@ the branch [`spike/core-471-swap-prototype`](https://github.com/pharn-dev/pharn-
 
 ## Decision
 
-**Yes: L3.5 builds the check**, with the design notes at the end of this page. That yes holds only under these
-conditions:
+**Yes: L3.5 builds the check**, with the design notes at the end of this page. Whether the signal freeze lets L3.5
+start now is a separate owner question, still open on CORE-786; this spike does not answer it. The yes holds only under
+these conditions:
 
 1. **Only the changed test files run on the base.** Run that way, the swap check cost 4 to 23 % of one normal test run
    on click (median 8 %), 1 to 4 % of the full run on Pharn Guard and 0.5 to 3.7 % on pharn-app. Running the same full
    command on the base cost 0.98 to 1.11 times a normal run (click) and 1.01 times (pharn-app). That puts the job at
-   about twice the test time, which fails the bar.
+   1.98 to 2.11 times the test time (three of the four runs over twice), at or over the bar, so it fails it.
 2. **"Cannot be made to pass by the pull request" is met for the check's controls but not for test content.** A pull
    request cannot switch the check off, change its command, choose the base, choose which files are laid over, or
    supply the head results in the two-run mode. It does write the tests, though. An author who sets out to do so can
@@ -62,7 +63,7 @@ added or changed a test, plus a few commits that changed tests without fixing an
 - **Two-run** (click): `pharn-guard test --swap-base <parent> --swap-only-changed -- <full test command>`. The head runs
   the full suite, which is the "normal test run". The base runs the changed files.
 - **Base-only**: the head JUnit came from the two-run (click), or from a head run of only the changed files (Pharn Guard
-  and pharn-app, whose full suites took 18 and 37 minutes under the machine's load).
+  and pharn-app, whose full suites took 37 and 18 minutes under the machine's load).
 - **Full-swap** (click, 3 commits; pharn-app, 1): the same full command on both sides, no file filter.
 
 Commands: click `env PYTHONPATH=src python -m pytest -q -p no:cacheprovider --continue-on-collection-errors
@@ -104,7 +105,8 @@ the same base run without `PYTHONPATH=src` (see [What broke](#what-broke-and-why
 | `10b43c2` | tests only | Parametrize deprecation tests and check targets | 67.0 | 4.2 | 6 % | 4.1 | `tests-do-not-detect-change` | same | same |
 
 Full-swap, the same full command on the base: `7e2545f` head 98.7 s, base 109.2 s (1.11×); `07c909f` 86.0 s and 84.4 s
-(0.98×); `6ca1f70` 96.9 s and 98.0 s (1.01×). The job's test time roughly doubles, so the full-swap fails the bar.
+(0.98×); `6ca1f70` 96.9 s and 98.0 s (1.01×). The job's test time roughly doubles (1.98 to 2.11 times), so the
+full-swap fails the bar.
 
 Summary: the swap took a median of 6.0 s (3.4 to 19.7) against a median head run of 73.9 s (51.7 to 107.8). Base-only
 took a median of 7.0 s (4.1 to 19.4): the same work, since it skips only the head run, which the caller has already
@@ -124,7 +126,7 @@ files laid over and nothing else.
 | `90cc3909` | fix | TI07 and TI05 read a renamed-stem pair through the stem rename | 2 | 41.9 | 10.4 | 68.5 | 55.3 | `proof` | `proof` | `no-proof` |
 | `c1bfdb64` | fix | TI02 pairs a test kept under a renamed test file's new stem | 1 | 23.4 | 9.8 | 25.7 | 15.4 | `no-proof` | `no-proof` | `no-proof` |
 | `9d185d42` | fix | TI04 flags a focus written in place of a removed one that never ran | 2 | 33.4 | 10.4 | 61.6 | 40.5 | `proof` | `proof` | `proof` |
-| `9e7c7276` | fix | TI14 decodes double-quoted exclusion items before comparing | 1 | 10.8 | 6.3 | 33.8 | 24.1 | `no-proof` (timeouts); `proof` with a 60 s test timeout | same | `no-proof` |
+| `9e7c7276` | fix | TI14 decodes double-quoted exclusion items before comparing | 1 | 10.8 | 6.3 | 33.8 | 24.1 | `no-proof` (timeouts); `proof` with a 60 s test timeout | same | `no-proof` (timeouts; no support file to lay over) |
 | `d13575f6` | fix | TI14 reports a config renamed off the path and keeps diff-line findings | 2 | 26.4 | 5.9 | 38.6 | 51.1 | `proof` | `proof` | `proof` |
 | `47fe58c6` | fix | the accept label is stale after a push, and the Action removes it | 15 | 26.5 | 7.1 | 52.1 | 81.8 | `proof` | `proof` | `proof` |
 | `442465b6` | fix | PI01 reads variation selectors, Hangul fillers and line separators | 6 | 28.7 | 9.2 | 65.7 | 45.9 | `proof` | `proof` | `proof` |
@@ -142,22 +144,23 @@ not run here ([What the time box cut](#what-the-time-box-cut)).
 ### pharn-app (Next.js 16, vitest), 9 fixes and 3 other changes
 
 `node_modules` came from a copy-on-write clone of the main checkout's (`cp -c`) and was symlinked into the base tree.
-No setup command was needed.
+No setup command was needed. pharn-app is a private repository, so the table names each commit's area, not its
+subject.
 
-| Commit | Kind | Subject | Changed test files | Head run, changed files (s) | Swap (s) | Strict | With crashes | Without support files |
+| Commit | Kind | Area | Changed test files | Head run, changed files (s) | Swap (s) | Strict | With crashes | Without support files |
 |---|---|---|---:|---:|---:|---|---|---|
-| `aaf4a43e` | fix | the calculator counts Skylos Startup up to 10 developers | 4 | 27.4 | 36.7 | `proof` | `proof` | `proof` |
-| `7d7ce202` | fix | apply installation and repository webhooks newest-wins | 3 | 11.6 | 21.3 | `proof` | `proof` | `proof` |
-| `d87c0282` | fix | the run-bundle sweep lists the bucket flat | 3 | 9.7 | 16.9 | `proof` | `proof` | `proof` |
-| `11c8f796` | fix | pass the CSP nonce to the render as request headers | 1 | 8.3 | 14.2 | `proof` | `proof` | `proof` |
-| `b487aaa4` | fix | a Redis outage is bounded in time and reaches Sentry | 6 | 21.6 | 38.6 | `proof` | `proof` | `proof` |
-| `63feacc3` | fix | accept a report with a code or field the app does not know | 4 | 20.2 | 29.2 | `proof` | `proof` | `proof` |
-| `c19d24ea` | fix | link an installation only for an owner of its account | 5 | 43.7 | 38.9 | `proof` | `proof` | `proof` |
-| `a7c5e386` | fix | connect an install that starts on GitHub to a chosen workspace | 5 | 14.2 | 16.3 | `proof` | `proof` | `proof` |
-| `39b42a93` | fix | a pull request's runs only propose a quarantine | 7 | 26.3 | 24.6 | `tests-do-not-detect-change` | same | same |
-| `a9e52fff` | tests only | the workspace docs-sync test is green again on main | 1 | 3.2 | 5.7 | `tests-do-not-detect-change` | same | same |
-| `d52b20d0` | docs and their test | POSITIONING says what the product is | 1 | 1.7 | 6.2 | `proof` | `proof` | `proof` |
-| `0bb5385a` | tests and fixtures | the vendored renderer's source is pharn-guard v0.16.0 | 1 | 6.1 | 8.8 | `tests-do-not-detect-change` | same | **`proof` (false)** |
+| `aaf4a43e` | fix | pricing calculator | 4 | 27.4 | 36.7 | `proof` | `proof` | `proof` |
+| `7d7ce202` | fix | webhook handling | 3 | 11.6 | 21.3 | `proof` | `proof` | `proof` |
+| `d87c0282` | fix | storage cleanup job | 3 | 9.7 | 16.9 | `proof` | `proof` | `proof` |
+| `11c8f796` | fix | page rendering | 1 | 8.3 | 14.2 | `proof` | `proof` | `proof` |
+| `b487aaa4` | fix | cache outage handling | 6 | 21.6 | 38.6 | `proof` | `proof` | `proof` |
+| `63feacc3` | fix | report intake | 4 | 20.2 | 29.2 | `proof` | `proof` | `proof` |
+| `c19d24ea` | fix | GitHub App installation | 5 | 43.7 | 38.9 | `proof` | `proof` | `proof` |
+| `a7c5e386` | fix | GitHub App installation | 5 | 14.2 | 16.3 | `proof` | `proof` | `proof` |
+| `39b42a93` | fix | flaky-test quarantine | 7 | 26.3 | 24.6 | `tests-do-not-detect-change` | same | same |
+| `a9e52fff` | tests only | a docs-sync test | 1 | 3.2 | 5.7 | `tests-do-not-detect-change` | same | same |
+| `d52b20d0` | docs and their test | positioning docs | 1 | 1.7 | 6.2 | `proof` | `proof` | `proof` |
+| `0bb5385a` | tests and fixtures | vendored renderer fixtures | 1 | 6.1 | 8.8 | `tests-do-not-detect-change` | same | **`proof` (false)** |
 
 Summary: the swap took a median of 19.1 s (5.7 to 38.9), of which the worktree took 5.1 s (pharn-app has 6,385 tracked
 files) and cleanup 1.4 s. The swap ran 0.9 to 3.6 times as long as the same changed files on the head: the worktree, and
@@ -173,13 +176,14 @@ the base (1.01×). 8 of 9 fixes `proof`. `39b42a93` is
 | Repository | Runner | Fixes | Strict `proof` | `proof` with crashes | Honest fix test passes on base | Could not run | Swap / normal run |
 |---|---|---:|---:|---:|---:|---:|---|
 | click | pytest 9.0.2 | 12 | 10 | 12 | 0 | 0 (12 wrong without `PYTHONPATH=src`) | 4 to 23 % (full-swap 0.98 to 1.11×) |
-| Pharn Guard | vitest 5.1.2 | 8 | 6 | 6 | 1 (`b0aa8d3b`, a flake fix) | 1 (`c1bfdb64`, a new module) | 1 to 4 % of the local full run |
-| pharn-app | vitest 5 | 9 | 8 | 8 | 1 (`39b42a93`, the proof lives in DB tests) | 0 with `node_modules` linked; all without | 0.5 to 3.7 % (full-swap 1.01×) |
+| Pharn Guard | vitest 5.1.2 | 8 | 6 (one with a 60 s test timeout) | 6 | 1 (`b0aa8d3b`, a flake fix) | 1 (`c1bfdb64`, a new module) | 1 to 4 % of the local full run |
+| pharn-app | vitest 5 | 9 | 8 | 8 | 1 (`39b42a93`, the proof lives in DB tests) | 0 with `node_modules` linked; all without (tried on one) | 0.5 to 3.7 % (full-swap 1.01×) |
 
 Of the 29 fixes, 24 gave `proof` under the strict rule and 26 when crashes count. An honest fix test passed on the
 base twice: a timing fix whose test only checks output, and a fix whose real tests run in another suite. One fix could
-not run its test on the base, because the test imports a module the fix adds. None of the 9 changes that did not fix
-anything gave `proof` once support files were laid over. Without them, 2 gave a false `proof`.
+not run its test on the base, because the test imports a module the fix adds. Of the 9 changes that did not fix
+anything, one gave `proof` once support files were laid over: `d52b20d0`, a docs change its docs test detects, which is
+right. Without support files, 2 more gave a false `proof`.
 
 ## What broke, and why
 
@@ -198,8 +202,9 @@ anything gave `proof` once support files were laid over. Without them, 2 gave a 
 - **No dependencies, no run.** A fresh worktree has no `node_modules` and no venv. Without `--swap-link` or
   `--swap-setup`, the pharn-app base run failed to start (`spawn node_modules/.bin/vitest ENOENT`), which the prototype
   surfaced as a crash of the wrapper (it should be `no-proof` with a reason). The install took 4.8 to 10.5 s for Pharn
-  Guard with `--offline` from the pnpm store. Linking took nothing and gave the same results.
-- **Fixtures matter in both directions.** Laying over only the test files made 2 fixes unprovable (`90cc3909` read
+  Guard with `--offline` from the pnpm store. Linking took nothing and gave the same results, apart from timeouts
+  (`bf2cd00a` came out `tests-do-not-detect-change` with links and `no-proof` from timeouts with the install).
+- **Fixtures matter in both directions.** Laying over only the test files made 1 fix unprovable (`90cc3909` read
   fixture files the fix added: ENOENT on the base) and gave 2 false `proof`s (`e4cffa97`, `0bb5385a`: changes with no
   source change whose tests read fixtures the change updated, so the base's older fixture failed the assertion).
 - **Timeouts under load are not results.** `9e7c7276` and `bf2cd00a` hit vitest's 5 s timeout on the base. With
@@ -208,15 +213,18 @@ anything gave `proof` once support files were laid over. Without them, 2 gave a 
 - **A new module cannot load on the base.** `c1bfdb64`'s test imports `../src/signals/stemRename.js`, which the fix
   adds. That is `cannot-run`, as CORE-786 defines it. `90cc3909` shows the per-test version: 13 cases fail with
   `stemFold is not a function` because vitest binds a missing named export to `undefined` instead of failing the import.
-- **The swap's own cost is mostly fixed.** `git worktree add` took a median of 0.4 s on click (179 tracked files), 4.5 s on
-  Pharn Guard (5,672) and 5.1 s on pharn-app (6,385) under load, and the cleanup 0.1 to 2.7 s. Every run removed its
+- **The swap's own cost is mostly fixed.** `git worktree add` took a median of 0.4 s on click (179 tracked files),
+  4.5 s on Pharn Guard (5,582 to 7,043 at the replayed bases) and 5.1 s on pharn-app (6,385) under load, and the
+  cleanup a median of 0.1, 2.7 and 1.4 s (0.05 to 3.9 s over every run). Every run removed its
   worktree, including the one whose command could not start. `git worktree list` showed none afterwards in any clone.
 
 ## Assertion or load error, per runner
 
-Fixtures: one test file each with a failed assertion, a thrown `TypeError`, a missing named export, a missing module and
+Fixtures: one test file each with a failed assertion, a thrown exception, a missing named export, a missing module and
 a syntax error, run through each runner's JUnit reporter. The XML is committed with the prototype
-(`spike/core-471/junit-vitest.xml`, `spike/core-471/junit-pytest.xml`, with machine paths replaced).
+(`spike/core-471/junit-vitest.xml`, `spike/core-471/junit-pytest.xml`, with machine paths replaced). The pytest file has
+no missing-module case: that row was checked afterwards with pytest 9.0.2 (`import does_not_exist_mod`), with and
+without `--continue-on-collection-errors`.
 
 | What happened | vitest 5 (Pharn Guard and pharn-app) | pytest 9 |
 |---|---|---|
@@ -234,8 +242,8 @@ So JUnit can tell an assertion from a load error on both runners, but not by the
   `type="AssertionError"`.
 - pytest writes collection and fixture problems as `<error>` and test-body problems as `<failure>`, with the exception
   class only at the start of `message`.
-- Core's JUnit parser (`packages/core/src/junit/parse.ts`) keeps the status and the message but drops the `type` and
-  `file` attributes. L3.5 needs both.
+- Core's JUnit parser (`packages/core/src/junit/parse.ts`) keeps the status and the message but drops the `type`
+  attribute, and reads `file` only in place of an empty `classname`. L3.5 needs both as fields of their own.
 - A missing API inside a test body (vitest's `undefined` import, Python's `AttributeError: module … has no attribute`,
   `TypeError: … unexpected keyword argument`) fails like a crash. The prototype treats those messages as `cannot-run`
   (its `missing-api` rule), and a file the change adds that the base lacks (`ENOENT`, `FileNotFoundError`) the same
@@ -268,7 +276,7 @@ choose in L3.5:
 | Choose which files are laid over | Only by what it changes | The set comes from `git diff` between the merge base and `HEAD`, read from committed objects |
 | Supply the head results | Not in the two-run mode. In base-only mode the caller supplies them | See below |
 | Make every changed test fail on both sides to look like `proof` | No | A base case counts only when the same test passed on the head (an always-failing test came out `no-proof` in the two-run mode) |
-| Change the runner config so the base fails | No: a changed `vitest.config.ts`, `pyproject.toml` or `package.json` is not laid over. A `conftest.py` or helper in a test directory is, and is test code like the test itself | L3.5 lays over test, fixture and helper files only, never config. TI09, TI10 and TI14 already report weakened config on the head |
+| Change the runner config so the base fails | Not through config files: a changed `vitest.config.ts`, `pyproject.toml` or `package.json` is not laid over. A `conftest.py` or a helper in a test directory is laid over, though, and runs on the base. A `conftest.py` is pytest configuration in code (hooks, autouse fixtures), so it can do what forgery 2 below does for every changed test at once (not tried) | L3.5 lays over test, fixture and helper files only, never config files, and treats a laid-over `conftest.py` or helper as test content: in the diff for a reviewer, and read by the static flags below. TI09, TI10 and TI14 already report weakened config on the head |
 
 ### What the test content can do
 
@@ -291,7 +299,8 @@ What the check can do about it (L3.5):
 - **Not applicable without a source change.** When the change touches no file outside the laid-over set, the result is
   `not-applicable`: there is nothing for a test to detect. This closes the accidental fixture case.
 - **Lay over fixtures and helpers, never configuration.** That removes the false `proof`s above and the missing-fixture
-  `cannot-run`s, without letting the change rewrite the runner.
+  `cannot-run`s, without letting a config file rewrite the runner. A laid-over `conftest.py` still can, as test
+  content, like forgery 2.
 - **Run the two-run mode in the customer's CI.** Base-only mode trusts the caller's head files, so it belongs to a
   caller that is itself the trusted runner, such as pharn-loop's own gate. The head files can only remove tests from
   consideration or add ones that then have to fail an assertion on the base. They cannot turn a base run in which every
@@ -347,8 +356,9 @@ base run fails, hangs (timeout) or leaves processes behind. L3.5's THREAT-MODEL 
    project's layout) ahead of an editable install. Otherwise every result is `tests-do-not-detect-change` and nothing
    says so. If the lock file changed between the merge base and `HEAD`, the base code runs with the head's
    dependencies, which the laid-over tests were written against. The report says the lock file changed.
-4. **Classify per runner, by case.** Extend `JunitCase` with the failure `type` and the `file` attribute. vitest: a case
-   whose `name` equals its file path is a load error; `type="AssertionError"` is an assertion. pytest: `<error
+4. **Classify per runner, by case.** Extend `JunitCase` with the failure `type`, and keep `file` as a field of its own
+   (today it only stands in for an empty `classname`, which `junitTestId` depends on). vitest: a case whose `name`
+   equals its file path is a load error; `type="AssertionError"` is an assertion. pytest: `<error
    message="collection failure">` and other `<error>`s are load errors; a `<failure>` whose message starts with
    `assert `, `AssertionError` or `Failed:` is an assertion. Both: the missing-API messages and `ENOENT` or
    `FileNotFoundError` are `cannot-run`; `TestTimeoutError` or "timed out" is indeterminate. Map pytest cases to files
@@ -358,14 +368,17 @@ base run fails, hangs (timeout) or leaves processes behind. L3.5's THREAT-MODEL 
    (plus, if the owner agrees, an exception raised by repository source). `tests-do-not-detect-change` needs at least
    one changed test that ran and passed on the base, and none that failed or timed out. Everything else is `no-proof`,
    with each case's reason (`cannot-run`, `timeout`, `fails-on-head`, `not-in-head-run`). `not-applicable` when no test
-   file or no other file changed.
+   file or no other file changed. This widens CORE-786's definitions, which it calls the only ones (there, `no-proof`
+   means only that no changed test could load and `not-applicable` only that no test file changed); the owner decides
+   before L3.5 adopts them.
 6. **Base-only mode.** `--head-junit <glob>` replaces the head run. The files only say which tests passed on the head.
    Read them before the base run and stamp them as the wrapper stamps `--junit` files today. The CLI documents that
    this mode trusts the caller, and the Action does not offer it.
 7. **Cleanup and limits.** Create the worktree under the runner's temp directory, remove it in a `finally`, run `git
    worktree prune`, and give the base run a timeout (the head run's time times a factor). A command that cannot start is
    `no-proof` with a reason, never a wrapper crash.
-8. **Cost to expect.** Worktree creation and cleanup are fixed costs of about 1 to 8 s (6,000 files under heavy load),
+8. **Cost to expect.** Worktree creation and cleanup are fixed costs: medians of 0.5 s for click's 179 files and 6.5 to
+   7.2 s for 6,000 to 7,000 files, under heavy load,
    plus the changed files' own run with a cold transform cache. Measure the bar on the three repositories again on an
    idle runner (CORE-786 acceptance criteria).
 

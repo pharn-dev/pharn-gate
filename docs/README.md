@@ -42,3 +42,5 @@ The [README](../README.md) gets you to a working check. These pages are the refe
 - [Agent skills](agent-skills.md): the pharn-guard plugin for Claude Code.
 - [Development](development.md): commands and packages.
 - [RELEASING.md](RELEASING.md): versioning and the release process.
+- [Spike: the swap check](spikes/swap-check.md): can the test job show that a changed test fails without the fix
+  (CORE-471). The result and the design notes for L3.5.

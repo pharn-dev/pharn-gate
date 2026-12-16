@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="3" failures="4" skipped="0" tests="8" time="1.177" timestamp="2026-12-16T17:00:21.590502+01:00" hostname="runner"><testcase classname="" name="tests.test_importerr" time="0.000"><error message="collection failure">ImportError while importing test module '/repo/tests/test_importerr.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/python3.13/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_importerr.py:1: in &lt;module&gt;
+    from click import does_not_exist
+E   ImportError: cannot import name 'does_not_exist' from 'click' (/venv/src/click/__init__.py)</error></testcase><testcase classname="" name="tests.test_syntax" time="0.000"><error message="collection failure">/venv/lib/python3.13/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+/venv/lib/python3.13/site-packages/_pytest/pathlib.py:587: in import_path
+    importlib.import_module(module_name)
+/python3.13/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+&lt;frozen importlib._bootstrap&gt;:1387: in _gcd_import
+    ???
+&lt;frozen importlib._bootstrap&gt;:1360: in _find_and_load
+    ???
+&lt;frozen importlib._bootstrap&gt;:1331: in _find_and_load_unlocked
+    ???
+&lt;frozen importlib._bootstrap&gt;:935: in _load_unlocked
+    ???
+/venv/lib/python3.13/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    source_stat, co = _rewrite_test(fn, self.config)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/venv/lib/python3.13/site-packages/_pytest/assertion/rewrite.py:357: in _rewrite_test
+    tree = ast.parse(source, filename=strfn)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/python3.13/lib/python3.13/ast.py:54: in parse
+    return compile(source, filename, mode, flags,
+E     File "/repo/tests/test_syntax.py", line 1
+E       def test_x(:
+E                  ^
+E   SyntaxError: invalid syntax</error></testcase><testcase classname="tests.test_assert" name="test_asserts" time="0.000"><failure message="assert 1 == 2">def test_asserts():
+&gt;       assert 1 == 2
+E       assert 1 == 2
+
+tests/test_assert.py:3: AssertionError</failure></testcase><testcase classname="tests.test_assert" name="test_passes" time="0.000" /><testcase classname="tests.test_assert" name="test_throws" time="0.000"><failure message="KeyError: 'k'">def test_throws():
+&gt;       {}["k"]
+E       KeyError: 'k'
+
+tests/test_assert.py:7: KeyError</failure></testcase><testcase classname="tests.test_assert" name="test_missing_attr" time="0.000"><failure message="AttributeError: does_not_exist">def test_missing_attr():
+&gt;       click.does_not_exist()
+        ^^^^^^^^^^^^^^^^^^^^
+
+tests/test_assert.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'does_not_exist'
+
+    def __getattr__(name: str) -&gt; object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+&gt;       raise AttributeError(name)
+E       AttributeError: does_not_exist
+
+../click/src/click/__init__.py:133: AttributeError</failure></testcase><testcase classname="tests.test_assert" name="test_bad_kw" time="0.000"><failure message="TypeError: echo() got an unexpected keyword argument 'nope'">def test_bad_kw():
+&gt;       click.echo("x", nope=True)
+E       TypeError: echo() got an unexpected keyword argument 'nope'
+
+tests/test_assert.py:11: TypeError</failure></testcase><testcase classname="tests.test_fixture_error" name="test_uses_broken_fixture" time="0.000"><error message="failed on setup with &quot;RuntimeError: fixture failed&quot;">@pytest.fixture
+    def broken():
+&gt;       raise RuntimeError("fixture failed")
+E       RuntimeError: fixture failed
+
+tests/test_fixture_error.py:6: RuntimeError</error></testcase></testsuite></testsuites>

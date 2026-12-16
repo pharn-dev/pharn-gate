@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="6" failures="5" errors="0" time="0.041276125">
+    <testsuite name="packages/core/test/zz-spike/assert.test.ts" timestamp="2026-12-16T14:50:06.092Z" hostname="runner" tests="3" failures="2" errors="0" skipped="0" time="0.038363292">
+        <testcase classname="packages/core/test/zz-spike/assert.test.ts" name="g &gt; asserts" time="0.025982917">
+            <failure message="expected 1 to be 2 // Object.is equality" type="AssertionError">
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ packages/core/test/zz-spike/assert.test.ts:2:55
+            </failure>
+        </testcase>
+        <testcase classname="packages/core/test/zz-spike/assert.test.ts" name="g &gt; passes" time="0.008478084">
+        </testcase>
+        <testcase classname="packages/core/test/zz-spike/assert.test.ts" name="g &gt; throws" time="0.000779459">
+            <failure message="Cannot read properties of undefined (reading &apos;x&apos;)" type="TypeError">
+TypeError: Cannot read properties of undefined (reading &apos;x&apos;)
+ ❯ packages/core/test/zz-spike/assert.test.ts:2:152
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/core/test/zz-spike/missingexport.test.ts" timestamp="2026-12-16T14:50:06.099Z" hostname="runner" tests="1" failures="1" errors="0" skipped="0" time="0.002912833">
+        <testcase classname="packages/core/test/zz-spike/missingexport.test.ts" name="uses missing export" time="0.002145042">
+            <failure message="doesNotExist is not a function" type="TypeError">
+TypeError: doesNotExist is not a function
+ ❯ packages/core/test/zz-spike/missingexport.test.ts:3:42
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/core/test/zz-spike/missingmodule.test.ts" timestamp="2026-12-16T14:50:06.102Z" hostname="runner" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="packages/core/test/zz-spike/missingmodule.test.ts" name="packages/core/test/zz-spike/missingmodule.test.ts" time="0">
+            <failure message="Cannot find module &apos;../../src/nope.js&apos; imported from /repo/packages/core/test/zz-spike/missingmodule.test.ts" type="Error">
+Error: Cannot find module &apos;../../src/nope.js&apos; imported from /repo/packages/core/test/zz-spike/missingmodule.test.ts
+ ❯ packages/core/test/zz-spike/missingmodule.test.ts:2:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &apos;ERR_MODULE_NOT_FOUND&apos; }
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/core/test/zz-spike/syntax.test.ts" timestamp="2026-12-16T14:50:06.104Z" hostname="runner" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="packages/core/test/zz-spike/syntax.test.ts" name="packages/core/test/zz-spike/syntax.test.ts" time="0">
+            <failure message="Transform failed with 1 error:
+
+[PARSE_ERROR] Expected a semicolon or an implicit semicolon after a statement, but found none
+   ╭─[ packages/core/test/zz-spike/syntax.test.ts:2:45 ]
+   │
+ 2 │ it(&quot;syntax&quot;, () =&gt; { expect(1).toBe(1) ;; }) )
+   │                                             │ 
+   │                                             ╰─ 
+   │ 
+   │ Help: Try inserting a semicolon here
+───╯
+" type="Error">
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected a semicolon or an implicit semicolon after a statement, but found none
+   ╭─[ packages/core/test/zz-spike/syntax.test.ts:2:45 ]
+   │
+ 2 │ it(&quot;syntax&quot;, () =&gt; { expect(1).toBe(1) ;; }) )
+   │                                             │ 
+   │                                             ╰─ 
+   │ 
+   │ Help: Try inserting a semicolon here
+───╯
+
+  Plugin: vite:oxc
+  File: /repo/packages/core/test/zz-spike/syntax.test.ts
+ ❯ transformWithOxc node_modules/.pnpm/vite@8.3.4_@types+node@24.19.5_esbuild@0.28.2/node_modules/vite/dist/node/chunks/node.js:7581:19
+ ❯ TransformPluginContext.transform node_modules/.pnpm/vite@8.3.4_@types+node@24.19.5_esbuild@0.28.2/node_modules/vite/dist/node/chunks/node.js:7653:26
+ ❯ EnvironmentPluginContainer.transform node_modules/.pnpm/vite@8.3.4_@types+node@24.19.5_esbuild@0.28.2/node_modules/vite/dist/node/chunks/node.js:8545:51
+ ❯ loadAndTransform node_modules/.pnpm/vite@8.3.4_@types+node@24.19.5_esbuild@0.28.2/node_modules/vite/dist/node/chunks/node.js:20184:26
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

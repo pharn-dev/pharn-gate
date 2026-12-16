@@ -25787,7 +25787,7 @@ var SIGNAL_FIXES = {
   },
   P15: {
     kind: "add-test",
-    hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes."
+    hint: "Add or change a test file that imports the changed source file directly and asserts on what the fix changes, so it fails on the code before the fix."
   },
   SI01: {
     kind: "none",
@@ -39942,6 +39942,11 @@ var P15_DIFF_UNAVAILABLE_DETAIL = "diff unavailable; whether the fix PR's tests 
 var P15_SOURCES_UNAVAILABLE_DETAIL = "test files not read; whether the fix PR's tests exercise its change could not be checked";
 var P15_INDEX_UNAVAILABLE_DETAIL = "changed test files not compared; whether the fix PR's tests exercise its change could not be checked";
 var P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed tests pass on the base sources too";
+function p15SwapResult(check2) {
+  if (check2 === void 0) return void 0;
+  if (check2.result === "proof" && check2.mode !== "two-run") return void 0;
+  return check2.result;
+}
 var P15_STRICTEST = "warn";
 var RANK4 = { info: 1, warn: 2, block: 3 };
 function p15Severity(policy) {
@@ -51126,6 +51131,9 @@ function check(input) {
       }
     }
   }
+  const swapResult = p15SwapResult(
+    input.swapCheck !== void 0 && "check" in input.swapCheck ? input.swapCheck.check : void 0
+  );
   const policyEvaluation = input.policy === void 0 ? null : evaluatePolicyRules({
     policy: input.policy,
     agentSetupFileCount: agentSetup.files.length,
@@ -51137,8 +51145,7 @@ function check(input) {
     coverageExclude: excludePatterns,
     ...fixes.length === 0 ? {} : { fixes },
     ...fixExercise === void 0 ? {} : { fixExercise },
-    // P15 reads only the swap check's result: `proof` satisfies it, `tests-do-not-detect-change` violates it.
-    ...input.swapCheck !== void 0 && "check" in input.swapCheck ? { swapResult: input.swapCheck.check.result } : {},
+    ...swapResult === void 0 ? {} : { swapResult },
     ...detection === void 0 || agentPolicy === void 0 ? {} : { agentPr: detection, agentPolicy },
     ...input.policySettingsSources === void 0 ? {} : { settingsSources: input.policySettingsSources },
     ...input.agentInstructionSources === void 0 ? {} : { agentInstructions: input.agentInstructionSources },

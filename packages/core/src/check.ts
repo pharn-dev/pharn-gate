@@ -40,7 +40,7 @@ import { evaluatePolicyRules } from "./policy/rules/evaluate.js";
 import { policyRuleMessages } from "./policy/rules/messages.js";
 import { NO_SETUP_DETAIL } from "./policy/rules/p01.js";
 import { exclusionsApply } from "./policy/rules/p14.js";
-import { type P15Exercise, p15Applies } from "./policy/rules/p15.js";
+import { type P15Exercise, p15Applies, p15SwapResult } from "./policy/rules/p15.js";
 import { levelOf, strongest } from "./policy/rules/severity.js";
 import type { PolicySettingsSources } from "./policy/settings/types.js";
 import {
@@ -721,6 +721,11 @@ export function check(input: CheckInput): Report {
       }
     }
   }
+  // P15 reads only the swap check's result: `proof` of the two-run mode satisfies it, `tests-do-not-detect-change`
+  // violates it, and a base-only `proof` is left out (`p15SwapResult`).
+  const swapResult = p15SwapResult(
+    input.swapCheck !== undefined && "check" in input.swapCheck ? input.swapCheck.check : undefined,
+  );
   // The org-policy rules (P01 to P11 and P13 to P15; no P12) run once, only when a policy was asked for.
   const policyEvaluation =
     input.policy === undefined
@@ -736,10 +741,7 @@ export function check(input: CheckInput): Report {
           coverageExclude: excludePatterns,
           ...(fixes.length === 0 ? {} : { fixes }),
           ...(fixExercise === undefined ? {} : { fixExercise }),
-          // P15 reads only the swap check's result: `proof` satisfies it, `tests-do-not-detect-change` violates it.
-          ...(input.swapCheck !== undefined && "check" in input.swapCheck
-            ? { swapResult: input.swapCheck.check.result }
-            : {}),
+          ...(swapResult === undefined ? {} : { swapResult }),
           ...(detection === undefined || agentPolicy === undefined ? {} : { agentPr: detection, agentPolicy }),
           ...(input.policySettingsSources === undefined ? {} : { settingsSources: input.policySettingsSources }),
           ...(input.agentInstructionSources === undefined ? {} : { agentInstructions: input.agentInstructionSources }),

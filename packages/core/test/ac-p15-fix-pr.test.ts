@@ -7,6 +7,7 @@ import {
   P15_SOURCES_UNAVAILABLE_DETAIL,
   P15_STRICTEST,
   P15_SWAP_UNDETECTED_DETAIL,
+  p15SwapResult,
 } from "../src/policy/rules/p15.js";
 import type { PolicyRuleInput } from "../src/policy/rules/types.js";
 import { renderMarkdown } from "../src/render/markdown.js";
@@ -363,6 +364,44 @@ describe("P15 takes the swap check's result as evidence (L3.5, CORE-786)", () =>
     expect(input("proof", { unavailable: "sources" })).toEqual([]);
     expect(input("tests-do-not-detect-change", { checked: 2, notExercised: [] })).toEqual([null]);
     expect(input("tests-do-not-detect-change", { checked: 0, notExercised: [] })).toEqual([]);
+  });
+
+  // Second review of ab10f840: in base-only mode the caller's own head JUnit says which tests passed on the head, a trust
+  // the Action does not offer (DECISIONS 2026-12-16 point 3(c)), and P15 judges only Action runs. So a base-only `proof`
+  // is not evidence for P15; a base-only `tests-do-not-detect-change` still is, since it can only make P15 stricter.
+  it("a base-only proof does not satisfy P15: it falls back to the import and the assertion count", () => {
+    const report = runP15({
+      case: "integration",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { swapCheck: swap("swap-proof-base-only.json") },
+    });
+    expect(report.swapCheck).toMatchObject({ result: "proof", mode: "base-only" });
+    expect(p15(report)).toEqual([pathFinding("src/cart.ts")]);
+    // The same proof from a two-run report clears it (the first case of this block).
+    expect(
+      p15(runP15({ case: "integration", policy: BLOCK, fixes: FIX, extra: { swapCheck: swap("swap-proof.json") } })),
+    ).toEqual([]);
+  });
+
+  it("a base-only tests-do-not-detect-change still violates P15", () => {
+    const report = runP15({
+      case: "imports",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { swapCheck: swap("swap-undetected-base-only.json") },
+    });
+    expect(p15(report)).toEqual([
+      { id: "P15", severity: "warn", path: null, line: null, detail: P15_SWAP_UNDETECTED_DETAIL },
+    ]);
+  });
+
+  it("p15SwapResult passes every result through except a proof that is not two-run", () => {
+    expect(p15SwapResult(undefined)).toBeUndefined();
+    for (const result of ["proof", "tests-do-not-detect-change", "no-proof", "not-applicable"] as const) {
+      expect(p15SwapResult({ result, mode: "two-run" }), result).toBe(result);
+      expect(p15SwapResult({ result, mode: "base-only" }), result).toBe(result === "proof" ? undefined : result);
+    }
   });
 });
 

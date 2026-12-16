@@ -48,7 +48,7 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   the pull request edits applies the stricter of its base and head values. A swap report's result is evidence: `proof`
   satisfies P15 for the whole pull request (even an integration test with no direct import), `tests-do-not-detect-change`
   is a violation even with the import and the assertion count; a `proof` is never a pass by itself (it can be forged by
-  a test written to fail on the base). New message code `POLICY_P15`;
+  a test written to fail on the base), and a `proof` of the base-only mode does not count. New message code `POLICY_P15`;
   `schema/policy.v1.json` accepts the key (`docs/policy.md`, `docs/output.md`, `docs/LIMITS.md` "What P15 misses",
   `docs/THREAT-MODEL.md` A5).
 

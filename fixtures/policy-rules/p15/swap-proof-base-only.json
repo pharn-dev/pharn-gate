@@ -1,0 +1,11 @@
+{
+  "result": "proof",
+  "mode": "base-only",
+  "base": "0123456789abcdef0123456789abcdef01234567",
+  "runner": "vitest",
+  "lockfileChanged": false,
+  "cases": [
+    { "path": "test/checkout.test.ts", "id": "test/checkout.test.ts::checkout > charges nothing for an empty cart (INC-42)", "outcome": "assertion-failed", "headPassed": true }
+  ],
+  "truncated": false
+}

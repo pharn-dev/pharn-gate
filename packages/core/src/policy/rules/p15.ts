@@ -33,7 +33,8 @@ export type P15Exercise =
 
 /**
  * What P15 reads of the swap check (L3.5, CORE-786): only the `result` of the report's `swapCheck`, which `check()` passes
- * as `swapResult`. `proof`: a changed test passed on the head and failed on the base sources, which satisfies P15 for the
+ * as `swapResult` (`p15SwapResult`: a base-only `proof` is left out). `proof`: a changed test passed on the head and
+ * failed on the base sources, which satisfies P15 for the
  * whole pull request, every flagged file at once, even when no test imports a file directly (an integration test).
  * `tests-do-not-detect-change`: the changed tests pass on the base too, a violation even when the imports and assertion
  * counts are there. `no-proof`, `not-applicable` or absent: the import and the assertion count are the evidence. Either
@@ -41,6 +42,19 @@ export type P15Exercise =
  * test written to fail on the base produces one (docs/LIMITS.md, What P15 misses).
  */
 export type P15SwapResult = SwapCheck["result"];
+
+/**
+ * The swap result P15 reads from a usable swap report (`check()` passes it as `swapResult`): the report's `result`,
+ * except that a `proof` of the base-only mode is left out (undefined), so P15 falls back to the import and the assertion
+ * count. In base-only mode the caller's own head JUnit says which changed tests passed on the head, a trust the Action
+ * does not offer (DECISIONS 2026-12-16 point 3(c); docs/action.md), and P15 judges only Action runs. A base-only
+ * `tests-do-not-detect-change` still counts: it can only make P15 stricter. Undefined when there is no usable report.
+ */
+export function p15SwapResult(check: Pick<SwapCheck, "result" | "mode"> | undefined): P15SwapResult | undefined {
+  if (check === undefined) return undefined;
+  if (check.result === "proof" && check.mode !== "two-run") return undefined;
+  return check.result;
+}
 
 /**
  * The strictest level P15 applies in this release: `warn`. Its evidence (a direct import and an assertion count) was

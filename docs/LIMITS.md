@@ -2903,7 +2903,8 @@ so it misses what that check misses. What it misses:
   result `proof` ([Swap check](#swap-check)), P15 gives no violation at all: one changed test that passed on the head
   and failed on the base clears every flagged file, including files that test never reaches. A result of
   `tests-do-not-detect-change` is one path-less violation even when the imports and the assertion counts are there;
-  `no-proof` and `not-applicable` leave the import evidence alone. A change with no source file P15 asks about gives
+  `no-proof` and `not-applicable` leave the import evidence alone, and so does a `proof` of the base-only mode (the
+  caller's head JUnit is trusted there, which the Action does not offer). A change with no source file P15 asks about gives
   nothing, whatever the swap result.
 - **A `proof` can be forged.** The pull request writes the tests that run on the base, so a test written to fail on
   the base (reading a file the change edits, telling the base tree from the head) produces `proof` without exercising

@@ -730,7 +730,8 @@ and the tests cite them.
     report's verdict does not change with it, the proving tests are named in `swapCheck.cases`, and the forgery has to
     be written into the diff. The one rule that weighs it, org policy rule P15 (CORE-470), treats `proof` as satisfying
     it for the whole pull request, so a forged `proof` removes P15's violations and nothing else; P15 applies `warn` at
-    most in this release, so that is a warning, never a block. The other direction cannot be forged to the author's benefit: a base run in which every
+    most in this release, so that is a warning, never a block. A base-only `proof` does not count for P15
+    (`p15SwapResult`), so a lying head JUnit file cannot clear it. The other direction cannot be forged to the author's benefit: a base run in which every
     changed test passed is never `proof`, whatever the head files say (`ac-swap-check-result.test.ts`).
 
 ## 4. Keeping this document honest

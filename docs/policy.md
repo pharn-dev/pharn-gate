@@ -295,7 +295,9 @@ stricter of its value at the base commit and at head applies (a lower head value
 **The swap check as evidence.** When the run reads a swap report (`pharn-guard check --swap-report`, the Action's
 `swap-report` input; [Swap check](output.md#swap-check)), P15 reads its `result` and nothing else. `proof` (a changed
 test passed on the head and failed on the base code) satisfies P15 for the whole pull request: no violation, even for
-an integration test that imports no changed file directly, and even for flagged files that test never reaches.
+an integration test that imports no changed file directly, and even for flagged files that test never reaches. A
+`proof` of the base-only mode (`--swap-head-junit`) does not count: there the caller's own head JUnit says which tests
+passed on the head, a trust the Action does not offer, so P15 falls back to the import evidence.
 `tests-do-not-detect-change` (the changed tests pass on the base too) is one path-less violation even when the imports
 and the assertion counts are there. `no-proof`, `not-applicable` or no swap report leave the import and the assertion
 count as the evidence, and a change with no source file P15 asks about gives nothing, whatever the result. A `proof` is

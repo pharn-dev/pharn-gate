@@ -11,15 +11,20 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+- The report's `tool.name` and the upload `meta.json`'s `tool.name` are `pharn-guard` (CORE-1223). Releases 0.14.0 to
+  0.15.0 wrote `pharn-gate`, and releases through 0.13.0 wrote `pharn-ci`. `schema/report.v2.json` and
+  `schema/upload-meta.v1.json` accept all three names, so a report from an older release still validates. A tool that
+  reads `tool.name` must accept `pharn-guard` and treat the three names as one tool. pharn-app's run intake accepts
+  `pharn-guard` since CORE-1220 (3e18f38).
+
 - The Action, the CLI and the docs name the product Pharn Guard (CORE-1222). The PR comment's heading reads
   `🛡️ Pharn Guard`, its footer `pharn-guard <version>`, and log lines start with `pharn-guard:`. The sticky comment is
   marked `<!-- pharn-guard -->` with a `<!-- pharn-guard scope: … -->` line; a comment marked `<!-- pharn-gate -->` or
   `<!-- pharn-ci -->` is still found and updated in place, so an open pull request keeps one comment. A pin moved back
   to 0.15.0 or earlier does not know the new marker and posts a second comment; delete the newer one by hand. The docs show
   `uses: pharn-dev/pharn-guard@…` and `npx pharn-guard`; the `pharn-gate` and `pharn-ci` commands stay until 1.0. The
-  User-Agent of the pharn.dev and registry requests is `pharn-guard`. Unchanged: the report's `tool.name`
-  (`pharn-gate`, until pharn.dev accepts the new name, CORE-1223), every input and output, message codes, signal ids,
-  schema `$id`s, `.pharn/ci.yml`, exit codes and the report's file, `$RUNNER_TEMP/pharn-gate/report.json`.
+  User-Agent of the pharn.dev and registry requests is `pharn-guard`. Unchanged: every input and output, message
+  codes, signal ids, schema `$id`s, `.pharn/ci.yml`, exit codes and the report's file, `$RUNNER_TEMP/pharn-gate/report.json`.
 
 - The agent skills are `pharn-guard-*` (`pharn-guard-install`, `-explain`, `-cover`, `-fix`, `-policy`), from the
   `pharn-guard` plugin 0.8.0 of pharn-dev/skills (tag `pharn-guard-v0.8.0`), renamed from the `pharn-gate` plugin and

@@ -87,7 +87,7 @@ describe("upload metadata", { timeout: 60_000 }, () => {
       "commentUrl",
     ]);
     expect(m.schemaVersion).toBe(1);
-    expect(m.tool).toEqual({ name: "pharn-gate", version: EXTRA.version });
+    expect(m.tool).toEqual({ name: "pharn-guard", version: EXTRA.version });
     expect(Object.keys(m.tool as Json)).toEqual(["name", "version"]);
     expect(m.createdAt).toBe(EXTRA.createdAt);
     expect(m.commentUrl).toBe(EXTRA.commentUrl);

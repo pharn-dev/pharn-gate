@@ -8,6 +8,11 @@ except `schemaVersion` (the string `"1"` in v1) keeps its name, type and meaning
 message `code`s, not on text. This table is the list of codes the schema's `code` description points to: new codes may
 be added within v2, so a consumer must tolerate one it does not know, and no code is removed or renamed before 1.0.
 
+`tool.name` names the tool that wrote the report, and `meta.json`'s `tool.name` the tool that wrote an upload:
+`pharn-ci` through v0.13.0, `pharn-gate` in v0.14.0 to v0.15.0, and `pharn-guard` from v0.16.0 (CORE-1223). It is
+one tool under three names, and both schemas accept all three. A consumer that reads `tool.name` treats the three as
+one tool and does not refuse a name it knew before.
+
 | Code                            | Meaning                                                        |
 | ------------------------------- | -------------------------------------------------------------- |
 | `DIFF_COVERAGE_BELOW_THRESHOLD` | Diff coverage is below the configured threshold                |

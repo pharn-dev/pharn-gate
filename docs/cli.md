@@ -15,7 +15,7 @@ installed in the project it runs in, so to verify a copy, install the same versi
 ([SECURITY.md](../SECURITY.md#security-surface)).
 
 The `pharn-guard` package also installs the `pharn-gate` and `pharn-ci` commands until 1.0. Its help and messages name
-the tool pharn-guard; the report's `tool.name` is still `pharn-gate` until pharn.dev accepts the new name (CORE-1223). The old npm packages `pharn-gate` (up to 0.14.0, CORE-1210) and `pharn-ci` (up
+the tool pharn-guard, and so does the report's `tool.name` from v0.16.0 (`pharn-gate` in 0.14.0 to 0.15.0, CORE-1223). The old npm packages `pharn-gate` (up to 0.14.0, CORE-1210) and `pharn-ci` (up
 to 0.13.0) are deprecated, with their published versions left on npm. 0.14.1, released on GitHub only, is
 [built from source](#build-from-source) at its tag.
 

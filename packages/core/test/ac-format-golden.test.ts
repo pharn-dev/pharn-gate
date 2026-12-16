@@ -158,7 +158,7 @@ describe("golden reports and the coverage format", () => {
       languages: [],
     });
     // CORE-466: `changes` is taken out with `testIntegrity`; it is newer than the v1 shape the hash pins.
-    // CORE-788: `tool.name` moved from "pharn-ci" to "pharn-gate"; fold it back so every other byte stays pinned.
+    // CORE-788 and CORE-1223: `tool.name` moved from "pharn-ci" to "pharn-guard"; fold it back so every other byte stays pinned.
     const {
       testIntegrity: _testIntegrity,
       changes: _changes,

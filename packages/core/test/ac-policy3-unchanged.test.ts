@@ -85,7 +85,7 @@ describe("reports with no policy, or a policy of source none", () => {
       // Re-pinned for fix-hints (H6): the committed goldens gained a `fix` on each message; the digest is taken without
       // them, so the base commit's bytes stay pinned.
       // CORE-466: the golden also gained the top-level `changes`; it is taken out as well, so the base bytes stay pinned.
-      // CORE-788: `tool.name` moved from "pharn-ci" to "pharn-gate"; fold it back so every other byte stays pinned.
+      // CORE-788 and CORE-1223: `tool.name` moved from "pharn-ci" to "pharn-guard"; fold it back so every other byte stays pinned.
       expect(
         createHash("sha256")
           .update(foldToolNameJsonToBase(withoutFixJson(withoutChangesJson(golden))))

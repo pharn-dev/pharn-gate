@@ -180,6 +180,8 @@ export function outcomeOf(c: RawCase, file: string, prefix: string): CaseOutcome
     return "missing-api";
   if (c.type === "TypeError" && /is not a (function|constructor)/.test(msg)) return "missing-api";
   if (/does not provide an export named|Cannot find module|ERR_MODULE_NOT_FOUND/.test(msg)) return "missing-api";
+  // A fixture or helper file the change adds and the base does not have (lay it over with --swap-support).
+  if (/\bENOENT\b|FileNotFoundError/.test(msg)) return "missing-api";
   return "crash";
 }
 
@@ -327,9 +329,10 @@ export async function runSwapCheck(
           (o === "load-error" || o === "missing-api" || headPassedIds.has(`${c.file}::${c.classname}::${c.name}`)),
       ).length;
     const assertion = counts("assertion");
-    const ran = counts("passed") + counts("assertion") + counts("crash");
+    // An exception other than an assertion (a crash of the base code) is reported per case but is not proof, and a
+    // change whose changed tests only crashed is not "do not detect" either: see the spike doc, "Crashes".
     if (assertion > 0) report.result = "proof";
-    else if (ran > 0) report.result = "tests-do-not-detect-change";
+    else if (counts("passed") > 0 && counts("crash") === 0) report.result = "tests-do-not-detect-change";
     else report.result = "no-proof";
   } finally {
     t0 = performance.now();

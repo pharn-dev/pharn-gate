@@ -1,0 +1,12 @@
+Tidy the incident trailers
+
+Pharn-Incident: INC 42
+Pharn-Incident: inc/42
+Pharn-Incident: INC-42.
+Pharn-Incident:
+Pharn-Incident: <INC-1>
+Pharn-Incident: Ӏnc-5
+Pharn-Incident: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Pharn Incident: INC-3
+X-Pharn-Incident: INC-4
+Pharn-Incident: INC-77

@@ -235,6 +235,12 @@ export interface ReportMeta {
   agentHint?: string | null;
   /** `true` when the pull request counts as an agent PR, including when the evidence could not be read in full. */
   isAgentPr?: boolean;
+  /**
+   * The incident ids the pull request names (`Pharn-Incident:` trailers of its commits and `pharn/incident-<id>`
+   * labels): distinct, sorted, at most 10 (label ids kept first), each matching `^[A-Za-z0-9_-]{1,64}$`. Absent when it names none; set by the
+   * Action on a pull request run only. A claim, not proof.
+   */
+  fixes?: string[];
   upload: { status: "ok" | "skipped" | "failed" | "too_large"; runUrl?: string };
 }
 

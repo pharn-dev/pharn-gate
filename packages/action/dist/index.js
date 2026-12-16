@@ -31041,12 +31041,17 @@ var NOREPLY_PATTERN = /^(?:[0-9]+\+)?([^@+]+)@users\.noreply\.github\.com$/i;
 function isSpaceUnit(c) {
   return c <= 32 || c === 127 || c === 160 || c === 5760 || c >= 8192 && c <= 8202 || c === 8232 || c === 8233 || c === 8239 || c === 8287 || c === 12288 || c === 65279;
 }
-function trailerOnLine(text, from, to) {
+function trailerValueStart(text, from, to, prefix) {
   let i = from;
   while (i < to && (text.charCodeAt(i) === 32 || text.charCodeAt(i) === 9)) i++;
-  if (to - i < TRAILER_PREFIX.length) return null;
-  if (text.slice(i, i + TRAILER_PREFIX.length).toLowerCase() !== TRAILER_PREFIX) return null;
-  const rest = text.slice(i + TRAILER_PREFIX.length, to).trim();
+  if (to - i < prefix.length) return -1;
+  if (text.slice(i, i + prefix.length).toLowerCase() !== prefix) return -1;
+  return i + prefix.length;
+}
+function trailerOnLine(text, from, to) {
+  const start = trailerValueStart(text, from, to, TRAILER_PREFIX);
+  if (start === -1) return null;
+  const rest = text.slice(start, to).trim();
   if (!rest.endsWith(">")) return null;
   const lt = rest.lastIndexOf("<");
   if (lt === -1) return null;
@@ -31058,20 +31063,27 @@ function trailerOnLine(text, from, to) {
   }
   return { name: rest.slice(0, lt).trim(), email };
 }
-function parseCoAuthorTrailers(message) {
+function readTrailerLines(message, read2, options = {}) {
   if (typeof message !== "string") return [];
-  const text = message.length > MAX_MESSAGE_UNITS ? message.slice(0, MAX_MESSAGE_UNITS) : message;
+  let text = message;
+  if (message.length > MAX_MESSAGE_UNITS) {
+    const end = options.completeLines === true ? message.lastIndexOf("\n", MAX_MESSAGE_UNITS) : MAX_MESSAGE_UNITS;
+    text = message.slice(0, Math.max(end, 0));
+  }
   const trailers = [];
   let start = 0;
   while (start <= text.length && trailers.length < MAX_TRAILERS) {
     let end = text.indexOf("\n", start);
     if (end === -1) end = text.length;
     const lineEnd = end > start && text.charCodeAt(end - 1) === 13 ? end - 1 : end;
-    const trailer = trailerOnLine(text, start, lineEnd);
+    const trailer = read2(text, start, lineEnd);
     if (trailer !== null) trailers.push(trailer);
     start = end + 1;
   }
   return trailers;
+}
+function parseCoAuthorTrailers(message) {
+  return readTrailerLines(message, trailerOnLine);
 }
 var EVIDENCE_ORDER = [
   "author-bot",
@@ -51754,6 +51766,103 @@ function weeklyDownloads(answer) {
   return typeof count2 === "number" && Number.isSafeInteger(count2) && count2 >= 0 ? count2 : "unavailable";
 }
 
+// ../core/src/secrets/redact.ts
+var MESSAGE_MAX_BYTES = 2048;
+var MIN_BUDGET_BYTES = 32;
+var SUFFIX_FIXED_BYTES = 12;
+function redactSecrets(text) {
+  const spans = findSecretSpans(text).sort((a, b) => b.start - a.start);
+  let out = text;
+  for (const span2 of spans) {
+    const marker = span2.id === "S10" ? "[redacted]" : `[redacted:${span2.id}]`;
+    out = out.slice(0, span2.start) + marker + out.slice(span2.end);
+  }
+  return out;
+}
+var digitsOf = (n) => String(n).length;
+function truncateUtf8(text, maxBytes) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < MIN_BUDGET_BYTES) {
+    throw new RangeError(`maxBytes must be a safe integer of at least ${MIN_BUDGET_BYTES}`);
+  }
+  const total = utf8ByteLength(text);
+  if (total <= maxBytes) return text;
+  let keepUnits = 0;
+  let keepBytes = 0;
+  for (let i = 0; i < text.length; ) {
+    const units = text.codePointAt(i) > 65535 ? 2 : 1;
+    const bytes = keepBytes + utf8ByteLength(text.slice(i, i + units));
+    if (bytes + SUFFIX_FIXED_BYTES + digitsOf(total - bytes) > maxBytes) break;
+    keepBytes = bytes;
+    i += units;
+    keepUnits = i;
+  }
+  return `${text.slice(0, keepUnits)}\u2026[+${total - keepBytes} bytes]`;
+}
+function redactMessage(text, maxBytes = MESSAGE_MAX_BYTES) {
+  return truncateUtf8(redactSecrets(text), maxBytes);
+}
+
+// ../core/src/fixes.ts
+var INCIDENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+var MAX_FIXES = 10;
+var INCIDENT_TRAILER = "pharn-incident:";
+var INCIDENT_LABEL = "pharn/incident-";
+var MAX_LABELS2 = 100;
+function incidentId(value) {
+  if (value.length > 64 || !INCIDENT_ID_PATTERN.test(value)) return null;
+  return redactSecrets(value) === value ? value : null;
+}
+function incidentOnLine(text, from, to) {
+  const start = trailerValueStart(text, from, to, INCIDENT_TRAILER);
+  if (start === -1) return null;
+  let i = start;
+  let j = to;
+  while (i < j && (text.charCodeAt(i) === 32 || text.charCodeAt(i) === 9)) i++;
+  while (j > i && (text.charCodeAt(j - 1) === 32 || text.charCodeAt(j - 1) === 9)) j--;
+  if (j - i > 64) return null;
+  return incidentId(text.slice(i, j));
+}
+function parseIncidentTrailers(message) {
+  return readTrailerLines(message, incidentOnLine, { completeLines: true });
+}
+function incidentIdOfLabel(label) {
+  if (typeof label !== "string" || label.length <= INCIDENT_LABEL.length) return null;
+  if (label.slice(0, INCIDENT_LABEL.length).toLowerCase() !== INCIDENT_LABEL) return null;
+  return incidentId(label.slice(INCIDENT_LABEL.length));
+}
+function incidentIdsOf(pr) {
+  if (pr === null || pr === void 0 || typeof pr !== "object") return [];
+  const fromLabels = /* @__PURE__ */ new Set();
+  const labels = pr.labels;
+  if (Array.isArray(labels)) {
+    for (const label of labels.slice(0, MAX_LABELS2)) {
+      if (typeof label !== "string") continue;
+      const id = incidentIdOfLabel(label);
+      if (id !== null) fromLabels.add(id);
+    }
+  }
+  const fromTrailers = /* @__PURE__ */ new Set();
+  const commits = pr.commits;
+  if (Array.isArray(commits)) {
+    for (const commit of commits) {
+      if (commit === null || typeof commit !== "object") continue;
+      const message = commit.message;
+      if (typeof message !== "string") continue;
+      for (const id of parseIncidentTrailers(message)) fromTrailers.add(id);
+    }
+  }
+  const kept = [...fromLabels].sort(byCodeUnit).slice(0, MAX_FIXES);
+  const room = MAX_FIXES - kept.length;
+  const trailers = [...fromTrailers].filter((id) => !fromLabels.has(id)).sort(byCodeUnit);
+  return [...kept, ...trailers.slice(0, room)].sort(byCodeUnit);
+}
+function withFixesMeta(report, ids) {
+  if (report.meta === void 0 || !Array.isArray(ids)) return report;
+  const fixes = [...new Set(ids.filter((id) => typeof id === "string" && incidentId(id) !== null))].sort(byCodeUnit).slice(0, MAX_FIXES);
+  if (fixes.length === 0) return report;
+  return { ...report, meta: { ...report.meta, fixes } };
+}
+
 // ../core/src/policy/grammar.ts
 var POLICY_PATTERNS = {
   /** No control character; no leading or trailing white space (ECMAScript `\s`). */
@@ -54227,42 +54336,6 @@ function decodeTestSourceText(bytes) {
   return parts.join("");
 }
 
-// ../core/src/secrets/redact.ts
-var MESSAGE_MAX_BYTES = 2048;
-var MIN_BUDGET_BYTES = 32;
-var SUFFIX_FIXED_BYTES = 12;
-function redactSecrets(text) {
-  const spans = findSecretSpans(text).sort((a, b) => b.start - a.start);
-  let out = text;
-  for (const span2 of spans) {
-    const marker = span2.id === "S10" ? "[redacted]" : `[redacted:${span2.id}]`;
-    out = out.slice(0, span2.start) + marker + out.slice(span2.end);
-  }
-  return out;
-}
-var digitsOf = (n) => String(n).length;
-function truncateUtf8(text, maxBytes) {
-  if (!Number.isSafeInteger(maxBytes) || maxBytes < MIN_BUDGET_BYTES) {
-    throw new RangeError(`maxBytes must be a safe integer of at least ${MIN_BUDGET_BYTES}`);
-  }
-  const total = utf8ByteLength(text);
-  if (total <= maxBytes) return text;
-  let keepUnits = 0;
-  let keepBytes = 0;
-  for (let i = 0; i < text.length; ) {
-    const units = text.codePointAt(i) > 65535 ? 2 : 1;
-    const bytes = keepBytes + utf8ByteLength(text.slice(i, i + units));
-    if (bytes + SUFFIX_FIXED_BYTES + digitsOf(total - bytes) > maxBytes) break;
-    keepBytes = bytes;
-    i += units;
-    keepUnits = i;
-  }
-  return `${text.slice(0, keepUnits)}\u2026[+${total - keepBytes} bytes]`;
-}
-function redactMessage(text, maxBytes = MESSAGE_MAX_BYTES) {
-  return truncateUtf8(redactSecrets(text), maxBytes);
-}
-
 // ../core/src/upload/outcome.ts
 var UPLOAD_REPORT_MAX_BYTES = 5242880;
 var UPLOAD_REFUSAL_CODES = ["repo_not_enabled", "repo_over_plan_limit", "installation_suspended"];
@@ -54464,6 +54537,7 @@ function buildUploadMeta(report, extra) {
     ...has("coAuthors") ? { coAuthors: [...m.coAuthors] } : {},
     ...has("agentHint") ? { agentHint: m.agentHint ?? null } : {},
     ...has("isAgentPr") ? { isAgentPr: m.isAgentPr } : {},
+    ...has("fixes") ? { fixes: [...m.fixes] } : {},
     commentUrl: extra.commentUrl
   };
 }
@@ -57190,7 +57264,7 @@ async function readEvents(deps, pullNumber) {
 // src/agent-pr.ts
 var MAX_COMMIT_PAGES = 3;
 var MAX_PR_COMMITS = 250;
-var MAX_MESSAGE_UNITS2 = 65536;
+var MAX_MESSAGE_UNITS2 = 65536 + 1;
 async function gatherAgentPrFacts(deps, target) {
   const payloadPr = deps.context.payload.pull_request;
   if (payloadPr === void 0 && target === void 0) return { pr: null };
@@ -58233,7 +58307,8 @@ async function runUnsafe(deps) {
   if (runMetaBase === void 0) deps.info("run metadata is incomplete, so report.json carries no meta");
   const mergeBase = runMetaBase === void 0 || localBase === void 0 ? null : await forkPoint(localBase, runMetaBase.headSha, deps);
   const meta = runMetaBase === void 0 || mergeBase === null ? runMetaBase : { ...runMetaBase, mergeBase };
-  const checked = check({ ...checkInput, meta });
+  const fixesPr = deps.context.eventName === "pull_request" && pr || target !== void 0;
+  const checked = withFixesMeta(check({ ...checkInput, meta }), fixesPr ? incidentIdsOf(agentPrFacts.pr) : []);
   const parserFailure = deps.parserLoadFailure?.();
   if (parserFailure !== void 0) throw new Error(parserFailure);
   const signoffNumber = deps.context.eventName === "pull_request" && pr ? pr.number : target?.number;

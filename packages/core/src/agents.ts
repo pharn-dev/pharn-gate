@@ -71,13 +71,23 @@ function isSpaceUnit(c: number): boolean {
   );
 }
 
-/** The trailer on `text[from, to)`, or null. One indexed pass and one backward scan: linear in the line. */
-function trailerOnLine(text: string, from: number, to: number): { name: string; email: string } | null {
+/**
+ * Where a trailer's value starts on `text[from, to)`: after spaces or tabs and `prefix` in any letter case (`prefix` is
+ * given in lower case). -1 when the line does not start that way.
+ */
+export function trailerValueStart(text: string, from: number, to: number, prefix: string): number {
   let i = from;
   while (i < to && (text.charCodeAt(i) === 0x20 || text.charCodeAt(i) === 0x09)) i++;
-  if (to - i < TRAILER_PREFIX.length) return null;
-  if (text.slice(i, i + TRAILER_PREFIX.length).toLowerCase() !== TRAILER_PREFIX) return null;
-  const rest = text.slice(i + TRAILER_PREFIX.length, to).trim();
+  if (to - i < prefix.length) return -1;
+  if (text.slice(i, i + prefix.length).toLowerCase() !== prefix) return -1;
+  return i + prefix.length;
+}
+
+/** The trailer on `text[from, to)`, or null. One indexed pass and one backward scan: linear in the line. */
+function trailerOnLine(text: string, from: number, to: number): { name: string; email: string } | null {
+  const start = trailerValueStart(text, from, to, TRAILER_PREFIX);
+  if (start === -1) return null;
+  const rest = text.slice(start, to).trim();
   if (!rest.endsWith(">")) return null;
   const lt = rest.lastIndexOf("<");
   if (lt === -1) return null;
@@ -91,24 +101,44 @@ function trailerOnLine(text: string, from: number, to: number): { name: string; 
 }
 
 /**
- * The `Co-authored-by: Name <email>` lines of a commit message, in order: at most 50, read from the first 65,536 code
- * units. A line may start with spaces or tabs and may be in any letter case; it needs a non-empty `<email>` without
- * whitespace. Linear in the message, with no regular expression over it.
+ * The trailers `read` finds on the lines of a commit message, in order: at most 50, read from the first 65,536 code
+ * units. `read` gets the message and one line's bounds (without its `\n` or `\r\n`) and returns null for a line that is
+ * not its trailer; only the lines it returns a value for count toward the 50. With `completeLines`, a message longer
+ * than 65,536 units loses the line the bound cuts, so a cut value is never read as a shorter one. The one bounded line
+ * reader of commit messages: linear in the message, with no regular expression over it.
  */
-export function parseCoAuthorTrailers(message: string): { name: string; email: string }[] {
+export function readTrailerLines<T>(
+  message: string,
+  read: (text: string, from: number, to: number) => T | null,
+  options: { completeLines?: boolean } = {},
+): T[] {
   if (typeof message !== "string") return [];
-  const text = message.length > MAX_MESSAGE_UNITS ? message.slice(0, MAX_MESSAGE_UNITS) : message;
-  const trailers: { name: string; email: string }[] = [];
+  let text = message;
+  if (message.length > MAX_MESSAGE_UNITS) {
+    // A line that ends exactly at the bound (its `\n` is the next unit) is whole; any other last line is cut.
+    const end = options.completeLines === true ? message.lastIndexOf("\n", MAX_MESSAGE_UNITS) : MAX_MESSAGE_UNITS;
+    text = message.slice(0, Math.max(end, 0));
+  }
+  const trailers: T[] = [];
   let start = 0;
   while (start <= text.length && trailers.length < MAX_TRAILERS) {
     let end = text.indexOf("\n", start);
     if (end === -1) end = text.length;
     const lineEnd = end > start && text.charCodeAt(end - 1) === 0x0d ? end - 1 : end;
-    const trailer = trailerOnLine(text, start, lineEnd);
+    const trailer = read(text, start, lineEnd);
     if (trailer !== null) trailers.push(trailer);
     start = end + 1;
   }
   return trailers;
+}
+
+/**
+ * The `Co-authored-by: Name <email>` lines of a commit message, in order: at most 50, read from the first 65,536 code
+ * units. A line may start with spaces or tabs and may be in any letter case; it needs a non-empty `<email>` without
+ * whitespace. Linear in the message, with no regular expression over it.
+ */
+export function parseCoAuthorTrailers(message: string): { name: string; email: string }[] {
+  return readTrailerLines(message, trailerOnLine);
 }
 
 /** What the Action read of a pull request. Untrusted data, shape-checked by the caller; nothing in it removes evidence. */

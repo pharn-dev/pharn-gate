@@ -24,6 +24,7 @@ export interface UploadMeta {
   coAuthors?: string[];
   agentHint?: string | null;
   isAgentPr?: boolean;
+  fixes?: string[];
   commentUrl: string | null;
 }
 
@@ -65,6 +66,7 @@ export function buildUploadMeta(report: Report, extra: UploadMetaExtra): UploadM
     ...(has("coAuthors") ? { coAuthors: [...(m.coAuthors as string[])] } : {}),
     ...(has("agentHint") ? { agentHint: m.agentHint ?? null } : {}),
     ...(has("isAgentPr") ? { isAgentPr: m.isAgentPr as boolean } : {}),
+    ...(has("fixes") ? { fixes: [...(m.fixes as string[])] } : {}),
     commentUrl: extra.commentUrl,
   };
 }

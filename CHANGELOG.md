@@ -15,6 +15,14 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   list (at most 3 items of 512 characters), `may_push_default_branch: true` is refused, and the fix-task and incident
   ids follow `^[A-Za-z0-9_-]{1,64}$`. `docs/fix-task.md` says who writes and reads it and lists each field;
   `fixtures/fix-task/` holds the accepted and refused examples. The Action and the CLI do not change (CORE-798).
+- The report's `meta` and the upload's `meta.json` name the incidents a pull request fixes, as `fixes` (CORE-469):
+  the ids of the `Pharn-Incident: <id>` trailers of its commits and of its `pharn/incident-<id>` labels, read
+  only on a `pull_request` or pr-number run, with the bounds of the `Co-authored-by` reader. An id is 1 to 64 ASCII
+  letters, digits, `_` or `-`; any other value is dropped. At most 10 distinct ids (label ids are kept first, then trailer ids), sorted; ids are case-sensitive; the key is absent when the
+  pull request names none, on a push run and in the CLI. `schema/report.v2.json` and `schema/upload-meta.v1.json` gain
+  the optional field. A claim only links the run to an incident on pharn.dev and changes no verdict; it appears
+  nowhere but `report.json` and `meta.json` (`docs/output.md`, `docs/upload.md`, `docs/LIMITS.md` §9,
+  `docs/THREAT-MODEL.md` A5).
 
 ### Changed
 

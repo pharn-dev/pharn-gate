@@ -647,6 +647,14 @@
           "description": "true when the pull request counts as an agent PR, including when detection could not read all of its evidence; false when the run has no pull request.",
           "type": "boolean"
         },
+        "fixes": {
+          "description": "The incident ids the pull request names: the Pharn-Incident trailers of its commits and its pharn/incident-<id> labels, distinct, at most 10 (label ids are kept first, then trailer ids fill what room is left, each group in code-unit order), sorted by code unit. Ids are case-sensitive. Absent when it names none. Set by the Action on a pull request run only (never on a push, merge_group or pull_request_target run, and never by the CLI). A claim that links the run to an incident, not proof that the change fixes it.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
         "upload": {
           "type": "object",
           "additionalProperties": false,

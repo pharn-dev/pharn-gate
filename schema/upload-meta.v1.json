@@ -74,6 +74,14 @@
     "coAuthors": { "type": "array", "items": { "type": "string" } },
     "agentHint": { "type": ["string", "null"] },
     "isAgentPr": { "type": "boolean" },
+    "fixes": {
+      "description": "The incident ids the pull request names, as the report's meta.fixes has them: distinct, case-sensitive, sorted by code unit, at most 10 (label ids kept first). Absent when it names none. A claim that links the run to an incident, not proof that the change fixes it.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true
+    },
     "commentUrl": {
       "description": "The link to the pull request comment of this run, or null when the run has none.",
       "type": ["string", "null"]

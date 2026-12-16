@@ -3351,3 +3351,41 @@ per side). Every other input is limited by git, Node or GitHub alone.
 - **A human co-author is never recorded.** Only trailers of known agents reach the report, as a hint and an address.
 - **The CLI does not set it.** Only the Action gathers pull request facts. On its own the detection changes no verdict,
   message, comment or exit code; under a policy with protected paths, rule P11 uses it (see Org policy).
+
+### The incidents a pull request names (`meta.fixes`)
+
+`meta.fixes` in the Action's report and in the upload's `meta.json` lists the incidents a pull request says it fixes.
+What it does not do:
+
+- **A claim is not proof.** The ids come from the `Pharn-Incident: <id>` trailers of the pull request's commits and its
+  `pharn/incident-<id>` labels. Anyone who can push to the pull request can write a trailer, and anyone with triage
+  rights can add a label. The field only links the run to an incident on pharn.dev; it says nothing about whether the
+  change fixes it, and it changes no verdict, message, comment or exit code.
+- **Only a pull request run.** It is read on a `pull_request` run and on a pr-number run, from every commit the agent PR
+  detection lists (at most 3 pages of 100, so a pull request of more than 300 commits is read only as far as its first
+  300) and the labels the event or the API delivered. A push run sets nothing, even when the landed commit carries the
+  trailer (a squash merge may keep it or drop it, depending on the repository's setting), and so do `merge_group` and
+  `pull_request_target` runs.
+- **Labels are read as the event delivered them.** A label added after the event started the run is seen only on the
+  next run; list the `labeled` and `unlabeled` trigger types, as [`docs/action.md`](action.md) (Accept label,
+  Triggers) shows, so adding the label starts one. A label carries the `pharn/incident-` prefix in its name, so a long
+  id may not fit in a label name GitHub accepts; a trailer can carry any id of the grammar.
+- **Bounded like the Co-authored-by reader.** At most 50 incident trailers are read from one message, from its first
+  65,536 UTF-16 code units; a line that bound cuts is not read, and with `\r\n` line ends a line whose `\n` falls
+  past the bound counts as cut. Only the first 100 labels are read.
+- **Any line of a message counts.** As with `Co-authored-by`, a `Pharn-Incident:` line is read wherever it stands in
+  a message, not only in its last paragraph. A pull request that carries commits of other pull requests (a release
+  pull request of squash commits, a branch built on another) names their incidents too, up to the cap.
+- **The commits as the job lists them.** The commits are listed when the job runs, not as of the head commit the run
+  checks, so a commit pushed between the event and the listing can add an id to the run of the earlier head (the run
+  of the new head names it too).
+- **Malformed ids are dropped, never an error.** An id is 1 to 64 ASCII letters, digits, `_` or `-`; an id shaped like
+  a secret is dropped too. The trailer key and the label prefix are matched in any letter case, as `Co-authored-by` is;
+  the id is kept exactly as written and compared case-sensitively: `INC-1` and `inc-1` are two ids.
+- **At most 10, labels first.** The label ids are kept first: distinct, sorted by code unit (`A` to `Z` before `a` to
+  `z`), the first 10. The trailer ids not already kept fill what room is left, in the same order. The kept ids are then
+  sorted. So which ten are kept does not depend on the order of the commits or labels, and ten low-sorting trailer ids
+  (anyone who can push can write them) never push out an id a label names (adding one takes triage rights). Ids past
+  the cap are dropped.
+- **A fix task is not carried.** A `Pharn-Fix-Task:` trailer is not read into the report.
+- **The CLI does not set it.** It has no pull request facts.

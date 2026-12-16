@@ -43,6 +43,7 @@ export {
 } from "./dependencies/registry.js";
 export { type DependencySettingsLayers, resolveDependencySettings } from "./dependencies/settings.js";
 export { type DiffFile, parseUnifiedDiff } from "./diff/unified.js";
+export { incidentIdsOf, withFixesMeta } from "./fixes.js";
 export { type ConfigSource, configDiffState, configRepoPath } from "./gateInputs.js";
 export { type DirEntry, type WalkBudget, WalkLimitError, walkGlob } from "./globWalk.js";
 export { gitDiffArgs, type InputErrorText, type RawInputs, resolveInputs } from "./inputs.js";

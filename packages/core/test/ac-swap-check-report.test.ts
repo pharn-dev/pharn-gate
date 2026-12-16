@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { parseJunitSources, parseSwapReport, renderMarkdown, SWAP_REPORT_MAX_BYTES } from "../src/index.js";
+import {
+  parseJunitSources,
+  parseSwapReport,
+  renderMarkdown,
+  SWAP_REPORT_MAX_BYTES,
+  swapCheckSummary,
+} from "../src/index.js";
 import { parseRawDiffZ, selectSwapFiles } from "../src/swap/files.js";
 import { swapBaseArgs, swapRunner } from "../src/swap/runner.js";
 import type { SwapCheck } from "../src/swap/types.js";
@@ -168,5 +174,25 @@ describe("the JUnit details the swap check reads", () => {
     expect(detailed?.failureText).toContain(" ❯ test/calc.test.ts:6:28");
     const passed = parseJunitSources(sources, { details: true }).cases.find((c) => c.status === "passed");
     expect(passed?.failureType).toBeUndefined();
+  });
+});
+
+describe("the swap check's summary under the 200-case cap", () => {
+  it("counts the proving cases exactly when the cut left out only other cases", () => {
+    const proof = parseSwapReport(fixture("swap/reports/proof.json"));
+    if (!proof.ok) throw new Error("proof.json");
+    const many = { ...proof.check, truncated: true };
+    expect(swapCheckSummary(many)).toContain("Swap check: proof. 1 changed test that passed on the head failed");
+    const full = {
+      ...proof.check,
+      truncated: true,
+      cases: Array.from({ length: 200 }, (_, i) => ({
+        path: "test/calc.test.ts",
+        id: `test/calc.test.ts::t${i}`,
+        outcome: "assertion-failed" as const,
+        headPassed: true,
+      })),
+    };
+    expect(swapCheckSummary(full)).toContain("Swap check: proof. at least 200 changed tests that passed on the head");
   });
 });

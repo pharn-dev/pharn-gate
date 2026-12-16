@@ -2543,7 +2543,9 @@ head failed on the base. What that does not show, and what the check misses:
   A missing API raised some other way (a module `__getattr__` that raises a bare `AttributeError: name`, a library
   error about an unknown option) reads as an exception, and is `exception-failed` when the innermost repository frame
   is a source file. An exception raised in the test file itself (for example `TypeError: Cannot read properties of
-  undefined` when the base returns `undefined`) is `indeterminate`, though it may well be the change it detects.
+  undefined` when the base returns `undefined`) is `indeterminate`, though it may well be the change it detects; so is
+  one the runtime raises with no source frame on the stack (click's `f58ca3e`: `pickle` rebuilds an enum member and
+  `enum.py` raises `ValueError`, because the fix added a method the base lacks).
   pytest's `--tb=no` or `--tb=line` leaves fewer frames, so more exceptions are `indeterminate`. The pytest timeout rule
   follows pytest-timeout's message and was not checked against a real run.
 - **Dependencies come from the head.** The base tree gets the head checkout's installed `node_modules` linked in (each

@@ -50675,7 +50675,8 @@ function swapCheckSummary(check2) {
   if (check2.result === "proof") {
     const assertion = counted2.filter((c) => c.outcome === "assertion-failed").length;
     const exception = counted2.filter((c) => c.outcome === "exception-failed").length;
-    return `Swap check: proof. ${atLeast2}${tests(assertion + exception)} that passed on the head failed on the base code (${assertion} by a failed assertion, ${exception} by an exception from the repository's source).`;
+    const cut2 = check2.truncated && assertion + exception === check2.cases.length ? "at least " : "";
+    return `Swap check: proof. ${cut2}${tests(assertion + exception)} that passed on the head failed on the base code (${assertion} by a failed assertion, ${exception} by an exception from the repository's source).`;
   }
   if (check2.result === "tests-do-not-detect-change") {
     return `Swap check: tests-do-not-detect-change. ${atLeast2}${tests(counted2.length)} that passed on the head also passed on the base code, so they do not detect this change.`;

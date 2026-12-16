@@ -37,12 +37,14 @@ const tests = (n: number): string => `${n} changed test${n === 1 ? "" : "s"}`;
 /** The one-sentence summary of a swap check, as the CLI prints it and the report message starts. */
 export function swapCheckSummary(check: SwapCheck): string {
   const counted = check.cases.filter((c) => c.headPassed);
+  // The cases that prove come first, so a cut leaves them out only when they fill the whole list.
   const atLeast = check.truncated ? "at least " : "";
   if (check.result === "proof") {
     const assertion = counted.filter((c) => c.outcome === "assertion-failed").length;
     const exception = counted.filter((c) => c.outcome === "exception-failed").length;
+    const cut = check.truncated && assertion + exception === check.cases.length ? "at least " : "";
     return (
-      `Swap check: proof. ${atLeast}${tests(assertion + exception)} that passed on the head failed on the base code ` +
+      `Swap check: proof. ${cut}${tests(assertion + exception)} that passed on the head failed on the base code ` +
       `(${assertion} by a failed assertion, ${exception} by an exception from the repository's source).`
     );
   }

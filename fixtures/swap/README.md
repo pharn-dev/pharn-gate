@@ -15,6 +15,11 @@
 - `junit/pytest-timeout-base.xml`, `junit/pytest-timeout-head.xml`: **hand-written**, not captured. pytest has no
   per-test timeout of its own; the failure follows the message pytest-timeout raises through `pytest.fail`
   (`Failed: Timeout (>…s) from pytest-timeout.`), which was not installed where the other files were made.
+- `junit/vitest-library-base.xml`, `junit/pytest-library-base.xml`: **hand-written** from the shapes above (review of
+  PR #409). An exception raised inside an installed package that the base tree links in from the head checkout, so its
+  frame carries the head's path (`/head/node_modules/.pnpm/...`, `/head/.venv/lib/python3.13/site-packages/...`): once
+  below a source frame (`src/calc.ts`, `src/calc/__init__.py`), once below the test file only; and (vitest) an
+  exception whose innermost frame is the head's own source (`/head/src/calc.ts`).
 - `changes/*.raw`: `git diff --raw -z -M --no-abbrev` output with each NUL written as a newline (the tests turn the
   newlines back into NULs). The object ids are placeholders.
 - `reports/*.json`: swap report files for `parseSwapReport` and `pharn-guard check --swap-report`.

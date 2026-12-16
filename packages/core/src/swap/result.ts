@@ -1,10 +1,12 @@
 import type { JunitCase } from "../junit/parse.js";
+import { junitTestId, TEST_ID_MAX_UNITS } from "../junit/testId.js";
 import { byCodeUnit } from "../text.js";
 import { type SwapTreeRoots, swapCaseFile, swapCaseOutcome } from "./classify.js";
 import { type SwapRawChange, selectSwapFiles } from "./files.js";
 import { swapBaseArgs, swapRunner } from "./runner.js";
 import {
   SWAP_CASES_CAP,
+  SWAP_PATH_MAX_UNITS,
   type SwapCase,
   type SwapCheck,
   type SwapMode,
@@ -73,7 +75,11 @@ const finished = (
 export function planSwapCheck(input: SwapPlanInput): SwapPlan {
   const selection = selectSwapFiles(input.changes);
   const { prefix } = input.roots;
-  const runnable = selection.changedTests.filter((path) => prefix === "" || path.startsWith(`${prefix}/`));
+  // A path longer than a case's `path` may be (1024 units) is left out, so every report the wrapper writes is one its
+  // reader accepts.
+  const runnable = selection.changedTests.filter(
+    (path) => path.length <= SWAP_PATH_MAX_UNITS && (prefix === "" || path.startsWith(`${prefix}/`)),
+  );
   if (runnable.length === 0) return finished(input, "not-applicable", "no-changed-test", selection.lockfileChanged);
   if (!selection.sourceChanged) {
     return finished(input, "not-applicable", "no-source-change", selection.lockfileChanged);
@@ -118,6 +124,14 @@ const RANK: Readonly<Record<SwapOutcome, number>> = {
 
 const proves = (c: SwapCase): boolean =>
   c.headPassed && (c.outcome === "assertion-failed" || c.outcome === "exception-failed");
+const counts = (c: SwapCase): boolean => c.headPassed || c.outcome === "cannot-run";
+
+/**
+ * The id of a file-level case: the path, cut like a JUnit test id (`junitTestId`) when it is longer than 500 units, so it
+ * stays within what a case's `id` may be.
+ */
+const fileCaseId = (path: string): string =>
+  path.length <= TEST_ID_MAX_UNITS ? path : junitTestId({ classname: "", file: "", suite: "", name: path });
 
 /**
  * The swap check's result from the base run. Each base case of a candidate file gets an outcome (`swapCaseOutcome`);
@@ -131,8 +145,8 @@ const proves = (c: SwapCase): boolean =>
  *
  * A base run that could not start or did not end is `no-proof` with that reason; a timeout lists each candidate as a
  * file-level `indeterminate` case. The head results only decide which cases count: a base run in which every changed
- * test passed is never `proof`, whatever the head files say. Cases are sorted by outcome (the proving ones first), then
- * path and id, and cut at 200.
+ * test passed is never `proof`, whatever the head files say. Cases are sorted (the proving ones first, then the other
+ * counted ones, then by outcome, path and id) and cut at 200.
  */
 export function finishSwapCheck(
   input: Pick<SwapPlanInput, "mode" | "base" | "roots">,
@@ -151,7 +165,7 @@ export function finishSwapCheck(
   if ("failure" in baseRun) {
     const cases: SwapCase[] =
       baseRun.failure === "base-timeout"
-        ? run.candidates.map((path) => ({ path, id: path, outcome: "indeterminate", headPassed: false }))
+        ? run.candidates.map((path) => ({ path, id: fileCaseId(path), outcome: "indeterminate", headPassed: false }))
         : [];
     return shape("no-proof", baseRun.failure, cases);
   }
@@ -161,15 +175,18 @@ export function finishSwapCheck(
   for (const testCase of baseRun.cases) {
     const path = swapCaseFile(testCase, run.candidates, input.roots, run.runner);
     if (path === null) continue;
+    // A skipped case says nothing and is left out, but its file did run on the base: it is not a file with no case.
+    seen.add(path);
     const outcome = swapCaseOutcome(testCase, path, input.roots, run.runner);
     if (outcome === null) continue;
-    seen.add(path);
-    cases.push({ path, id: testCase.id, outcome, headPassed: headPassed.has(testCase.id) });
+    // A case with an empty id (no name, classname, file or suite) takes its file's id, so every id has 1 to 500 units.
+    const id = testCase.id === "" ? fileCaseId(path) : testCase.id;
+    cases.push({ path, id, outcome, headPassed: testCase.id !== "" && headPassed.has(testCase.id) });
   }
   for (const path of run.candidates) {
-    if (!seen.has(path)) cases.push({ path, id: path, outcome: "cannot-run", headPassed: false });
+    if (!seen.has(path)) cases.push({ path, id: fileCaseId(path), outcome: "cannot-run", headPassed: false });
   }
-  const counted = cases.filter((c) => c.headPassed || c.outcome === "cannot-run");
+  const counted = cases.filter(counts);
   let result: SwapCheck["result"];
   let reason: SwapReason | undefined;
   if (counted.some(proves)) result = "proof";
@@ -180,11 +197,16 @@ export function finishSwapCheck(
   return shape(result, reason, cases);
 }
 
-/** The cases sorted (proving first, then by outcome, path and id) and cut at 200. */
+/**
+ * The cases sorted (proving first, then the other cases that count, then by outcome, path and id) and cut at 200. The
+ * cases that count come before the ones that do not, so a cut never leaves out every case the result follows from, and
+ * the written report stays one its reader accepts as consistent.
+ */
 function capped(cases: SwapCase[]): { cases: SwapCase[]; truncated: boolean } {
   const sorted = [...cases].sort(
     (a, b) =>
       Number(proves(b)) - Number(proves(a)) ||
+      Number(counts(b)) - Number(counts(a)) ||
       RANK[a.outcome] - RANK[b.outcome] ||
       byCodeUnit(a.path, b.path) ||
       byCodeUnit(a.id, b.id),

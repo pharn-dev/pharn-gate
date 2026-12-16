@@ -351,12 +351,13 @@ reason `runner-unknown`, and the base does not run.
 | Outcome | When |
 | ------- | ---- |
 | `passed` | The case passed on the base |
-| `cannot-run` | A load error: vitest's one case per file whose name is the file's path, or a pytest `<error>` (collection, fixture setup or teardown); a missing file (`ENOENT`, `FileNotFoundError`); a missing API (an import error, `is not a function` or `is not a constructor`, a missing module attribute or keyword parameter). A changed test file with no case at all in the base JUnit is one file-level `cannot-run` case whose `id` is its path |
+| `cannot-run` | A load error: vitest's one case per file whose name is the file's path, or a pytest `<error>` (collection, fixture setup or teardown); a missing file (`ENOENT`, `FileNotFoundError`); a missing API (an import error, `is not a function` or `is not a constructor`, a missing module attribute or keyword parameter). A changed test file with no case at all in the base JUnit is one file-level `cannot-run` case whose `id` is its path (cut like a test id, `~` and a hash, when it is longer than 500 units) |
 | `indeterminate` | A per-test timeout (vitest's `TestTimeoutError`, jest's "Exceeded timeout", pytest-timeout's `Failed: Timeout`), or an exception that did not come from the repository's source: raised in the test file or a support file, or with no stack frame inside the base tree |
 | `assertion-failed` | A failed assertion: `type="AssertionError"`, or a message that starts with pytest's `assert`, `AssertionError`, `Failed:` or jest's `expect(` (checked before the missing-API rules: the test ran up to its assertion) |
-| `exception-failed` | Any other exception whose innermost stack frame inside the base tree (frames in `node_modules`, `site-packages` and the runtime are skipped) is a source file of the repository, not a test or support file |
+| `exception-failed` | Any other exception whose innermost stack frame inside the base tree (frames in `node_modules`, `site-packages` and the runtime are skipped, also when the package is linked in from the head checkout) is a source file of the repository, not a test or support file |
 
-A skipped case is left out. `headPassed` says whether the same test id passed in the head JUnit.
+A skipped case is left out; a changed test file whose base cases were all skipped has no case, and is not a file-level
+`cannot-run` case. `headPassed` says whether the same test id passed in the head JUnit.
 
 **The result.** A case counts when it passed on the head, and a `cannot-run` case always counts. Then, in order:
 
@@ -366,15 +367,20 @@ A skipped case is left out. `headPassed` says whether the same test id passed in
 4. `no-proof` with reason `cannot-run` when a counted case is `cannot-run`, else with reason `indeterminate`.
 
 So a changed test that fails on both sides proves nothing; one passed and one `cannot-run` case is `no-proof`, not
-`tests-do-not-detect-change`; and a timeout is never `proof`. Before the base runs, the result is `not-applicable` when
-no changed test file is below the command's directory (`no-changed-test`) or when every changed file is a test or
-support file (`no-source-change`: there is nothing for a test to detect), and `no-proof` when the runner is unknown
-(`runner-unknown`) or no changed test file has a case in the head JUnit (`no-head-case`). A base tree that could not be
-made is `worktree-failed`, a command that could not start there `base-run-failed-to-start`, and a base run past its
-timeout (`--swap-timeout`, default 15 minutes or twice the head run) `base-timeout`, which lists each changed test file
-as one `indeterminate` case. `cases` holds the proving cases first, then by outcome, path and id, at most 200, and
-`truncated` says whether the cap left some out. `lockfileChanged` is true when a lockfile changed between the merge base
-and HEAD: the base sources then ran with the head's installed dependencies.
+`tests-do-not-detect-change`; and a timeout is never `proof`. These rules are the owner's decisions (DECISIONS
+2026-12-16, point 3): a change with no source change is `not-applicable` (`no-source-change`); a `cannot-run` case
+blocks `tests-do-not-detect-change`; a timeout, or an exception raised in the test file itself, is `indeterminate`,
+never `proof`; and an exception is `proof` only when the innermost stack frame inside the repository is a source file.
+Before the base runs, the result is `not-applicable` when no changed test file is below the command's directory
+(`no-changed-test`) or when every changed file is a test or support file (`no-source-change`: there is nothing for a
+test to detect), and `no-proof` when the runner is unknown (`runner-unknown`) or no changed test file has a case in the
+head JUnit (`no-head-case`). A base tree that could not be made is `worktree-failed`, a command that could not start
+there `base-run-failed-to-start`, and a base run past its timeout (`--swap-timeout`, default 15 minutes or twice the
+head run) `base-timeout`, which lists each changed test file as one `indeterminate` case. `cases` holds the proving
+cases first, then the other cases that count, then the rest, each group by outcome, path and id, at most 200, and
+`truncated` says whether the cap left some out (so a cut never drops every case the result follows from).
+`lockfileChanged` is true when a lockfile changed between the merge base and HEAD: the base sources then ran with the
+head's installed dependencies.
 
 **Two modes.** In `two-run` mode the wrapper runs the head itself, and the head cases come from the JUnit files that run
 wrote (a stale file is left out). In `base-only` mode (`--swap-head-junit`, CLI only, not offered by the Action) the

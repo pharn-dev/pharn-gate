@@ -156,7 +156,13 @@ function exceptionOrigin(
   for (const raw of framesOf(text, runner)) {
     const path = raw.replace(/\\/g, "/");
     if (path.startsWith("/")) {
-      if (roots.head.some((root) => path.startsWith(`${root}/`))) return "head";
+      // An installed package of the head checkout (its `node_modules`, a `.venv`'s `site-packages`) is library code,
+      // linked into the base tree: skipped like any library frame, never read as the base run reaching the head's code.
+      const head = roots.head.find((root) => path.startsWith(`${root}/`));
+      if (head !== undefined) {
+        if (outsideRepository(path.slice(head.length + 1))) continue;
+        return "head";
+      }
       if (!roots.base.some((root) => path.startsWith(`${root}/`))) continue;
     }
     const rel = relativeToTree(path, roots);

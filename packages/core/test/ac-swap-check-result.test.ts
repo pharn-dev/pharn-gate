@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type JunitCase, parseJunitSources } from "../src/index.js";
 import { parseRawDiffZ } from "../src/swap/files.js";
+import { parseSwapReport } from "../src/swap/parse.js";
 import { finishSwapCheck, planSwapCheck, type SwapPlanInput, type SwapRun } from "../src/swap/result.js";
 import type { SwapCheck } from "../src/swap/types.js";
 import { fixture } from "./helpers.js";
@@ -307,7 +308,17 @@ describe("swap check: what the head results can and cannot do", () => {
     const noHead = { ...planned(), headPassed: [] };
     const check = finishSwapCheck(ctx, noHead, { cases: cases("vitest-base.xml").filter(named("adds")) });
     expect(check.result).toBe("no-proof");
-    expect(check.cases[0]).toMatchObject({ outcome: "assertion-failed", headPassed: false });
+    // The counted file-level case of test/missing.test.ts sorts first since the review of PR #409 (counted cases
+    // before uncounted ones); the assertion case is still there, uncounted.
+    expect(check.cases).toEqual([
+      { path: "test/missing.test.ts", id: "test/missing.test.ts", outcome: "cannot-run", headPassed: false },
+      {
+        path: "test/calc.test.ts",
+        id: "test/calc.test.ts::calc > adds",
+        outcome: "assertion-failed",
+        headPassed: false,
+      },
+    ]);
   });
 
   it("the two modes give the same result code on one change", () => {
@@ -342,5 +353,119 @@ describe("swap check: what the head results can and cannot do", () => {
     expect(check.cases).toHaveLength(200);
     expect(check.truncated).toBe(true);
     expect(check.cases[0]?.outcome).toBe("assertion-failed");
+  });
+});
+
+// Review of PR #409: what the second reviewer found in the result rules, each pinned by a fixture or a case list.
+describe("swap check: review fixes", () => {
+  const vitestRun = () => run({ changes: changes("vitest-fix"), headCases: cases("vitest-head.xml"), command: VITEST });
+  const ctx = { mode: "two-run" as const, base: BASE, roots };
+  const byName = (check: SwapCheck) =>
+    Object.fromEntries(check.cases.map((c) => [c.id.replace(/^.*::(?:calc > )?/, ""), c.outcome]));
+
+  it("an exception thrown inside a package linked in from the head is the source's when a source frame called it", () => {
+    const check = finishSwapCheck(
+      ctx,
+      { ...vitestRun(), candidates: ["test/calc.test.ts"] },
+      { cases: cases("vitest-library-base.xml") },
+    );
+    expect(byName(check)).toEqual({
+      "parses the empty text as zero": "exception-failed",
+      // Library frame, then the test file only: not the source's.
+      "looks a key up": "indeterminate",
+      // The innermost frame is the head's own source: the base run reached the head's code.
+      "parses a number": "indeterminate",
+    });
+    expect(check.result).toBe("proof");
+  });
+
+  it("the same for pytest: a frame in the head's .venv site-packages is skipped like any library frame", () => {
+    const planned = run({ changes: changes("pytest-fix"), headCases: cases("pytest-head.xml"), command: PYTEST });
+    const check = finishSwapCheck(
+      ctx,
+      { ...planned, candidates: ["tests/test_calc.py"] },
+      { cases: cases("pytest-library-base.xml") },
+    );
+    expect(byName(check)).toEqual({
+      test_parses_the_empty_text_as_zero: "exception-failed",
+      test_looks_a_key_up: "indeterminate",
+    });
+    expect(check.result).toBe("proof");
+  });
+
+  it("a changed test file whose base cases were all skipped is not a file-level cannot-run case", () => {
+    const passing = cases("vitest-base.xml").filter(named("parses a number"));
+    const skipped: JunitCase = {
+      id: "test/missing.test.ts::subtracts",
+      suite: "",
+      classname: "test/missing.test.ts",
+      name: "subtracts",
+      time: 0,
+      status: "skipped",
+    };
+    const check = finishSwapCheck(ctx, vitestRun(), { cases: [...passing, skipped] });
+    expect(check.result).toBe("tests-do-not-detect-change");
+    expect(check.cases.map((c) => c.path)).toEqual(["test/calc.test.ts"]);
+    // A candidate with no base case at all still is one.
+    const none = finishSwapCheck(ctx, vitestRun(), { cases: passing });
+    expect(none.result).toBe("no-proof");
+    expect(none.reason).toBe("cannot-run");
+  });
+
+  it("a cut at 200 keeps the counted cases, so tests-do-not-detect-change stays a report its reader accepts", () => {
+    const failingOnBoth: JunitCase[] = [];
+    for (let i = 0; i < 250; i++) {
+      failingOnBoth.push({
+        id: `test/calc.test.ts::f${i}`,
+        suite: "",
+        classname: "test/calc.test.ts",
+        name: `f${i}`,
+        time: 0,
+        status: "failed",
+        failureType: "AssertionError",
+        failureText: "",
+      });
+    }
+    const passing = cases("vitest-base.xml").filter(named("parses a number"));
+    const check = finishSwapCheck(
+      ctx,
+      { ...vitestRun(), candidates: ["test/calc.test.ts"] },
+      { cases: [...failingOnBoth, ...passing] },
+    );
+    expect(check.result).toBe("tests-do-not-detect-change");
+    expect(check.truncated).toBe(true);
+    expect(check.cases[0]).toMatchObject({ outcome: "passed", headPassed: true });
+    const parsed = parseSwapReport(JSON.stringify(check));
+    expect(parsed).toEqual({ ok: true, check });
+  });
+
+  it("a file-level case of a long path gets an id of at most 500 units; a path over 1024 units is not a candidate", () => {
+    const long = `test/${"d/".repeat(300)}long.test.ts`;
+    const oid = "1".repeat(40);
+    const change = { status: "M", path: long, mode: "100644", oid };
+    const source = { status: "M", path: "src/calc.ts", mode: "100644", oid };
+    const head: JunitCase = {
+      id: `${long}::works`,
+      suite: "",
+      classname: long,
+      name: "works",
+      time: 0,
+      status: "passed",
+    };
+    const planned = run({ changes: [change, source], headCases: [head], command: VITEST });
+    expect(planned.candidates).toEqual([long]);
+    const timedOut = finishSwapCheck(ctx, planned, { failure: "base-timeout" });
+    const noCase = finishSwapCheck(ctx, planned, { cases: [] });
+    for (const check of [timedOut, noCase]) {
+      expect(check.cases[0]?.id.length).toBeLessThanOrEqual(500);
+      expect(parseSwapReport(JSON.stringify(check))).toEqual({ ok: true, check });
+    }
+    const tooLong = `test/${"d/".repeat(600)}long.test.ts`;
+    const over = plan({
+      changes: [{ ...change, path: tooLong }, source],
+      headCases: [{ ...head, classname: tooLong }],
+      command: VITEST,
+    });
+    expect(over).toEqual({ done: expect.objectContaining({ result: "not-applicable", reason: "no-changed-test" }) });
   });
 });

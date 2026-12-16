@@ -2539,13 +2539,13 @@ head failed on the base. What that does not show, and what the check misses:
   relative to its directory (the `--junit` patterns are read in the base tree): a command that writes to an absolute
   path writes the base results over the head's file, and the base tree then has none (every changed file `cannot-run`).
 - **Telling an assertion from a load error reads the runner's text.** The rules are the JUnit shapes of vitest 5 and
-  pytest 9 (`fixtures/swap/junit`): a `type` attribute, the start of a message, the stack frames in the failure text.
-  A missing API raised some other way (a module `__getattr__` that raises a bare `AttributeError: name`, a library
-  error about an unknown option) reads as an exception, and is `exception-failed` when the innermost repository frame
-  is a source file. An exception raised in the test file itself (for example `TypeError: Cannot read properties of
-  undefined` when the base returns `undefined`) is `indeterminate`, though it may well be the change it detects; so is
-  one the runtime raises with no source frame on the stack (click's `f58ca3e`: `pickle` rebuilds an enum member and
-  `enum.py` raises `ValueError`, because the fix added a method the base lacks).
+  pytest 9 (`fixtures/swap/junit`): a `type` attribute, the start of a message, the stack frames in the failure text. A
+  missing API raised some other way (a module `__getattr__` that raises a bare `AttributeError: name`, a library error
+  about an unknown option) reads as an exception, and is `exception-failed` when the innermost repository frame is a
+  source file. An exception raised in the test file itself (for example `TypeError: Cannot read properties of undefined`
+  when the base returns `undefined`) is `indeterminate` (an owner decision, DECISIONS 2026-12-16 point 3), though it may
+  well be the change it detects; so is one the runtime raises with no source frame on the stack (click's `f58ca3e`:
+  `pickle` rebuilds an enum member and `enum.py` raises `ValueError`, because the fix added a method the base lacks).
   pytest's `--tb=no` or `--tb=line` leaves fewer frames, so more exceptions are `indeterminate`. The pytest timeout rule
   follows pytest-timeout's message and was not checked against a real run.
 - **Dependencies come from the head.** The base tree gets the head checkout's installed `node_modules` linked in (each

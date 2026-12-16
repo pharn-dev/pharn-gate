@@ -25527,7 +25527,7 @@ function createGitHubApi(opts) {
 
 // src/node-io.ts
 import { mkdir as mkdir2, writeFile as writeFile2 } from "node:fs/promises";
-import { dirname as dirname2, resolve } from "node:path";
+import { dirname as dirname3, resolve } from "node:path";
 
 // ../core/src/signals/registry.ts
 var TEST_INTEGRITY_SIGNALS = [
@@ -26618,9 +26618,9 @@ function readLine(text, from, state, found2) {
         }
         const after = skipBlanks(text, i);
         state.expectKey = false;
-        const sep2 = text.charAt(after);
+        const sep3 = text.charAt(after);
         state.current = null;
-        if (sep2 === ":" || sep2 === "(") {
+        if (sep3 === ":" || sep3 === "(") {
           if (found2.has(name) || found2.size < MAX_ALWAYS_TRUE_NAMES) {
             state.current = { name, passes: 0, trues: 0 };
             if (!found2.has(name)) found2.set(name, true);
@@ -33327,14 +33327,14 @@ function matchCoveragePaths(coverage2, repoFiles, coverageRoot) {
   };
 }
 function suggestRoot(unmatched, repoFiles, coverageRoot) {
-  const relative = new Set(unmatched.filter((path) => !isAbsolutePath(path)));
-  if (relative.size === 0) return null;
+  const relative2 = new Set(unmatched.filter((path) => !isAbsolutePath(path)));
+  if (relative2.size === 0) return null;
   const rootPrefix = coverageRoot === void 0 || coverageRoot === "." ? null : `${coverageRoot}/`;
   let best = null;
   for (const file of repoFiles) {
     for (let i = file.indexOf("/"); i > 0; i = file.indexOf("/", i + 1)) {
       const suffix = file.slice(i + 1);
-      if (!relative.has(suffix)) continue;
+      if (!relative2.has(suffix)) continue;
       const prefix = file.slice(0, i);
       const candidate = rootPrefix !== null && suffix.startsWith(rootPrefix) ? `${prefix}/${coverageRoot}` : prefix;
       if (best === null || candidate < best) best = candidate;
@@ -34050,9 +34050,9 @@ var ALLOWED_RESOLVE_HOSTS = [
   "files.pythonhosted.org"
 ];
 function urlParts(url) {
-  const sep2 = url.indexOf("://");
-  if (sep2 <= 0) return null;
-  const scheme = url.slice(0, sep2).toLowerCase();
+  const sep3 = url.indexOf("://");
+  if (sep3 <= 0) return null;
+  const scheme = url.slice(0, sep3).toLowerCase();
   for (let i = 0; i < scheme.length; i++) {
     const c = scheme.charCodeAt(i);
     const ok = c >= 97 && c <= 122 || c >= 48 && c <= 57 || c === 43 || c === 45 || c === 46;
@@ -34060,10 +34060,10 @@ function urlParts(url) {
   }
   let end = url.length;
   for (const stop of ["/", "?", "#"]) {
-    const at2 = url.indexOf(stop, sep2 + 3);
+    const at2 = url.indexOf(stop, sep3 + 3);
     if (at2 !== -1 && at2 < end) end = at2;
   }
-  let authority = url.slice(sep2 + 3, end);
+  let authority = url.slice(sep3 + 3, end);
   const at = authority.lastIndexOf("@");
   const userinfo = at !== -1;
   if (userinfo) authority = authority.slice(at + 1);
@@ -40743,7 +40743,7 @@ function classifyPath(raw, kind, requireShape, line) {
   if (!allChars(token, false)) return null;
   if (token.startsWith("/") || token.startsWith("-") || token.includes("//")) return null;
   if (isVersion(token)) return null;
-  const relative = token.startsWith("./") || token.startsWith("../");
+  const relative2 = token.startsWith("./") || token.startsWith("../");
   while (token.startsWith("./")) token = token.slice(2);
   if (token === "" || token === "." || token === "..") return null;
   const trimmed = token.endsWith("/") ? token.slice(0, -1) : token;
@@ -40760,13 +40760,13 @@ function classifyPath(raw, kind, requireShape, line) {
   if (requireShape && !slash && !known2) return null;
   if (!slash && PRODUCT_NAMES.has(name.toLowerCase())) return null;
   const first = segments[0];
-  if (slash && !relative && first.indexOf(".") > 0) return null;
+  if (slash && !relative2 && first.indexOf(".") > 0) return null;
   return {
     kind,
     token: trimmed,
     line,
-    relative,
-    bare: !slash && !relative,
+    relative: relative2,
+    bare: !slash && !relative2,
     extensionless: !known2
   };
 }
@@ -57268,9 +57268,25 @@ async function matchJunitFiles(deps, options) {
 }
 
 // ../node-io/src/swapReport.ts
+import { dirname as dirname2, isAbsolute, join as join2, relative, sep as sep2 } from "node:path";
+async function swapReportParentsReal(lstat3, baseDir, absolute) {
+  const rel = relative(baseDir, dirname2(absolute));
+  if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) return true;
+  let at = baseDir;
+  for (const segment of rel.split(sep2)) {
+    at = join2(at, segment);
+    const stat2 = await lstat3(at);
+    if (stat2 === null) return true;
+    if (stat2.kind !== "directory") return false;
+  }
+  return true;
+}
 async function readSwapReport(deps, options) {
   try {
     const absolute = deps.resolvePath(options.baseDir, options.path);
+    if (!await swapReportParentsReal(deps.lstat, deps.resolvePath(options.baseDir), absolute)) {
+      return { unusable: "not-a-file" };
+    }
     const stat2 = await deps.lstat(absolute);
     if (stat2 === null) return { unusable: "not-found" };
     if (stat2.kind !== "file") return { unusable: "not-a-file" };
@@ -57296,7 +57312,7 @@ function createNodeIo(workspace2, opts = {}) {
     listDir,
     lstat: lstatPath,
     writeFile: async (path, text) => {
-      await mkdir2(dirname2(path), { recursive: true });
+      await mkdir2(dirname3(path), { recursive: true });
       await writeFile2(path, text);
     },
     resolvePath: (...segments) => resolve(...segments),

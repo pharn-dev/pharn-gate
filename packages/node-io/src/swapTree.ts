@@ -279,12 +279,12 @@ export function runSwapCommand(
  * exclusively), which is then renamed over `path`. So a link the pull request planted at that path is replaced, not
  * written through.
  */
-export async function writeFileReplacing(path: string, text: string): Promise<void> {
+export async function writeFileReplacing(path: string, text: string | Uint8Array): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   const temp = `${path}.${process.pid}.${Date.now()}.tmp`;
   const handle = await open(temp, "wx", 0o644);
   try {
-    await handle.writeFile(text, "utf8");
+    await (typeof text === "string" ? handle.writeFile(text, "utf8") : handle.writeFile(text));
   } finally {
     await handle.close();
   }

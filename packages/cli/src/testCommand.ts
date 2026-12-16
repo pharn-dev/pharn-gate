@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import { constants } from "node:os";
 import { parseArgs } from "node:util";
 import {
@@ -18,7 +19,14 @@ import {
   tallyJunit,
   utf8ByteLength,
 } from "@pharn-guard/core";
-import { type FileStamp, fileStamp, matchJunitFiles, readJunitFiles, writeFileReplacing } from "@pharn-guard/node-io";
+import {
+  type FileStamp,
+  fileStamp,
+  matchJunitFiles,
+  readJunitFiles,
+  swapReportParentsReal,
+  writeFileReplacing,
+} from "@pharn-guard/node-io";
 import type { CliDeps } from "./main.js";
 import { resolveSwapBase, runSwapCheck, type SwapBase } from "./swapCheck.js";
 
@@ -44,7 +52,8 @@ Swap check (off unless --swap-check is given; nothing in the repository can turn
                            command with those files appended (vitest, jest and pytest only). Needs --swap-base,
                            --swap-report and --junit. The exit code stays the command's own
   --swap-base <ref>        The base the pull request is measured against (its merge base with HEAD is used)
-  --swap-report <path>     Write the result here as JSON (the report's swapCheck), and print a one-line summary
+  --swap-report <path>     Write the result here as JSON (the report's swapCheck), and print a one-line summary; a
+                           file already there is removed before the command runs
   --swap-head-junit <glob> Base-only mode: the JUnit files of your own head run (repeatable); the command runs once,
                            on the base only, and the exit code is 0 once the report is written. It trusts these files
                            to say which tests passed on the head; the Action does not offer it
@@ -269,10 +278,19 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
       deps.stderr(`pharn-guard: --swap-base: ${err instanceof Error ? err.message.trim() : String(err)}\n`);
       return 2;
     }
+    // A swap report already at the path (committed, or left by an earlier run) is removed before anything runs, so a
+    // run that ends before it writes one (the command stopped by a signal, a failed step) leaves no report to be read
+    // as this run's. A link there is removed, never followed.
+    const problem = await clearSwapReport(deps, swap.report);
+    if (problem !== null) {
+      deps.stderr(`pharn-guard: --swap-report: ${problem}\n`);
+      return 2;
+    }
   }
   if (swap !== null && swapBase !== null && swap.headJunit !== undefined) {
     // Base-only mode: the caller ran the head; its JUnit files are read now, before the base run starts.
     let headCases: JunitCase[];
+    let headJunitSourcePaths: string[] = [];
     try {
       const sources = await readJunitFiles(deps, {
         patterns: swap.headJunit,
@@ -280,13 +298,17 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
         baseDir: deps.cwd,
       });
       headCases = parseJunitSources(sources, { details: true }).cases;
+      headJunitSourcePaths = sources.files.map((file) => file.path);
     } catch (err) {
       deps.stderr(
         `pharn-guard: could not read --swap-head-junit: ${err instanceof Error ? err.message : String(err)}\n`,
       );
       return 2;
     }
-    return (await finishSwap(deps, swap, swapBase, "base-only", [program, ...args], headCases, null)) ? 0 : 2;
+    const headFiles = headJunitPaths(deps, swap.headJunit === undefined ? [] : headJunitSourcePaths);
+    return (await finishSwap(deps, swap, swapBase, "base-only", [program, ...args], headCases, null, headFiles))
+      ? 0
+      : 2;
   }
   const started = Date.now();
   // Before the command starts: what every matched JUnit file looks like now, to tell later which ones it wrote.
@@ -317,7 +339,7 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
     results = parseJunitSources(sources);
   } catch (err) {
     deps.stderr(`pharn-guard: could not read the JUnit files: ${err instanceof Error ? err.message : String(err)}\n`);
-    if (swap !== null && swapBase !== null) await finishSwap(deps, swap, swapBase, "two-run", command, [], headMs);
+    if (swap !== null && swapBase !== null) await finishSwap(deps, swap, swapBase, "two-run", command, [], headMs, []);
     return code;
   }
   for (const line of summaryLines(results, quarantine)) deps.stderr(`${line}\n`);
@@ -326,7 +348,7 @@ export async function runTestCommand(argv: string[], deps: CliDeps): Promise<num
     const stale = before === undefined || before === null ? matched : await staleJunitFiles(deps, before, matched);
     const fresh: JunitSources = { files: sources.files.filter((file) => !stale.includes(file.path)) };
     const headCases = parseJunitSources(fresh, { details: true }).cases;
-    await finishSwap(deps, swap, swapBase, "two-run", command, headCases, headMs);
+    await finishSwap(deps, swap, swapBase, "two-run", command, headCases, headMs, headJunitPaths(deps, matched));
   }
   if (code === 0) return 0;
   if (before === null) {
@@ -410,6 +432,31 @@ function swapFlags(
   return { base, junit: [...junit], report, headJunit, timeoutMs };
 }
 
+/** The head JUnit files as absolute paths (they are read relative to the working directory). */
+const headJunitPaths = (deps: CliDeps, paths: readonly string[]): string[] =>
+  paths.map((path) => deps.resolvePath(deps.cwd, path));
+
+/**
+ * Removes whatever is at the `--swap-report` path (a link itself, never what it points to), or says why it could not:
+ * a directory there, or a directory of the path that is a symbolic link below the working directory. Null when the
+ * path is clear.
+ */
+async function clearSwapReport(deps: CliDeps, report: string): Promise<string | null> {
+  const absolute = deps.resolvePath(deps.cwd, report);
+  if (!(await swapReportParentsReal(deps.lstat, deps.resolvePath(deps.cwd), absolute))) {
+    return "a directory of the path is a symbolic link";
+  }
+  const stat = await deps.lstat(absolute);
+  if (stat === null) return null;
+  if (stat.kind === "directory") return "the path is a directory";
+  try {
+    await rm(absolute, { force: true });
+    return null;
+  } catch (err) {
+    return `could not remove the file there: ${err instanceof Error ? err.message : String(err)}`;
+  }
+}
+
 /**
  * Runs the swap check, writes its JSON to `--swap-report` (replacing a link there, never writing through it) and prints
  * its one-line summary. True when the report was written. A failure is printed, never thrown: the wrapper's exit code
@@ -423,6 +470,7 @@ async function finishSwap(
   command: readonly string[],
   headCases: readonly JunitCase[],
   headMs: number | null,
+  headJunitFiles: readonly string[],
 ): Promise<boolean> {
   const log = (line: string) => deps.stderr(`pharn-guard: ${line}\n`);
   let check: SwapCheck;
@@ -435,6 +483,7 @@ async function finishSwap(
       command,
       junit: swap.junit,
       headCases,
+      headJunitFiles,
       timeoutMs: swap.timeoutMs ?? Math.max(DEFAULT_SWAP_TIMEOUT_MS, 2 * (headMs ?? 0)),
       log,
     });
@@ -443,7 +492,11 @@ async function finishSwap(
     return false;
   }
   try {
-    await writeFileReplacing(deps.resolvePath(deps.cwd, swap.report), `${JSON.stringify(check, null, 2)}\n`);
+    const absolute = deps.resolvePath(deps.cwd, swap.report);
+    if (!(await swapReportParentsReal(deps.lstat, deps.resolvePath(deps.cwd), absolute))) {
+      throw new Error("a directory of the path is a symbolic link");
+    }
+    await writeFileReplacing(absolute, `${JSON.stringify(check, null, 2)}\n`);
   } catch (err) {
     log(`could not write --swap-report: ${err instanceof Error ? err.message : String(err)}`);
     return false;

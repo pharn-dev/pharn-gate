@@ -108,9 +108,10 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
   yourself, the command runs once (on the base), and `pharn-guard test` exits `0` once the report is written. It trusts
   those files to say which tests passed on the head (they can make a base failure count, never turn a base run in
   which every changed test passed into `proof`); the Action does not offer it. A swap flag without `--swap-check`,
-  a missing `--swap-base`, `--swap-report` or `--junit`, or a base that does not resolve exits `2` before anything
-  runs. `pharn-guard check --swap-report <path>` reads the file into the report's `swapCheck`; a file that cannot be
-  used is a `SWAP_REPORT_UNUSABLE` warning, not an exit `2`. `proof` is evidence, not a pass
-  ([`docs/LIMITS.md`](LIMITS.md), Swap check).
+  a missing `--swap-base`, `--swap-report` or `--junit`, a base that does not resolve, or a `--swap-report` path that is
+  a directory or goes through a linked directory exits `2` before anything runs; a file already at that path is
+  removed first, so a run that writes no report leaves none. `pharn-guard check --swap-report <path>` reads the file
+  into the report's `swapCheck`; a file that cannot be used is a `SWAP_REPORT_UNUSABLE` warning, not an exit `2`.
+  `proof` is evidence, not a pass ([`docs/LIMITS.md`](LIMITS.md), Swap check).
 - `--format json` prints only the report to stdout, for agents and scripts.
 - Exit codes: `0` pass or warn, `1` fail, `2` usage or runtime error.

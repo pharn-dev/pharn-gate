@@ -1,4 +1,4 @@
-import { realpath, rm } from "node:fs/promises";
+import { readFile, realpath, rm } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import {
   finishSwapCheck,
@@ -21,6 +21,7 @@ import {
   runSwapCommand,
   type SwapTree,
   swapPythonPath,
+  writeFileReplacing,
   writeSwapFiles,
 } from "@pharn-guard/node-io";
 import type { CliDeps } from "./main.js";
@@ -39,6 +40,11 @@ export interface SwapCheckOptions {
   junit: readonly string[];
   /** The head run's cases, read with `details`. */
   headCases: readonly JunitCase[];
+  /**
+   * The head JUnit files (absolute): restored when the base run rewrote them, as a command that writes its JUnit to an
+   * absolute path does, so a later step that reads them gets the head's results.
+   */
+  headJunitFiles: readonly string[];
   /** The base run's timeout. */
   timeoutMs: number;
   log(line: string): void;
@@ -129,24 +135,66 @@ export async function runSwapCheck(deps: CliDeps, options: SwapCheckOptions): Pr
     options.log(
       `swap check: running ${run.candidates.length} changed test file(s) on the base ${mergeBase.slice(0, 12)}`,
     );
+    const headJunit = await snapshot(options.headJunitFiles);
+    let ended = false;
     try {
       const end = await runSwapCommand(baseCwd, program ?? "", [...args, ...run.args], {
         env,
         timeoutMs: options.timeoutMs,
       });
-      if (end.timedOut) {
-        baseRun = { failure: "base-timeout" };
-      } else {
-        const sources = await readJunitFiles(deps, { patterns: options.junit, label: "--junit", baseDir: baseCwd });
-        baseRun = { cases: parseJunitSources(sources, { details: true }).cases };
-      }
+      ended = true;
+      baseRun = end.timedOut ? { failure: "base-timeout" } : { cases: [] };
     } catch (err) {
       options.log(`swap check: could not start the command in the base tree: ${firstLine(err)}`);
       baseRun = { failure: "base-run-failed-to-start" };
     }
+    await restore(headJunit, options.log);
+    if (ended && !("failure" in baseRun)) {
+      // The command ran: a JUnit that cannot be read leaves every changed file with no base case (cannot-run).
+      try {
+        const sources = await readJunitFiles(deps, { patterns: options.junit, label: "--junit", baseDir: baseCwd });
+        baseRun = { cases: parseJunitSources(sources, { details: true }).cases };
+      } catch (err) {
+        options.log(`swap check: could not read the base JUnit: ${firstLine(err)}`);
+      }
+    }
     return finishSwapCheck({ ...context, roots }, run, baseRun);
   } finally {
     await removeSwapTree(repoRoot, tree);
+  }
+}
+
+/** The bytes of each file now (a file that cannot be read is left out). */
+async function snapshot(paths: readonly string[]): Promise<Map<string, Buffer>> {
+  const out = new Map<string, Buffer>();
+  for (const path of paths) {
+    try {
+      out.set(path, await readFile(path));
+    } catch {
+      // Gone or unreadable: nothing to restore.
+    }
+  }
+  return out;
+}
+
+/** Writes back each file whose bytes changed or that is gone, replacing (never writing through) a link there. */
+async function restore(saved: ReadonlyMap<string, Buffer>, log: (line: string) => void): Promise<void> {
+  for (const [path, bytes] of saved) {
+    let now: Buffer | null = null;
+    try {
+      now = await readFile(path);
+    } catch {
+      now = null;
+    }
+    if (now?.equals(bytes)) continue;
+    try {
+      await writeFileReplacing(path, bytes);
+      log(`swap check: the base run rewrote a head JUnit file (${path}); it was restored`);
+    } catch (err) {
+      log(
+        `swap check: the base run rewrote a head JUnit file (${path}) and it could not be restored: ${firstLine(err)}`,
+      );
+    }
   }
 }
 

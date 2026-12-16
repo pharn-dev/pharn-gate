@@ -414,6 +414,94 @@ describe("pharn-guard test --swap-check", { timeout: 180_000 }, () => {
   });
 });
 
+// Review of PR #409 (second reviewer): a report the run did not write, a head JUnit file the base run rewrote, and a
+// linked directory on the report's path.
+describe("pharn-guard test --swap-check: review fixes", { timeout: 180_000 }, () => {
+  const forged = (dir: string) =>
+    JSON.stringify({
+      result: "proof",
+      mode: "two-run",
+      base: git(dir, "rev-parse", "main").trim(),
+      runner: "vitest",
+      lockfileChanged: false,
+      cases: [
+        { path: "test/calc.test.mjs", id: "test/calc.test.mjs::adds", outcome: "assertion-failed", headPassed: true },
+      ],
+      truncated: false,
+    });
+
+  it("removes a swap report already at the path before the command runs, so a run that writes none leaves none", async () => {
+    const dir = jsRepository();
+    writeFileSync(join(dir, "swap.json"), forged(dir));
+    // The command is stopped by a signal, so the swap check does not run and writes nothing.
+    const { code, err } = await cli(dir, [
+      "test",
+      ...SWAP,
+      "--swap-report",
+      "swap.json",
+      "--",
+      process.execPath,
+      "-e",
+      "process.kill(process.pid, 'SIGKILL')",
+    ]);
+    expect(code, err).not.toBe(0);
+    expect(err).toContain("swap check: not run");
+    expect(existsSync(join(dir, "swap.json"))).toBe(false);
+    const read = await cli(dir, ["check", "--base", "main", "--format", "json", "--swap-report", "swap.json"]);
+    const report = JSON.parse(read.out);
+    expect(report.swapCheck).toBeUndefined();
+    expect(report.messages.find((m: { code: string }) => m.code === "SWAP_REPORT_UNUSABLE")?.text).toContain(
+      "does not exist",
+    );
+  });
+
+  it("restores a head JUnit file the base run rewrote through an absolute output path", async () => {
+    const dir = jsRepository();
+    const junit = join(dir, "out", "junit.xml");
+    const [{ code, err }, runs] = await logged(dir, {}, () =>
+      cli(dir, ["test", ...SWAP, "--swap-report", "swap.json", "--", process.execPath, VITEST, "--out", junit]),
+    );
+    expect(code, err).toBe(0);
+    expect(runs).toHaveLength(2);
+    // Every test passed on the head; the base run's failures went to the same absolute path and were undone.
+    expect(readFileSync(junit, "utf8")).not.toContain("<failure");
+    expect(err).toContain("the base run rewrote a head JUnit file");
+    // The base tree had no JUnit of its own, so every changed file is one file-level cannot-run case.
+    expect(swap(dir)).toMatchObject({ result: "no-proof", reason: "cannot-run" });
+  });
+
+  it("refuses a report path through a linked directory, when writing it and when reading it", async () => {
+    const dir = jsRepository();
+    const outside = realpathSync(mkdtempSync(join(tmpdir(), "pharn-guard-swap-outside-")));
+    dirs.push(outside);
+    writeFileSync(join(outside, "swap.json"), forged(dir));
+    symlinkSync(outside, join(dir, "reports"));
+    const [{ code, err }, runs] = await logged(dir, {}, () =>
+      cli(dir, [
+        "test",
+        ...SWAP,
+        "--swap-report",
+        "reports/swap.json",
+        "--",
+        process.execPath,
+        VITEST,
+        "--out",
+        "out/junit.xml",
+      ]),
+    );
+    expect(code).toBe(2);
+    expect(err).toContain("a directory of the path is a symbolic link");
+    expect(runs).toEqual([]);
+    const read = await cli(dir, ["check", "--base", "main", "--format", "json", "--swap-report", "reports/swap.json"]);
+    const report = JSON.parse(read.out);
+    expectValidReport(report);
+    expect(report.swapCheck).toBeUndefined();
+    expect(report.messages.find((m: { code: string }) => m.code === "SWAP_REPORT_UNUSABLE")?.text).toContain(
+      "not a regular file",
+    );
+  });
+});
+
 describe("pharn-guard check --swap-report", { timeout: 180_000 }, () => {
   it("reads the swap check into the report's swapCheck, and an unusable file into a warning", async () => {
     const dir = jsRepository();

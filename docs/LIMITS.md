@@ -2520,7 +2520,8 @@ head failed on the base. What that does not show, and what the check misses:
 - **The swap report file can be rewritten.** The test step writes it into the job's workspace (or wherever
   `--swap-report` points), and any later code of the same job, the pull request's included, can overwrite it before
   `pharn-guard check` or the Action reads it. The reader checks its shape and that its result follows from its cases,
-  not who wrote it: one more reason `proof` is only evidence. Write it to `${{ runner.temp }}` and read it in the next
+  not who wrote it: one more reason `proof` is only evidence. The wrapper removes a file already at the path before the
+  command runs, so a committed or stale report is not read as the run's when the run writes none. Write it to `${{ runner.temp }}` and read it in the next
   step to keep the window short.
 - **Base-only mode trusts the caller's head files.** With `--swap-head-junit`, the files say which tests passed on the
   head. A file that lies can make a test that fails everywhere count as `proof` (the spike's third forgery); it cannot
@@ -2537,7 +2538,9 @@ head failed on the base. What that does not show, and what the check misses:
   files only through jest-junit's `file` attribute (`addFileAttribute`); without it no case maps and the result is
   `no-head-case`. Go, Playwright, unittest and the rest are not supported. The command must write its JUnit to a path
   relative to its directory (the `--junit` patterns are read in the base tree): a command that writes to an absolute
-  path writes the base results over the head's file, and the base tree then has none (every changed file `cannot-run`).
+  path writes the base results over the head's file (the wrapper writes the head JUnit files it read back afterwards,
+  but not other files such as coverage written to an absolute path), and the base tree then has none (every changed
+  file `cannot-run`).
 - **Telling an assertion from a load error reads the runner's text.** The rules are the JUnit shapes of vitest 5 and
   pytest 9 (`fixtures/swap/junit`): a `type` attribute, the start of a message, the stack frames in the failure text. A
   missing API raised some other way (a module `__getattr__` that raises a bare `AttributeError: name`, a library error

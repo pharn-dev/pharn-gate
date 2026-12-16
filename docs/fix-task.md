@@ -23,22 +23,38 @@ it. The schema keeps it that way:
 - **Closed at every level.** Each object has `additionalProperties: false`; an unknown key anywhere is refused.
 - **Every string has a grammar, an enum or a length cap.** A string that is not capped by `maxLength` has an anchored
   pattern with no unbounded repeat. Paths are repo-relative with forward slashes, at most 256 characters, with no `.`
-  or `..` segment and no white space. A class name is an identifier of at most 64 characters (N4). A function name is
-  an identifier with the punctuation stack frames use, at most 128 characters, no white space.
+  or `..` segment and no white space (`$`, `@`, `(`, `)`, `[` and `]` are allowed, for route files such as
+  `app/routes/posts.$postId.tsx`). A class name is an identifier of at most 64 characters, with `.` and `:` as
+  separators (`Foo.Bar`, `Foo::Bar`) and an optional leading `*` (a Go pointer type such as `*url.Error`) (N4). A
+  function name is an identifier with the punctuation stack frames use, at most 128 characters, no white space: a
+  writer drops a runtime's word prefix (`new Foo`, `async foo`, `get foo` and `block in foo` become `Foo`, `foo`,
+  `foo` and `foo`) and writes `null` for a name the grammar still refuses. Times are real UTC times. Every integer is
+  at most 2^53 - 1, so it parses exactly.
 - **Free text only in `untrusted`.** At most 3 items. Each has its `source`, its `field`, the `sha256` of its content
   and whether it was `truncated`; its `text` is fenced as `<<untrusted-NONCE content untrusted-NONCE>>` with the
-  task's `nonce` (16 lowercase hex, random per task). The content is 1 to 512 characters, holds no control, format,
-  line or paragraph separator character (they are escaped as `\n`, `\r`, `\t` or `\uXXXX`, and a backslash as `\\`),
-  and never holds `untrusted-`, so it cannot close its own fence.
+  task's `nonce` (16 lowercase hex, random per task). The content is 1 to 512 characters of the Basic Multilingual
+  Plane. It holds no control, format, line or paragraph separator character, no variation selector, invisible
+  filler or noncharacter, and no character outside the BMP, so no invisible tag character. Each of those is escaped
+  as `\uXXXX` in lowercase hex (a character outside the BMP as its two surrogates); `\n`, `\r` and `\t` may stand
+  for theirs, and a backslash is `\\`. No other escape is allowed, so decoding the escapes never makes a printable
+  character. The content never holds `untrusted-`, so it cannot close its own fence, escaped or decoded.
 - **`source` decides the variant.** An incident task and a finding task are two closed variants. Each names its own
   required fields, so a task cannot carry both an `incident` and a `finding`, and an `untrusted` item of an incident
   cannot claim the report as its source.
-- **Size.** The largest document the schema accepts is about 16,600 characters of compact JSON, under the 8,000-token
-  cap of N4 at 3 characters per token. Keeping a task near the 4,000-token target is the writer's job.
+- **Size.** The largest document the schema accepts (every capped field at its cap, every integer at its maximum,
+  and `untrusted` content that doubles in JSON) is about 19,000 characters of compact JSON, under the 8,000-token cap
+  of N4 at 3 characters per token. Keeping a task near the 4,000-token target is the writer's job.
 
-A reader checks three things a JSON Schema cannot: each `untrusted` item's `sha256` is the sha256 of the UTF-8 content
-between its fences, both fences use the task's `nonce`, and `allowed_actions.repository` is the task's
-`repository` as `owner/name`. A reader refuses a task that fails one, as it refuses one that does not validate.
+A reader checks what a JSON Schema cannot:
+
+- each `untrusted` item's `sha256` is the sha256 of the UTF-8 content between its fences, as stored;
+- both fences use the task's `nonce`;
+- `allowed_actions.repository` is the task's `repository` as `owner/name`;
+- a finding's `kind` is the kind Pharn Guard's fix table (`packages/core/src/fix/table.ts`) gives its `code`, and
+  the kind it gives its `signal` when one is present, so a task never carries a finding a person must decide;
+- each line range of `finding.lines` has `start` at most `end`.
+
+A reader refuses a task that fails one, as it refuses one that does not validate.
 
 ## Ids
 
@@ -56,7 +72,7 @@ with the commit trailers `Pharn-Incident: <id>` and `Pharn-Fix-Task: <id>`.
 | `created_at` | When the document was built, UTC, ISO 8601 ending in `Z`. |
 | `repository` | `owner`, `name` and `github_repo_id` of the GitHub repository. |
 | `base_commit` | The commit the fix branches from (40 or 64 lowercase hex). For a finding, the commit the report judged. |
-| `must_prove` | What the fix must prove; always includes `gate_not_blocked` (Pharn Guard's verdict on the fix is pass or warn). An incident may add `regression_test` (a test that fails at `base_commit` and passes with the fix) and `lines_covered`; a finding may add `finding_resolved` (the report on the fix no longer has the finding's code at its path) and `lines_covered`. |
+| `must_prove` | What the fix must prove; always includes `gate_not_blocked` (Pharn Guard's verdict on the fix is pass or warn). An incident may add `regression_test` (a test that fails at `base_commit` and passes with the fix) and `lines_covered` (only with at least one matched frame); a finding may add `finding_resolved` (the report on the fix no longer has the finding's code at its path) and `lines_covered` (only with `finding.lines`). |
 | `launch` | `local`, `customer_ci` or `hosted`: where the run executes. |
 | `allowed_paths` | Optional, at most 20: the only paths the fix may change; a path ending in `/` names a directory. Absent: any path the run's other rules allow. |
 | `allowed_actions` | `repository` (`owner/name`), `branch_prefix` (such as `pharn-fix/`), `may_open_pull_request`, `may_push_default_branch` (always `false`; `true` is refused) and `network_egress` (only `none`; widening it is a schema change). |
@@ -67,7 +83,7 @@ with the commit trailers `Pharn-Incident: <id>` and `Pharn-Fix-Task: <id>`.
 
 | Field | What it is |
 | --- | --- |
-| `decided_by` | `rule` (`FIX-NEW`, `WARN-PUBLIC-SOURCE`, `WARN-CANNOT-TELL` or `WARN-NOT-OPTED-IN`), `rules_version`, `decided_at` and `started_by` (`rule` or `member`). Only `FIX-NEW` starts a run with no person, and `FIX-NEW` needs a keyed source and a matched pull request (N1). |
+| `decided_by` | `rule` (`FIX-NEW`, `WARN-PUBLIC-SOURCE`, `WARN-CANNOT-TELL` or `WARN-NOT-OPTED-IN`), `rules_version`, `decided_at` and `started_by` (`rule` or `member`). Only `FIX-NEW` starts a run with no person. Each rule holds only where its condition can (observatory section 6.4): `FIX-NEW` and `WARN-NOT-OPTED-IN` need a keyed source and a matched pull request (N1), `WARN-PUBLIC-SOURCE` a public source and a matched pull request, and `WARN-CANNOT-TELL` a keyed source and no match. |
 | `incident` | `id`, `source` (`phargus`, `otlp`, `sentry` or `posthog`), `trust` (`keyed` or `public`), `environment`, `commit` (the commit in production), `signature` (`v1:` and a sha256), `class_name`, `error_code` (or null), `origin` (`uncaught`, `rejection` or `handled`) and `runtime` (`name`, `version`). |
 | `frames` | 1 to 10 in-app frames: `path`, `line`, `column` (or null), `function` (or null) and `matched`, true when the match grounded the frame in a line a landed pull request added. A `public` source passes only matched frames. |
 | `match` | Either `outcome: matched` with `landed_sha`, `pull_request`, `author_kind` (`agent`, `human` or `unknown`), `merged_at`, `line_uncovered` and `gate` (the last Pharn Guard run on that pull request: `verdict` and up to 20 `finding_codes`, or null), or only an `outcome` that says why no one pull request was matched: `file_changed_later`, `history_gap`, `list_truncated` or `ambiguous` (matched frames point at different pull requests). |
@@ -109,8 +125,9 @@ decided here. Each change and why:
 - **`match.outcome` is limited** to `matched` and the reasons whose rule offers a task by hand; `ambiguous` is added
   for frames that point at different pull requests. `no_in_app_frame`, `no_commit`, `commit_unknown` and
   `older_than_history` yield no task (rule `NONE`).
-- **`decided_by.started_by` added,** and `decided_by.rule` closed to the rules that offer a task, so the schema refuses
-  a public source that starts a run by itself (N1).
+- **`decided_by.started_by` added,** and `decided_by.rule` closed to the rules that offer a task, each tied to the
+  trust and match outcome its condition names, so the schema refuses a public source that starts a run by itself (N1)
+  and a warning whose stated reason contradicts the task.
 - **A public source carries only matched frames.** The proposal marked a public source's unmatched frames untrusted;
   here they are dropped, because only a matched frame is grounded in Pharn Guard's own data. Its `class_name` stays an
   identifier of at most 64 characters.
@@ -126,8 +143,11 @@ decided here. Each change and why:
 
 `fixtures/fix-task/valid/` holds one task per case the issue names: an incident with a matched pull request and one
 without, each incident source with `trust: keyed` and `trust: public`, three `untrusted` items, the observatory
-example, and one finding task per fixable kind; some with `allowed_paths` and some without.
+example, one finding task per fixable kind, and the grammars' edges (a route file with `$`, a class name with `::`,
+an escaped character outside the BMP); some with `allowed_paths` and some without.
 `fixtures/fix-task/invalid/` holds one refused task per rule: an unknown key, a string outside its grammar, an unknown
-`source`, an `untrusted` item without a source or hash, a text over its cap or not fenced, a fourth `untrusted` item,
-`may_push_default_branch: true`, and the incident and finding variants confused.
+`source`, an `untrusted` item without a source or hash, a text over its cap or not fenced, a tag character, a
+variation selector, an escape that decodes to a printable character, a fourth `untrusted` item,
+`may_push_default_branch: true`, a rule its trust or match contradicts, `lines_covered` with no line to cover, an
+impossible time, an integer past 2^53 - 1, and the incident and finding variants confused.
 `packages/core/test/fix-task-schema.test.ts` checks each against the schema.

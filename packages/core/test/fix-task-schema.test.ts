@@ -190,6 +190,9 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
         if (finding.signal !== undefined) {
           expect(SIGNAL_FIXES[finding.signal as keyof typeof SIGNAL_FIXES]?.kind, name).toBe(finding.kind);
         }
+        for (const range of (finding.lines as Json[] | undefined) ?? []) {
+          expect(range.start as number, `${name}: start <= end`).toBeLessThanOrEqual(range.end as number);
+        }
       }
     }
   });
@@ -199,6 +202,7 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
     const EXPECTED: Record<string, string[]> = {
       "base-commit-grammar": ["/base_commit pattern"],
       "branch-prefix-grammar": ["/allowed_actions/branch_prefix pattern"],
+      "cannot-tell-matched": ["/match/outcome enum"],
       "class-name-sentence": ["/incident/class_name pattern"],
       "class-name-too-long": ["/incident/class_name pattern"],
       "finding-kind-none": ["/finding/kind enum"],
@@ -214,6 +218,9 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
       "incident-id-grammar": ["/incident/id pattern"],
       "incident-with-finding": [" additionalProperties"],
       "incident-without-incident": [" required"],
+      "integer-over-max": ["/frames/0/line maximum"],
+      "lines-covered-no-lines": ["/finding required"],
+      "lines-covered-no-matched-frame": ["/frames contains", "/frames/0/matched const", "/frames/1/matched const"],
       "match-outcome-none": ["/match required", "/match/outcome const", "/match/outcome enum"],
       "matched-without-pr": ["/match additionalProperties", "/match required", "/match/outcome enum"],
       "may-push-default-branch": ["/allowed_actions/may_push_default_branch const"],
@@ -224,11 +231,14 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
       "not-matched-with-pr": ["/match additionalProperties", "/match required", "/match/outcome const"],
       "path-absolute": ["/finding/path pattern"],
       "path-dotdot": ["/frames/0/path pattern"],
+      "public-source-rule-keyed": ["/incident/trust const"],
       "public-started-by-rule": ["/frames/1/matched const", "/incident/trust const"],
       "public-unmatched-frame": ["/frames/1/matched const"],
       "schema-wrong": ["/schema const"],
+      "signal-p12": ["/finding/signal pattern"],
       "signature-grammar": ["/incident/signature pattern"],
       "started-by-rule-not-fix-new": ["/decided_by/rule const"],
+      "timestamp-impossible": ["/created_at pattern"],
       "unknown-incident-source": ["/incident/source enum"],
       "unknown-key-allowed-actions": ["/allowed_actions additionalProperties"],
       "unknown-key-finding": ["/finding additionalProperties"],
@@ -239,6 +249,7 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
       "unknown-trust": ["/incident/trust const", "/incident/trust enum"],
       "untrusted-bidi": ["/untrusted/0/text pattern"],
       "untrusted-closes-fence": ["/untrusted/0/text pattern"],
+      "untrusted-escape-printable": ["/untrusted/0/text pattern"],
       "untrusted-fence-mismatch": ["/untrusted/0/text pattern"],
       "untrusted-fourth-item": ["/untrusted maxItems"],
       "untrusted-no-sha256": ["/untrusted/0 required"],
@@ -246,8 +257,10 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
       "untrusted-raw-control-char": ["/untrusted/0/text pattern"],
       "untrusted-raw-newline": ["/untrusted/0/text pattern"],
       "untrusted-source-wrong-variant": ["/untrusted/0/source enum"],
+      "untrusted-tag-character": ["/untrusted/0/text pattern"],
       "untrusted-text-over-cap": ["/untrusted/2/text maxLength"],
       "untrusted-unfenced": ["/untrusted/0/text pattern"],
+      "untrusted-variation-selector": ["/untrusted/0/text pattern"],
       "untrusted-without-nonce": [" dependentRequired"],
     };
     const invalid = fixtures("invalid");
@@ -284,20 +297,43 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
     const hex = (n: number, i: number) => `${i.toString(16)}`.padStart(n, "a");
     const path = (i: number) => `${"p".repeat(250)}/${String(i).padStart(5, "0")}`;
     const nonce = base.nonce as string;
-    const content = "z".repeat(512);
+    // Every capped field at its cap, every integer at its maximum, and content whose every character doubles in JSON.
+    const big = Number.MAX_SAFE_INTEGER;
+    const owner = "o".repeat(39);
+    const repo = "r".repeat(100);
+    const content = '"'.repeat(512);
     const max: Json = {
       ...base,
+      id: "i".repeat(64),
+      created_at: "2026-12-14T10:02:12.000Z",
+      repository: { owner, name: repo, github_repo_id: big },
       allowed_paths: Array.from({ length: 20 }, (_, i) => `${path(i)}/`),
-      incident: { ...(base.incident as Json), class_name: `E${"x".repeat(63)}`, error_code: "C".repeat(64) },
+      allowed_actions: {
+        ...(base.allowed_actions as Json),
+        repository: `${owner}/${repo}`,
+        branch_prefix: `${"b".repeat(32)}/`,
+      },
+      decided_by: { ...(base.decided_by as Json), rules_version: 65535, decided_at: "2026-12-14T10:02:11.000Z" },
+      incident: {
+        ...(base.incident as Json),
+        id: "n".repeat(64),
+        environment: `e${"e".repeat(31)}`,
+        class_name: `*E${"x".repeat(62)}`,
+        error_code: "C".repeat(64),
+        origin: "rejection",
+        runtime: { name: `r${"r".repeat(31)}`, version: `1${"v".repeat(31)}` },
+      },
       frames: Array.from({ length: 10 }, (_, i) => ({
         path: path(i),
-        line: 999999,
-        column: 999999,
+        line: big,
+        column: big,
         function: `f${"n".repeat(127)}`,
         matched: true,
       })),
       match: {
         ...(base.match as Json),
+        pull_request: big,
+        merged_at: "2026-12-13T16:40:00.000Z",
         gate: {
           verdict: "fail",
           finding_codes: Array.from({ length: 20 }, (_, i) => `C${String(i).padStart(63, "X")}`),
@@ -307,19 +343,22 @@ describe("schema/fix-task.v1.json", { timeout: 60_000 }, () => {
         commit: hex(64, i),
         first_seen: "2026-12-13T16:52:00.000Z",
         last_seen: "2026-12-14T10:01:00.000Z",
-        errors: 999999999,
-        requests: 999999999999,
+        errors: big,
+        requests: big,
       })),
       untrusted: Array.from({ length: 3 }, () => ({
         field: "error_message",
-        source: "sentry",
+        source: "posthog",
         sha256: sha256(content),
         truncated: true,
         text: `<<untrusted-${nonce} ${content} untrusted-${nonce}>>`,
       })),
     };
     expect(validate(max), JSON.stringify(validate.errors)).toBe(true);
-    // 16,613 characters today; the docs page names the bound.
+    // A string one character past any cap, or an integer past its maximum, is refused: so this is the largest.
+    expect(validate({ ...max, id: "i".repeat(65) })).toBe(false);
+    expect(validate({ ...max, repository: { owner, name: repo, github_repo_id: big + 1 } })).toBe(false);
+    // 18,948 characters today; the docs page names the bound.
     expect(JSON.stringify(max).length).toBeLessThanOrEqual(24_000);
   });
 

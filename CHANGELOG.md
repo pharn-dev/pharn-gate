@@ -54,6 +54,32 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Changed
 
+- P15 fails closed when a pull request that names an incident edits the `file:` policy whose copy at the base commit
+  cannot be read (PR-number mode, a compare-API diff, a copy that does not parse): the base value is unknown, so P15
+  judges the pull request at its strictest level (`warn` in this release) whatever the pull request's copy sets, and
+  one more path-less violation says why. Before, deleting `policy.rules.P15` from the copy the pull request carries
+  turned P15 off unnoticed in those runs (the open finding of PR #408's second review; CORE-470). A repository that
+  never set P15 can now get P15 findings on such a pull request (`docs/policy.md`, `docs/LIMITS.md` "What P15
+  misses", `docs/THREAT-MODEL.md` residual 29).
+
+### Fixed
+
+- The tests-exercise check (`TESTS_NOT_EXERCISING_CHANGES`, and P15, which reads it) resolves the bare `.` and `..`:
+  a test that imports its directory's `index.ts` with `from '.'` or `from '..'` now counts as exercising it. A
+  specifier whose last segment is `.`, `..` or empty names a directory, as Node and TypeScript read it, so only its
+  `index` file counts. TI12 shares the resolver, so `vi.mock('..')` of a changed directory index is now a TI12
+  warning (CORE-470; `fixtures/exercise/pass-dot-index`, `pass-dot-dot-index`, `warn-dot-sibling`,
+  `fixtures/test-integrity/TI12/warn-dot-dot-specifier`).
+- A Python test's import now also resolves under every directory that holds a top-level package (a directory with an
+  `__init__.py` whose parent has none, from the tracked files, such as langchain's `libs/core/` and pydantic's
+  `pydantic-core/python/`) and under the test file's pytest base directory (the first directory upward from it with no
+  `__init__.py`), not only at the repository root and under `src/` (CORE-470; `fixtures/exercise/py-pass-package-root`,
+  `py-pass-basedir`, `py-warn-namespace-root`).
+- With both fixes the precision corpora were measured again for P15: it would falsely block 2.3 % of the TypeScript
+  pull requests (6.3 % before) and none of the Python ones (5.2 % before), so P15 still applies `block` as `warn`. No
+  test-integrity signal changed in any of the 1,200 pull requests (`docs/PRECISION.md` "P15 after the resolution
+  fixes", `docs/precision/core-470-rerun/`).
+
 ### Security
 
 - `pharn-guard@0.16.0` on npm carries a provenance attestation: the release workflow's `Release npm publish`

@@ -168,3 +168,54 @@ describe("CORE-104: without python3 on the runner", () => {
     SLOW,
   );
 });
+
+// CORE-470: a Python module name also resolves under the other roots of its top-level package (a directory that holds
+// the package's `__init__.py` while its own parent holds none, as langchain's `libs/*/`) and under the test file's
+// pytest base directory (the first directory upward from it that holds no `__init__.py`). The precision corpora's
+// Python false blocks of P15 were tests that import their module from such a root.
+describe("CORE-470: Python package roots other than the repository root and src/", () => {
+  const passes: Array<[string, string, string]> = [
+    [
+      "py-pass-package-root",
+      "libs/core/langchain_core/chat_history.py",
+      "a modified libs/core/tests/unit_tests/test_chat_history.py with `from langchain_core.chat_history import …`, and libs/core/langchain_core/__init__.py tracked",
+    ],
+    [
+      "py-pass-basedir",
+      ".github/scripts/check_diff.py",
+      "a modified .github/scripts/test_check_diff.py with `from check_diff import …` beside it, in a directory with no __init__.py",
+    ],
+  ];
+  for (const [name, path, why] of passes) {
+    it(
+      `${name}: ${why} exercises ${path}`,
+      async () => {
+        const c = loadCase(name);
+        const control = await runCase(withoutSubjectImport(c));
+        expect(control.testIntegrity.exercise, "control: without the import the file is not exercised").toEqual({
+          checked: 1,
+          notExercised: [path],
+        });
+        const report = await runCase(c);
+        expect(exerciseOf(report)).toEqual([]);
+        expect("exercise" in report.testIntegrity).toBe(false);
+      },
+      SLOW,
+    );
+  }
+
+  it(
+    "py-warn-namespace-root: the same import of a package with no __init__.py (a namespace package) is not resolved under libs/core, and the file is named",
+    async () => {
+      const report = await runCase(loadCase("py-warn-namespace-root"));
+      const messages = exerciseOf(report);
+      expect(messages).toHaveLength(1);
+      expect(messages[0]?.level).toBe("warn");
+      expect(report.testIntegrity.exercise).toEqual({
+        checked: 1,
+        notExercised: ["libs/core/langchain_core/chat_history.py"],
+      });
+    },
+    SLOW,
+  );
+});

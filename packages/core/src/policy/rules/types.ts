@@ -78,6 +78,12 @@ export interface PolicyRuleInput {
    * Absent when the run read no usable swap report.
    */
   swapResult?: P15SwapResult;
+  /**
+   * True when the pull request edits the `file:` policy it is checked against and that file's merge-base copy was not
+   * read as a document (`policyFileBaseUnknown`), for rule P15, which then fails closed. Absent otherwise. P11 and P14
+   * read the same fact from `agentPolicy` (`listsIncomplete` with `policyFileEdited`).
+   */
+  policyFileBaseUnknown?: true;
 }
 
 export interface PolicyEvaluation {

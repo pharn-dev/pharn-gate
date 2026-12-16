@@ -65,6 +65,8 @@ describe("TESTS_NOT_EXERCISING_CHANGES, must trigger", () => {
     ["warn-type-only", "the added test file imports only its types"],
     ["warn-alias", "the added test file imports it through an alias and a bare specifier, which are not resolved"],
     ["warn-no-assertions", "the added test file that imports it has no assertion"],
+    // CORE-470: `.` names the directory's index, never src/cart.ts beside the directory, as Node and TypeScript read it.
+    ["warn-dot-sibling", "the added src/cart/index.test.ts imports `.`, which is src/cart/index.ts, not src/cart.ts"],
   ];
   for (const [name, why] of cases) {
     it(`${name}: ${why}`, () => {
@@ -87,6 +89,9 @@ describe("TESTS_NOT_EXERCISING_CHANGES, must not trigger", () => {
     ["pass-index", "the test imports the directory whose index.ts changes"],
     ["pass-require", "a CommonJS test requires the changed .js file"],
     ["pass-dynamic-import", "the test imports the changed file dynamically"],
+    // CORE-470: the bare `.` and `..` (honojs/hono and TanStack/query tests) reach the directory's index.ts.
+    ["pass-dot-index", "an added src/cart/index.test.ts imports `.`, the directory whose index.ts changes"],
+    ["pass-dot-dot-index", "a modified src/cart/__tests__/cart.test.ts imports `..` and adds an assertion"],
   ];
   for (const [name, why] of cases) {
     it(`${name}: ${why}`, () => {

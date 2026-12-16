@@ -39,7 +39,10 @@ export function changedSources(diff: readonly DiffFile[]): Map<string, string> {
   return sources;
 }
 
-/** `dir` joined with a relative specifier, `.`, `..` and empty segments resolved; null when it climbs out of the root. */
+/**
+ * `dir` joined with a relative specifier, `.`, `..` and empty segments resolved: a repository-relative path, the empty
+ * string for the repository root itself, or null when it climbs out of the root.
+ */
 function joinRelative(dir: string, specifier: string): string | null {
   const parts = dir === "" ? [] : dir.split("/").filter((s) => s !== "" && s !== ".");
   const resolved: string[] = [];
@@ -52,7 +55,12 @@ function joinRelative(dir: string, specifier: string): string | null {
       resolved.push(part);
     }
   }
-  return resolved.length === 0 ? null : resolved.join("/");
+  return resolved.join("/");
+}
+
+/** A specifier relative to the importing file: exactly `.` or `..`, or one starting `./` or `../`. */
+function isRelativeSpecifier(specifier: string): boolean {
+  return specifier === "." || specifier === ".." || specifier.startsWith("./") || specifier.startsWith("../");
 }
 
 function extensionOf(path: string): string | null {
@@ -63,8 +71,12 @@ function extensionOf(path: string): string | null {
   return (EXTENSIONS as readonly string[]).includes(extension) ? extension : null;
 }
 
-/** The files a relative specifier may name, in order: the path, its TypeScript twin, or the path with each extension or `/index`. */
-function jsCandidates(path: string): string[] {
+/**
+ * The files a relative specifier may name, in order: the path, its TypeScript twin, or the path with each extension or
+ * `/index`. A directory (`directory`, or the repository root, the empty path) names only its `index` with each extension.
+ */
+function jsCandidates(path: string, directory: boolean): string[] {
+  if (directory || path === "") return EXTENSIONS.map((ext) => (path === "" ? `index.${ext}` : `${path}/index.${ext}`));
   const extension = extensionOf(path);
   const candidates = [path];
   if (extension !== null) {
@@ -78,22 +90,26 @@ function jsCandidates(path: string): string[] {
 }
 
 /**
- * A JavaScript or TypeScript module specifier starting `./` or `../`, joined to the directory of `fromPath`, resolved to
- * the first candidate `lookup` knows: the path itself, then, for a path with a JavaScript extension, its TypeScript twin
- * (`./a.js` names `a.ts`); for a path with no JS/TS extension, the path with each extension (TypeScript first), then
- * `/index` with each. `lookup` maps a candidate to the path to return (or undefined). Bare and alias specifiers, and a
- * specifier that climbs out of the repository root, resolve to null. Text only: no file is read.
+ * A relative JavaScript or TypeScript module specifier (exactly `.` or `..`, or one starting `./` or `../`), joined to
+ * the directory of `fromPath`, resolved to the first candidate `lookup` knows: the path itself, then, for a path with a
+ * JavaScript extension, its TypeScript twin (`./a.js` names `a.ts`); for a path with no JS/TS extension, the path with
+ * each extension (TypeScript first), then `/index` with each. A specifier whose last segment is `.`, `..` or empty
+ * (`'.'`, `'..'`, `'../'`) names a directory, as Node and TypeScript resolve it, and so does the repository root: only
+ * its `index` with each extension (`'.'` in `src/a/x.test.ts` names `src/a/index.ts`; CORE-470). `lookup` maps a
+ * candidate to the path to return (or undefined). Bare and alias specifiers, and a specifier that climbs out of the
+ * repository root, resolve to null. Text only: no file is read.
  */
 export function resolveRelativeModule(
   fromPath: string,
   specifier: string,
   lookup: (candidate: string) => string | undefined,
 ): string | null {
-  if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
+  if (!isRelativeSpecifier(specifier)) return null;
   const dir = fromPath.slice(0, Math.max(0, fromPath.lastIndexOf("/")));
   const path = joinRelative(dir, specifier);
   if (path === null) return null;
-  for (const candidate of jsCandidates(path)) {
+  const last = specifier.slice(specifier.lastIndexOf("/") + 1);
+  for (const candidate of jsCandidates(path, last === "" || last === "." || last === "..")) {
     const target = lookup(candidate);
     if (target !== undefined) return target;
   }
@@ -233,8 +249,8 @@ export function resolvePythonModule(
 
 /**
  * The changed source file a mock replaces, or null. JavaScript and TypeScript: `vi.mock`, `vi.doMock`, `jest.mock` and
- * `jest.doMock` with a specifier starting `./` or `../`, joined to the directory of `testPath`, resolved to the first
- * candidate in the changed set. Python: `patch`, `mock.patch`, `unittest.mock.patch`, `mocker.patch` and
+ * `jest.doMock` with a relative specifier (`.`, `..`, or one starting `./` or `../`), joined to the directory of
+ * `testPath`, resolved to the first candidate in the changed set (`resolveRelativeModule`). Python: `patch`, `mock.patch`, `unittest.mock.patch`, `mocker.patch` and
  * `monkeypatch.setattr` with a dotted name, tried from the longest module prefix down, as `P.py`, `P/__init__.py`,
  * `src/P.py` and `src/P/__init__.py` (`resolvePythonModule`, in work linear in the specifier). Bare and alias specifiers
  * and the `.object` forms resolve to nothing. The result is the new path of the changed entry.

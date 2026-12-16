@@ -1,0 +1,56 @@
+# The three corrections docs/PRECISION.md names ("P15 after the resolution fixes"): the CORE-470 verdict script (left) and
+# docs/precision/core-470-rerun/verdicts.py (right), the header and path lines aside; line numbers are the CORE-470 script's.
+42,44c42,45
+<         if spec in (".", "..") and tnoext == res + "/index":
+<             return "bare relative specifier '" + spec + "' (the directory's index) not resolved"
+<         if tnoext == res or tnoext == res + "/index": return "direct"
+---
+>         last = spec.rsplit("/", 1)[-1]
+>         if last in ("", ".", ".."):
+>             if tnoext == res + "/index" or (res == "" and tnoext == "index"): return "direct"
+>         elif tnoext == res or tnoext == res + "/index": return "direct"
+52c53
+< def reaches_py(spec, target):
+---
+> def reaches_py(spec, target, test, resolved):
+54a56,59
+>     if target in resolved(test, spec):
+>         # The check maps this name to the file (pythonModulePaths with the package layout): a direct import whose
+>         # evidence it did not count.
+>         return "direct import not counted (assertions, type test or count)"
+56c61,64
+<         return "module under a package root the check does not resolve"
+---
+>         # A one-part name the check does not map to the file is another module of that name (stdlib `types`, `json`,
+>         # `datetime`, third-party `mypy`), not this file; a longer name is this module under a root the check misses.
+>         if "." in spec:
+>             return "module under a package root the check does not resolve"
+58c66,67
+<     if ("." + top + ".") in ("." + mod + "."): return "package import"
+---
+>     packages = mod.rsplit(".", 1)[0] if "." in mod else ""
+>     if ("." + top + ".") in ("." + packages + "."): return "package import"
+72a82,100
+>     inits = None
+>     def resolver(test, spec, _cache={}):
+>         global inits
+>         if inits is None:
+>             inits = [l for l in git(cache, "ls-tree", "-r", "--name-only", p["headSha"]).splitlines() if l.endswith("/__init__.py")]
+>         packages = {i[: -len("/__init__.py")] for i in inits}
+>         roots = {}
+>         for d in packages:
+>             parent = d.rsplit("/", 1)[0] if "/" in d else ""
+>             if parent in packages: continue
+>             roots.setdefault(d.rsplit("/", 1)[-1], []).append(parent)
+>         parts = spec.split(".")
+>         base = test.rsplit("/", 1)[0] if "/" in test else ""
+>         while base and base in packages: base = base.rsplit("/", 1)[0] if "/" in base else ""
+>         out = set()
+>         for root in ["", "src", *roots.get(parts[0], []), base]:
+>             pre = root + "/" if root else ""
+>             out |= {pre + "/".join(parts) + ".py", pre + "/".join(parts) + "/__init__.py"}
+>         return out
+95c123
+<                         if x.endswith(".py"): how = reaches_py(spec, x)
+---
+>                         if x.endswith(".py"): how = reaches_py(spec, x, t, resolver)

@@ -76,14 +76,59 @@ function moduleSegmentOk(segment: string): boolean {
 }
 
 /**
+ * Where the tracked files put Python packages, for the import roots of `pythonModulePaths` (CORE-470): every directory
+ * that holds an `__init__.py` (`packages`), and, by name, the directories that hold a top-level package (`roots`): a
+ * package directory whose parent holds no `__init__.py`. `libs/core/langchain_core/__init__.py` with no
+ * `libs/core/__init__.py` makes `libs/core` a root of `langchain_core`. A namespace package (no `__init__.py`) makes no
+ * root. By path only: no file is read.
+ */
+export interface PythonPackageLayout {
+  packages: ReadonlySet<string>;
+  roots: ReadonlyMap<string, readonly string[]>;
+}
+
+/** The package layout of a list of repository paths (see `PythonPackageLayout`), in one pass over them. */
+export function pythonPackageLayout(paths: Iterable<string>): PythonPackageLayout {
+  const packages = new Set<string>();
+  for (const path of paths) {
+    if (path === "__init__.py" || !path.endsWith("/__init__.py")) continue;
+    packages.add(path.slice(0, -"/__init__.py".length));
+  }
+  const roots = new Map<string, string[]>();
+  for (const dir of packages) {
+    const slash = dir.lastIndexOf("/");
+    const parent = slash === -1 ? "" : dir.slice(0, slash);
+    if (packages.has(parent)) continue;
+    const name = dir.slice(slash + 1);
+    const list = roots.get(name);
+    if (list === undefined) roots.set(name, [parent]);
+    else list.push(parent);
+  }
+  return { packages, roots };
+}
+
+/**
+ * The directory pytest puts first on `sys.path` for the test file at `testPath` in its default `prepend` import mode:
+ * the first directory upward from the file's own that holds no `__init__.py` (the empty string for the repository root).
+ */
+function pytestBasedir(testPath: string, packages: ReadonlySet<string>): string {
+  let dir = testPath.slice(0, Math.max(0, testPath.lastIndexOf("/")));
+  while (dir !== "" && packages.has(dir)) dir = dir.slice(0, Math.max(0, dir.lastIndexOf("/")));
+  return dir;
+}
+
+/**
  * The repository paths a Python module name, as the Python index writes it, can mean for the test file at `testPath`
  * (CORE-104). An absolute name `a.b.c` gives `a/b/c.py` and `a/b/c/__init__.py`, at the repository root and then under
- * `src/`. A relative name resolves from the test file's directory: one leading dot is that directory and each further
- * dot one level up; it gives the same two paths there (the package's `__init__.py` alone for dots with no name). A name
- * that climbs above the root, or that has an empty segment or a path separator, gives none. Syntax only: nothing is
- * looked up.
+ * `src/`; with a `layout` (CORE-470), also under each other root of the top-level package `a`
+ * (`libs/core/langchain_core/x.py` for `langchain_core.x`) and under the test file's pytest base directory, the first
+ * directory upward from it that holds no `__init__.py` (`.github/scripts/check_diff.py` for `check_diff` imported by
+ * `.github/scripts/test_check_diff.py`). A relative name resolves from the test file's directory: one leading dot is
+ * that directory and each further dot one level up; it gives the same two paths there (the package's `__init__.py`
+ * alone for dots with no name). A name that climbs above the root, or that has an empty segment or a path separator,
+ * gives none. Syntax and the layout's paths only: no file is read.
  */
-export function pythonModulePaths(testPath: string, name: string): string[] {
+export function pythonModulePaths(testPath: string, name: string, layout?: PythonPackageLayout): string[] {
   let dots = 0;
   while (dots < name.length && name[dots] === ".") dots++;
   const rest = name.slice(dots);
@@ -92,7 +137,16 @@ export function pythonModulePaths(testPath: string, name: string): string[] {
   if (dots === 0) {
     if (parts.length === 0) return [];
     const module = parts.join("/");
-    return ["", "src/"].flatMap((root) => [`${root}${module}.py`, `${root}${module}/__init__.py`]);
+    const roots = ["", "src"];
+    if (layout !== undefined) {
+      for (const root of [...(layout.roots.get(parts[0] as string) ?? []), pytestBasedir(testPath, layout.packages)]) {
+        if (!roots.includes(root)) roots.push(root);
+      }
+    }
+    return roots.flatMap((root) => {
+      const prefix = root === "" ? "" : `${root}/`;
+      return [`${prefix}${module}.py`, `${prefix}${module}/__init__.py`];
+    });
   }
   const dir = testPath.split("/").slice(0, -1);
   const up = dots - 1;
@@ -108,11 +162,12 @@ export function pythonModulePaths(testPath: string, name: string): string[] {
  * file of its language family the change adds or modifies imports it directly and keeps or raises its assertion count:
  * an added test file with at least one assertion at head, or a compared test file (modified, or renamed between two
  * test paths) whose diff adds or removes a line and whose head has at least one assertion and no fewer than its base,
- * counting the assertions of its tests. For a JavaScript or TypeScript test file the imports are the head file's module
- * specifiers (`headImports`) that start `./` or `../`, resolved from the test file's head path with
- * `resolveRelativeModule` against the tracked files and the diff's new paths; they never count for a `.py` file. For a
- * Python test file they are the module names of its import statements (`headImports`, from the Python index), each
- * mapped with `pythonModulePaths`; they count only for a `.py` file (CORE-104). With `python` false (no usable Python
+ * counting the assertions of its tests. For a JavaScript or TypeScript test file the imports are the head file's
+ * relative module specifiers (`headImports`: `.`, `..`, or starting `./` or `../`), resolved from the test file's head
+ * path with `resolveRelativeModule` against the tracked files and the diff's new paths; they never count for a `.py`
+ * file. For a Python test file they are the module names of its import statements (`headImports`, from the Python
+ * index), each mapped with `pythonModulePaths` under the package layout of the tracked files and the diff's new paths
+ * (`pythonPackageLayout`); they count only for a `.py` file (CORE-104, CORE-470). With `python` false (no usable Python
  * interpreter for the touched Python test files) Python source files are not asked. A test file that could not be
  * indexed gives no evidence. Null when there is no candidate.
  */
@@ -148,10 +203,12 @@ export function detectUnexercisedChanges(
 
   const wanted = new Set(candidates);
   const exercised = new Set<string>();
+  let layout: PythonPackageLayout | undefined;
   for (const { path, imports } of evidence) {
     if (languageOf(path) === "py") {
+      layout ??= pythonPackageLayout(known);
       for (const name of imports) {
-        for (const target of pythonModulePaths(path, name)) if (wanted.has(target)) exercised.add(target);
+        for (const target of pythonModulePaths(path, name, layout)) if (wanted.has(target)) exercised.add(target);
       }
       continue;
     }

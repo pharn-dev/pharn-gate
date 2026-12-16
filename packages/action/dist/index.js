@@ -39942,6 +39942,12 @@ var P15_DIFF_UNAVAILABLE_DETAIL = "diff unavailable; whether the fix PR's tests 
 var P15_SOURCES_UNAVAILABLE_DETAIL = "test files not read; whether the fix PR's tests exercise its change could not be checked";
 var P15_INDEX_UNAVAILABLE_DETAIL = "changed test files not compared; whether the fix PR's tests exercise its change could not be checked";
 var P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed tests pass on the base sources too";
+var P15_BASE_UNREADABLE_DETAIL = "policy file edited and unreadable at the merge base; P15 applied at its strictest level";
+function policyFileBaseUnknown(policy, diff, base) {
+  if (policy?.source !== "file" || typeof policy.path !== "string" || diff === null) return false;
+  if (base !== void 0 && base.kind !== "unreadable") return false;
+  return diff.some((entry) => entry.path === policy.path || entry.oldPath === policy.path);
+}
 function p15SwapResult(check2) {
   if (check2 === void 0) return void 0;
   if (check2.result === "proof" && check2.mode !== "two-run") return void 0;
@@ -39949,15 +39955,16 @@ function p15SwapResult(check2) {
 }
 var P15_STRICTEST = "warn";
 var RANK4 = { info: 1, warn: 2, block: 3 };
-function p15Severity(policy) {
+function p15Severity(policy, baseUnknown = false) {
   const resolved = resolveOptInSeverity(policy, "P15");
-  if (resolved.severity !== null && RANK4[resolved.severity] > RANK4[P15_STRICTEST]) {
-    return { severity: P15_STRICTEST, lowered: resolved.lowered, capped: true };
+  const capped = resolved.severity !== null && RANK4[resolved.severity] > RANK4[P15_STRICTEST];
+  if (capped || baseUnknown && policy.source === "file") {
+    return { severity: P15_STRICTEST, lowered: resolved.lowered, capped };
   }
   return { ...resolved, capped: false };
 }
-function p15Applies(policy, fixes) {
-  return policy !== void 0 && (fixes?.length ?? 0) > 0 && p15Severity(policy).severity !== null;
+function p15Applies(policy, fixes, baseUnknown = false) {
+  return policy !== void 0 && (fixes?.length ?? 0) > 0 && p15Severity(policy, baseUnknown).severity !== null;
 }
 var UNAVAILABLE_DETAIL = {
   diff: P15_DIFF_UNAVAILABLE_DETAIL,
@@ -39966,8 +39973,9 @@ var UNAVAILABLE_DETAIL = {
 };
 function detectP15(input) {
   const { policy, fixes } = input;
-  if (!p15Applies(policy, fixes)) return [];
-  const severity2 = p15Severity(policy).severity;
+  const baseUnknown = input.policyFileBaseUnknown === true;
+  if (!p15Applies(policy, fixes, baseUnknown)) return [];
+  const severity2 = p15Severity(policy, baseUnknown).severity;
   const finding2 = (path, detail) => ({
     id: "P15",
     fallback: severity2,
@@ -39982,6 +39990,7 @@ function detectP15(input) {
   if ("unavailable" in exercise) findings.push(finding2(null, UNAVAILABLE_DETAIL[exercise.unavailable]));
   else for (const path of exercise.notExercised) findings.push(finding2(path, P15_PATH_DETAIL));
   if (input.swapResult === "tests-do-not-detect-change") findings.push(finding2(null, P15_SWAP_UNDETECTED_DETAIL));
+  if (baseUnknown && findings.length > 0) findings.push(finding2(null, P15_BASE_UNREADABLE_DETAIL));
   return findings;
 }
 
@@ -40030,7 +40039,7 @@ function evaluatePolicyRules(input) {
   const lowered = /* @__PURE__ */ new Set();
   if (input.agentPolicy?.lowered === true) lowered.add("P11");
   if (consistency?.lowered === true) lowered.add("P07");
-  const p15 = p15Severity(policy);
+  const p15 = p15Severity(policy, input.policyFileBaseUnknown === true);
   if (p15.lowered) lowered.add("P15");
   const resolve2 = (findings) => {
     const out = [];
@@ -40346,6 +40355,11 @@ var RULE_MESSAGES = {
     if (violations.some((violation) => violation.detail === P15_SWAP_UNDETECTED_DETAIL)) {
       sentences.push(
         "This pull request names an incident it fixes, and the swap check found that its changed tests pass on the base sources too, so they do not detect the change."
+      );
+    }
+    if (violations.some((violation) => violation.detail === P15_BASE_UNREADABLE_DETAIL)) {
+      sentences.push(
+        "This pull request edits the policy file, and its version at the merge base could not be read, so P15 was applied at its strictest level whatever the pull request's version sets."
       );
     }
     if (evaluation.p15Capped === true) {
@@ -41819,7 +41833,10 @@ function joinRelative(dir, specifier) {
       resolved.push(part);
     }
   }
-  return resolved.length === 0 ? null : resolved.join("/");
+  return resolved.join("/");
+}
+function isRelativeSpecifier(specifier) {
+  return specifier === "." || specifier === ".." || specifier.startsWith("./") || specifier.startsWith("../");
 }
 function extensionOf3(path) {
   const basename = path.slice(path.lastIndexOf("/") + 1);
@@ -41828,7 +41845,8 @@ function extensionOf3(path) {
   const extension = basename.slice(dot + 1);
   return EXTENSIONS.includes(extension) ? extension : null;
 }
-function jsCandidates(path) {
+function jsCandidates(path, directory) {
+  if (directory || path === "") return EXTENSIONS.map((ext) => path === "" ? `index.${ext}` : `${path}/index.${ext}`);
   const extension = extensionOf3(path);
   const candidates = [path];
   if (extension !== null) {
@@ -41841,11 +41859,12 @@ function jsCandidates(path) {
   return candidates;
 }
 function resolveRelativeModule(fromPath, specifier, lookup2) {
-  if (!specifier.startsWith("./") && !specifier.startsWith("../")) return null;
+  if (!isRelativeSpecifier(specifier)) return null;
   const dir = fromPath.slice(0, Math.max(0, fromPath.lastIndexOf("/")));
   const path = joinRelative(dir, specifier);
   if (path === null) return null;
-  for (const candidate of jsCandidates(path)) {
+  const last = specifier.slice(specifier.lastIndexOf("/") + 1);
+  for (const candidate of jsCandidates(path, last === "" || last === "." || last === "..")) {
     const target = lookup2(candidate);
     if (target !== void 0) return target;
   }
@@ -43207,7 +43226,30 @@ function assertionsOf(tests2) {
 function moduleSegmentOk(segment) {
   return segment !== "" && !segment.includes("/") && !segment.includes("\\");
 }
-function pythonModulePaths(testPath, name) {
+function pythonPackageLayout(paths) {
+  const packages = /* @__PURE__ */ new Set();
+  for (const path of paths) {
+    if (path === "__init__.py" || !path.endsWith("/__init__.py")) continue;
+    packages.add(path.slice(0, -"/__init__.py".length));
+  }
+  const roots = /* @__PURE__ */ new Map();
+  for (const dir of packages) {
+    const slash = dir.lastIndexOf("/");
+    const parent = slash === -1 ? "" : dir.slice(0, slash);
+    if (packages.has(parent)) continue;
+    const name = dir.slice(slash + 1);
+    const list = roots.get(name);
+    if (list === void 0) roots.set(name, [parent]);
+    else list.push(parent);
+  }
+  return { packages, roots };
+}
+function pytestBasedir(testPath, packages) {
+  let dir = testPath.slice(0, Math.max(0, testPath.lastIndexOf("/")));
+  while (dir !== "" && packages.has(dir)) dir = dir.slice(0, Math.max(0, dir.lastIndexOf("/")));
+  return dir;
+}
+function pythonModulePaths(testPath, name, layout) {
   let dots = 0;
   while (dots < name.length && name[dots] === ".") dots++;
   const rest = name.slice(dots);
@@ -43216,7 +43258,16 @@ function pythonModulePaths(testPath, name) {
   if (dots === 0) {
     if (parts.length === 0) return [];
     const module2 = parts.join("/");
-    return ["", "src/"].flatMap((root) => [`${root}${module2}.py`, `${root}${module2}/__init__.py`]);
+    const roots = ["", "src"];
+    if (layout !== void 0) {
+      for (const root of [...layout.roots.get(parts[0]) ?? [], pytestBasedir(testPath, layout.packages)]) {
+        if (!roots.includes(root)) roots.push(root);
+      }
+    }
+    return roots.flatMap((root) => {
+      const prefix = root === "" ? "" : `${root}/`;
+      return [`${prefix}${module2}.py`, `${prefix}${module2}/__init__.py`];
+    });
   }
   const dir = testPath.split("/").slice(0, -1);
   const up = dots - 1;
@@ -43250,10 +43301,12 @@ function detectUnexercisedChanges(diff, touched, repoFiles, excluded, python = t
   }
   const wanted = new Set(candidates);
   const exercised = /* @__PURE__ */ new Set();
+  let layout;
   for (const { path, imports } of evidence) {
     if (languageOf(path) === "py") {
+      layout ??= pythonPackageLayout(known2);
       for (const name of imports) {
-        for (const target of pythonModulePaths(path, name)) if (wanted.has(target)) exercised.add(target);
+        for (const target of pythonModulePaths(path, name, layout)) if (wanted.has(target)) exercised.add(target);
       }
       continue;
     }
@@ -51113,8 +51166,9 @@ function check(input) {
   });
   const fixes = namedIncidents(input.fixes);
   const configRepo = configRepoPath(input.configPath, input.repoRoot);
+  const p15BaseUnknown = policyFileBaseUnknown(input.policy, parsedDiff, input.policyFileBase);
   let fixExercise;
-  if (p15Applies(input.policy, fixes)) {
+  if (p15Applies(input.policy, fixes, p15BaseUnknown)) {
     const sources = input.testSources;
     const excluded = parsedDiff !== null && input.policy !== void 0 && exclusionsApply(input.policy, parsedDiff, configRepo) ? isExcluded : () => false;
     if (parsedDiff === null) fixExercise = { unavailable: "diff" };
@@ -51146,6 +51200,7 @@ function check(input) {
     ...fixes.length === 0 ? {} : { fixes },
     ...fixExercise === void 0 ? {} : { fixExercise },
     ...swapResult === void 0 ? {} : { swapResult },
+    ...p15BaseUnknown ? { policyFileBaseUnknown: true } : {},
     ...detection === void 0 || agentPolicy === void 0 ? {} : { agentPr: detection, agentPolicy },
     ...input.policySettingsSources === void 0 ? {} : { settingsSources: input.policySettingsSources },
     ...input.agentInstructionSources === void 0 ? {} : { agentInstructions: input.agentInstructionSources },

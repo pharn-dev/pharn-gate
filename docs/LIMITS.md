@@ -1172,8 +1172,9 @@ to a later line or appear where none was given before. Everything the lookup can
   files. Keeping them inside that run's limits on time and output is best effort, so a run can still be killed at 30 s
   and leave no Python test index.
 
-- **Bare specifiers.** `vi.mock("axios")` and every specifier that does not start with `./` or `../` is not resolved,
-  so a package of the repository imported by its name is missed.
+- **Bare specifiers.** `vi.mock("axios")` and every specifier that is not relative (`.`, `..`, or one starting `./` or
+  `../`) is not resolved, so a package of the repository imported by its name is missed. A mock of `.` or `..` names
+  that directory's `index` file (CORE-470).
 - **Alias specifiers.** `@/cart`, `~/cart`, `#cart` and any path alias or `paths` mapping from `tsconfig.json` or the
   runner's config are not resolved.
 - **Mocks in setup files.** A mock in a setup file the runner loads, or in a file the diff does not show as a test
@@ -1777,9 +1778,11 @@ fail a pull request that names an incident it fixes, through rule P15 ([What P15
 - **Direct imports only.** A source file counts only when a changed test file imports it itself. A file reached
   through another source file (a re-export from an `index.ts`, a helper that imports it) is not followed, because the
   check does not read source files.
-- **Relative specifiers only (JS/TS).** `./` and `../` specifiers are resolved against the tracked files and the diff's new
-  paths: the path itself, its TypeScript twin for a `.js`, `.jsx`, `.mjs` or `.cjs` spelling, then the path with each
-  of the eight JS/TS extensions (TypeScript first), then its `/index` file. Bare specifiers, tsconfig `paths` aliases
+- **Relative specifiers only (JS/TS).** `./` and `../` specifiers, and the bare `.` and `..` (CORE-470), are resolved
+  against the tracked files and the diff's new paths: the path itself, its TypeScript twin for a `.js`, `.jsx`, `.mjs`
+  or `.cjs` spelling, then the path with each of the eight JS/TS extensions (TypeScript first), then its `/index` file.
+  A specifier whose last segment is `.`, `..` or empty (`'.'`, `'..'`, `'../'`) names a directory, as Node and
+  TypeScript read it: only its `index` file counts, never a file named like the directory. Bare specifiers, tsconfig `paths` aliases
   (`@/cart`, `~/cart`), `#` subpath imports, workspace packages (`@scope/pkg`) and absolute paths are not resolved, so a
   test that imports its subject through one of them does not count; a monorepo whose tests import their package by
   name sees the warning for every changed file.
@@ -1791,15 +1794,23 @@ fail a pull request that names an incident it fixes, through rule P15 ([What P15
 - **Python module names (CORE-104).** A Python test file's `import` and `from … import` statements count wherever
   they are in the file, inside a test function too. `import a.b` (with or without `as`) gives `a.b`; `from a.b import
   c` gives `a.b` and `a.b.c`; a star import gives the module alone. A name `a.b` means `a/b.py` or `a/b/__init__.py`,
-  at the repository root or under `src/`. A relative import resolves from the test file's directory (one dot is that
+  at the repository root, under `src/`, under every other directory that holds a top-level package `a` (a directory
+  `a` with an `__init__.py` whose parent has none, from the tracked files: `libs/core/` for
+  `libs/core/langchain_core/__init__.py`, `pydantic-core/python/` for `pydantic_core`; CORE-470), and under the test
+  file's pytest base directory, the first directory upward from it that holds no `__init__.py` (where pytest's default
+  `prepend` import mode puts it on `sys.path`, so `.github/scripts/test_check_diff.py` reaches
+  `.github/scripts/check_diff.py`). A package name found under several roots counts for each copy, though a test
+  runs only the one its environment installs. A relative import resolves from the test file's directory (one dot is that
   directory, each further dot one level up), so `from . import billing` beside `billing.py` counts; one that climbs
   above the root means nothing. At most 1000 distinct module names are kept per Python test file (the same cap as the
   JS/TS specifiers, core's `MAX_TEST_IMPORTS`), in the order Python's `ast.walk` meets them (the module's own
   statements first), and a name longer than 500 characters is left out. Not resolved, so a test that reaches its
   subject only this way does not count: dynamic imports (`importlib.import_module`, `__import__`), namespace packages
-  (a package without `__init__.py` imported by its own name, or one spread over several directories), source roots
-  other than the repository root and `src/` (`lib/`, a monorepo package directory), `sys.path` edits, fixtures defined
-  in `conftest.py` and plugins named in `pytest_plugins`, and an import of the source through another source file.
+  (a package without `__init__.py` imported by its own name, or one spread over several directories) outside the
+  repository root, `src/` and the test's base directory, source roots set only in configuration (pytest's
+  `pythonpath`, a `pyproject.toml` package directory, an editable install, the `importlib` import mode), `sys.path`
+  edits, fixtures defined in `conftest.py` and plugins named in `pytest_plugins`, and an import of the source through
+  another source file.
   The message's closing sentence still says "(a relative import)", the JS/TS rule; for a Python file this rule applies.
 - **Which changes are asked.** Only added, modified or renamed JS/TS and Python (`.py`) files with at least one added
   line. Not asked: test files (by the test globs of TI01, `test_*.py` and `*_test.py` included), declaration files
@@ -2912,8 +2923,10 @@ so it misses what that check misses. What it misses:
   violations, the proving tests are named in `swapCheck.cases` for a reviewer, and while P15 applies `warn` at most, a
   forged `proof` removes a warning, never a block.
 - **JavaScript, TypeScript and Python only.** A changed Go, Java or Ruby file, or any other language, is not asked, so
-  a fix written only in one of them is not judged. A Python source root other than the repository root and `src/` is
-  not resolved, so its tests do not count.
+  a fix written only in one of them is not judged. A Python source root set only in configuration (pytest's
+  `pythonpath`, a package directory named in `pyproject.toml`) is not resolved, so its tests do not count; a root that
+  holds a package's `__init__.py`, and the test's own pytest base directory, are
+  ([What the tests-exercise check misses](#what-the-tests-exercise-check-misses)).
 - **A pull request that does not name its incident is not judged.** P15 reads `meta.fixes` (§9): a `Pharn-Incident:`
   trailer or a `pharn/incident-<id>` label, read by the Action on a pull request run only. A fix whose commits and
   labels name no incident, a push run, a `merge_group` or `pull_request_target` run and the CLI are never judged. A
@@ -2923,17 +2936,24 @@ so it misses what that check misses. What it misses:
   without edits and changes that only remove lines are not asked, so a fix that lives only in one of them gives nothing.
   `coverage.exclude` leaves a file out unless the pull request edits the config in use or a workflow (and the exclusions
   are not the app policy's), as for P14.
-- **It ships at `warn` only.** Its evidence falsely flags more than 1 % of pull requests on the precision corpora, so a
+- **It ships at `warn` only.** Its evidence falsely flags more than 1 % of pull requests on the precision corpora
+  (2.3 % of the TypeScript corpus after the `.`, `..` and Python package-root fixes, 0.0 % of the Python one), so a
   policy's `block` applies as `warn` and P15 never fails the check in this release
-  ([`docs/PRECISION.md`](PRECISION.md#p15-on-the-precision-corpora-core-470-2026-12-16)).
+  ([`docs/PRECISION.md`](PRECISION.md#p15-after-the-resolution-fixes-core-470-follow-up-2026-12-16)). Most of what
+  remains is a test that imports only types from the changed file, which does not count.
 - **It fails closed.** With no diff, or with test files that were not read (test integrity `off`, a compare-API diff,
   PR-number mode) or could not be compared (the merge base unreadable, for example in a shallow checkout), P15 flags
   every pull request that names an incident and changes a source file it asks about, whatever its tests. A change that
   asks about no file (docs, config, lockfiles, tests only) gives nothing even then. With no Python interpreter, a
   changed Python test file gives no evidence, but the JavaScript and TypeScript test files still count.
-- **An unreadable base copy of an edited `file:` policy.** When the `file:` policy at the base commit cannot be read
-  (PR-number mode, a compare-API diff), a pull request that edits the file can remove P15 from its own copy, the gap P14
-  has for its caps. Without a local diff its test files are not read either, so a P15 the head still sets fails closed.
+- **An unreadable base copy of an edited `file:` policy fails closed.** When the pull request edits the `file:` policy
+  and its copy at the base commit cannot be read (PR-number mode, a compare-API diff, a copy that does not parse),
+  whether that copy set P15 is unknown, so P15 judges a pull request that names an incident at its strictest level
+  (`warn` in this release) whatever the pull request's copy sets, and adds one path-less violation that says why
+  (CORE-470). A pull request that names an incident and edits the policy file in such a run can therefore get P15
+  findings its repository never asked for. With no diff at all, whether the file was edited is unknown, and P15 runs
+  only when the copy the run read sets it (it then fails closed on the diff). P11 and P14 still have the narrower gap:
+  they fail closed only while the head copy still sets protected paths or a cap.
 
 ### What P07 misses
 

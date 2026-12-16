@@ -1,4 +1,6 @@
+import type { DiffFile } from "../../diff/unified.js";
 import type { SwapCheck } from "../../swap/types.js";
+import type { PolicyFileBase } from "../agents.js";
 import type { ResolvedPolicy } from "../resolved.js";
 import { resolveOptInSeverity } from "./severity.js";
 import type { PolicyRuleInput, PolicyViolationSeverity, RuleFinding } from "./types.js";
@@ -17,6 +19,31 @@ export const P15_INDEX_UNAVAILABLE_DETAIL =
   "changed test files not compared; whether the fix PR's tests exercise its change could not be checked";
 /** The detail of the one violation a swap check result of `tests-do-not-detect-change` gives (`swapResult`). */
 export const P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed tests pass on the base sources too";
+/**
+ * The detail of the one violation added when the fix pull request edits the `file:` policy and its merge-base copy was
+ * not read (`policyFileBaseUnknown`), so P15 applied at `P15_STRICTEST` whatever the head copy sets.
+ */
+export const P15_BASE_UNREADABLE_DETAIL =
+  "policy file edited and unreadable at the merge base; P15 applied at its strictest level";
+
+/**
+ * Whether the pull request edits the `file:` policy it is checked against (the diff names its path, as new or old path)
+ * while that file's merge-base copy was not read as a document: `unreadable` (no local diff, as in PR-number mode or with
+ * a compare-API diff, or a copy that could not be read or parsed) or not read at all. What the merge-base copy set is
+ * then unknown, so a head copy that deletes or lowers `policy.rules.P15` cannot be told apart from one that never set
+ * it, and P15 fails closed (`p15Severity`). An `absent` base (the pull request adds the file) and a base read as a
+ * document (united with the head copy) give false, and so do an app policy and a missing diff, where whether the file
+ * was edited is not known (as for P11 and P14). Paths only: nothing is read.
+ */
+export function policyFileBaseUnknown(
+  policy: ResolvedPolicy | undefined,
+  diff: readonly DiffFile[] | null,
+  base: PolicyFileBase | undefined,
+): boolean {
+  if (policy?.source !== "file" || typeof policy.path !== "string" || diff === null) return false;
+  if (base !== undefined && base.kind !== "unreadable") return false;
+  return diff.some((entry) => entry.path === policy.path || entry.oldPath === policy.path);
+}
 
 /**
  * What the tests-exercise check found for P15, as `check()` computes it for a fix pull request: how many changed source
@@ -58,8 +85,9 @@ export function p15SwapResult(check: Pick<SwapCheck, "result" | "mode"> | undefi
 
 /**
  * The strictest level P15 applies in this release: `warn`. Its evidence (a direct import and an assertion count) was
- * measured on the precision corpora (docs/PRECISION.md, "P15 on the precision corpora") and falsely blocks more than
- * 1 % of pull requests, so P15 ships at warn only (CORE-470). `block` stays a valid value (the policy grammar is shared
+ * measured on the precision corpora (docs/PRECISION.md, "P15 on the precision corpora" and "P15 after the resolution
+ * fixes") and falsely blocks more than 1 % of pull requests (2.3 % of the TypeScript corpus after the `.`, `..` and
+ * Python package-root fixes), so P15 ships at warn only (CORE-470). `block` stays a valid value (the policy grammar is shared
  * with the app's policy editor and with older and newer builds) and applies as `warn`, and the POLICY_P15 message says
  * so. Raising this to `block` is the one change that ships it as block, once a re-run measures under 1 %.
  */
@@ -70,27 +98,38 @@ const RANK: Record<PolicyViolationSeverity, number> = { info: 1, warn: 2, block:
 /**
  * The severity of P15 under a policy: off by default, so null unless `policy.rules.P15` sets it (see
  * `resolveOptInSeverity`), and at most `P15_STRICTEST`. `capped` says the policy asked for more than that; `lowered`
- * reads the values the policy copies set, so a head copy below its base copy is named whatever applies.
+ * reads the values the policy copies set, so a head copy below its base copy is named whatever applies. With
+ * `baseUnknown` (`policyFileBaseUnknown`: the pull request edits a `file:` policy whose merge-base copy was not read) it
+ * fails closed: `P15_STRICTEST`, whatever the head copy sets, since the base copy may have set it.
  */
-export function p15Severity(policy: ResolvedPolicy): {
+export function p15Severity(
+  policy: ResolvedPolicy,
+  baseUnknown = false,
+): {
   severity: PolicyViolationSeverity | null;
   lowered: boolean;
   capped: boolean;
 } {
   const resolved = resolveOptInSeverity(policy, "P15");
-  if (resolved.severity !== null && RANK[resolved.severity] > RANK[P15_STRICTEST]) {
-    return { severity: P15_STRICTEST, lowered: resolved.lowered, capped: true };
+  const capped = resolved.severity !== null && RANK[resolved.severity] > RANK[P15_STRICTEST];
+  if (capped || (baseUnknown && policy.source === "file")) {
+    return { severity: P15_STRICTEST, lowered: resolved.lowered, capped };
   }
   return { ...resolved, capped: false };
 }
 
 /**
- * Whether P15 judges this run: an app or file policy sets `policy.rules.P15` above off and the pull request names at
- * least one incident (`fixes`, `meta.fixes` of L3.2; `check()` passes only ids of the incident grammar). The CLI names
- * none, so it never judges.
+ * Whether P15 judges this run: the pull request names at least one incident (`fixes`, `meta.fixes` of L3.2; `check()`
+ * passes only ids of the incident grammar) and an app or file policy sets `policy.rules.P15` above off, or the pull
+ * request edits the `file:` policy whose merge-base copy was not read (`baseUnknown`, see `p15Severity`). The CLI names
+ * no incident, so it never judges.
  */
-export function p15Applies(policy: ResolvedPolicy | undefined, fixes: readonly string[] | undefined): boolean {
-  return policy !== undefined && (fixes?.length ?? 0) > 0 && p15Severity(policy).severity !== null;
+export function p15Applies(
+  policy: ResolvedPolicy | undefined,
+  fixes: readonly string[] | undefined,
+  baseUnknown = false,
+): boolean {
+  return policy !== undefined && (fixes?.length ?? 0) > 0 && p15Severity(policy, baseUnknown).severity !== null;
 }
 
 const UNAVAILABLE_DETAIL = {
@@ -108,12 +147,15 @@ const UNAVAILABLE_DETAIL = {
  * says so: a demand that cannot be checked is not met (fail closed). A config-only change asks about nothing and gives
  * nothing, whatever the swap check says. Otherwise the swap check's result (`swapResult`) overrides that evidence:
  * `proof` gives nothing, and `tests-do-not-detect-change` adds one path-less finding. The severity is resolved here, so each finding's `fallback` is its severity.
- * Nothing here names an incident id or repeats file text.
+ * When the pull request edits the `file:` policy and its merge-base copy was not read (`policyFileBaseUnknown`), P15
+ * judges the run at `P15_STRICTEST` whatever the head copy sets, and any finding it gives is followed by one path-less
+ * finding that names why (`P15_BASE_UNREADABLE_DETAIL`). Nothing here names an incident id or repeats file text.
  */
 export function detectP15(input: PolicyRuleInput): RuleFinding[] {
   const { policy, fixes } = input;
-  if (!p15Applies(policy, fixes)) return [];
-  const severity = p15Severity(policy).severity as PolicyViolationSeverity;
+  const baseUnknown = input.policyFileBaseUnknown === true;
+  if (!p15Applies(policy, fixes, baseUnknown)) return [];
+  const severity = p15Severity(policy, baseUnknown).severity as PolicyViolationSeverity;
   const finding = (path: string | null, detail: string): RuleFinding => ({
     id: "P15",
     fallback: severity,
@@ -128,5 +170,6 @@ export function detectP15(input: PolicyRuleInput): RuleFinding[] {
   if ("unavailable" in exercise) findings.push(finding(null, UNAVAILABLE_DETAIL[exercise.unavailable]));
   else for (const path of exercise.notExercised) findings.push(finding(path, P15_PATH_DETAIL));
   if (input.swapResult === "tests-do-not-detect-change") findings.push(finding(null, P15_SWAP_UNDETECTED_DETAIL));
+  if (baseUnknown && findings.length > 0) findings.push(finding(null, P15_BASE_UNREADABLE_DETAIL));
   return findings;
 }

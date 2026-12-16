@@ -60,6 +60,144 @@ describe("pythonModulePaths: a module name to the paths it can mean", () => {
   });
 });
 
+describe("CORE-470: Python package roots and the pytest base directory", () => {
+  const layout = exercise.pythonPackageLayout([
+    "libs/core/langchain_core/__init__.py",
+    "libs/core/langchain_core/utils/__init__.py",
+    "libs/core/langchain_core/utils/json.py",
+    "libs/core/tests/__init__.py",
+    "libs/core/tests/unit_tests/__init__.py",
+    "libs/core/tests/unit_tests/test_json.py",
+    "libs/partners/openai/langchain_openai/__init__.py",
+    "pydantic-core/python/pydantic_core/__init__.py",
+    "pydantic/__init__.py",
+    "src/pkg/__init__.py",
+    "__init__.py",
+    "scripts/check.py",
+  ]);
+
+  it("pythonPackageLayout: each directory with an __init__.py, and the roots of each top-level package by name", () => {
+    expect([...layout.packages].sort()).toEqual([
+      "libs/core/langchain_core",
+      "libs/core/langchain_core/utils",
+      "libs/core/tests",
+      "libs/core/tests/unit_tests",
+      "libs/partners/openai/langchain_openai",
+      "pydantic",
+      "pydantic-core/python/pydantic_core",
+      "src/pkg",
+    ]);
+    expect(Object.fromEntries([...layout.roots].sort(([a], [b]) => (a < b ? -1 : 1)))).toEqual({
+      langchain_core: ["libs/core"],
+      langchain_openai: ["libs/partners/openai"],
+      pkg: ["src"],
+      pydantic: [""],
+      pydantic_core: ["pydantic-core/python"],
+      tests: ["libs/core"],
+    });
+    expect(layout.roots.has("utils"), "a subpackage is no top-level package").toBe(false);
+    expect(layout.roots.has("unit_tests"), "nor is a package inside a package").toBe(false);
+  });
+
+  it("pythonModulePaths with a layout: the root and src/ first, then the package's other roots, then the test's pytest base directory", () => {
+    const map = exercise.pythonModulePaths;
+    // tests/ and unit_tests/ hold an __init__.py, so the base directory climbs to libs/core.
+    expect(map("libs/core/tests/unit_tests/test_json.py", "langchain_core.utils.json", layout)).toEqual([
+      "langchain_core/utils/json.py",
+      "langchain_core/utils/json/__init__.py",
+      "src/langchain_core/utils/json.py",
+      "src/langchain_core/utils/json/__init__.py",
+      "libs/core/langchain_core/utils/json.py",
+      "libs/core/langchain_core/utils/json/__init__.py",
+    ]);
+    // A root test imports a package that lives under pydantic-core/python; its own base directory is tests/.
+    expect(map("tests/test_x.py", "pydantic_core", layout)).toEqual([
+      "pydantic_core.py",
+      "pydantic_core/__init__.py",
+      "src/pydantic_core.py",
+      "src/pydantic_core/__init__.py",
+      "pydantic-core/python/pydantic_core.py",
+      "pydantic-core/python/pydantic_core/__init__.py",
+      "tests/pydantic_core.py",
+      "tests/pydantic_core/__init__.py",
+    ]);
+    // A module beside a test in a directory with no __init__.py.
+    expect(map(".github/scripts/test_check_diff.py", "check_diff", layout)).toEqual([
+      "check_diff.py",
+      "check_diff/__init__.py",
+      "src/check_diff.py",
+      "src/check_diff/__init__.py",
+      ".github/scripts/check_diff.py",
+      ".github/scripts/check_diff/__init__.py",
+    ]);
+    // A root or base directory already tried is not tried twice; a test at the root has the root as its base.
+    expect(map("test_x.py", "pydantic.mypy", layout)).toEqual([
+      "pydantic/mypy.py",
+      "pydantic/mypy/__init__.py",
+      "src/pydantic/mypy.py",
+      "src/pydantic/mypy/__init__.py",
+    ]);
+    expect(map("src/pkg/test_x.py", "pkg.a", layout), "src/pkg holds an __init__.py: the base is src").toEqual([
+      "pkg/a.py",
+      "pkg/a/__init__.py",
+      "src/pkg/a.py",
+      "src/pkg/a/__init__.py",
+    ]);
+    // A relative name is unchanged by the layout, and a malformed name still resolves to nothing.
+    expect(map("libs/core/tests/unit_tests/test_json.py", ".helpers", layout)).toEqual([
+      "libs/core/tests/unit_tests/helpers.py",
+      "libs/core/tests/unit_tests/helpers/__init__.py",
+    ]);
+    for (const name of ["", "a..b", "a.", "a/b"]) expect(map("tests/test_x.py", name, layout), name).toEqual([]);
+  });
+
+  it("detectUnexercisedChanges counts a Python test's import under a package root it maps to, and not one under no root", () => {
+    const test = "libs/core/tests/unit_tests/test_json.py";
+    const diff = diffOf(added("libs/core/langchain_core/utils/json.py"), added(test));
+    const touched = indexTouchedTestFiles(
+      diff,
+      { base: { files: [], dropped: [] }, head: { files: [{ path: test, text: "" }], dropped: [] } },
+      {
+        available: true,
+        base: [],
+        head: [
+          {
+            path: test,
+            result: {
+              parsed: true,
+              syntaxErrors: 0,
+              tests: [
+                {
+                  kind: "test",
+                  name: "test_json",
+                  nameDynamic: false,
+                  path: ["test_json"],
+                  line: 1,
+                  endLine: 2,
+                  modifiers: [],
+                  body: "",
+                  bodyHash: "0",
+                  assertionCount: 1,
+                  assertions: [],
+                  guards: [],
+                },
+              ],
+              mocks: [],
+            },
+            imports: ["langchain_core.utils.json"],
+          },
+        ],
+      } as never,
+    );
+    const tracked = ["libs/core/langchain_core/__init__.py", "libs/core/langchain_core/utils/__init__.py"];
+    expect(exercise.detectUnexercisedChanges(diff, touched, tracked, none)).toEqual({ checked: 1, notExercised: [] });
+    expect(
+      exercise.detectUnexercisedChanges(diff, touched, [], none),
+      "control: no __init__.py tracked, so libs/core is no root and the test's base directory is unit_tests",
+    ).toEqual({ checked: 1, notExercised: ["libs/core/langchain_core/utils/json.py"] });
+  });
+});
+
 describe("the raw Python index output: the optional imports field", () => {
   const entry = (extra: Record<string, unknown>) =>
     JSON.stringify([{ id: 0, parsed: true, normalized: "", tests: [], mocks: [], ...extra }]);

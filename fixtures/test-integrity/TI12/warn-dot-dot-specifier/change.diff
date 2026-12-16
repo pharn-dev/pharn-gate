@@ -1,0 +1,14 @@
+diff --git a/src/store/__tests__/store.test.ts b/src/store/__tests__/store.test.ts
+index 1111111..2222222 100644
+--- a/src/store/__tests__/store.test.ts
++++ b/src/store/__tests__/store.test.ts
+@@ -3,0 +4,2 @@ import { total } from "../../cart.js";
++vi.mock("..");
++
+diff --git a/src/store/index.ts b/src/store/index.ts
+index 3333333..4444444 100644
+--- a/src/store/index.ts
++++ b/src/store/index.ts
+@@ -1 +1 @@
+-export const store = new Map<string, number>();
++export const store = new Map<string, number>([["empty", 0]]);

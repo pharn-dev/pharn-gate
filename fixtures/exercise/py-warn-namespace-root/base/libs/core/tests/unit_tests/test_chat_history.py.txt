@@ -1,0 +1,5 @@
+from langchain_core.chat_history import InMemoryHistory
+
+
+def test_empty():
+    assert InMemoryHistory().messages == []

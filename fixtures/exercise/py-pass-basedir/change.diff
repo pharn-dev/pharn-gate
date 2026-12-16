@@ -1,0 +1,17 @@
+diff --git a/.github/scripts/check_diff.py b/.github/scripts/check_diff.py
+index 3333333..4444444 100644
+--- a/.github/scripts/check_diff.py
++++ b/.github/scripts/check_diff.py
+@@ -1,2 +1,2 @@
+ def changed_dirs(files):
+-    return {f.split("/")[0] for f in files}
++    return {"/".join(f.split("/")[:2]) for f in files}
+diff --git a/.github/scripts/test_check_diff.py b/.github/scripts/test_check_diff.py
+index 1111111..2222222 100644
+--- a/.github/scripts/test_check_diff.py
++++ b/.github/scripts/test_check_diff.py
+@@ -5,0 +6,4 @@ def test_none():
++
++
++def test_one():
++    assert changed_dirs(["libs/core/a.py"]) == {"libs/core"}

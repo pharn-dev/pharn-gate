@@ -46,8 +46,9 @@ export function evaluatePolicyRules(input: PolicyRuleInput): PolicyEvaluation {
   if (input.agentPolicy?.lowered === true) lowered.add("P11");
   if (consistency?.lowered === true) lowered.add("P07");
   // P15 is off by default, so its value is resolved once here, whether or not the pull request names an incident: a
-  // policy file the pull request edits that lowers it below its merge-base copy is named either way.
-  const p15 = p15Severity(policy);
+  // policy file the pull request edits that lowers it below its merge-base copy is named either way. An edited policy
+  // file whose merge-base copy was not read makes it fail closed (`p15Severity`).
+  const p15 = p15Severity(policy, input.policyFileBaseUnknown === true);
   if (p15.lowered) lowered.add("P15");
 
   const resolve = (findings: readonly RuleFinding[]): PolicyViolation[] => {

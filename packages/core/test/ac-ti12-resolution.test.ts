@@ -117,6 +117,18 @@ const CASES: ReadonlyArray<{
     source: (diff) => added(diff, "src/store/index.ts"),
   },
   {
+    // CORE-470: TI12 shares resolveRelativeModule with the tests-exercise check, so a bare `..` (the parent directory,
+    // only its index) now names src/store/index.ts; before, `.` and `..` resolved to nothing and gave no TI12.
+    name: "warn-dot-dot-specifier",
+    title: 'a modified src/store/__tests__/store.test.ts adding vi.mock("..") with src/store/index.ts modified',
+    test: "src/store/__tests__/store.test.ts",
+    testAdded: false,
+    callee: "vi.mock",
+    specifier: "..",
+    target: "src/store/index.ts",
+    source: (diff) => modified(diff, "src/store/index.ts"),
+  },
+  {
     name: "warn-added-test-file",
     title: 'an added src/tax.test.ts holding vi.doMock("./tax") with src/tax.mts modified',
     test: "src/tax.test.ts",

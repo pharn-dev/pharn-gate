@@ -7,6 +7,7 @@ import { P11_BASE_UNREADABLE_DETAIL, P11_DIFF_UNAVAILABLE_DETAIL } from "./p11.j
 import { P13_DIFF_UNAVAILABLE_DETAIL } from "./p13.js";
 import { P14_BASE_UNREADABLE_DETAIL, P14_DIFF_UNAVAILABLE_DETAIL } from "./p14.js";
 import {
+  P15_BASE_UNREADABLE_DETAIL,
   P15_DIFF_UNAVAILABLE_DETAIL,
   P15_INDEX_UNAVAILABLE_DETAIL,
   P15_SOURCES_UNAVAILABLE_DETAIL,
@@ -257,6 +258,11 @@ const RULE_MESSAGES: Partial<
     if (violations.some((violation) => violation.detail === P15_SWAP_UNDETECTED_DETAIL)) {
       sentences.push(
         "This pull request names an incident it fixes, and the swap check found that its changed tests pass on the base sources too, so they do not detect the change.",
+      );
+    }
+    if (violations.some((violation) => violation.detail === P15_BASE_UNREADABLE_DETAIL)) {
+      sentences.push(
+        "This pull request edits the policy file, and its version at the merge base could not be read, so P15 was applied at its strictest level whatever the pull request's version sets.",
       );
     }
     if (evaluation.p15Capped === true) {

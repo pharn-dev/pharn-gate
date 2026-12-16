@@ -74,9 +74,35 @@ describe("resolveRelativeModule", () => {
   });
 
   it("resolves bare, alias, absolute and root-escaping specifiers to nothing", () => {
-    for (const specifier of ["a", "@/a", "~/a", "#a", "/src/a", "src/a", "../../a", ".", ".."]) {
+    for (const specifier of ["a", "@/a", "~/a", "#a", "/src/a", "src/a", "../../a", "...", ".a", "..a"]) {
       expect(resolve("src/a.test.ts", specifier), specifier).toBeNull();
     }
+    expect(resolve("a.test.ts", ".."), "`..` from the root climbs out of it").toBeNull();
+    expect(resolve("src/a.test.ts", "../.."), "and so does `../..` one level down").toBeNull();
+  });
+
+  // CORE-470: `.` and `..` were not resolved, so a test that imports its directory's index with `from '.'` (honojs/hono)
+  // or `from '..'` (TanStack/query) gave no evidence. Node and TypeScript read a specifier whose last segment is `.`,
+  // `..` or empty as a directory: only its index, never a file named like the directory.
+  it("resolves `.`, `..`, `./`, `../` and a specifier ending in `.`, `..` or `/` to the directory's index only", () => {
+    const dirs = new Set(["src/dir/index.tsx", "src/index.js", "index.ts", "src/dir.ts", "src/cart/index.ts"]);
+    const at = (from: string, specifier: string) =>
+      resolveRelativeModule(from, specifier, (candidate) => (dirs.has(candidate) ? candidate : undefined));
+    expect(at("src/dir/a.test.ts", "."), "`.` is the test's own directory").toBe("src/dir/index.tsx");
+    expect(at("src/dir/a.test.ts", "./"), "and so is `./`").toBe("src/dir/index.tsx");
+    expect(at("src/dir/sub/a.test.ts", ".."), "`..` is the parent directory").toBe("src/dir/index.tsx");
+    expect(at("src/dir/sub/a.test.ts", "../"), "and so is `../`").toBe("src/dir/index.tsx");
+    expect(at("src/dir/sub/x/a.test.ts", "../.."), "`../..` two levels up").toBe("src/dir/index.tsx");
+    expect(at("src/dir/sub/a.test.ts", "./.."), "a last segment `..`").toBe("src/dir/index.tsx");
+    expect(at("src/dir/a.test.ts", ".."), "src/index.js, by its own extension").toBe("src/index.js");
+    expect(at("src/a.test.ts", ".."), "the repository root's index").toBe("index.ts");
+    expect(at("a.test.ts", "."), "from a file at the root").toBe("index.ts");
+    expect(at("src/x/a.test.ts", "../dir"), "control: a path with a name tries the file src/dir.ts first").toBe(
+      "src/dir.ts",
+    );
+    expect(at("src/x/a.test.ts", "../dir/"), "a trailing `/` names the directory only").toBe("src/dir/index.tsx");
+    expect(at("src/dir/sub/a.test.ts", "../../dir/."), "so does a last segment `.`").toBe("src/dir/index.tsx");
+    expect(at("src/other/a.test.ts", "."), "a directory with no index resolves to nothing").toBeNull();
   });
 });
 

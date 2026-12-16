@@ -79,10 +79,12 @@ when the patched definition holds a changed line; what it cannot read or decide 
 changes. A changed JavaScript or TypeScript source file (one with at least one added line; test files, `.d.ts` files,
 config files such as `vite.config.ts` or `.eslintrc.cjs`, `dist/`, `vendor/`, `node_modules/`, minified, `*.generated.*`
 and `coverage.exclude` files are not asked) counts as exercised when a JS/TS test file the change adds or modifies
-imports it directly with a relative import (`./cart`, `../src/cart.js`, a directory's `index`) and keeps or raises its
-assertion count. A changed Python source file counts as exercised when a Python test file the change adds or modifies
-imports it (`import pkg.cart`, `from pkg.cart import total`, `from . import cart`, at the repository root or under
-`src/`) and keeps or raises its assertion count; without a usable `python3` for the touched Python test files, Python
+imports it directly with a relative import (`./cart`, `../src/cart.js`, a directory's `index`, also as `.` or `..`)
+and keeps or raises its assertion count. A changed Python source file counts as exercised when a Python test file the
+change adds or modifies imports it (`import pkg.cart`, `from pkg.cart import total`, `from . import cart`, at the
+repository root, under `src/`, under any directory that holds a top-level package such as `libs/core/` for
+`libs/core/langchain_core/__init__.py`, or beside the test as pytest puts it on `sys.path`) and keeps or raises its
+assertion count; without a usable `python3` for the touched Python test files, Python
 files are not asked. When at least one changed source file is not exercised, the report carries one
 `TESTS_NOT_EXERCISING_CHANGES` warning with the counts and up to 10 paths, `testIntegrity.exercise` lists up to 200
 paths, and the comment shows one line under "Test integrity" with a collapsed list. It is a warning in every mode and

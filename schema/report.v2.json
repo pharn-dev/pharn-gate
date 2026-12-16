@@ -665,6 +665,49 @@
           }
         }
       }
+    },
+    "swapCheck": {
+      "description": "The swap check (since 0.17.0): whether the pull request's added or changed tests fail on the base code. Written by pharn-guard test --swap-check to the file --swap-report names, and read into the report by pharn-guard check --swap-report or the Action's swap-report input; present only when that file was named and could be used (otherwise a SWAP_REPORT_UNUSABLE message says why). result is proof when a changed test that passed on the head failed on the base by a failed assertion or by an exception from the repository's source; tests-do-not-detect-change when every changed test that passed on the head also passed on the base; no-proof otherwise, and not-applicable when the change adds or changes no runnable test file or changes nothing but test and support files. reason says why for no-proof and not-applicable. mode is two-run when the wrapper ran the head itself and base-only when the caller passed its own head JUnit (CLI only). base is the merge base the changed tests ran against. lockfileChanged is true when a lockfile changed, so the base code ran with the head's dependencies. cases are the changed tests as they ended on the base (a file with no case on the base is one file-level case whose id is its path), the proving ones first, at most 200; truncated is true when the cap left cases out. proof is evidence for a reviewer, not a pass: a test can be written to fail on the base without exercising the change (docs/LIMITS.md). See docs/output.md, Swap check.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "mode", "base", "lockfileChanged", "cases", "truncated"],
+      "properties": {
+        "result": { "enum": ["proof", "tests-do-not-detect-change", "no-proof", "not-applicable"] },
+        "mode": { "enum": ["two-run", "base-only"] },
+        "base": { "type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$" },
+        "reason": {
+          "enum": [
+            "no-changed-test",
+            "no-source-change",
+            "runner-unknown",
+            "no-head-case",
+            "worktree-failed",
+            "base-run-failed-to-start",
+            "base-timeout",
+            "cannot-run",
+            "indeterminate",
+            "no-comparable-case"
+          ]
+        },
+        "runner": { "enum": ["vitest", "jest", "pytest"] },
+        "lockfileChanged": { "type": "boolean" },
+        "cases": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "id", "outcome", "headPassed"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1, "maxLength": 1024 },
+              "id": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "outcome": { "enum": ["assertion-failed", "exception-failed", "passed", "cannot-run", "indeterminate"] },
+              "headPassed": { "type": "boolean" }
+            }
+          }
+        },
+        "truncated": { "type": "boolean" }
+      }
     }
   }
 }

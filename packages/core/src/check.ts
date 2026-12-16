@@ -87,6 +87,7 @@ import { detectTI14 } from "./signals/ti14.js";
 import { detectTI16 } from "./signals/ti16.js";
 import { detectTI17 } from "./signals/ti17.js";
 import { splitVendoredFiles } from "./signals/vendoredFiles.js";
+import { type SwapCheckInput, swapCheckMessages } from "./swap/messages.js";
 import { deletedTestFiles } from "./testFiles.js";
 import { type PythonTestIndex, pythonTestSourceFiles } from "./testIndex/pythonSides.js";
 import { resolveTestIntegrityMode, type TestIntegrityModeSettings } from "./testIntegrityMode.js";
@@ -353,6 +354,13 @@ export interface CheckInput {
    * unless the org policy sets `flaky.quarantine: false`. Absent quarantines nothing.
    */
   quarantine?: readonly string[] | undefined;
+  /**
+   * The swap check the `pharn-guard test --swap-check` step wrote, as the CLI's `--swap-report` or the Action's
+   * `swap-report` input read it (`parseSwapReport`), or why that file was not used. It fills the report's `swapCheck` and
+   * adds `SWAP_CHECK_RESULT` (info), or `SWAP_REPORT_UNUSABLE` (warn) and no `swapCheck`. Absent (no swap report named)
+   * adds nothing and the report is the one it was.
+   */
+  swapCheck?: SwapCheckInput | undefined;
   /**
    * The layers of the dependency safety settings (the `dependencies` input, `.pharn/ci.yml` and the org policy; see
    * `resolveDependencySettings`). Absent means the defaults: mode `auto`.
@@ -872,6 +880,8 @@ export function check(input: CheckInput): Report {
     policyMessages,
     flaky: junit?.flaky,
     flakyMessages: junit?.messages,
+    swapCheck: input.swapCheck !== undefined && "check" in input.swapCheck ? input.swapCheck.check : undefined,
+    swapMessages: input.swapCheck === undefined ? undefined : swapCheckMessages(input.swapCheck),
   };
 
   // The unavailable diff first: DIFF_UNAVAILABLE is the reason that fails closed under test-integrity block, and a

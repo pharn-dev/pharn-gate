@@ -15,6 +15,7 @@ import {
   type TestIntegritySignalDefinition,
   testIntegrityCode,
 } from "./signals/registry.js";
+import type { SwapCheck } from "./swap/types.js";
 import type { ResolvedTestIntegrityMode } from "./testIntegrityMode.js";
 import { hasBinaryReason, isBinaryUnreadable, ti09NotRunStart, ti0205NotRunStart } from "./testIntegrityUnreadable.js";
 import { cutCodeUnits, replaceUnsafeChars } from "./text.js";
@@ -51,6 +52,11 @@ export interface Report {
   dependencies?: ReportDependencies;
   /** Run metadata; present only when the caller (the Action) gave it. */
   meta?: ReportMeta;
+  /**
+   * The swap check (since 0.17.0): whether the changed tests fail on the base code, as `pharn-guard test --swap-check`
+   * wrote it; present only when a swap report was named and could be used.
+   */
+  swapCheck?: SwapCheck;
 }
 
 /**
@@ -348,7 +354,9 @@ export type MessageCode =
   | "DEPENDENCY_D05"
   | "DEPENDENCY_LOOKUP_UNAVAILABLE"
   | "DEPENDENCY_CHECK_INCOMPLETE"
-  | "POLICY_KEYS_UNKNOWN";
+  | "POLICY_KEYS_UNKNOWN"
+  | "SWAP_CHECK_RESULT"
+  | "SWAP_REPORT_UNUSABLE";
 
 export interface Message {
   level: MessageLevel;
@@ -552,6 +560,10 @@ export interface BuildReportInput {
    * nothing.
    */
   flakyMessages?: readonly Message[] | undefined;
+  /** The swap check, copied into the report's `swapCheck` as given; absent adds no key. */
+  swapCheck?: SwapCheck | undefined;
+  /** The swap check's message (see `swapCheckMessages`), appended last as given. Absent or empty adds nothing. */
+  swapMessages?: readonly Message[] | undefined;
 }
 
 /** The one message of each emitted signal id, from the registry, in its order (TI15 has none: not emitted). */
@@ -870,6 +882,7 @@ export function buildReport(input: BuildReportInput): Report {
   messages.push(...(input.dependencies?.messages ?? []));
   messages.push(...(input.policyMessages ?? []));
   messages.push(...(input.flakyMessages ?? []));
+  messages.push(...(input.swapMessages ?? []));
   const injectionSignals = input.injectionSignals ?? [];
 
   return withFixHints({
@@ -938,6 +951,7 @@ export function buildReport(input: BuildReportInput): Report {
         }),
     ...(input.dependencies === undefined ? {} : { dependencies: input.dependencies.report }),
     ...(input.meta === undefined ? {} : { meta: input.meta }),
+    ...(input.swapCheck === undefined ? {} : { swapCheck: input.swapCheck }),
   });
 }
 

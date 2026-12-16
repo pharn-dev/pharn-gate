@@ -64,6 +64,9 @@ inputs:
   junit-paths:
     description: "JUnit XML files the test step wrote, as paths or globs (*, **, ?) relative to the workspace, separated by newlines or commas; a path outside the workspace is refused. At most 50 files, 25 MiB and 20,000 test cases are read. The results fill the Flaky section of the comment and report.json's flaky object, the org's quarantine list from pharn.dev is applied to them, and with an upload a normalised copy (test names, status, time and failure messages redacted and cut to 2 KB, never system-out or system-err) goes with it. Test results never change the verdict. Not read from .pharn/ci.yml. Empty means no JUnit."
     required: false
+  swap-report:
+    description: "The JSON file a test step wrote with pharn-guard test --swap-check --swap-report <path> (the swap check: whether the pull request's changed tests fail on the base code), relative to the workspace or absolute. It is read into report.json's swapCheck and adds the SWAP_CHECK_RESULT note; a file that is missing, not a regular file, over 1 MiB or not a valid swap check adds the SWAP_REPORT_UNUSABLE warning instead and never a swapCheck. A proof is evidence for a reviewer and for the org policy, never a pass by itself. Not read from .pharn/ci.yml. Empty means no swap check."
+    required: false
   comment:
     description: Post or update one sticky PR comment with the report.
     required: false

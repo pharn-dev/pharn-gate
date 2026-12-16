@@ -109,6 +109,8 @@ one tool and does not refuse a name it knew before.
 | `JUNIT_INVALID` | A JUnit XML file was refused whole: a DOCTYPE or other `<!` declaration (`doctype`), broken nesting (`malformed`), no `testsuites` or `testsuite` root (`not-junit`) or nesting deeper than 256 (`too-deep`) (`warn`). The text names up to 10 paths with the reason |
 | `JUNIT_NOT_FOUND` | JUnit paths were set and no file matched them (`warn`) |
 | `JUNIT_TOO_LARGE` | The JUnit results went over the limits of one run (50 files, 25 MiB, 20,000 test cases) or the file search stopped at its limit; what is over is left out (`warn`) |
+| `SWAP_CHECK_RESULT` | The [swap check](#swap-check) ran and its file was read (`pharn-guard check --swap-report`, the Action's `swap-report` input): the text gives the result, for `proof` how many changed tests failed on the base by a failed assertion and how many by an exception from the repository's source, for `no-proof` and `not-applicable` the reason, and whether the mode was base-only or a lockfile changed (`info`). It never changes the verdict |
+| `SWAP_REPORT_UNUSABLE` | A swap report was named and could not be used: the file does not exist, is not a regular file (a symbolic link is refused), is over 1 MiB, is not JSON, is not a swap check, or its result does not follow from its own cases; the report then has no `swapCheck` (`warn`) |
 
 **`TEST_INTEGRITY_TI09` in detail.** TI09: the change loosens a test-runner setting so that fewer tests run, a weaker run
 passes or the coverage gate drops: a lowered or removed coverage threshold, a narrowed test list or widened exclusion,
@@ -299,5 +301,90 @@ carries the same list ([`docs/upload.md`](upload.md)). The ids appear nowhere el
 job summary or an output. A claim is not proof: it changes no verdict, message or exit code (see
 [`docs/LIMITS.md`](LIMITS.md) §9 and [`docs/THREAT-MODEL.md`](THREAT-MODEL.md), A5). A `Pharn-Fix-Task:` trailer is
 not read into the report.
+
+## Swap check
+
+The swap check (since 0.17.0, CLI only) shows whether the tests a pull request adds or changes fail on the code before
+the change. `pharn-guard test --swap-check` runs the test command as usual (the head), then makes a temporary git
+worktree at the merge base of `--swap-base` and HEAD, writes the pull request's added, modified, renamed or copied test
+files and support files into it from HEAD's committed blobs, links the head checkout's installed `node_modules` into it,
+and runs the same command there with only the changed test files appended (the base). It reads the base JUnit per test
+case and writes the result to the file `--swap-report` names; `pharn-guard check --swap-report` and the Action's
+`swap-report` input read that file into the report's optional `swapCheck`:
+
+```json
+"swapCheck": {
+  "result": "proof",
+  "mode": "two-run",
+  "base": "0123456789abcdef0123456789abcdef01234567",
+  "runner": "vitest",
+  "lockfileChanged": false,
+  "cases": [
+    { "path": "test/calc.test.ts", "id": "test/calc.test.ts::calc > adds", "outcome": "assertion-failed", "headPassed": true },
+    { "path": "test/calc.test.ts", "id": "test/calc.test.ts::calc > parses a number", "outcome": "passed", "headPassed": true }
+  ],
+  "truncated": false
+}
+```
+
+`swapCheck` is absent unless a swap report was named and could be used, so a report without one is byte for byte the
+report it was before. Nothing in the pull request turns the check on or off or changes its command: the flags and the
+input come from the workflow or the command line, and `.pharn/ci.yml` has no key for them.
+
+**Which files.** A changed test file is one `isTestFile` accepts (a `*.test.*` or `*.spec.*` name, `test_*.py`,
+`*_test.py`, or any file below a `test`, `tests` or `__tests__` directory) with a JavaScript, TypeScript or Python
+extension, added, modified, renamed (its new path) or copied between the merge base and HEAD, and below the directory the
+command runs in; a deleted test file is not one. Support files are laid over with them: any other added or changed file
+below a `test`, `tests`, `__tests__`, `fixtures`, `__fixtures__`, `test-utils`, `testdata` or `__mocks__` directory, and
+every `conftest.py`. Configuration is never laid over (`package.json`, `tsconfig*.json`, `vitest.config.*`,
+`jest.config.*`, `pyproject.toml`, `pytest.ini`, `setup.cfg`, `tox.ini`, lockfiles and the like), nor a symbolic link
+or a submodule. Only the changed test files that have a case in the head JUnit run on the base, so a file another suite
+runs is left out.
+
+**The runner.** The command must run vitest, jest or pytest (a word whose basename is `vitest`, `jest`, `pytest` or
+`py.test`, or `-m pytest`). The changed files are appended as paths; jest also gets `--runTestsByPath` and pytest
+`--continue-on-collection-errors`. A command that runs none of them (`npm test`, a package script) is `no-proof` with
+reason `runner-unknown`, and the base does not run.
+
+**Per case.** Each base case of a changed test file gets an `outcome`, in this order:
+
+| Outcome | When |
+| ------- | ---- |
+| `passed` | The case passed on the base |
+| `cannot-run` | A load error: vitest's one case per file whose name is the file's path, or a pytest `<error>` (collection, fixture setup or teardown); a missing file (`ENOENT`, `FileNotFoundError`); a missing API (an import error, `is not a function` or `is not a constructor`, a missing module attribute or keyword parameter). A changed test file with no case at all in the base JUnit is one file-level `cannot-run` case whose `id` is its path |
+| `indeterminate` | A per-test timeout (vitest's `TestTimeoutError`, jest's "Exceeded timeout", pytest-timeout's `Failed: Timeout`), or an exception that did not come from the repository's source: raised in the test file or a support file, or with no stack frame inside the base tree |
+| `assertion-failed` | A failed assertion: `type="AssertionError"`, or a message that starts with pytest's `assert`, `AssertionError`, `Failed:` or jest's `expect(` (checked before the missing-API rules: the test ran up to its assertion) |
+| `exception-failed` | Any other exception whose innermost stack frame inside the base tree (frames in `node_modules`, `site-packages` and the runtime are skipped) is a source file of the repository, not a test or support file |
+
+A skipped case is left out. `headPassed` says whether the same test id passed in the head JUnit.
+
+**The result.** A case counts when it passed on the head, and a `cannot-run` case always counts. Then, in order:
+
+1. `proof`: a counted case is `assertion-failed` or `exception-failed`;
+2. `no-proof` with reason `no-comparable-case`: no case counts;
+3. `tests-do-not-detect-change`: every counted case `passed`;
+4. `no-proof` with reason `cannot-run` when a counted case is `cannot-run`, else with reason `indeterminate`.
+
+So a changed test that fails on both sides proves nothing; one passed and one `cannot-run` case is `no-proof`, not
+`tests-do-not-detect-change`; and a timeout is never `proof`. Before the base runs, the result is `not-applicable` when
+no changed test file is below the command's directory (`no-changed-test`) or when every changed file is a test or
+support file (`no-source-change`: there is nothing for a test to detect), and `no-proof` when the runner is unknown
+(`runner-unknown`) or no changed test file has a case in the head JUnit (`no-head-case`). A base tree that could not be
+made is `worktree-failed`, a command that could not start there `base-run-failed-to-start`, and a base run past its
+timeout (`--swap-timeout`, default 15 minutes or twice the head run) `base-timeout`, which lists each changed test file
+as one `indeterminate` case. `cases` holds the proving cases first, then by outcome, path and id, at most 200, and
+`truncated` says whether the cap left some out. `lockfileChanged` is true when a lockfile changed between the merge base
+and HEAD: the base sources then ran with the head's installed dependencies.
+
+**Two modes.** In `two-run` mode the wrapper runs the head itself, and the head cases come from the JUnit files that run
+wrote (a stale file is left out). In `base-only` mode (`--swap-head-junit`, CLI only, not offered by the Action) the
+caller passes the JUnit files of its own head run and the command runs once, on the base. The head files only decide
+which cases count: they can make a case that failed on the base count or not, but a base run in which every changed
+test passed is never `proof`, whatever they say. Both modes give the same result on the same change and head results.
+
+**What `proof` means.** A changed test that passed on the head failed on the base: the test can tell the base from the
+head. It does not show that the test exercises the fix: a test can be written to fail on the base on purpose
+([`docs/LIMITS.md`](LIMITS.md), Swap check). It is evidence a reviewer reads, and the org policy may count it, never a
+pass by itself; the verdict of this report does not change with it.
 
 Within v2, as within v1, fields are only added and codes are never renamed or removed.

@@ -33,6 +33,7 @@ import {
   readCoverageFiles,
   readDiscoveredCoverage,
   readPolicyFile,
+  readSwapReport,
   runRevisions,
 } from "@pharn-guard/node-io";
 import { fallbackLine, findDefaultBase, noDefaultBaseMessage } from "./defaultBase.js";
@@ -103,8 +104,8 @@ const HELP = `pharn-guard ${VERSION} — can AI coding agents safely work in thi
 
 Usage:
   pharn-guard check [options]
-  pharn-guard test [--junit <glob>]... [--quarantine-file <path>] [--dry-run] -- <command> [args...]
-                       Run a test command; see pharn-guard test --help
+  pharn-guard test [--junit <glob>]... [--quarantine-file <path>] [--dry-run] [--swap-check ...] -- <command> [args...]
+                       Run a test command (and the swap check); see pharn-guard test --help
 
 Options:
   --coverage <file|glob>  Coverage report path or glob (repeatable). Default: coverage.file from config, then auto-discovery
@@ -124,6 +125,7 @@ Options:
   --no-policy          Apply no org policy (the default; cannot be combined with --policy-file)
   --junit <file|glob>  JUnit XML to report in the Flaky section, relative to where you run the CLI (repeatable)
   --quarantine-file <path>  A JSON array of test ids to treat as quarantined in the JUnit results
+  --swap-report <path>  The swap check result pharn-guard test --swap-check wrote, read into the report's swapCheck
   -h, --help           Show this help
   -v, --version        Show the version
 
@@ -215,6 +217,7 @@ function parseOptions(argv: string[]) {
       "no-policy": { type: "boolean" },
       junit: { type: "string", multiple: true },
       "quarantine-file": { type: "string" },
+      "swap-report": { type: "string" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -439,6 +442,13 @@ async function runCheck(values: Values, deps: CliDeps): Promise<number> {
 
   // The JUnit results, read only with --junit; nothing read is printed but counts and paths.
   const junit = junitPatterns.length === 0 ? undefined : await readJunit(deps, junitPatterns);
+  // The swap check `pharn-guard test --swap-check` wrote, read only with --swap-report: a file that cannot be used is a
+  // SWAP_REPORT_UNUSABLE warning in the report, never an exit 2 and never a swapCheck.
+  const swapReport = values["swap-report"];
+  const swapCheck =
+    swapReport === undefined || swapReport.trim() === ""
+      ? undefined
+      : await readSwapReport(deps, { baseDir: deps.cwd, path: swapReport });
 
   const input: CheckInput = {
     version: VERSION,
@@ -468,6 +478,7 @@ async function runCheck(values: Values, deps: CliDeps): Promise<number> {
     junit,
     // A quarantine list applies only to JUnit results.
     quarantine,
+    swapCheck,
   };
   const report = check(input);
 

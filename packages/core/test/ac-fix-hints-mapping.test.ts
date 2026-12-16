@@ -49,7 +49,9 @@ const OPERATIONAL = ids(
     // CORE-603: an info message naming the vendored files no test-integrity signal read; there is nothing to fix.
     "TEST_INTEGRITY_VENDORED_SKIPPED " +
     // upload-drop-changes-2: an info message that the upload left out `changes`; there is nothing to fix.
-    "UPLOAD_CHANGES_OMITTED",
+    "UPLOAD_CHANGES_OMITTED " +
+    // CORE-786: the swap check's result note and its unusable report file; the fix is to read the tests, or the workflow.
+    "SWAP_CHECK_RESULT SWAP_REPORT_UNUSABLE",
 );
 
 /** The kind of every message code, from the SPEC's Data section. */

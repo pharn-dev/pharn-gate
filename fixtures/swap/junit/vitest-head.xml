@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="8" failures="0" errors="0" time="0.003383875">
+    <testsuite name="test/calc.test.ts" timestamp="2026-12-16T12:00:00.000Z" hostname="runner" tests="7" failures="0" errors="0" skipped="0" time="0.002016417">
+        <testcase classname="test/calc.test.ts" name="calc &gt; adds" time="0.00076525">
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; parses the empty text as zero" time="0.000094958">
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; looks a key up" time="0.000080417">
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; uses an export the change adds" time="0.000074875">
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; reads a fixture the change adds" time="0.000147875">
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; answers in time" time="0.000070416">
+        </testcase>
+        <testcase classname="test/calc.test.ts" name="calc &gt; parses a number" time="0.000055375">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/missing.test.ts" timestamp="2026-12-16T12:00:00.000Z" hostname="runner" tests="1" failures="0" errors="0" skipped="0" time="0.001367458">
+        <testcase classname="test/missing.test.ts" name="subtracts" time="0.000776833">
+        </testcase>
+    </testsuite>
+</testsuites>

@@ -3371,7 +3371,14 @@ What it does not do:
   Triggers) shows, so adding the label starts one. A label carries the `pharn/incident-` prefix in its name, so a long
   id may not fit in a label name GitHub accepts; a trailer can carry any id of the grammar.
 - **Bounded like the Co-authored-by reader.** At most 50 incident trailers are read from one message, from its first
-  65,536 UTF-16 code units; a line that bound cuts is not read. Only the first 100 labels are read.
+  65,536 UTF-16 code units; a line that bound cuts is not read, and with `\r\n` line ends a line whose `\n` falls
+  past the bound counts as cut. Only the first 100 labels are read.
+- **Any line of a message counts.** As with `Co-authored-by`, a `Pharn-Incident:` line is read wherever it stands in
+  a message, not only in its last paragraph. A pull request that carries commits of other pull requests (a release
+  pull request of squash commits, a branch built on another) names their incidents too, up to the cap.
+- **The commits as the job lists them.** The commits are listed when the job runs, not as of the head commit the run
+  checks, so a commit pushed between the event and the listing can add an id to the run of the earlier head (the run
+  of the new head names it too).
 - **Malformed ids are dropped, never an error.** An id is 1 to 64 ASCII letters, digits, `_` or `-`; an id shaped like
   a secret is dropped too. The trailer key and the label prefix are matched in any letter case, as `Co-authored-by` is;
   the id is kept exactly as written and compared case-sensitively: `INC-1` and `inc-1` are two ids.

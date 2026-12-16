@@ -40,5 +40,5 @@ jobs:
           dotnet-version: 10.0.x
       # Every file in an assembly the test project references is in the report, an untested one at 0%; no setting needed.
       - run: dotnet test --collect:"XPlat Code Coverage"
-      - uses: pharn-dev/pharn-guard@8a3b43796c62706f94316c0f0fbb3c28763d2c45 # v0.15.0
+      - uses: pharn-dev/pharn-guard@94ef53047465529255121bdc5ed6c1c597a6c2e4 # v0.16.0
         timeout-minutes: 5

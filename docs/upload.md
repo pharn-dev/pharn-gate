@@ -50,6 +50,12 @@ the app for a signed storage URL, one `PUT` of the archive to that URL, and one 
 token (to the app, never to storage) and these two files leave the job. `report.json` is the report with every string
 redacted by the [secret shapes](checks/secrets.md), every message and signal text cut to 2048 bytes, and the
 test-integrity excerpts (`base` and `head`) dropped. `meta.json` is the run metadata ([`schema/upload-meta.v1.json`](../schema/upload-meta.v1.json)).
+On a pull request run (a `pull_request` run or a pr-number run) whose pull request names incidents with the
+`Pharn-Incident: <id>` commit trailer or a `pharn/incident-<id>` label, `meta.json` and the report's `meta` carry them
+as `fixes`: at most 10 distinct ids of the form `^[A-Za-z0-9_-]{1,64}$`, sorted (label ids kept first). The key is absent when the pull
+request names none, and a push run never sets it. The ids are a claim that links the run to an incident, not proof
+([Incidents a pull request fixes](output.md#incidents-a-pull-request-fixes)); they are not sent in the two `POST`
+bodies.
 `report.json` includes the paths of the changed files and the positions of their added lines, as numbers (the
 `changes` object of [Report v2](output.md#changed-files); what such a number can and cannot be tied to is in
 [Changed lines](LIMITS.md#changed-lines)); it is left out of the uploaded copy when that is what makes the report fit

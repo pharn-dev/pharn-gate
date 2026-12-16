@@ -272,4 +272,32 @@ a `file:` policy that the pull request edits, the lists at the base commit and a
 adds to the lists; `.pharn/ci.yml` and the inputs cannot change them. See
 [`docs/LIMITS.md`](LIMITS.md) §9 and [`docs/THREAT-MODEL.md`](THREAT-MODEL.md) (A5).
 
+## Incidents a pull request fixes
+
+In the Action, `meta.fixes` lists the incidents a pull request names, so pharn.dev can tie the run to an incident
+without reading the pull request. A pull request names one with a commit trailer in any of its commits, or with a label:
+
+```text
+Pharn-Incident: INC-42
+```
+
+or the label `pharn/incident-INC-42`. The trailer key and the label prefix may be in any letter case, as for
+`Co-authored-by`; the id is kept exactly as written, so `INC-1` and `inc-1` are two ids. An id is 1 to 64 ASCII
+letters, digits, `_` or `-` (`^[A-Za-z0-9_-]{1,64}$`); any other value is dropped, never an error. `meta.fixes` holds
+at most 10 distinct ids, sorted by code unit, and is absent when the pull request names none. When there are more,
+the label ids are kept first and the trailer ids fill what room is left, each group in code-unit order
+([`docs/LIMITS.md`](LIMITS.md) §9):
+
+```json
+"meta": { "event": "pull_request", "prNumber": 7, "fixes": ["INC-108", "INC-42"], "upload": { "status": "ok" } }
+```
+
+It is read only on a `pull_request` run or a pr-number run, from the commits and labels the agent PR detection reads,
+with the same bounds (50 trailers and 65,536 code units of a message). A push, `merge_group` or `pull_request_target`
+run sets no `meta.fixes`, even when a commit carries the trailer, and the CLI never sets it. The upload's `meta.json`
+carries the same list ([`docs/upload.md`](upload.md)). The ids appear nowhere else: not in the log, the PR comment, the
+job summary or an output. A claim is not proof: it changes no verdict, message or exit code (see
+[`docs/LIMITS.md`](LIMITS.md) §9 and [`docs/THREAT-MODEL.md`](THREAT-MODEL.md), A5). A `Pharn-Fix-Task:` trailer is
+not read into the report.
+
 Within v2, as within v1, fields are only added and codes are never renamed or removed.

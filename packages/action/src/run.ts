@@ -11,6 +11,7 @@ import {
   escapeLogLine,
   gitDiffArgs,
   type InputErrorText,
+  incidentIdsOf,
   type JunitResults,
   type PythonIndexRun,
   type PythonSourceFile,
@@ -29,6 +30,7 @@ import {
   type TestSources,
   VERSION,
   validateAcceptLabel,
+  withFixesMeta,
   withUploadOutcome,
 } from "@pharn-guard/core";
 import {
@@ -529,7 +531,13 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
   const mergeBase =
     runMetaBase === undefined || localBase === undefined ? null : await forkPoint(localBase, runMetaBase.headSha, deps);
   const meta = runMetaBase === undefined || mergeBase === null ? runMetaBase : { ...runMetaBase, mergeBase };
-  const checked = check({ ...checkInput, meta });
+  // The incidents the pull request names (`meta.fixes`, L3.1): read from the facts the agent PR detection gathered, its
+  // commits' `Pharn-Incident:` trailers and its `pharn/incident-<id>` labels, and only on a pull request run as
+  // the accept label defines one below (a `pull_request` event with its payload, or a pr-number target). A push, a
+  // merge_group or a pull_request_target run records none, even when a commit carries the trailer. The ids reach
+  // `report.json` and the upload's `meta.json` only: nothing here logs them, and the comment and summary never render them.
+  const fixesPr = (deps.context.eventName === "pull_request" && pr) || target !== undefined;
+  const checked = withFixesMeta(check({ ...checkInput, meta }), fixesPr ? incidentIdsOf(agentPrFacts.pr) : []);
   // The backstop of the escape path: the first read of the parser sits outside the `try` of its parse, so a load failure
   // normally throws out of check() by itself. Wherever that read ends up, a failed load must fail the step before
   // anything is written, never be refused by the test index as an ordinary parser throw (docs/THREAT-MODEL.md, G1).

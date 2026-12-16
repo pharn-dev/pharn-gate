@@ -43,7 +43,7 @@ describe("CORE-788: existing .pharn/ci.yml is read unchanged by pharn-gate", () 
       verdict: string;
       diffCoverage: { threshold: number | null; percent: number | null } | null;
     };
-    expect(report.tool.name).toBe("pharn-gate");
+    expect(report.tool.name).toBe("pharn-guard");
     expect(report.verdict).toBe("fail");
     expect(report.diffCoverage?.threshold).toBe(80);
   });

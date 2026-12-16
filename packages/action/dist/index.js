@@ -30686,7 +30686,7 @@ function buildReport(input) {
   const injectionSignals = input.injectionSignals ?? [];
   return withFixHints({
     schemaVersion: 2,
-    tool: { name: "pharn-gate", version: input.version },
+    tool: { name: "pharn-guard", version: input.version },
     verdict: verdictOf(messages),
     diffCoverage: dc === null ? null : {
       ...input.coverageFormat === void 0 ? {} : { format: input.coverageFormat },
@@ -54446,7 +54446,7 @@ function buildUploadMeta(report, extra) {
   const has = (key) => Object.hasOwn(m, key);
   return {
     schemaVersion: 1,
-    tool: { name: "pharn-gate", version: extra.version },
+    tool: { name: "pharn-guard", version: extra.version },
     createdAt: extra.createdAt,
     event: m.event,
     repository: m.repository,

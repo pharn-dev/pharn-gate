@@ -97,12 +97,13 @@ export function foldRenameToBase(markdown: string): string {
 }
 
 /**
- * Fold the CORE-788 rename back out of a report object's `tool.name` (`"pharn-gate"` → `"pharn-ci"`), asserting the
- * report actually emits `"pharn-gate"`. Nothing else in the report is touched.
+ * Fold the renames back out of a report object's `tool.name` (CORE-788 `"pharn-ci"` → `"pharn-gate"`, then CORE-1223
+ * → `"pharn-guard"`) to `"pharn-ci"`, asserting the report actually emits `"pharn-guard"`. Nothing else in the report
+ * is touched.
  */
 export function foldToolNameToBase<T extends { tool?: { name?: unknown } }>(report: T): T {
-  if (report.tool?.name !== "pharn-gate") {
-    throw new Error(`foldToolNameToBase: expected tool.name "pharn-gate", got ${String(report.tool?.name)}`);
+  if (report.tool?.name !== "pharn-guard") {
+    throw new Error(`foldToolNameToBase: expected tool.name "pharn-guard", got ${String(report.tool?.name)}`);
   }
   return { ...report, tool: { ...report.tool, name: "pharn-ci" } };
 }

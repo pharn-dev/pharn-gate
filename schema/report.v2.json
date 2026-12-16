@@ -122,7 +122,10 @@
       "additionalProperties": false,
       "required": ["name", "version"],
       "properties": {
-        "name": { "enum": ["pharn-ci", "pharn-gate"] },
+        "name": {
+          "description": "The tool that wrote the report: pharn-ci through v0.13.0, pharn-gate in v0.14.0 to v0.15.0, pharn-guard from v0.16.0. One tool under three names; a consumer treats them as one.",
+          "enum": ["pharn-ci", "pharn-gate", "pharn-guard"]
+        },
         "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" }
       }
     },

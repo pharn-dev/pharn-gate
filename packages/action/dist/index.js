@@ -43226,6 +43226,46 @@ function assertionsOf(tests2) {
 function moduleSegmentOk(segment) {
   return segment !== "" && !segment.includes("/") && !segment.includes("\\");
 }
+var PYTHON_BUILTIN_MODULES = /* @__PURE__ */ new Set([
+  "_abc",
+  "_ast",
+  "_codecs",
+  "_collections",
+  "_functools",
+  "_imp",
+  "_io",
+  "_locale",
+  "_operator",
+  "_signal",
+  "_sre",
+  "_stat",
+  "_string",
+  "_suggestions",
+  "_symtable",
+  "_sysconfig",
+  "_thread",
+  "_tokenize",
+  "_tracemalloc",
+  "_typing",
+  "_warnings",
+  "_weakref",
+  "_winapi",
+  "atexit",
+  "builtins",
+  "errno",
+  "faulthandler",
+  "gc",
+  "itertools",
+  "marshal",
+  "msvcrt",
+  "nt",
+  "posix",
+  "pwd",
+  "sys",
+  "time",
+  "winreg",
+  "xxsubtype"
+]);
 function pythonPackageLayout(paths) {
   const packages = /* @__PURE__ */ new Set();
   for (const path of paths) {
@@ -43244,6 +43284,19 @@ function pythonPackageLayout(paths) {
   }
   return { packages, roots };
 }
+function nearestRoots(roots, testPath) {
+  if (roots.length <= 1) return roots;
+  const testDirs = testPath.split("/").slice(0, -1);
+  const rank = (root) => {
+    if (root === "") return 0;
+    const parts = root.split("/");
+    let shared = 0;
+    while (shared < parts.length && shared < testDirs.length && parts[shared] === testDirs[shared]) shared++;
+    return shared === parts.length ? testDirs.length + 1 + shared : shared;
+  };
+  const best = Math.max(...roots.map(rank));
+  return roots.filter((root) => rank(root) === best);
+}
 function pytestBasedir(testPath, packages) {
   let dir = testPath.slice(0, Math.max(0, testPath.lastIndexOf("/")));
   while (dir !== "" && packages.has(dir)) dir = dir.slice(0, Math.max(0, dir.lastIndexOf("/")));
@@ -43256,15 +43309,14 @@ function pythonModulePaths(testPath, name, layout) {
   const parts = rest === "" ? [] : rest.split(".");
   if (!parts.every(moduleSegmentOk)) return [];
   if (dots === 0) {
-    if (parts.length === 0) return [];
+    if (parts.length === 0 || PYTHON_BUILTIN_MODULES.has(parts[0])) return [];
     const module2 = parts.join("/");
-    const roots = ["", "src"];
+    const roots = /* @__PURE__ */ new Set(["", "src"]);
     if (layout !== void 0) {
-      for (const root of [...layout.roots.get(parts[0]) ?? [], pytestBasedir(testPath, layout.packages)]) {
-        if (!roots.includes(root)) roots.push(root);
-      }
+      for (const root of nearestRoots(layout.roots.get(parts[0]) ?? [], testPath)) roots.add(root);
+      roots.add(pytestBasedir(testPath, layout.packages));
     }
-    return roots.flatMap((root) => {
+    return [...roots].flatMap((root) => {
       const prefix = root === "" ? "" : `${root}/`;
       return [`${prefix}${module2}.py`, `${prefix}${module2}/__init__.py`];
     });

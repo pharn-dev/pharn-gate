@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { parseUnifiedDiff } from "../src/diff/unified.js";
 import type { PolicyFileBase } from "../src/policy/agents.js";
 import {
   P15_BASE_UNREADABLE_DETAIL,
   P15_PATH_DETAIL,
   P15_SOURCES_UNAVAILABLE_DETAIL,
   P15_STRICTEST,
+  policyFileBaseUnknown,
 } from "../src/policy/rules/p15.js";
 import type { PolicyDocument } from "../src/policy/types.js";
 import { appPolicy, filePolicy, p15, p15Messages, runP15 } from "./p15-run.js";
@@ -117,5 +119,29 @@ describe("P15 fails closed when a fix pull request edits a file: policy whose me
     });
     expect(p15(report)).toEqual([]);
     expect(p15Messages(report)).toEqual([]);
+  });
+
+  // The second review of #410, finding 6: the diff names the policy file as the new or the old path of a rename.
+  it("policyFileBaseUnknown: a rename onto the policy path or away from it is an edit of the policy file", () => {
+    const rename = (from: string, to: string) =>
+      parseUnifiedDiff(
+        [`diff --git a/${from} b/${to}`, "similarity index 90%", `rename from ${from}`, `rename to ${to}`, ""].join(
+          "\n",
+        ),
+      );
+    const policy = filePolicy(document());
+    expect(policyFileBaseUnknown(policy, rename(".pharn/old.json", ".pharn/policy.json"), UNREADABLE), "onto").toBe(
+      true,
+    );
+    expect(policyFileBaseUnknown(policy, rename(".pharn/policy.json", ".pharn/old.json"), UNREADABLE), "away").toBe(
+      true,
+    );
+    expect(policyFileBaseUnknown(policy, rename(".pharn/a.json", ".pharn/b.json"), UNREADABLE), "another file").toBe(
+      false,
+    );
+    expect(policyFileBaseUnknown(policy, null, UNREADABLE), "no diff").toBe(false);
+    expect(
+      policyFileBaseUnknown(appPolicy(document()), rename(".pharn/old.json", ".pharn/policy.json"), UNREADABLE),
+    ).toBe(false);
   });
 });

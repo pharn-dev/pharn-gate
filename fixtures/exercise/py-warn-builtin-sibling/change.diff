@@ -1,0 +1,17 @@
+diff --git a/scripts/sys.py b/scripts/sys.py
+index 3333333..4444444 100644
+--- a/scripts/sys.py
++++ b/scripts/sys.py
+@@ -1,2 +1,2 @@
+ def platform_name():
+-    return "linux"
++    return "darwin"
+diff --git a/scripts/test_tools.py b/scripts/test_tools.py
+index 1111111..2222222 100644
+--- a/scripts/test_tools.py
++++ b/scripts/test_tools.py
+@@ -5,0 +6,4 @@ def test_platform():
++
++
++def test_version():
++    assert sys.version_info >= (3, 9)

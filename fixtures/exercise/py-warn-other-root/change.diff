@@ -1,0 +1,25 @@
+diff --git a/services/a/app/models.py b/services/a/app/models.py
+index 3333333..4444444 100644
+--- a/services/a/app/models.py
++++ b/services/a/app/models.py
+@@ -4,2 +4,2 @@ class Order:
+     def total(self):
+-        return sum(self.items)
++        return sum(self.items, 0)
+diff --git a/services/b/app/models.py b/services/b/app/models.py
+index 5555555..6666666 100644
+--- a/services/b/app/models.py
++++ b/services/b/app/models.py
+@@ -4,2 +4,2 @@ class Order:
+     def total(self):
+-        return sum(self.items)
++        return sum(self.items, 0)
+diff --git a/services/b/tests/test_models.py b/services/b/tests/test_models.py
+index 1111111..2222222 100644
+--- a/services/b/tests/test_models.py
++++ b/services/b/tests/test_models.py
+@@ -5,0 +6,4 @@ def test_empty():
++
++
++def test_one_item():
++    assert Order([3]).total() == 3

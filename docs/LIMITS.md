@@ -1782,7 +1782,9 @@ fail a pull request that names an incident it fixes, through rule P15 ([What P15
   against the tracked files and the diff's new paths: the path itself, its TypeScript twin for a `.js`, `.jsx`, `.mjs`
   or `.cjs` spelling, then the path with each of the eight JS/TS extensions (TypeScript first), then its `/index` file.
   A specifier whose last segment is `.`, `..` or empty (`'.'`, `'..'`, `'../'`) names a directory, as Node and
-  TypeScript read it: only its `index` file counts, never a file named like the directory. Bare specifiers, tsconfig `paths` aliases
+  TypeScript read it: only its `index` file counts, never a file named like the directory. Vitest (5.1 with Vite 8)
+  reads a bare `'..'` otherwise when both exist: `src/cart.ts` before `src/cart/index.ts`. In that layout the check
+  credits the index for a test that runs `src/cart.ts`, and TI12 names the index for `vi.mock('..')`. Bare specifiers, tsconfig `paths` aliases
   (`@/cart`, `~/cart`), `#` subpath imports, workspace packages (`@scope/pkg`) and absolute paths are not resolved, so a
   test that imports its subject through one of them does not count; a monorepo whose tests import their package by
   name sees the warning for every changed file.
@@ -1793,14 +1795,20 @@ fail a pull request that names an incident it fixes, through rule P15 ([What P15
   distinct specifiers are kept per test file.
 - **Python module names (CORE-104).** A Python test file's `import` and `from … import` statements count wherever
   they are in the file, inside a test function too. `import a.b` (with or without `as`) gives `a.b`; `from a.b import
-  c` gives `a.b` and `a.b.c`; a star import gives the module alone. A name `a.b` means `a/b.py` or `a/b/__init__.py`,
-  at the repository root, under `src/`, under every other directory that holds a top-level package `a` (a directory
+  c` gives `a.b` and `a.b.c`; a star import gives the module alone. A name whose first part is a module built into the
+  interpreter (`sys`, `time`, `gc` and the others of CPython's `sys.builtin_module_names` on Linux, macOS and
+  Windows) means no file, wherever a file of that name is. Any other name `a.b` means `a/b.py` or `a/b/__init__.py`,
+  at the repository root, under `src/`, under the other directories that hold a top-level package `a` (a directory
   `a` with an `__init__.py` whose parent has none, from the tracked files: `libs/core/` for
-  `libs/core/langchain_core/__init__.py`, `pydantic-core/python/` for `pydantic_core`; CORE-470), and under the test
+  `libs/core/langchain_core/__init__.py`, `pydantic-core/python/` for `pydantic_core`; CORE-470) nearest the test, and
+  under the test
   file's pytest base directory, the first directory upward from it that holds no `__init__.py` (where pytest's default
   `prepend` import mode puts it on `sys.path`, so `.github/scripts/test_check_diff.py` reaches
-  `.github/scripts/check_diff.py`). A package name found under several roots counts for each copy, though a test
-  runs only the one its environment installs. A relative import resolves from the test file's directory (one dot is that
+  `.github/scripts/check_diff.py`). Of several roots of one package name, only the nearest count: the deepest that
+  holds the test file, else those that share the most leading directories with it, all of them when they tie. So a test
+  in `services/b/` reaches `services/b/app`, never `services/a/app`; a test that no root holds and that is as near to
+  several copies (a test at the root, for one) reaches each of them, though it runs only the one its environment
+  installs. A relative import resolves from the test file's directory (one dot is that
   directory, each further dot one level up), so `from . import billing` beside `billing.py` counts; one that climbs
   above the root means nothing. At most 1000 distinct module names are kept per Python test file (the same cap as the
   JS/TS specifiers, core's `MAX_TEST_IMPORTS`), in the order Python's `ast.walk` meets them (the module's own
@@ -2937,7 +2945,7 @@ so it misses what that check misses. What it misses:
   `coverage.exclude` leaves a file out unless the pull request edits the config in use or a workflow (and the exclusions
   are not the app policy's), as for P14.
 - **It ships at `warn` only.** Its evidence falsely flags more than 1 % of pull requests on the precision corpora
-  (2.3 % of the TypeScript corpus after the `.`, `..` and Python package-root fixes, 0.0 % of the Python one), so a
+  (2.7 % of the TypeScript corpus after the `.`, `..` and Python package-root fixes, 0.0 % of the Python one), so a
   policy's `block` applies as `warn` and P15 never fails the check in this release
   ([`docs/PRECISION.md`](PRECISION.md#p15-after-the-resolution-fixes-core-470-follow-up-2026-12-16)). Most of what
   remains is a test that imports only types from the changed file, which does not count.

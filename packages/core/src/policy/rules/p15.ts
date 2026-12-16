@@ -86,7 +86,7 @@ export function p15SwapResult(check: Pick<SwapCheck, "result" | "mode"> | undefi
 /**
  * The strictest level P15 applies in this release: `warn`. Its evidence (a direct import and an assertion count) was
  * measured on the precision corpora (docs/PRECISION.md, "P15 on the precision corpora" and "P15 after the resolution
- * fixes") and falsely blocks more than 1 % of pull requests (2.3 % of the TypeScript corpus after the `.`, `..` and
+ * fixes") and falsely blocks more than 1 % of pull requests (2.7 % of the TypeScript corpus after the `.`, `..` and
  * Python package-root fixes), so P15 ships at warn only (CORE-470). `block` stays a valid value (the policy grammar is shared
  * with the app's policy editor and with older and newer builds) and applies as `warn`, and the POLICY_P15 message says
  * so. Raising this to `block` is the one change that ships it as block, once a re-run measures under 1 %.

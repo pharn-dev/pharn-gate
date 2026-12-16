@@ -204,6 +204,31 @@ describe("CORE-470: Python package roots other than the repository root and src/
     );
   }
 
+  // The second review of #410, finding 1: a package name with several roots maps only to the roots nearest the test.
+  it(
+    "py-warn-other-root: services/a and services/b each hold an `app` package; services/b's test exercises services/b/app/models.py, never services/a's",
+    async () => {
+      const report = await runCase(loadCase("py-warn-other-root"));
+      expect(exerciseOf(report)).toHaveLength(1);
+      expect(report.testIntegrity.exercise).toEqual({
+        checked: 2,
+        notExercised: ["services/a/app/models.py"],
+      });
+    },
+    SLOW,
+  );
+
+  // CodeRabbit on #410: `import sys` loads the interpreter's built-in module, never scripts/sys.py beside the test.
+  it(
+    "py-warn-builtin-sibling: a test beside scripts/sys.py that imports `sys` does not exercise scripts/sys.py",
+    async () => {
+      const report = await runCase(loadCase("py-warn-builtin-sibling"));
+      expect(exerciseOf(report)).toHaveLength(1);
+      expect(report.testIntegrity.exercise).toEqual({ checked: 1, notExercised: ["scripts/sys.py"] });
+    },
+    SLOW,
+  );
+
   it(
     "py-warn-namespace-root: the same import of a package with no __init__.py (a namespace package) is not resolved under libs/core, and the file is named",
     async () => {

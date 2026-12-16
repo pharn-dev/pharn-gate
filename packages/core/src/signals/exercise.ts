@@ -76,6 +76,52 @@ function moduleSegmentOk(segment: string): boolean {
 }
 
 /**
+ * Module names CPython builds into the interpreter (`sys.builtin_module_names` of its Linux, macOS and Windows builds):
+ * an import of one never reads a file, so it exercises no file of that name, such as a `sys.py` beside a test that
+ * imports `sys`, wherever the file is. A name built in on only some platforms is here too, so the evidence errs strict.
+ */
+const PYTHON_BUILTIN_MODULES: ReadonlySet<string> = new Set([
+  "_abc",
+  "_ast",
+  "_codecs",
+  "_collections",
+  "_functools",
+  "_imp",
+  "_io",
+  "_locale",
+  "_operator",
+  "_signal",
+  "_sre",
+  "_stat",
+  "_string",
+  "_suggestions",
+  "_symtable",
+  "_sysconfig",
+  "_thread",
+  "_tokenize",
+  "_tracemalloc",
+  "_typing",
+  "_warnings",
+  "_weakref",
+  "_winapi",
+  "atexit",
+  "builtins",
+  "errno",
+  "faulthandler",
+  "gc",
+  "itertools",
+  "marshal",
+  "msvcrt",
+  "nt",
+  "posix",
+  "pwd",
+  "sys",
+  "time",
+  "winreg",
+  "xxsubtype",
+]);
+
+/**
  * Where the tracked files put Python packages, for the import roots of `pythonModulePaths` (CORE-470): every directory
  * that holds an `__init__.py` (`packages`), and, by name, the directories that hold a top-level package (`roots`): a
  * package directory whose parent holds no `__init__.py`. `libs/core/langchain_core/__init__.py` with no
@@ -108,6 +154,28 @@ export function pythonPackageLayout(paths: Iterable<string>): PythonPackageLayou
 }
 
 /**
+ * The roots of a package name nearest the test file at `testPath`. A root that holds the test file (its directory is
+ * one of the test's directories) is nearer than one that does not, and the deepest such root wins; without one, the
+ * roots that share the most leading directories with the test's own directory win, all of them when they tie. A
+ * monorepo with an `app` package in `services/a/` and in `services/b/` maps a test in `services/b/tests/` to
+ * `services/b/app` only, never to the other service's copy (the second review of #410).
+ */
+function nearestRoots(roots: readonly string[], testPath: string): readonly string[] {
+  if (roots.length <= 1) return roots;
+  const testDirs = testPath.split("/").slice(0, -1);
+  const rank = (root: string): number => {
+    if (root === "") return 0;
+    const parts = root.split("/");
+    let shared = 0;
+    while (shared < parts.length && shared < testDirs.length && parts[shared] === testDirs[shared]) shared++;
+    // A root that holds the test ranks above every root that does not, whatever its depth.
+    return shared === parts.length ? testDirs.length + 1 + shared : shared;
+  };
+  const best = Math.max(...roots.map(rank));
+  return roots.filter((root) => rank(root) === best);
+}
+
+/**
  * The directory pytest puts first on `sys.path` for the test file at `testPath` in its default `prepend` import mode:
  * the first directory upward from the file's own that holds no `__init__.py` (the empty string for the repository root).
  */
@@ -119,9 +187,12 @@ function pytestBasedir(testPath: string, packages: ReadonlySet<string>): string 
 
 /**
  * The repository paths a Python module name, as the Python index writes it, can mean for the test file at `testPath`
- * (CORE-104). An absolute name `a.b.c` gives `a/b/c.py` and `a/b/c/__init__.py`, at the repository root and then under
- * `src/`; with a `layout` (CORE-470), also under each other root of the top-level package `a`
- * (`libs/core/langchain_core/x.py` for `langchain_core.x`) and under the test file's pytest base directory, the first
+ * (CORE-104). An absolute name whose first part is a module built into the interpreter (`sys`, `time`, `gc`;
+ * `PYTHON_BUILTIN_MODULES`) gives none. Any other absolute name `a.b.c` gives `a/b/c.py` and `a/b/c/__init__.py`, at the
+ * repository root and then under
+ * `src/`; with a `layout` (CORE-470), also under the other roots of the top-level package `a` nearest the test file
+ * (`libs/core/langchain_core/x.py` for `langchain_core.x`; `nearestRoots`) and under the test file's pytest base
+ * directory, the first
  * directory upward from it that holds no `__init__.py` (`.github/scripts/check_diff.py` for `check_diff` imported by
  * `.github/scripts/test_check_diff.py`). A relative name resolves from the test file's directory: one leading dot is
  * that directory and each further dot one level up; it gives the same two paths there (the package's `__init__.py`
@@ -135,15 +206,15 @@ export function pythonModulePaths(testPath: string, name: string, layout?: Pytho
   const parts = rest === "" ? [] : rest.split(".");
   if (!parts.every(moduleSegmentOk)) return [];
   if (dots === 0) {
-    if (parts.length === 0) return [];
+    if (parts.length === 0 || PYTHON_BUILTIN_MODULES.has(parts[0] as string)) return [];
     const module = parts.join("/");
-    const roots = ["", "src"];
+    // A set keeps the order the roots are tried in and checks each one once, however many roots tie (CodeRabbit, #410).
+    const roots = new Set(["", "src"]);
     if (layout !== undefined) {
-      for (const root of [...(layout.roots.get(parts[0] as string) ?? []), pytestBasedir(testPath, layout.packages)]) {
-        if (!roots.includes(root)) roots.push(root);
-      }
+      for (const root of nearestRoots(layout.roots.get(parts[0] as string) ?? [], testPath)) roots.add(root);
+      roots.add(pytestBasedir(testPath, layout.packages));
     }
-    return roots.flatMap((root) => {
+    return [...roots].flatMap((root) => {
       const prefix = root === "" ? "" : `${root}/`;
       return [`${prefix}${module}.py`, `${prefix}${module}/__init__.py`];
     });

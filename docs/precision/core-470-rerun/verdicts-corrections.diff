@@ -1,6 +1,6 @@
-# The three corrections docs/PRECISION.md names ("P15 after the resolution fixes"): the CORE-470 verdict script (left) and
-# docs/precision/core-470-rerun/verdicts.py (right), the header and path lines aside; line numbers are the CORE-470 script's.
-42,44c42,45
+# The four corrections docs/PRECISION.md names ("P15 after the resolution fixes"): the CORE-470 verdict script (left) and
+# docs/precision/core-470-rerun/verdicts.py (right), from the line that reads the arguments on (the header and paths aside).
+36,38c36,39
 <         if spec in (".", "..") and tnoext == res + "/index":
 <             return "bare relative specifier '" + spec + "' (the directory's index) not resolved"
 <         if tnoext == res or tnoext == res + "/index": return "direct"
@@ -9,30 +9,30 @@
 >         if last in ("", ".", ".."):
 >             if tnoext == res + "/index" or (res == "" and tnoext == "index"): return "direct"
 >         elif tnoext == res or tnoext == res + "/index": return "direct"
-52c53
+46c47
 < def reaches_py(spec, target):
 ---
 > def reaches_py(spec, target, test, resolved):
-54a56,59
+48a50,53
 >     if target in resolved(test, spec):
 >         # The check maps this name to the file (pythonModulePaths with the package layout): a direct import whose
 >         # evidence it did not count.
 >         return "direct import not counted (assertions, type test or count)"
-56c61,64
+50c55,58
 <         return "module under a package root the check does not resolve"
 ---
 >         # A one-part name the check does not map to the file is another module of that name (stdlib `types`, `json`,
 >         # `datetime`, third-party `mypy`), not this file; a longer name is this module under a root the check misses.
 >         if "." in spec:
 >             return "module under a package root the check does not resolve"
-58c66,67
+52c60,61
 <     if ("." + top + ".") in ("." + mod + "."): return "package import"
 ---
 >     packages = mod.rsplit(".", 1)[0] if "." in mod else ""
 >     if ("." + top + ".") in ("." + packages + "."): return "package import"
-72a82,100
+66a76,94
 >     inits = None
->     def resolver(test, spec, _cache={}):
+>     def resolver(test, spec):
 >         global inits
 >         if inits is None:
 >             inits = [l for l in git(cache, "ls-tree", "-r", "--name-only", p["headSha"]).splitlines() if l.endswith("/__init__.py")]
@@ -50,7 +50,51 @@
 >             pre = root + "/" if root else ""
 >             out |= {pre + "/".join(parts) + ".py", pre + "/".join(parts) + "/__init__.py"}
 >         return out
-95c123
+83,84c111,125
+<             how = None
+<             if FIXTURE.search(x): how = "the flagged file is a test fixture or test helper"
+---
+>             # Every way a changed test reaches the file is judged, and the strongest verdict is kept (FP over
+>             # unclear), so a package import listed before a direct import does not hide it.
+>             def judge(how):
+>                 if how.startswith(("package import", "directory import", "workspace package name")):
+>                     # The test reaches the file only through a package or an index that re-exports it: it may or
+>                     # may not run the changed code, so it is not counted as a false block.
+>                     return "unclear", how
+>                 if how.startswith("direct import not counted"):
+>                     t = how.split(": ", 1)[1]
+>                     st = git(cache, "diff", "--numstat", p["baseSha"], p["headSha"], "--", t).split()
+>                     grew = len(st) >= 2 and st[0].isdigit() and st[1].isdigit() and int(st[0]) > int(st[1])
+>                     return ("FP", how) if grew else ("unclear", how + " (the test file lost lines)")
+>                 return "FP", how
+>             hows = []
+>             if FIXTURE.search(x): hows.append("the flagged file is a test fixture or test helper")
+86d126
+<                 if how: break
+87a128
+>                     how = None
+89c130
 <                         if x.endswith(".py"): how = reaches_py(spec, x)
 ---
 >                         if x.endswith(".py"): how = reaches_py(spec, x, t, resolver)
+93,94c134,136
+<                     if how: how = f"{how}: {t}"; break
+<             if how is None:
+---
+>                     if how: hows.append(f"{how}: {t}")
+>             judged = [judge(how) for how in dict.fromkeys(hows)]
+>             if not judged:
+96,104d137
+<             elif how.startswith(("package import", "directory import", "workspace package name")):
+<                 # The test reaches the file only through a package or an index that re-exports it: it may or may not
+<                 # run the changed code, so it is not counted as a false block.
+<                 verdict, note = "unclear", how
+<             elif how.startswith("direct import not counted"):
+<                 t = how.split(": ", 1)[1]
+<                 st = git(cache, "diff", "--numstat", p["baseSha"], p["headSha"], "--", t).split()
+<                 grew = len(st) >= 2 and st[0].isdigit() and st[1].isdigit() and int(st[0]) > int(st[1])
+<                 verdict, note = ("FP", how) if grew else ("unclear", how + " (the test file lost lines)")
+106c139
+<                 verdict, note = "FP", how
+---
+>                 verdict, note = max(judged, key=lambda vn: {"FP": 2, "unclear": 1}[vn[0]])

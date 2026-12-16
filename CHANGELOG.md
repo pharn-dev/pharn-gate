@@ -68,14 +68,18 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   a test that imports its directory's `index.ts` with `from '.'` or `from '..'` now counts as exercising it. A
   specifier whose last segment is `.`, `..` or empty names a directory, as Node and TypeScript read it, so only its
   `index` file counts. TI12 shares the resolver, so `vi.mock('..')` of a changed directory index is now a TI12
-  warning (CORE-470; `fixtures/exercise/pass-dot-index`, `pass-dot-dot-index`, `warn-dot-sibling`,
+  warning. TI02's subject-gone rule shares it too: it still reads only `./` and `../` imports, but `'./'` and `'../'`
+  now name only the directory's index, and one that lands on the repository root names its `index` file (CORE-470; `fixtures/exercise/pass-dot-index`, `pass-dot-dot-index`, `warn-dot-sibling`,
   `fixtures/test-integrity/TI12/warn-dot-dot-specifier`).
 - A Python test's import now also resolves under every directory that holds a top-level package (a directory with an
   `__init__.py` whose parent has none, from the tracked files, such as langchain's `libs/core/` and pydantic's
   `pydantic-core/python/`) and under the test file's pytest base directory (the first directory upward from it with no
-  `__init__.py`), not only at the repository root and under `src/` (CORE-470; `fixtures/exercise/py-pass-package-root`,
-  `py-pass-basedir`, `py-warn-namespace-root`).
-- With both fixes the precision corpora were measured again for P15: it would falsely block 2.3 % of the TypeScript
+  `__init__.py`), not only at the repository root and under `src/`. Of several roots of one package name only the
+  nearest count, so a test in `services/b/` never reaches `services/a/app`. A module built into the interpreter (`sys`,
+  `time`, `gc` and the others of `sys.builtin_module_names`) reaches no file, so a `sys.py` the change edits is not
+  exercised by a test that imports `sys`, at the root as anywhere (CORE-470; `fixtures/exercise/py-pass-package-root`,
+  `py-pass-basedir`, `py-warn-namespace-root`, `py-warn-other-root`, `py-warn-builtin-sibling`).
+- With both fixes the precision corpora were measured again for P15: it would falsely block 2.7 % of the TypeScript
   pull requests (6.3 % before) and none of the Python ones (5.2 % before), so P15 still applies `block` as `warn`. No
   test-integrity signal changed in any of the 1,200 pull requests (`docs/PRECISION.md` "P15 after the resolution
   fixes", `docs/precision/core-470-rerun/`).

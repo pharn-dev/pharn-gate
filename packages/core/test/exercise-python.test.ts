@@ -151,6 +151,62 @@ describe("CORE-470: Python package roots and the pytest base directory", () => {
     for (const name of ["", "a..b", "a.", "a/b"]) expect(map("tests/test_x.py", name, layout), name).toEqual([]);
   });
 
+  it("a package name under several roots maps only to the roots nearest the test file, all of them when they tie", () => {
+    const services = exercise.pythonPackageLayout([
+      "services/a/app/__init__.py",
+      "services/b/app/__init__.py",
+      "services/b/sub/app/__init__.py",
+    ]);
+    // The package roots only: the test's own base directory (services/b/tests here) is a candidate of its own.
+    const map = (test: string) =>
+      exercise
+        .pythonModulePaths(test, "app.models", services)
+        .filter((path) => path.startsWith("services/") && !path.includes("/tests/"));
+    expect(map("services/b/tests/test_models.py"), "services/b holds the test; services/b/sub does not").toEqual([
+      "services/b/app/models.py",
+      "services/b/app/models/__init__.py",
+    ]);
+    expect(map("services/b/sub/tests/test_models.py"), "of the two roots that hold the test, the deeper").toEqual([
+      "services/b/sub/app/models.py",
+      "services/b/sub/app/models/__init__.py",
+    ]);
+    expect(map("services/c/tests/test_models.py"), "none holds the test: the most shared directories, tied").toEqual([
+      "services/a/app/models.py",
+      "services/a/app/models/__init__.py",
+      "services/b/app/models.py",
+      "services/b/app/models/__init__.py",
+      "services/b/sub/app/models.py",
+      "services/b/sub/app/models/__init__.py",
+    ]);
+    expect(map("tests/test_models.py"), "a root test is as near to every copy").toEqual([
+      "services/a/app/models.py",
+      "services/a/app/models/__init__.py",
+      "services/b/app/models.py",
+      "services/b/app/models/__init__.py",
+      "services/b/sub/app/models.py",
+      "services/b/sub/app/models/__init__.py",
+    ]);
+  });
+
+  it("a module built into the interpreter maps to no file, at any root or beside the test (CodeRabbit on #410)", () => {
+    const map = exercise.pythonModulePaths;
+    const scripts = exercise.pythonPackageLayout(["scripts/check_diff.py", "scripts/sys.py"]);
+    for (const name of ["sys", "sys.flags", "time", "gc", "builtins", "_thread", "itertools.chain"]) {
+      expect(map("scripts/test_x.py", name, scripts), name).toEqual([]);
+      expect(map("scripts/test_x.py", name), `${name}, without a layout`).toEqual([]);
+    }
+    expect(map("scripts/test_x.py", "check_diff", scripts), "control: a sibling module that is not built in").toContain(
+      "scripts/check_diff.py",
+    );
+    expect(map("scripts/test_x.py", "sysconfig", scripts), "a name that only starts like one").toContain(
+      "scripts/sysconfig.py",
+    );
+    expect(map("scripts/test_x.py", ".sys", scripts), "a relative name is a file of the package").toEqual([
+      "scripts/sys.py",
+      "scripts/sys/__init__.py",
+    ]);
+  });
+
   it("detectUnexercisedChanges counts a Python test's import under a package root it maps to, and not one under no root", () => {
     const test = "libs/core/tests/unit_tests/test_json.py";
     const diff = diffOf(added("libs/core/langchain_core/utils/json.py"), added(test));

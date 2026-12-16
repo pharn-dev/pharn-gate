@@ -343,8 +343,8 @@ honojs/hono,5145,none,,,,,,,
 honojs/hono,5147,P15,block,src/middleware/secure-headers/secure-headers.ts,,POLICY_P15,,unclear,directory import (index re-export): src/middleware/secure-headers/index.test.ts
 honojs/hono,5148,none,,,,,,,
 honojs/hono,5154,P15,block,benchmarks/fetch/bench.mts,,POLICY_P15,,TP,the changed tests do not reach it
-honojs/hono,5154,P15,block,src/client/types.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
-honojs/hono,5154,P15,block,src/context.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
+honojs/hono,5154,P15,block,src/client/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): src/client/types.test.ts"
+honojs/hono,5154,P15,block,src/context.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): src/hono.test.ts"
 honojs/hono,5154,P15,block,src/hono-base.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
 honojs/hono,5154,P15,block,src/jsx/base.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
 honojs/hono,5154,P15,block,src/jsx/dom/intrinsic-element/components.ts,,POLICY_P15,,unclear,directory import (index re-export): src/client/types.test.ts
@@ -1040,7 +1040,7 @@ shadcn-ui/ui,11414,P15,block,apps/v4/registry/bases/radix/ui/questionnaire.tsx,,
 shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/collection.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
 shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/components.tsx,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
 shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/context.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
-shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/types.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
+shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/types.ts,,POLICY_P15,,FP,"direct import not counted (assertions, type test or count): packages/react/src/questionnaire/questionnaire-ssr.test.tsx"
 shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/use-questionnaire-choice.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
 shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/use-questionnaire-input.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx
 shadcn-ui/ui,11414,P15,block,packages/react/src/questionnaire/use-questionnaire-item.ts,,POLICY_P15,,unclear,workspace package name: packages/react/src/questionnaire/questionnaire-ssr.test.tsx

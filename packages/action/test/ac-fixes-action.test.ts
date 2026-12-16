@@ -267,6 +267,33 @@ describe("action: meta.fixes", { timeout: 120_000 }, () => {
     expect(Object.hasOwn(report.meta as object, "fixes")).toBe(false);
   });
 
+  it("the commits listing keeps 65,537 units of a message: a line ending at the bound is read, a cut one is not", async () => {
+    const { gatherAgentPrFacts } = await import("../src/agent-pr.js");
+    const { incidentIdsOf } = await import("@pharn-guard/core");
+    const trailer = "Pharn-Incident: INC-ZQ42";
+    // The trailer's line ends at unit 65,536 (its `\n` is the next unit); the message goes on far past the bound.
+    const atBound = `${"x".repeat(65_536 - trailer.length - 1)}\n${trailer}\n${"y".repeat(10_000)}\n`;
+    // The bound cuts the trailer after `INC-ZQ4`: the shorter id must not be read.
+    const cut = `${"x".repeat(65_536 - trailer.length)}\n${trailer}\n${"y".repeat(10_000)}\n`;
+    expect(cut.slice(0, 65_536).endsWith("INC-ZQ4")).toBe(true);
+    for (const [text, ids] of [
+      [atBound, ["INC-ZQ42"]],
+      [cut, []],
+    ] as const) {
+      const deps = {
+        context: context("pull_request", pullRequest([], 1)) as never,
+        api: {
+          async listPullRequestCommits() {
+            return { commits: [apiCommit(1, text)], hasNext: false };
+          },
+        } as never,
+      };
+      const facts = await gatherAgentPrFacts(deps, undefined);
+      expect(facts.pr?.commits?.[0]?.message.length).toBe(65_537);
+      expect(incidentIdsOf(facts.pr)).toEqual(ids);
+    }
+  });
+
   it("a pr-number run records the ids of the pull request it names", async () => {
     const baseSha = "1".repeat(40);
     const headSha = "2".repeat(40);

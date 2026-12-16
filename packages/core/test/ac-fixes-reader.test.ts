@@ -141,6 +141,46 @@ describe("meta.fixes: the Pharn-Incident trailer reader", { timeout: 60_000 }, (
     expect(parseIncidentTrailers(late)).toEqual(["INC-1"]);
   });
 
+  it("readTrailerLines with completeLines: a CRLF line whose \\n is past the bound, or one line longer than it, is cut", async () => {
+    const { readTrailerLines, parseCoAuthorTrailers } = await import("../src/agents.js");
+    const { parseIncidentTrailers } = await load();
+    const trailer = message("one-id.txt")
+      .split("\n")
+      .find((line) => line.startsWith("Pharn-Incident:")) as string;
+    expect(trailer, "control: the fixture names INC-42").toBe("Pharn-Incident: INC-42");
+    // CRLF: the trailer's content ends at unit 65,535, its `\r` is unit 65,536 and its `\n` the next one, past the bound.
+    const crlf = `${"x".repeat(65_536 - trailer.length - 2)}\r\n${trailer}\r\nPharn-Incident: INC-43\r\n`;
+    expect(crlf.indexOf(trailer) + trailer.length).toBe(65_536);
+    expect(crlf.charAt(65_536)).toBe("\r");
+    expect(parseIncidentTrailers(crlf)).toEqual([]);
+    // The same line with LF ends at the bound and is whole.
+    expect(parseIncidentTrailers(crlf.replaceAll("\r\n", "\n").replace("x", "xx"))).toEqual(["INC-42"]);
+    // One line longer than the bound, with no line end before it: nothing is read, not even a valid-looking prefix.
+    const oneLine = `${trailer}${" ".repeat(70_000)}`;
+    expect(parseIncidentTrailers(oneLine)).toEqual([]);
+    expect(readTrailerLines(oneLine, (_t, from, to) => (to > from ? "line" : null), { completeLines: true })).toEqual(
+      [],
+    );
+    expect(
+      readTrailerLines(oneLine, (_t, from, to) => (to > from ? "line" : null)),
+      "without completeLines the cut line is read",
+    ).toEqual(["line"]);
+    // The Co-authored-by reader keeps its bound as it was: it reads the first 65,536 units, cut line included.
+    const coAuthor = `${"x".repeat(65_536 - 40)}\nCo-authored-by: Claude <noreply@anthropic.com>\n`;
+    expect(coAuthor.indexOf("Co-authored-by") + 46).toBeGreaterThan(65_536);
+    expect(parseCoAuthorTrailers(coAuthor)).toEqual([]);
+    expect(parseCoAuthorTrailers(`Fix\n\nCo-authored-by: Claude <noreply@anthropic.com>\n${coAuthor}`)).toEqual([
+      { name: "Claude", email: "noreply@anthropic.com" },
+    ]);
+  });
+
+  it("the package entry point exports the two functions the Action calls", async () => {
+    const core = await import("../src/index.js");
+    const fixes = await load();
+    expect(core.incidentIdsOf).toBe(fixes.incidentIdsOf);
+    expect(core.withFixesMeta).toBe(fixes.withFixesMeta);
+  });
+
   it("the empty string and 1 MiB of hostile input return no id without throwing", async () => {
     const { parseIncidentTrailers, incidentIdsOf, incidentIdOfLabel } = await load();
     const mib = 1024 * 1024;

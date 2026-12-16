@@ -86,6 +86,9 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   fixes", `docs/precision/core-470-rerun/`).
 - `pharn-guard check --base ""` and `--base=` (what `--base "$BASE"` gives when the variable is unset), and a `--base`
   of only spaces, exit `2` with `--base must not be empty` before any git call (CORE-1250). An empty base made git diff
+
+- `pharn-guard check --base ""` (what `--base "$BASE"` gives when `BASE` is unset), `--base=` and a `--base` of only
+  spaces exit `2` with `--base must not be empty` before any git call (CORE-1250). An empty base made git diff
   `...HEAD`, which it reads as `HEAD...HEAD`: an empty diff that passed as `NO_COVERABLE_CHANGES` with exit `0` whatever
   the change, with or without a threshold. A named `--base` that git cannot resolve to a commit now exits `2` before the
   diff, as `docs/cli.md` already said, with `could not diff against "<base>": git cannot resolve it to a commit`. The

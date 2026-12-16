@@ -62,11 +62,10 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
   When none of the four resolves, the run exits `2` with a message that names `--base <branch>`. A `--base` you name
   never falls back: when git cannot resolve it to a commit (`git rev-parse --verify <base>^{commit}` fails, as it does
   for a branch that is not fetched or for a `:/<text>` search of the commit messages), the run exits `2` before the
-  diff.
-  An empty `--base` (`--base ""`, `--base=` or only
-  spaces, which is what `--base "$BASE"` gives when the variable is unset) exits `2` before any git call; leave the flag
-  out to use the fallback. When the base taken is the commit `HEAD` is on (a local
-  repository with no remote and `HEAD` on `main`), the run reports that there is no change to measure.
+  diff. An empty `--base` exits `2` before any git call: `--base ""` (what `--base "$BASE"` gives when `BASE` is unset
+  or empty), `--base=` and a `--base` of only spaces. Leave the flag out to use the fallback. When the base taken is the
+  commit `HEAD` is on (a local repository with no remote and `HEAD` on `main`), the run reports that there is no change
+  to measure.
 - `--threshold <n>` defaults to `coverage.threshold` from the config. When both are set the larger applies: the config
   may raise the flag, never lower it.
 - `--exclude <glob>` leaves matching changed files out of diff coverage. Repeat it for several

@@ -39940,7 +39940,7 @@ function detectP14(input) {
 var P15_PATH_DETAIL = "fix PR changes this source file and no test file it adds or modifies imports it and keeps or raises its assertions";
 var P15_DIFF_UNAVAILABLE_DETAIL = "diff unavailable; whether the fix PR's tests exercise it could not be checked";
 var P15_SOURCES_UNAVAILABLE_DETAIL = "test files not read; whether the fix PR's tests exercise its change could not be checked";
-var P15_INDEX_UNAVAILABLE_DETAIL = "test files not indexed; whether the fix PR's tests exercise its change could not be checked";
+var P15_INDEX_UNAVAILABLE_DETAIL = "changed test files not compared; whether the fix PR's tests exercise its change could not be checked";
 var P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed tests pass on the base sources too";
 var P15_STRICTEST = "warn";
 var RANK4 = { info: 1, warn: 2, block: 3 };
@@ -40323,9 +40323,12 @@ var RULE_MESSAGES = {
       [P15_DIFF_UNAVAILABLE_DETAIL, "the diff is unavailable"],
       [
         P15_SOURCES_UNAVAILABLE_DETAIL,
-        "its test files were not read (test integrity is off, or the run has no local diff)"
+        "its test files were not read (test integrity is off, the run has no local diff, or the test files could not be read at head)"
       ],
-      [P15_INDEX_UNAVAILABLE_DETAIL, "its test files could not be indexed"]
+      [
+        P15_INDEX_UNAVAILABLE_DETAIL,
+        "the test files it changes could not be compared (the test files at the merge base could not be read, for example in a shallow checkout)"
+      ]
     ];
     for (const [detail, reason] of why) {
       if (violations.some((violation) => violation.detail === detail)) {
@@ -40341,7 +40344,7 @@ var RULE_MESSAGES = {
     }
     if (evaluation.p15Capped === true) {
       sentences.push(
-        "The org policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change."
+        "The policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change."
       );
     }
     return sentences.join(" ");
@@ -51107,13 +51110,15 @@ function check(input) {
   let fixExercise;
   if (p15Applies(input.policy, fixes)) {
     const sources = input.testSources;
+    const excluded = parsedDiff !== null && input.policy !== void 0 && exclusionsApply(input.policy, parsedDiff, configRepo) ? isExcluded : () => false;
     if (parsedDiff === null) fixExercise = { unavailable: "diff" };
+    else if (exerciseCandidates(parsedDiff, excluded, true).length === 0) fixExercise = { notExercised: [] };
     else if (sources === void 0 || "unavailable" in sources.head) fixExercise = { unavailable: "sources" };
     else {
-      const fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
+      let fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
+      if (fixTouched.notRun === "python-not-found") fixTouched = indexTouchedTestFiles(parsedDiff, sources, void 0);
       if (fixTouched.notRun !== null) fixExercise = { unavailable: "index" };
       else {
-        const excluded = input.policy !== void 0 && exclusionsApply(input.policy, parsedDiff, configRepo) ? isExcluded : () => false;
         const result = detectUnexercisedChanges(parsedDiff, fixTouched, input.repoFiles, excluded, true);
         fixExercise = { notExercised: result?.notExercised ?? [] };
       }

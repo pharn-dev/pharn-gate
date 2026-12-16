@@ -11,9 +11,9 @@ export const P15_DIFF_UNAVAILABLE_DETAIL =
 /** The detail of the one violation for test files that were not read (test integrity off, or no test sources). */
 export const P15_SOURCES_UNAVAILABLE_DETAIL =
   "test files not read; whether the fix PR's tests exercise its change could not be checked";
-/** The detail of the one violation for touched test files that could not be indexed. */
+/** The detail of the one violation for changed test files that could not be compared (the merge-base side unreadable). */
 export const P15_INDEX_UNAVAILABLE_DETAIL =
-  "test files not indexed; whether the fix PR's tests exercise its change could not be checked";
+  "changed test files not compared; whether the fix PR's tests exercise its change could not be checked";
 /** The detail of the one violation a swap check result of `tests-do-not-detect-change` gives (see `P15SwapResult`). */
 export const P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed tests pass on the base sources too";
 
@@ -22,8 +22,9 @@ export const P15_SWAP_UNDETECTED_DETAIL = "swap check: the fix PR's changed test
  * files it asks about (`exerciseCandidates`, Python included) that no test file the pull request adds or modifies
  * imports directly while keeping or raising its assertion count (sorted, uncapped; empty when nothing is asked or every
  * file is exercised), or why it could not run: `diff` (no diff), `sources` (the test files were not read: test integrity
- * off, a compare-API diff, PR-number mode, or the head side unreadable) or `index` (the touched test files could not be
- * indexed).
+ * off, a compare-API diff, PR-number mode, or the head side unreadable) or `index` (the changed test files could not be
+ * compared: the merge-base side of the sources is unreadable). `check()` gives `notExercised: []` without reading
+ * anything when the change asks about no source file, so only a change with a file to ask about fails closed.
  */
 export type P15Exercise = { notExercised: readonly string[] } | { unavailable: "diff" | "sources" | "index" };
 
@@ -87,7 +88,7 @@ const UNAVAILABLE_DETAIL = {
  * incident (`fixes`) under an app or file policy whose `policy.rules.P15` is not off (the default is off). One finding,
  * with the path and a fixed detail, per changed source file the tests-exercise check asks about that no test file the
  * pull request adds or modifies imports directly while keeping or raising its assertion count (`fixExercise`). When the
- * check could not run (no diff, test files not read or not indexed), or `check()` gave no result, one path-less finding
+ * check could not run (no diff, test files not read or not compared), or `check()` gave no result, one path-less finding
  * says so: a demand that cannot be checked is not met (fail closed). A config-only change asks about nothing and gives
  * nothing. The swap check's result (`swapResult`, absent today) overrides that evidence: `proof` gives nothing, and
  * `tests-do-not-detect-change` adds one path-less finding. The severity is resolved here, so each finding's `fallback` is its severity.

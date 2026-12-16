@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluatePolicyRules } from "../src/policy/rules/evaluate.js";
+import { policyRuleMessages } from "../src/policy/rules/messages.js";
 import {
   P15_DIFF_UNAVAILABLE_DETAIL,
   P15_INDEX_UNAVAILABLE_DETAIL,
@@ -10,6 +11,7 @@ import {
 } from "../src/policy/rules/p15.js";
 import type { PolicyRuleInput } from "../src/policy/rules/types.js";
 import { renderMarkdown } from "../src/render/markdown.js";
+import { fixture } from "./helpers.js";
 import { appPolicy, filePolicy, p15, p15Messages, p15Policy, runP15 } from "./p15-run.js";
 
 // CORE-470 (L3.3): policy rule P15. A pull request that names an incident it fixes (`meta.fixes`, L3.2) must change a
@@ -21,7 +23,7 @@ import { appPolicy, filePolicy, p15, p15Messages, p15Policy, runP15 } from "./p1
 const FIX = ["INC-42"];
 const BLOCK = appPolicy(p15Policy("policy-block.json"));
 const CAPPED =
-  "The org policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change.";
+  "The policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change.";
 const pathFinding = (path: string, severity = "warn") => ({
   id: "P15",
   severity,
@@ -224,6 +226,58 @@ describe("P15 fails closed when it cannot check", () => {
   });
 });
 
+describe("P15 fails closed only for a change it asks about (second review of PR #408)", () => {
+  const pathless = (detail: string) => [{ id: "P15", severity: "warn", path: null, line: null, detail }];
+  const unread = { testSources: undefined };
+  const baseUnreadable = {
+    testSources: {
+      base: { unavailable: "git show failed" },
+      head: { files: [{ path: "src/cart.test.ts", text: "" }], dropped: [] },
+    },
+  };
+  // The test hunk of fixtures/policy-rules/p15/imports alone: a fix pull request that changes only a test file.
+  const testOnly = {
+    text: fixture("policy-rules/p15/imports/change.diff").split("diff --git a/src/cart.ts")[0] as string,
+  };
+
+  it("a docs-only or config-only fix whose test files were not read gives nothing", () => {
+    for (const name of ["docs-only", "config-only"]) {
+      const report = runP15({ case: name, policy: BLOCK, fixes: FIX, extra: unread });
+      expect(p15(report), name).toEqual([]);
+      expect(p15Messages(report), name).toEqual([]);
+    }
+  });
+
+  it("a test-only fix whose merge base could not be read gives nothing", () => {
+    const report = runP15({ case: "imports", policy: BLOCK, fixes: FIX, extra: { ...baseUnreadable, diff: testOnly } });
+    expect(p15(report)).toEqual([]);
+  });
+
+  it("a source change with the same unread or uncompared test files still fails closed, and the text names the cause", () => {
+    const report = runP15({ case: "no-test", policy: BLOCK, fixes: FIX, extra: unread });
+    expect(p15(report)).toEqual(pathless(P15_SOURCES_UNAVAILABLE_DETAIL));
+    expect(p15Messages(report)[0]?.text).toBe(
+      `This pull request names an incident it fixes, and whether its tests exercise the change could not be checked, because its test files were not read (test integrity is off, the run has no local diff, or the test files could not be read at head). ${CAPPED}`,
+    );
+    const uncompared = runP15({ case: "imports", policy: BLOCK, fixes: FIX, extra: baseUnreadable });
+    expect(p15(uncompared)).toEqual(pathless(P15_INDEX_UNAVAILABLE_DETAIL));
+    expect(p15Messages(uncompared)[0]?.text).toBe(
+      `This pull request names an incident it fixes, and whether its tests exercise the change could not be checked, because the test files it changes could not be compared (the test files at the merge base could not be read, for example in a shallow checkout). ${CAPPED}`,
+    );
+  });
+
+  it("no Python interpreter: a changed Python test file gives no evidence, and the JS/TS evidence still counts", () => {
+    const report = runP15({
+      case: "mixed-python",
+      policy: BLOCK,
+      fixes: FIX,
+      extra: { pythonTestIndex: { available: false, reason: "python-not-found" } },
+    });
+    // src/cart.ts is exercised by src/cart.test.ts; app/util.py is asked, and tests/test_util.py gives no evidence.
+    expect(p15(report)).toEqual([pathFinding("app/util.py")]);
+  });
+});
+
 describe("P15 and the swap check seam (L3.5, CORE-786; nothing sets it yet)", () => {
   const input = (swapResult: PolicyRuleInput["swapResult"]): PolicyRuleInput => ({
     policy: BLOCK,
@@ -248,6 +302,13 @@ describe("P15 and the swap check seam (L3.5, CORE-786; nothing sets it yet)", ()
     expect(evaluatePolicyRules(input("proof")).violations).toEqual([]);
     const violated = evaluatePolicyRules({ ...input("tests-do-not-detect-change"), fixExercise: { notExercised: [] } });
     expect(violated.violations.map((v) => [v.path, v.detail])).toEqual([[null, P15_SWAP_UNDETECTED_DETAIL]]);
+    expect(policyRuleMessages(violated).map((m) => [m.code, m.level, m.text])).toEqual([
+      [
+        "POLICY_P15",
+        "warn",
+        `This pull request names an incident it fixes, and the swap check found that its changed tests pass on the base sources too, so they do not detect the change. ${CAPPED}`,
+      ],
+    ]);
   });
 });
 

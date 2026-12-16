@@ -43,7 +43,8 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `warn`, and the message says so (`docs/PRECISION.md`). A pull request that names an
   incident (`meta.fixes`) gets one `POLICY_P15` violation, with the path and the fix kind `add-test`, per changed
   source file the tests-exercise check asks about that no test file it adds or modifies imports directly while keeping
-  or raising its assertion count; it fails closed when the diff or the test files could not be read. A `file:` policy
+  or raising its assertion count; for a change that asks about a source file it fails closed when the diff or the test
+  files could not be read (a docs, config or test-only change gives nothing). A `file:` policy
   the pull request edits applies the stricter of its base and head values. New message code `POLICY_P15`;
   `schema/policy.v1.json` accepts the key (`docs/policy.md`, `docs/output.md`, `docs/LIMITS.md` "What P15 misses",
   `docs/THREAT-MODEL.md` A5).

@@ -240,9 +240,12 @@ const RULE_MESSAGES: Partial<
       [P15_DIFF_UNAVAILABLE_DETAIL, "the diff is unavailable"],
       [
         P15_SOURCES_UNAVAILABLE_DETAIL,
-        "its test files were not read (test integrity is off, or the run has no local diff)",
+        "its test files were not read (test integrity is off, the run has no local diff, or the test files could not be read at head)",
       ],
-      [P15_INDEX_UNAVAILABLE_DETAIL, "its test files could not be indexed"],
+      [
+        P15_INDEX_UNAVAILABLE_DETAIL,
+        "the test files it changes could not be compared (the test files at the merge base could not be read, for example in a shallow checkout)",
+      ],
     ];
     for (const [detail, reason] of why) {
       if (violations.some((violation) => violation.detail === detail)) {
@@ -258,7 +261,7 @@ const RULE_MESSAGES: Partial<
     }
     if (evaluation.p15Capped === true) {
       sentences.push(
-        "The org policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change.",
+        "The policy sets P15 to block; this release applies P15 as a warning at most, because its evidence (a direct import and an assertion count) blocks too many pull requests whose tests do exercise the change.",
       );
     }
     return sentences.join(" ");

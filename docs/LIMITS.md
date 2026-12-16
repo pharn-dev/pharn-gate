@@ -2915,7 +2915,10 @@ so it misses what that check misses. What it misses:
   policy's `block` applies as `warn` and P15 never fails the check in this release
   ([`docs/PRECISION.md`](PRECISION.md#p15-on-the-precision-corpora-core-470-2026-12-16)).
 - **It fails closed.** With no diff, or with test files that were not read (test integrity `off`, a compare-API diff,
-  PR-number mode) or could not be indexed, P15 flags every pull request that names an incident, whatever its tests.
+  PR-number mode) or could not be compared (the merge base unreadable, for example in a shallow checkout), P15 flags
+  every pull request that names an incident and changes a source file it asks about, whatever its tests. A change that
+  asks about no file (docs, config, lockfiles, tests only) gives nothing even then. With no Python interpreter, a
+  changed Python test file gives no evidence, but the JavaScript and TypeScript test files still count.
 - **An unreadable base copy of an edited `file:` policy.** When the `file:` policy at the base commit cannot be read
   (PR-number mode, a compare-API diff), a pull request that edits the file can remove P15 from its own copy, the gap P14
   has for its caps. Without a local diff its test files are not read either, so a P15 the head still sets fails closed.

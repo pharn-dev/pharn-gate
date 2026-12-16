@@ -61,7 +61,7 @@ import { type AgentConfigSources, agentConfigSecretPaths } from "./secrets/scan.
 import { scanAgentSetup } from "./setup/scan.js";
 import { detectStaleInstructions, type StaleInstructionSources, staleInstructionMessages } from "./setup/stale.js";
 import { summarizeAgentSetup } from "./setup/summary.js";
-import { detectUnexercisedChanges } from "./signals/exercise.js";
+import { detectUnexercisedChanges, exerciseCandidates } from "./signals/exercise.js";
 import { capFindings } from "./signals/findingCap.js";
 import { applySignalOverrides } from "./signals/overrides.js";
 import { keepPythonSourceRanges } from "./signals/pythonSourceFiles.js";
@@ -694,22 +694,27 @@ export function check(input: CheckInput): Report {
   // again for it only when it judges the run: a pull request that names an incident under a policy that turns P15 on. It
   // asks about Python files even without a Python interpreter (their test files then give no evidence), indexes the
   // touched test files in mode off too when the sources were given, and leaves out `coverage.exclude` paths only when
-  // the pull request could not have written the exclusions itself (`exclusionsApply`, as P14).
+  // the pull request could not have written the exclusions itself (`exclusionsApply`, as P14). A change that asks about
+  // no source file gives nothing before anything is read, so only a change with a file to ask about fails closed. A
+  // compared Python test file with no Python interpreter stops the comparison of every file (`notRun`); P15 then indexes
+  // again without the Python index, so the JS/TS evidence still counts and only the Python test files give none.
   const fixes = namedIncidents(input.fixes);
   const configRepo = configRepoPath(input.configPath, input.repoRoot);
   let fixExercise: P15Exercise | undefined;
   if (p15Applies(input.policy, fixes)) {
     const sources = input.testSources;
+    const excluded =
+      parsedDiff !== null && input.policy !== undefined && exclusionsApply(input.policy, parsedDiff, configRepo)
+        ? isExcluded
+        : () => false;
     if (parsedDiff === null) fixExercise = { unavailable: "diff" };
+    else if (exerciseCandidates(parsedDiff, excluded, true).length === 0) fixExercise = { notExercised: [] };
     else if (sources === undefined || "unavailable" in sources.head) fixExercise = { unavailable: "sources" };
     else {
-      const fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
+      let fixTouched = exerciseTouched ?? indexTouchedTestFiles(parsedDiff, sources, input.pythonTestIndex);
+      if (fixTouched.notRun === "python-not-found") fixTouched = indexTouchedTestFiles(parsedDiff, sources, undefined);
       if (fixTouched.notRun !== null) fixExercise = { unavailable: "index" };
       else {
-        const excluded =
-          input.policy !== undefined && exclusionsApply(input.policy, parsedDiff, configRepo)
-            ? isExcluded
-            : () => false;
         const result = detectUnexercisedChanges(parsedDiff, fixTouched, input.repoFiles, excluded, true);
         fixExercise = { notExercised: result?.notExercised ?? [] };
       }

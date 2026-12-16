@@ -959,11 +959,14 @@ What the numbers say:
   5.2 % of the Python PRs that name an incident, six times the 1 % bar. So a policy's `block` applies as `warn`
   ([`docs/policy.md`](policy.md#p15-a-fix-must-change-a-test-that-exercises-it)), and the measurement is repeated
   before `block` is allowed.
-- **Two gaps of the tests-exercise check cause almost all certain false blocks.** In TypeScript, 24 of the 38 are
-  `honojs/hono` tests that import their middleware with `from '.'`: the check resolves `./` and `../` specifiers only,
-  not the bare `.` and `..` (Node resolves both to the directory's index). In Python, all 31 are tests that import their
-  module by its full name from a package root other than the repository root and `src/` (`libs/*/` in
-  `langchain-ai/langchain`, the `.github/scripts/` of the same repository). Closing the first is a false-positive fix of
+- **Two gaps of the tests-exercise check cause almost all certain false blocks.** In TypeScript, 25 of the 38 are
+  `honojs/hono` pull requests with a test that imports its middleware with `from '.'` (one of them, #5463, also has a
+  direct import the check does not count): the check resolves `./` and `../` specifiers only, not the bare `.` and `..`
+  (Node resolves both to the directory's index). In Python, all 31 are recorded as tests that import their module by its
+  full name from a package root other than the repository root and `src/`: 26 in `langchain-ai/langchain` (`libs/*/`,
+  and the `.github/scripts/` of the same repository) and 5 in `pydantic/pydantic` (4 under `pydantic-core/python/`, and
+  one, #14139 on `pydantic/mypy.py`, a module under the repository root whose stated reason was not re-checked by the
+  second review; it is counted as a false block, so the stated rate is not understated). Closing the first is a false-positive fix of
   the check itself (it is not in this change); the second needs a source root the check does not know.
 - **The unclear rows are tests that go through an index or a package.** `TanStack/query` tests import from `'..'`, and
   most Python tests import the top package (`from pydantic import BaseModel`). Whether they run the changed code is what

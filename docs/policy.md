@@ -276,8 +276,9 @@ same files and the same evidence as the tests-exercise warning, with three diffe
   Python files are violations instead of going unasked.
 - **`coverage.exclude` is not used when the pull request edits the config in use or a workflow,** unless the exclusions
   are the app policy's, as for P14: a pull request cannot exclude its own change from the rule.
-- **It fails closed.** When the diff is unavailable, or the test files were not read (test integrity `off`, a
-  compare-API diff, PR-number mode) or could not be indexed, there is one path-less violation that says so.
+- **It fails closed.** When the change asks about a source file and the diff is unavailable, or the test files were
+  not read (test integrity `off`, a compare-API diff, PR-number mode) or could not be compared (the merge base
+  unreadable), there is one path-less violation that says so. A change that asks about nothing gives nothing even then.
 
 **P15 ships at `warn` only.** On the precision corpora it would falsely block more than 1 % of pull requests
 ([`docs/PRECISION.md`](PRECISION.md#p15-on-the-precision-corpora-core-470-2026-12-16)): tests that reach the changed

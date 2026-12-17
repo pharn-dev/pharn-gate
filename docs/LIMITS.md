@@ -2615,7 +2615,8 @@ What the check does read, and how it judges it:
   off the registry (D05) unless its host is on the allowed list: the `dependency-allowed-hosts` input, the CLI's
   `--dependency-allowed-host` flag or an app policy's `dependencies.allowed_hosts` ([Dependency
   safety](checks/dependencies.md)). The list is host names only, so a registry that is allowed is trusted as a whole: D05 does not look
-  at a path, a port or a token, and a package on an allowed host is not looked up, so D01 to D03 never judge it.
+  at a path, a port or a token, and a package on an allowed host is not looked up (whether the pull request added that
+  lockfile entry or not), so D01 to D03 never judge it.
 - **Override fields.** In `package.json`, npm's `overrides` (walked through nested objects to every string leaf, a `.`
   key naming its parent), yarn's `resolutions` and `pnpm.overrides` are read like the dependency sections: a git, URL,
   path or `jsr:` value is D05 (the detail names the field), and an added, changed or removed override with no change to
@@ -2693,8 +2694,15 @@ What the check does read, and how it judges it:
   know makes an honest file `unparsable`, and so an error: the fix is to keep the file in the shape the package manager
   writes. At most 200 findings are listed (`truncated` counts the rest).
 - **Lookups (D01 to D03) are opt-in, Action-only and fail-open.** Scoped npm names (`@scope/x`) are never looked up, so
-  a slopsquatted scoped name is not caught; nor are `workspace:`, git, URL and path specs, or names a touched lockfile
-  resolves off the registries. At most 50 packages, 4 at once, 5 s each and 60 s per run; a timeout, an error status, a
+  a slopsquatted scoped name is not caught; nor are `workspace:`, git, URL and path specs, or names a lockfile read at
+  HEAD resolves off the public registries, in a new entry or an old one. Only the lockfiles the check reads count: a
+  touched one, and the workspace root lockfile of a touched `package.json` whose dependencies changed. A name only an
+  untouched lockfile beside the manifest resolves privately is still looked up (D04 blocks that change), and so is one
+  in a lockfile that could not be read. pnpm-lock.yaml and yarn berry record no registry host for a registry package,
+  so a package from a private registry set in `.npmrc` or `.yarnrc.yml` is looked up like a public one, and so is a
+  name added to a requirements file. A name a lockfile resolves both from a public registry and from elsewhere is not
+  looked up, so D01 to D03 do not judge the public copy; a name only the merge base resolved off the registries is
+  looked up when HEAD resolves it from a public registry. At most 50 packages, 4 at once, 5 s each and 60 s per run; a timeout, an error status, a
   redirect, a body that is not JSON or the cap leaves the package unchecked (`DEPENDENCY_LOOKUP_UNAVAILABLE`). A registry
   document over 2 MiB counts as an established package (only long histories are that large), so D02 is not judged for
   it. D02 compares the first publish with the head commit's time, which a commit can set; with no readable commit time

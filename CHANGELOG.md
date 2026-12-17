@@ -56,6 +56,14 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
 
 ### Security
 
+- With `dependencies: lookup`, the Action no longer sends a private package's name to a public registry when a pull
+  request declares directly a package its lockfile already installs from off the public registries (CORE-1248). The
+  lookups left out only the names of lockfile entries the pull request added or moved, so a transitive package from an
+  allowed private host, a git repository, a local path or another URL that became a direct dependency was looked up on
+  `registry.npmjs.org` or `pypi.org`, and the 404 gave a false D01 block. Every entry of each lockfile read at HEAD now
+  counts, new or unchanged, also when the merge-base copy cannot be read; D05 still judges only new or moved sources.
+  `docs/checks/dependencies.md`, `docs/LIMITS.md`, `SECURITY.md` and `docs/THREAT-MODEL.md` (row D8, residual 43) say
+  so and name the names still looked up.
 - `pharn-guard@0.16.0` on npm carries a provenance attestation: the release workflow's `Release npm publish`
   published it on 2026-12-16 through the Trusted Publisher of `pharn-guard` (`pharn-dev/pharn-guard`, `release.yml`,
   environment `npm-publish`), the first release version it published. `docs/RELEASING.md`, `SECURITY.md` and

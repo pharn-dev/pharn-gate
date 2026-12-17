@@ -35589,6 +35589,19 @@ function analyze(diff, sources, repoFiles, allowedHosts) {
   };
   const analysis = { checked: 0, signals: [], unread: /* @__PURE__ */ new Map(), added: [], offRegistry: /* @__PURE__ */ new Set() };
   const onAllowedHost = (url) => url !== void 0 && allowedHosts.length > 0 && isAllowedRegistryUrl(url, allowedHosts);
+  const resolvedOffRegistry = (entry) => {
+    const source = entry.source;
+    if (source.kind === "git" || source.kind === "file") return true;
+    if (source.kind === "url" && !source.allowed) return true;
+    return entry.artifacts?.some((file) => !file.allowed && !onAllowedHost(file.url)) ?? false;
+  };
+  const excludeFromLookups = (eco, lock) => {
+    for (const entry of lock.entries) {
+      if (entry.name !== null && resolvedOffRegistry(entry)) {
+        analysis.offRegistry.add(`${eco}:${eco === "pypi" ? normalizePypiName(entry.name) : entry.name}`);
+      }
+    }
+  };
   const read2 = (side, path, kind) => {
     let got = cache[side].get(path);
     if (got === void 0) {
@@ -35612,6 +35625,7 @@ function analyze(diff, sources, repoFiles, allowedHosts) {
     if (kind === null) continue;
     const head = read2("head", file.path, kind);
     if (head === null) continue;
+    if (kind.role === "lock") excludeFromLookups(kind.ecosystem, head);
     let base = null;
     if (file.status === "modified" || file.status === "renamed") {
       const baseKind = classifyDependencyFile(file.oldPath);
@@ -35663,6 +35677,7 @@ function analyze(diff, sources, repoFiles, allowedHosts) {
       if (lockKind === null) continue;
       const needed = touched.has(lockPath) || relativeDir(lockPath, path) !== "";
       const lock = needed ? read2("head", lockPath, lockKind) : null;
+      if (lock !== null) excludeFromLookups(lockKind.ecosystem, lock);
       if (governs(lockPath, lock, path) === true) governing.push({ path: lockPath, lock });
     }
     if (governing.length === 0) return;
@@ -35702,11 +35717,7 @@ function analyze(diff, sources, repoFiles, allowedHosts) {
       const privateHost = source.kind === "url" && !source.allowed && onAllowedHost(source.text);
       const off = !privateHost && (source.kind === "url" && !source.allowed || source.kind === "git" || source.kind === "file") ? source.kind : null;
       const artifact = off === null ? entry.artifacts?.find((file) => !file.allowed && !onAllowedHost(file.url)) : void 0;
-      if (off === null && artifact === void 0) {
-        if (privateHost && entry.name !== null)
-          analysis.offRegistry.add(`${eco}:${eco === "pypi" ? normalizePypiName(entry.name) : entry.name}`);
-        continue;
-      }
+      if (off === null && artifact === void 0) continue;
       analysis.signals.push(
         artifact === void 0 ? signal("D05", eco, path, entry.line, `resolved from ${KIND_WORDS[off ?? "url"]}`, entryNames(eco, entry)) : signal(
           "D05",
@@ -35717,8 +35728,6 @@ function analyze(diff, sources, repoFiles, allowedHosts) {
           entryNames(eco, entry)
         )
       );
-      if (entry.name !== null)
-        analysis.offRegistry.add(`${eco}:${eco === "pypi" ? normalizePypiName(entry.name) : entry.name}`);
     }
     for (const entry of changes.integrityChanged) {
       analysis.signals.push(

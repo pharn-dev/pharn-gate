@@ -1,0 +1,35 @@
+version = 1
+revision = 3
+requires-python = ">=3.11"
+
+[[package]]
+name = "app"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "corp-pysdk" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "corp-pysdk", specifier = "==1.0.0" }]
+
+[[package]]
+name = "corp-pysdk"
+version = "1.0.0"
+source = { registry = "https://npm.corp.example/api/pypi/pypi/simple" }
+dependencies = [
+    { name = "corp-pyutils" },
+]
+sdist = { url = "https://npm.corp.example/api/pypi/pypi/files/corp_pysdk-1.0.0.tar.gz", hash = "sha256:1111111111111111111111111111111111111111111111111111111111111111", size = 4096 }
+wheels = [
+    { url = "https://npm.corp.example/api/pypi/pypi/files/corp_pysdk-1.0.0-py3-none-any.whl", hash = "sha256:2222222222222222222222222222222222222222222222222222222222222222", size = 2048 },
+]
+
+[[package]]
+name = "corp-pyutils"
+version = "2.0.0"
+source = { registry = "https://npm.corp.example/api/pypi/pypi/simple" }
+sdist = { url = "https://npm.corp.example/api/pypi/pypi/files/corp_pyutils-2.0.0.tar.gz", hash = "sha256:3333333333333333333333333333333333333333333333333333333333333333", size = 4096 }
+wheels = [
+    { url = "https://npm.corp.example/api/pypi/pypi/files/corp_pyutils-2.0.0-py3-none-any.whl", hash = "sha256:4444444444444444444444444444444444444444444444444444444444444444", size = 2048 },
+]

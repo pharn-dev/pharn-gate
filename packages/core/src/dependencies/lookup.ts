@@ -51,9 +51,9 @@ export function lookupName(ecosystem: DependencyEcosystem, dep: ManifestDependen
 /**
  * The packages to look up, once each, in ecosystem then name order, and how many more there were than `MAX_LOOKUPS`.
  * `added` are the dependencies the pull request added (a version change of a package already there is not looked up: the
- * package was there before); `offRegistry` names (`ecosystem:name`) a lockfile resolves outside the registries are left
- * out (D05 judges them, and a private package name must not reach a public registry); so are ecosystems the org policy's
- * `dependencies.registries` leaves out.
+ * package was there before); `offRegistry` names (`ecosystem:name`) a lockfile read at HEAD resolves outside the public
+ * registries, in a new entry or an unchanged one, are left out (a private package name must not reach a public registry;
+ * D05 judges the new and moved ones); so are ecosystems the org policy's `dependencies.registries` leaves out.
  */
 export function planLookups(
   added: readonly { ecosystem: DependencyEcosystem; dep: ManifestDependency }[],

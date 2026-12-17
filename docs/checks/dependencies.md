@@ -24,7 +24,9 @@ characters, with no scheme, path, port, user name or wildcard (`npm.corp.example
 `*.corp.example`), and at most 50 entries; an entry that is not a host name fails the step (exit `2` in the CLI). The four
 public hosts stay allowed, and allowing a host does not relax the URL rule: a URL on it still has to be `https` with no
 user name, password or port, and a sibling such as `evil.npm.corp.example` is not the host. A package resolved from an
-allowed host is never looked up in a public registry (the lookups skip it, as they skip every off-registry source), and
+allowed host is never looked up in a public registry (the lookups skip it, as they skip every off-registry source),
+whether the pull request added that lockfile entry or it was already there (a transitive package the pull request now
+declares directly), and
 the Action never calls the allowed host. `.pharn/ci.yml` cannot set the list (the change under review can edit that
 file): a `dependencies.allowed_hosts` key there is refused with an error that names the input. An app policy's list
 **replaces** the input's, so an input host the policy does not name is ignored and named, by setting and layer only, in
@@ -40,8 +42,12 @@ added: one `GET https://registry.npmjs.org/<name>` (the full document: the abbre
 one `GET https://api.npmjs.org/downloads/point/last-week/<name>` per npm package, one
 `GET https://pypi.org/pypi/<name>/json` per PyPI package. Only the name is sent: no token, no repository name, no
 query, `User-Agent: pharn-guard`, no redirect, 5 s per request, at most 50 packages and 60 s per run. Scoped npm names
-(`@org/x`), `workspace:` packages, git, URL and path specs and names a touched lockfile resolves off the registries are
-never looked up, and a version change of a package already there is not looked up either. An added `package.json`
+(`@org/x`), `workspace:` packages, and git, URL and path specs are never looked up, and neither is a name that a
+lockfile read at HEAD (a touched one, or the workspace root lockfile of a touched `package.json`) resolves anywhere but
+the public registries: a git repository, a local path, a URL off the four public hosts (an allowed private host
+included) or, in `uv.lock`, a file URL off its registry's hosts and the allowed hosts. That holds for an entry the pull
+request did not touch, and for a name another entry resolves from a public registry. A version change of a package
+already there is not looked up either. An added `package.json`
 override names a package already in the tree, so it is looked up only when its value is an `npm:` alias (the alias
 target is new). A lookup that fails is
 fail-open: `DEPENDENCY_LOOKUP_UNAVAILABLE` (warn) counts what was not checked and `dependencies.lookups` says

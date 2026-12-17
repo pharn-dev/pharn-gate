@@ -55,9 +55,9 @@ one tool and does not refuse a name it knew before.
 | `TESTS_NOT_EXERCISING_CHANGES` | Changed JS/TS source files that no JS/TS test file the change adds or modifies imports directly with a relative import, and changed Python source files that no Python test file the change adds or modifies imports, while keeping or raising its assertion count (`warn` in every mode, never an error; not in mode `off`, without a diff, or when the touched test files were not read). The text names the count checked, the count not exercised and up to 10 paths; `testIntegrity.exercise` lists up to 200 |
 | `TEST_INTEGRITY_ACCEPTED`       | A reviewer who is not the PR author applied the [accept label](action.md#accept-label), so every block signal, and every per-file `TEST_INTEGRITY_INDEX_UNAVAILABLE` and `TEST_INTEGRITY_TEXT_TRUNCATED` error, was downgraded to `warn` (`info`; Action only). `testIntegrity.accepted` names the label and the reviewer |
 | `TEST_INTEGRITY_ACCEPT_IGNORED` | The accept label was looked at and does not count: the PR author applied it, a non-user account applied it, no labeling event was found, commits were pushed after the label was applied (the Action then removes the label), or the pull request or its events could not be read (`warn`; Action only). The block signals stand |
-| `NO_AGENT_SETUP_FILES`          | The repo has none of the agent setup files Pharn Guard looks for  |
+| `NO_AGENT_SETUP_FILES`          | The repo has none of the agent setup files Pharn Guard looks for (`info`; `error` when the `require-agent-setup` input, the `--require-agent-setup` flag or `setup.require` in `.pharn/ci.yml` requires setup, and when the org policy's `setup.require` does while P01 is `off`, with the same text "required by config"). When P01 reports the policy's `setup.require`, that requirement is in its own message marked `rule: "P01"` at the rule's level, and the run's own message is kept only when the input, the flag or `.pharn/ci.yml` requires setup and P01's level is below `error` ([Setup messages per source](#setup-messages-per-source)) |
 | `AGENT_SETUP_FILE_EMPTY`        | A listed agent setup file is empty in `HEAD` (`warn`)          |
-| `AGENT_SETUP_EXPECTED_MISSING`  | An expected agent tool has no setup file (`warn`; `error` when agent setup is required) |
+| `AGENT_SETUP_EXPECTED_MISSING`  | An expected agent tool has no setup file (`warn`; `error` when agent setup is required by the inputs or flags, `.pharn/ci.yml` or the org policy's `setup.require`, whatever P01's level). This unmarked message holds the tools the inputs or `.pharn/ci.yml` expect, and the policy's tools too when P01 is `off`. The tools the org policy expects and P01 reports are in a second message marked `rule: "P01"` at the rule's level; a tool the inputs or `.pharn/ci.yml` also expect stays in the unmarked message when its level is higher ([Setup messages per source](#setup-messages-per-source)) |
 | `SETUP_STALE_SI01` | An agent instruction file names, or a command hook of an agent settings file (`.claude/settings.json`, `.claude/settings.local.json`) runs, a script the root `package.json` or a target the root `Makefile` does not define, and the change touches that file or removes the script or target (`warn`). The text names up to 5 path and line locations and the count; each finding is in `setupHealth.stale` |
 | `SETUP_STALE_SI02` | An agent instruction file names a path, in an inline code span, or a command hook of an agent settings file runs or passes a repository file, that is not in the repository, and the change touches that file or removes the path (`warn`) |
 | `SETUP_STALE_SI03` | An agent instruction file links to or `@`-imports a file that is not in the repository, and the change touches that file or removes the file (`warn`) |
@@ -136,6 +136,20 @@ The text names every file and says how many findings the cap of 20 per file left
 The optional `flaky` object (since 0.8.0) holds `uploaded`, `testCount`, `failed`, `quarantined` (up to 200 ids),
 `quarantinedFailures` and `unquarantinedFailures`, and `unquarantined` (up to 200 ids of the other failed tests, absent
 when there are none); it is present when at least one JUnit file was parsed.
+
+### Setup messages per source
+
+`NO_AGENT_SETUP_FILES` and `AGENT_SETUP_EXPECTED_MISSING` report two sources apart (CORE-1251). A message with no
+`rule` reports what the run's own settings require (the inputs or flags and `.pharn/ci.yml`), at the settings' level. A
+message with `rule: "P01"` reports what the org policy's `setup.require` and `setup.expect` require, at P01's level from
+`policy.rules` (`error` by default). P01's level applies to the policy's requirement only: an app policy that runs P01 at
+`warn` or `info` never lowers what the workflow requires. A requirement both sources make is in the unmarked message
+too when the settings' level is higher, so a report can carry either code twice, the unmarked message first. The
+settings' level of an expected tool counts the policy's `setup.require`, which `applyPolicy` folds into the settings:
+while the policy requires setup, a missing tool the inputs or `.pharn/ci.yml` expect is an unmarked `error` whatever
+P01's level, beside P01's own message when the policy expects that tool too ([`docs/LIMITS.md`](LIMITS.md) "What P01
+misses"). A consumer that wants one level per code takes the strongest, as the verdict does. A report with no P01
+finding has no `rule` on any message and is unchanged.
 
 ## Changed files
 

@@ -45,7 +45,8 @@ describe("org policy rule P01: setup.require", { timeout: 60_000 }, () => {
       detail: "no agent setup files found",
     });
     const noFiles = withoutFix(report.messages.filter((m) => m.code === "NO_AGENT_SETUP_FILES"));
-    expect(noFiles).toEqual([{ level: "error", code: "NO_AGENT_SETUP_FILES", text: ORG_TEXT }]);
+    // CORE-1251: the message that reports the policy's own requirement is marked with the rule.
+    expect(noFiles).toEqual([{ level: "error", code: "NO_AGENT_SETUP_FILES", text: ORG_TEXT, rule: "P01" }]);
     expect(report.verdict).toBe("fail");
 
     const complies = await run(["AGENTS.md", "package.json", "src/a.ts"], document);

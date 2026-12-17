@@ -1,6 +1,7 @@
 import { type PharnConfig, parseCoverageRoot } from "../config.js";
 import type { RawInputs, ResolvedInputs } from "../inputs.js";
 import type { TestIntegrityMode } from "../report.js";
+import type { AgentTool } from "../setup/summary.js";
 import type { TestIntegrityModeSettings } from "../testIntegrityMode.js";
 import { byCodeUnit } from "../text.js";
 import type { PolicyFileBase } from "./agents.js";
@@ -35,6 +36,18 @@ export interface PolicyApplication {
    * policy) need not.
    */
   policy?: ResolvedPolicy;
+  /**
+   * What the layers (the inputs or flags and `.pharn/ci.yml`) require of agent setup on their own, before the policy's
+   * `setup.require` and `setup.expect` are folded into `inputs`: for `check()`, so that P01's level, which is the level
+   * of the policy's own requirement, never lowers theirs (CORE-1251). `applyPolicy` always sets it.
+   */
+  agentSetupBeforePolicy?: AgentSetupBeforePolicy;
+}
+
+/** The agent setup the layers require before an org policy is applied (see `PolicyApplication.agentSetupBeforePolicy`). */
+export interface AgentSetupBeforePolicy {
+  require: boolean;
+  expect: AgentTool[];
 }
 
 const STRICTNESS: Readonly<Record<TestIntegrityMode, number>> = { off: 0, warn: 1, block: 2 };
@@ -73,7 +86,13 @@ export function applyPolicy(layers: PolicyLayers, policy: ResolvedPolicy, base?:
   const united = uniteFilePolicy(policy, base);
   const applied = united.policy;
   const document = applied.document;
-  if (applied.source === "none" || document === null) return { inputs: layers.resolved, ignored: [], policy: applied };
+  const agentSetupBeforePolicy: AgentSetupBeforePolicy = {
+    require: layers.resolved.requireAgentSetup,
+    expect: [...(layers.resolved.expectAgentSetup ?? [])],
+  };
+  if (applied.source === "none" || document === null) {
+    return { inputs: layers.resolved, ignored: [], policy: applied, agentSetupBeforePolicy };
+  }
   const app = applied.source === "app";
   // What the head copy carries: the records of a value looser than the layers or the default read it, not the united one.
   const head = applied.copies?.head ?? document;
@@ -87,7 +106,7 @@ export function applyPolicy(layers: PolicyLayers, policy: ResolvedPolicy, base?:
   applyDependencies(layers, document, app, inputs, ignored);
 
   const integrity = document.test_integrity;
-  const result: PolicyApplication = { inputs, ignored: [], policy: applied };
+  const result: PolicyApplication = { inputs, ignored: [], policy: applied, agentSetupBeforePolicy };
   if (integrity?.signals !== undefined && Object.keys(integrity.signals).length > 0) {
     result.signalOverrides = {
       kind: app ? "replace" : "raise",

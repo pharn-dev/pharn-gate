@@ -141,7 +141,9 @@ and the tests cite them.
    `require-agent-setup: true` input in the workflow file is the stronger setting: the config cannot turn it off, and
    an input `false` no longer turns off a config `true` either (the config may only tighten); protect both with
    CODEOWNERS. **Closed when an app policy sets `setup.require: true`:** it wins over any lower `false`, and
-   `POLICY_OVERRIDE_IGNORED` names the setting it beat.
+   `POLICY_OVERRIDE_IGNORED` names the setting it beat. An app policy's P01 level applies to the policy's own
+   requirement only: P01 at `warn` or `info` never lowers the workflow's or the config's `require` or `expect`
+   (CORE-1251).
 9. **The coverage root comes from the PR.** **Closed in 0.12.0 (CORE-95):** a change that edits `coverage.root` (or
    `coverage.file`) in the config is mapped with the value at the merge base (row C10); its own value applies after
    merge. **What remains:** the root in force is still untrusted input, from a config an earlier PR merged, and the

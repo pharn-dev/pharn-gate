@@ -102,6 +102,20 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   with no `COVERAGE_LINES_SKIPPED` message. An explicit `DA:2,0` is still an uncovered line, also next to a `DA:2,` for
   the same line. Cobertura already dropped a blank `hits`. No new message code (`docs/LIMITS.md`, "Malformed lcov
   lines are skipped and counted") (CORE-1255).
+- An app policy that runs P01 at `warn` or `info` no longer lowers the agent setup the workflow or `.pharn/ci.yml`
+  requires (CORE-1251). With `require-agent-setup: true` and `expect-agent-setup: gemini` in the workflow and an app
+  policy that expects cursor with `policy.rules.P01: warn`, a repository with only `CLAUDE.md` warned although Gemini
+  was mandatory (adding `AGENTS.md` for Cursor then made the same Gemini requirement fail); when that policy also set
+  `setup.require: true`, a repository with no setup file passed with a warning. P01 now reports the policy's own
+  requirement in its own `NO_AGENT_SETUP_FILES` and `AGENT_SETUP_EXPECTED_MISSING` messages, marked with the new
+  optional message field `rule: "P01"`, at the rule's level; the run's own requirement keeps its unmarked message at
+  the settings' level, so either code can appear twice. That level counts the policy's `setup.require`, which
+  `applyPolicy` folds into the settings: under an app policy with `setup.require: true` and P01 at `warn` or `info`, a
+  missing tool the workflow or `.pharn/ci.yml` expects without requiring setup is now an `error`, as it already was
+  when P01 flagged no tool; before, a P01 finding for any expected tool put every missing tool at P01's level, so such
+  a run now fails. `applyPolicy` returns the requirement before the policy as `agentSetupBeforePolicy`, and the Action
+  and the CLI pass it to `check()`. A report with no P01 finding is unchanged (`docs/output.md` Setup messages per
+  source, `docs/policy.md`, `docs/LIMITS.md` "What P01 misses", `docs/THREAT-MODEL.md` residual 8).
 
 ### Security
 

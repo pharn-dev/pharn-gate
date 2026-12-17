@@ -483,6 +483,8 @@ async function runCheck(values: Values, deps: CliDeps): Promise<number> {
     exclude,
     requireAgentSetup,
     expectAgentSetup,
+    // What the flags and .pharn/ci.yml require before the policy: P01's level never lowers it (CORE-1251).
+    agentSetupBeforePolicy: application?.agentSetupBeforePolicy,
     testIntegrityMode,
     coverageRoot,
     // Absolute: core makes it repo-relative against repoRoot, or finds it outside the repo.

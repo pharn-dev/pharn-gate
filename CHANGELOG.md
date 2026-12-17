@@ -131,6 +131,14 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   on P08 named no rule and gave no hint, and with 20 blocking P08 findings a P09 warning past them was only counted and
   `POLICY_P09` was hidden. A rule's message is now left out only while the Policy section lists at least one finding
   of that rule. `report.json`, the verdict and the message codes are unchanged (`docs/policy.md`).
+- The swap check (`pharn-guard test --swap-check`, unreleased, CORE-786) no longer runs `git worktree prune` when it
+  removes its base tree. A prune acts on the whole repository: it dropped the record and the index, with whatever was
+  staged in it, of every worktree whose directory was missing at that moment, such as one of your own worktrees moved
+  away or on a disk that is not mounted. The check now removes git's record of its own base tree only (and of any
+  worktree added inside the directory made for it), by the path exactly as git recorded it, matched with the symbolic
+  links above it resolved, so the record also goes when its directory is already gone or `$RUNNER_TEMP` runs through a
+  link. pharn-loop (CORE-685), which sets `$RUNNER_TEMP` and cleans its own worktrees without pruning, needs this
+  (`docs/cli.md`, `docs/THREAT-MODEL.md` C13).
 
 ### Security
 

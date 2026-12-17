@@ -91,8 +91,8 @@ async function spellings(path: string): Promise<string[]> {
  * base tree, writes the changed test and support files into it from HEAD's blobs, links the head's installed
  * dependencies, removes any file the `--junit` patterns match there, runs the command with the changed test files
  * appended (with the base tree's directories first on `PYTHONPATH` for pytest), reads the base JUnit and lets core
- * decide. The tree is removed and the worktree list pruned in a `finally`, whatever happened. Never rejects: a step
- * that fails is a `no-proof` reason.
+ * decide. The tree is removed, with git's record of it and no other worktree's, in a `finally`, whatever happened. Never
+ * rejects: a step that fails is a `no-proof` reason.
  */
 export async function runSwapCheck(deps: CliDeps, options: SwapCheckOptions): Promise<SwapCheck> {
   const { repoRoot, prefix, mergeBase } = options;

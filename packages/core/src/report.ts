@@ -363,6 +363,11 @@ export interface Message {
   level: MessageLevel;
   code: MessageCode;
   text: string;
+  /**
+   * The org policy rule whose own requirement this message reports, at that rule's level (CORE-1251): only `P01`, on
+   * `NO_AGENT_SETUP_FILES` and `AGENT_SETUP_EXPECTED_MISSING`. Absent: the message reports the run's own settings.
+   */
+  rule?: "P01";
   /** How to fix it (since 0.9.0): one kind and one fixed sentence per code, never a `target`. */
   fix?: FixHint;
 }
@@ -548,10 +553,22 @@ export interface BuildReportInput {
    */
   policyMessages?: readonly Message[] | undefined;
   /**
-   * The levels the org policy's agent setup rule sets: `noFiles` for the no-agent-setup-files message (which then also says the org
-   * policy requires setup), `expectedMissing` for the expected-tools message. Absent keeps today's levels and texts.
+   * The levels the org policy's agent setup rule (P01) sets, for the policy's own requirement only (CORE-1251).
+   * `noFiles`: the level of P01's no-setup-files finding, reported in its own `NO_AGENT_SETUP_FILES` message marked
+   * `rule: "P01"`. `expectedMissing`: the level of P01's expected-tool findings, reported for `policyTools` (absent:
+   * every missing tool) in their own `AGENT_SETUP_EXPECTED_MISSING` message marked `rule: "P01"`. `beforePolicy`: what
+   * the run's own settings required before the policy; a requirement named there keeps its own message at the settings
+   * level when P01's level is lower. A missing tool P01 does not flag keeps the settings level. Absent keeps today's
+   * levels and texts.
    */
-  agentSetupLevels?: { noFiles?: MessageLevel | undefined; expectedMissing?: MessageLevel | undefined } | undefined;
+  agentSetupLevels?:
+    | {
+        noFiles?: MessageLevel | undefined;
+        expectedMissing?: MessageLevel | undefined;
+        policyTools?: readonly AgentTool[] | undefined;
+        beforePolicy?: { require: boolean; expect: readonly AgentTool[] } | undefined;
+      }
+    | undefined;
   /** The org policy object, copied into the report as given; absent adds no key. */
   policy?: ReportPolicy | undefined;
   /** The JUnit results of the run (see `junitReport`), copied into the report's `flaky` as given; absent adds no key. */
@@ -624,6 +641,9 @@ function notListedText(id: string, omitted: readonly OmittedSignals[]): string {
   const more = own.length - MAX_NAMED_PATHS;
   return ` Not listed: ${named}${more > 0 ? ` and ${more} more files` : ""}.`;
 }
+
+/** `info < warn < error`. */
+const LEVEL_RANK: Readonly<Record<MessageLevel, number>> = { info: 0, warn: 1, error: 2 };
 
 export function buildReport(input: BuildReportInput): Report {
   const messages: Message[] = [];
@@ -840,31 +860,66 @@ export function buildReport(input: BuildReportInput): Report {
     messages.push({ level: "warn", code: "TESTS_NOT_EXERCISING_CHANGES", text: exerciseText(exercise) });
   }
 
+  // The org policy's P01 reports its own requirement at its own level, in messages marked `rule: "P01"`; the run's own
+  // settings keep theirs. A requirement both make is reported by the settings too only when their level is higher, so
+  // each requirement ends at the stronger of the two and P01 below block never lowers what the workflow requires
+  // (CORE-1251).
+  const levels = input.agentSetupLevels;
+  const required = input.requireAgentSetup === true;
   if (input.agentSetup.files.length === 0) {
-    const required = input.requireAgentSetup === true;
     const found = "No agent setup files (CLAUDE.md, AGENTS.md, .cursor/rules, ...) were found";
-    const policyLevel = input.agentSetupLevels?.noFiles;
-    if (policyLevel !== undefined) {
+    const configMessage: Message = {
+      level: required ? "error" : "info",
+      code: "NO_AGENT_SETUP_FILES",
+      text: required ? `${found}, and agent setup is required by config.` : `${found}.`,
+    };
+    const policyLevel = levels?.noFiles;
+    if (policyLevel === undefined) {
+      messages.push(configMessage);
+    } else {
+      if (levels?.beforePolicy?.require === true && LEVEL_RANK[policyLevel] < LEVEL_RANK.error) {
+        messages.push({ ...configMessage, level: "error" });
+      }
       messages.push({
         level: policyLevel,
         code: "NO_AGENT_SETUP_FILES",
         text: `${found}, and agent setup is required by the org policy.`,
-      });
-    } else {
-      messages.push({
-        level: required ? "error" : "info",
-        code: "NO_AGENT_SETUP_FILES",
-        text: required ? `${found}, and agent setup is required by config.` : `${found}.`,
+        rule: "P01",
       });
     }
   }
 
   if (missingTools.length > 0) {
-    messages.push({
-      level: input.agentSetupLevels?.expectedMissing ?? (input.requireAgentSetup === true ? "error" : "warn"),
-      code: "AGENT_SETUP_EXPECTED_MISSING",
-      text: `No agent setup file configures the expected tool${missingTools.length === 1 ? "" : "s"}: ${missingTools.join(", ")}.`,
-    });
+    const settingsLevel: MessageLevel = required ? "error" : "warn";
+    const plural = (tools: readonly string[]) => (tools.length === 1 ? "" : "s");
+    const policyLevel = levels?.expectedMissing;
+    const flagged =
+      policyLevel === undefined
+        ? []
+        : missingTools.filter((tool) => (levels?.policyTools ?? missingTools).includes(tool));
+    // A tool P01 does not flag, or one the settings expected before the policy at a higher level than P01's.
+    const own = missingTools.filter(
+      (tool) =>
+        !flagged.includes(tool) ||
+        (policyLevel !== undefined &&
+          (levels?.beforePolicy?.expect ?? []).includes(tool) &&
+          LEVEL_RANK[settingsLevel] > LEVEL_RANK[policyLevel]),
+    );
+    if (own.length > 0) {
+      messages.push({
+        level: settingsLevel,
+        code: "AGENT_SETUP_EXPECTED_MISSING",
+        text: `No agent setup file configures the expected tool${plural(own)}: ${own.join(", ")}.`,
+      });
+    }
+    if (policyLevel !== undefined && flagged.length > 0) {
+      messages.push({
+        level: policyLevel,
+        code: "AGENT_SETUP_EXPECTED_MISSING",
+        text: `No agent setup file configures the tool${plural(flagged)} the org policy expects: ${flagged.join(", ")}.`,
+        rule: "P01",
+      });
+    }
   }
 
   const empty = input.emptyAgentSetupFiles ?? [];

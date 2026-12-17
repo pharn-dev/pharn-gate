@@ -8,7 +8,7 @@
   "required": ["schemaVersion", "tool", "verdict", "diffCoverage", "agentSetup", "messages"],
   "$defs": {
     "message": {
-      "description": "A v1 message (schema/report.v1.json#/$defs/message) with the same fields and constraints. v2 documents its own codes here so codes added in v2 are listed in v2.",
+      "description": "A v1 message (schema/report.v1.json#/$defs/message) with the same fields and constraints, plus the optional `fix` and `rule`. v2 documents its own codes here so codes added in v2 are listed in v2.",
       "type": "object",
       "additionalProperties": false,
       "required": ["level", "code", "text"],
@@ -20,6 +20,10 @@
           "pattern": "^[A-Z][A-Z0-9_]*$"
         },
         "text": { "type": "string", "minLength": 1, "description": "Human-readable explanation; wording may change." },
+        "rule": {
+          "description": "The org policy rule whose own requirement this message reports, at that rule's level (since CORE-1251): only P01, on NO_AGENT_SETUP_FILES and AGENT_SETUP_EXPECTED_MISSING. Absent: the message reports the run's own settings (the inputs or flags and .pharn/ci.yml). A report can carry either code twice, once per source; the stronger level is the one the verdict reads.",
+          "enum": ["P01"]
+        },
         "fix": {
           "description": "How to fix this message (since 0.9.0): one kind and one fixed sentence for its code; no kind lowers a gate. See $defs/fix.",
           "$ref": "#/$defs/fix"

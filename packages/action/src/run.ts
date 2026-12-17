@@ -516,6 +516,8 @@ async function runUnsafe(deps: ActionDeps): Promise<Report> {
     exclude,
     requireAgentSetup,
     expectAgentSetup,
+    // What the workflow inputs and .pharn/ci.yml require before the policy: P01's level never lowers it (CORE-1251).
+    agentSetupBeforePolicy: application?.agentSetupBeforePolicy,
     testIntegrityMode,
     coverageRoot,
     configPath: configInput || undefined,

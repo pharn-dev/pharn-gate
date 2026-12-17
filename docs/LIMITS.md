@@ -2813,7 +2813,13 @@ applied once per run. What it does not do:
 
 - **Only the policy's own requirement counts.** P01 fires for `setup.require` and `setup.expect` in the policy
   document. The same requirement from the `require-agent-setup` input or `.pharn/ci.yml` is checked by the setup scan,
-  not by P01.
+  not by P01, and keeps its own level: P01 at `warn` or `info` does not lower it (CORE-1251). A requirement both make is
+  reported twice when the settings' level is higher, once in the run's own message and once in the message marked
+  `rule: "P01"`.
+- **The policy's `setup.require` still joins the run's settings.** `applyPolicy` folds it into the requirement, so a
+  tool the inputs or `.pharn/ci.yml` expect is an `error` while the policy requires setup, whatever P01's level; and
+  with P01 `off` the policy's requirement and expected tools are reported by the setup scan at the settings' levels,
+  with the text "required by config". Neither ever lowers a level.
 - **Presence, not content.** A file counts when the inventory lists it: tracked in `HEAD`, by path. An empty file
   counts (it gets `AGENT_SETUP_FILE_EMPTY`), and what a file says is never read.
 - **Unknown names are skipped.** A tool name in `setup.expect` that is not on the fixed agent tool list gives no

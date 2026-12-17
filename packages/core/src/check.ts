@@ -38,7 +38,7 @@ import {
 import type { IgnoredSetting, ResolvedPolicy, SignalOverrides } from "./policy/resolved.js";
 import { evaluatePolicyRules } from "./policy/rules/evaluate.js";
 import { policyRuleMessages } from "./policy/rules/messages.js";
-import { NO_SETUP_DETAIL } from "./policy/rules/p01.js";
+import { expectDetail, NO_SETUP_DETAIL } from "./policy/rules/p01.js";
 import { exclusionsApply } from "./policy/rules/p14.js";
 import { type P15Exercise, p15Applies, p15SwapResult, policyFileBaseUnknown } from "./policy/rules/p15.js";
 import { levelOf, strongest } from "./policy/rules/severity.js";
@@ -60,7 +60,7 @@ import { agentConfigSecretMessages } from "./secrets/messages.js";
 import { type AgentConfigSources, agentConfigSecretPaths } from "./secrets/scan.js";
 import { scanAgentSetup } from "./setup/scan.js";
 import { detectStaleInstructions, type StaleInstructionSources, staleInstructionMessages } from "./setup/stale.js";
-import { summarizeAgentSetup } from "./setup/summary.js";
+import { AGENT_TOOLS, summarizeAgentSetup } from "./setup/summary.js";
 import { detectUnexercisedChanges, exerciseCandidates } from "./signals/exercise.js";
 import { capFindings } from "./signals/findingCap.js";
 import { applySignalOverrides } from "./signals/overrides.js";
@@ -132,14 +132,28 @@ export interface CheckInput {
    * from the map has an unknown size; an absent map means sizes are unknown for every file.
    */
   repoFileBytes?: ReadonlyMap<string, number> | undefined;
-  /** When true, a repo with no agent setup files fails the check. Off when absent. */
+  /**
+   * When true, a repo with no agent setup files fails the check. Off when absent. With an org policy, the setting after
+   * `applyPolicy` (the policy's `setup.require` folded in).
+   */
   requireAgentSetup?: boolean | undefined;
   /**
-   * Agent tools the report names when no setup file configures them, from every source (config, flag, input).
-   * Validated here against the fixed tool list; an unknown name throws a ConfigError. Absent or empty means
-   * nothing is expected.
+   * Agent tools the report names when no setup file configures them, from every source (config, flag, input, and with
+   * an org policy its `setup.expect`, as `applyPolicy` unites them). Validated here against the fixed tool list; an
+   * unknown name throws a ConfigError. Absent or empty means nothing is expected.
    */
   expectAgentSetup?: readonly string[] | undefined;
+  /**
+   * What the inputs or flags and `.pharn/ci.yml` require of agent setup on their own, before an org policy
+   * (`PolicyApplication.agentSetupBeforePolicy`). Read on every call: `expect` is validated like `expectAgentSetup` (an
+   * unknown name throws a ConfigError, with or without a policy), and its tools are always reported as expected. It
+   * changes a level only when the policy's P01 finds something (CORE-1251): `require: true` keeps the unmarked
+   * `NO_AGENT_SETUP_FILES` error beside a P01 no-files finding below `error`, and a tool P01 flags that `expect` names
+   * keeps an unmarked `AGENT_SETUP_EXPECTED_MISSING` message at the level `requireAgentSetup` gives it when that is
+   * higher than P01's. Absent means the settings required nothing of their own, so P01's level applies to what P01
+   * reports (every other requirement keeps the settings level).
+   */
+  agentSetupBeforePolicy?: { require: boolean; expect?: readonly string[] | undefined } | undefined;
   /**
    * Repo-relative directory that relative coverage paths start from (package-relative coverage in a
    * monorepo), as the adapter parsed the coverage with it; here it suggests the root a report whose paths match no
@@ -407,6 +421,13 @@ export function check(input: CheckInput): Report {
   const matchers = excludePatterns.map(compileGlob);
   const isExcluded = (path: string) => matchers.some((matches) => matches(path));
   const expectedAgentTools = parseAgentToolNames(input.expectAgentSetup ?? [], "expected agent tool");
+  const beforePolicy =
+    input.agentSetupBeforePolicy === undefined
+      ? undefined
+      : {
+          require: input.agentSetupBeforePolicy.require === true,
+          expect: parseAgentToolNames(input.agentSetupBeforePolicy.expect ?? [], "expected agent tool"),
+        };
   const coverageRoot =
     input.coverageRoot === undefined ? undefined : parseCoverageRoot(input.coverageRoot, "coverage root");
   const agentSetup = scanAgentSetup(input.repoFiles);
@@ -792,7 +813,8 @@ export function check(input: CheckInput): Report {
     ...incompleteMessage,
     ...(policyIgnored.length === 0 ? [] : [policyOverrideIgnoredMessage(policyIgnored)]),
   ];
-  // P01 sets the levels of the agent setup messages for the settings the policy requires.
+  // P01 sets the levels of the agent setup messages for what the policy requires, and only for that: the requirement the
+  // run's own settings make keeps its level when P01's is lower (CORE-1251), so the report carries one message per source.
   const p01 = (policyEvaluation?.violations ?? []).filter((violation) => violation.id === "P01");
   const noFilesViolation = p01.find((violation) => violation.detail === NO_SETUP_DETAIL);
   const expectedViolations = p01.filter((violation) => violation.detail !== NO_SETUP_DETAIL);
@@ -802,13 +824,19 @@ export function check(input: CheckInput): Report {
       expectedViolations.length === 0
         ? undefined
         : levelOf(strongest(expectedViolations.map((violation) => violation.severity))),
+    policyTools: AGENT_TOOLS.filter((tool) => expectedViolations.some((v) => v.detail === expectDetail(tool))),
+    beforePolicy,
   };
   // With the policy's expected tools in the report, a direct caller that did not pass them as `expectAgentSetup` still
-  // gets the expected-tools message (and the verdict) for a P01 violation.
-  const reportedTools =
-    agentSetupLevels.expectedMissing === undefined
-      ? expectedAgentTools
-      : [...new Set([...expectedAgentTools, ...(input.policy?.document?.setup?.expect ?? [])])];
+  // gets the expected-tools message (and the verdict) for a P01 violation; the tools the settings expected before the
+  // policy are always reported.
+  const reportedTools = [
+    ...new Set([
+      ...expectedAgentTools,
+      ...(beforePolicy?.expect ?? []),
+      ...(agentSetupLevels.expectedMissing === undefined ? [] : (input.policy?.document?.setup?.expect ?? [])),
+    ]),
+  ];
   // The report's `policy` object: for an app or file policy, or an unavailable one; not for a bare `none`.
   const policySource = input.policy?.source;
   const reportPolicy: ReportPolicy | undefined =

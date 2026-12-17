@@ -72,7 +72,8 @@ const counted = (n: number, singular: string, plural: string): string => (n === 
 
 /**
  * The message of each rule that has one, from its violations, the number a cap left out and the whole evaluation. P01
- * and P10 have no row: P01 raises the agent setup messages and P10 is the POLICY_UNAVAILABLE message.
+ * and P10 have no row: P01 reports the policy's requirement in its own agent setup messages, marked `rule: "P01"` (see
+ * `buildReport`), and P10 is the POLICY_UNAVAILABLE message.
  */
 const RULE_MESSAGES: Partial<
   Record<PolicyRuleId, (violations: PolicyViolation[], omitted: number, evaluation: PolicyEvaluation) => string>

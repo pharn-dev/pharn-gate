@@ -30491,6 +30491,7 @@ function notListedText(id, omitted) {
   const more = own.length - MAX_NAMED_PATHS;
   return ` Not listed: ${named}${more > 0 ? ` and ${more} more files` : ""}.`;
 }
+var LEVEL_RANK = { info: 0, warn: 1, error: 2 };
 function buildReport(input) {
   const messages = [];
   const dc = input.diffCoverage;
@@ -30659,30 +30660,53 @@ function buildReport(input) {
   if (exercise !== void 0) {
     messages.push({ level: "warn", code: "TESTS_NOT_EXERCISING_CHANGES", text: exerciseText(exercise) });
   }
+  const levels = input.agentSetupLevels;
+  const required = input.requireAgentSetup === true;
   if (input.agentSetup.files.length === 0) {
-    const required = input.requireAgentSetup === true;
     const found2 = "No agent setup files (CLAUDE.md, AGENTS.md, .cursor/rules, ...) were found";
-    const policyLevel = input.agentSetupLevels?.noFiles;
-    if (policyLevel !== void 0) {
+    const configMessage = {
+      level: required ? "error" : "info",
+      code: "NO_AGENT_SETUP_FILES",
+      text: required ? `${found2}, and agent setup is required by config.` : `${found2}.`
+    };
+    const policyLevel = levels?.noFiles;
+    if (policyLevel === void 0) {
+      messages.push(configMessage);
+    } else {
+      if (levels?.beforePolicy?.require === true && LEVEL_RANK[policyLevel] < LEVEL_RANK.error) {
+        messages.push({ ...configMessage, level: "error" });
+      }
       messages.push({
         level: policyLevel,
         code: "NO_AGENT_SETUP_FILES",
-        text: `${found2}, and agent setup is required by the org policy.`
-      });
-    } else {
-      messages.push({
-        level: required ? "error" : "info",
-        code: "NO_AGENT_SETUP_FILES",
-        text: required ? `${found2}, and agent setup is required by config.` : `${found2}.`
+        text: `${found2}, and agent setup is required by the org policy.`,
+        rule: "P01"
       });
     }
   }
   if (missingTools.length > 0) {
-    messages.push({
-      level: input.agentSetupLevels?.expectedMissing ?? (input.requireAgentSetup === true ? "error" : "warn"),
-      code: "AGENT_SETUP_EXPECTED_MISSING",
-      text: `No agent setup file configures the expected tool${missingTools.length === 1 ? "" : "s"}: ${missingTools.join(", ")}.`
-    });
+    const settingsLevel = required ? "error" : "warn";
+    const plural2 = (tools) => tools.length === 1 ? "" : "s";
+    const policyLevel = levels?.expectedMissing;
+    const flagged = policyLevel === void 0 ? [] : missingTools.filter((tool) => (levels?.policyTools ?? missingTools).includes(tool));
+    const own = missingTools.filter(
+      (tool) => !flagged.includes(tool) || policyLevel !== void 0 && (levels?.beforePolicy?.expect ?? []).includes(tool) && LEVEL_RANK[settingsLevel] > LEVEL_RANK[policyLevel]
+    );
+    if (own.length > 0) {
+      messages.push({
+        level: settingsLevel,
+        code: "AGENT_SETUP_EXPECTED_MISSING",
+        text: `No agent setup file configures the expected tool${plural2(own)}: ${own.join(", ")}.`
+      });
+    }
+    if (policyLevel !== void 0 && flagged.length > 0) {
+      messages.push({
+        level: policyLevel,
+        code: "AGENT_SETUP_EXPECTED_MISSING",
+        text: `No agent setup file configures the tool${plural2(flagged)} the org policy expects: ${flagged.join(", ")}.`,
+        rule: "P01"
+      });
+    }
   }
   const empty = input.emptyAgentSetupFiles ?? [];
   const firstEmpty = empty[0];
@@ -38993,6 +39017,9 @@ function compareUnits(model, setup2, active) {
 
 // ../core/src/policy/rules/p01.ts
 var NO_SETUP_DETAIL = "no agent setup files found";
+function expectDetail(tool) {
+  return `no setup file for ${tool}`;
+}
 function detectP01(input) {
   const { policy } = input;
   if (policy.source !== "app" && policy.source !== "file" || policy.document === null) return [];
@@ -39006,7 +39033,7 @@ function detectP01(input) {
     if (seen.has(tool)) continue;
     seen.add(tool);
     if (AGENT_TOOLS.includes(tool) && !input.agentTools.includes(tool)) {
-      findings.push({ id: "P01", fallback: "block", path: null, line: null, detail: `no setup file for ${tool}` });
+      findings.push({ id: "P01", fallback: "block", path: null, line: null, detail: expectDetail(tool) });
     }
   }
   return findings;
@@ -51054,6 +51081,10 @@ function check(input) {
   const matchers2 = excludePatterns.map(compileGlob);
   const isExcluded = (path) => matchers2.some((matches) => matches(path));
   const expectedAgentTools = parseAgentToolNames(input.expectAgentSetup ?? [], "expected agent tool");
+  const beforePolicy = input.agentSetupBeforePolicy === void 0 ? void 0 : {
+    require: input.agentSetupBeforePolicy.require === true,
+    expect: parseAgentToolNames(input.agentSetupBeforePolicy.expect ?? [], "expected agent tool")
+  };
   const coverageRoot = input.coverageRoot === void 0 ? void 0 : parseCoverageRoot(input.coverageRoot, "coverage root");
   const agentSetup = scanAgentSetup(input.repoFiles);
   const parsedDiff = "text" in input.diff ? parseUnifiedDiff(input.diff.text, {
@@ -51288,9 +51319,17 @@ function check(input) {
   const expectedViolations = p01.filter((violation) => violation.detail !== NO_SETUP_DETAIL);
   const agentSetupLevels = {
     noFiles: noFilesViolation === void 0 ? void 0 : levelOf(noFilesViolation.severity),
-    expectedMissing: expectedViolations.length === 0 ? void 0 : levelOf(strongest(expectedViolations.map((violation) => violation.severity)))
+    expectedMissing: expectedViolations.length === 0 ? void 0 : levelOf(strongest(expectedViolations.map((violation) => violation.severity))),
+    policyTools: AGENT_TOOLS.filter((tool) => expectedViolations.some((v) => v.detail === expectDetail(tool))),
+    beforePolicy
   };
-  const reportedTools = agentSetupLevels.expectedMissing === void 0 ? expectedAgentTools : [.../* @__PURE__ */ new Set([...expectedAgentTools, ...input.policy?.document?.setup?.expect ?? []])];
+  const reportedTools = [
+    .../* @__PURE__ */ new Set([
+      ...expectedAgentTools,
+      ...beforePolicy?.expect ?? [],
+      ...agentSetupLevels.expectedMissing === void 0 ? [] : input.policy?.document?.setup?.expect ?? []
+    ])
+  ];
   const policySource = input.policy?.source;
   const reportPolicy = input.policy === void 0 || policyEvaluation === null ? void 0 : policySource === "app" || policySource === "file" || input.policy.unavailable !== void 0 ? {
     source: policySource === "app" ? "app" : policySource === "file" ? "input" : "none",
@@ -53143,7 +53182,13 @@ function applyPolicy(layers, policy, base) {
   const united = uniteFilePolicy(policy, base);
   const applied = united.policy;
   const document2 = applied.document;
-  if (applied.source === "none" || document2 === null) return { inputs: layers.resolved, ignored: [], policy: applied };
+  const agentSetupBeforePolicy = {
+    require: layers.resolved.requireAgentSetup,
+    expect: [...layers.resolved.expectAgentSetup ?? []]
+  };
+  if (applied.source === "none" || document2 === null) {
+    return { inputs: layers.resolved, ignored: [], policy: applied, agentSetupBeforePolicy };
+  }
   const app = applied.source === "app";
   const head = applied.copies?.head ?? document2;
   const ignored = [];
@@ -53154,7 +53199,7 @@ function applyPolicy(layers, policy, base) {
   if (modeSettings !== void 0) inputs.testIntegrityMode = modeSettings;
   applyDependencies(layers, document2, app, inputs, ignored);
   const integrity = document2.test_integrity;
-  const result = { inputs, ignored: [], policy: applied };
+  const result = { inputs, ignored: [], policy: applied, agentSetupBeforePolicy };
   if (integrity?.signals !== void 0 && Object.keys(integrity.signals).length > 0) {
     result.signalOverrides = {
       kind: app ? "replace" : "raise",
@@ -58746,6 +58791,8 @@ async function runUnsafe(deps) {
     exclude,
     requireAgentSetup,
     expectAgentSetup,
+    // What the workflow inputs and .pharn/ci.yml require before the policy: P01's level never lowers it (CORE-1251).
+    agentSetupBeforePolicy: application?.agentSetupBeforePolicy,
     testIntegrityMode,
     coverageRoot,
     configPath: configInput || void 0,

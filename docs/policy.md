@@ -148,7 +148,7 @@ agent settings, MCP, workflow and CODEOWNERS files an agent pull request touches
 `policy.violations` and in the comment's Policy section. `policy.rules` sets a rule's severity (`block`, `warn`,
 `info` or `off`); a `file:` policy can only raise it.
 
-- **P01**, required agent setup: `setup.require` or `setup.expect` set by the policy and not met; it raises `NO_AGENT_SETUP_FILES` and `AGENT_SETUP_EXPECTED_MISSING` to the rule's severity (`error` by default).
+- **P01**, required agent setup: `setup.require` or `setup.expect` set by the policy and not met; it reports the policy's own requirement in `NO_AGENT_SETUP_FILES` and `AGENT_SETUP_EXPECTED_MISSING` messages marked `rule: "P01"`, at the rule's severity (`error` by default). The requirement of the `require-agent-setup` and `expect-agent-setup` inputs and of `.pharn/ci.yml` keeps its own message and level, so P01 at `warn` or `info` lowers only the policy's requirement, never the workflow's (CORE-1251; [Setup messages per source](output.md#setup-messages-per-source)).
 - **P02**, forbidden permission allowed: an `allow` rule of a settings file is equal to, broader than or inside a `setup.forbidden_permissions` entry, `permissions.defaultMode` is `bypassPermissions` or `auto`, or `permissions.additionalDirectories` is not empty (`POLICY_P02`, `error`; `warn` for `additionalDirectories`).
 - **P03**, required deny missing: a settings directory has no `deny` rule equal to or broader than a `setup.required_permissions_deny` entry (`POLICY_P03`, `error`).
 - **P04**, MCP server not allowlisted: a server of an MCP file (`.codex/config.toml` included), or an `enabledMcpjsonServers` name, is not in `setup.allowed_mcp_servers`, or `enableAllProjectMcpServers` is on (`POLICY_P04`, `error`).

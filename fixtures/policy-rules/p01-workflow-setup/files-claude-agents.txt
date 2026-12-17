@@ -1,0 +1,7 @@
+AGENTS.md
+CLAUDE.md
+package.json
+src/legacy.ts
+src/math.ts
+src/new.ts
+src/utils/new-name.ts

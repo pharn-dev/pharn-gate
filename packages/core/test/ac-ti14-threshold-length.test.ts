@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { parseUnifiedDiff } from "../src/diff/unified.js";
+import { detectTI14 } from "../src/signals/ti14.js";
 import { fixture } from "./helpers.js";
 import { expectValidReport } from "./schema.js";
 
@@ -94,5 +96,18 @@ describe("CORE-1257: a TI14 detail stays within 300 characters however the thres
     expect(await ti14(lineTwoDiff([`  threshold: ${huge}`], []))).toEqual([
       signal(2, `Coverage threshold removed (it was 1${"0".repeat(38)}…).`),
     ]);
+  });
+
+  it("detectTI14 itself shows a 380-zero 70 as 70 within 300 characters, with severity and line unchanged", () => {
+    const diff = parseUnifiedDiff(lineTwoDiff(["  threshold: 80"], [`  threshold: ${LONG_70}`]), {
+      keepText: () => true,
+    });
+    const found = detectTI14(diff, { exclude: [], mode: "block" });
+    expect(found.map((s) => ({ id: s.id, severity: s.severity, path: s.path, line: s.line }))).toEqual([
+      { id: "TI14", severity: "block", path: CONFIG, line: 2 },
+    ]);
+    const detail = found[0]?.detail ?? "";
+    expect([...detail].length).toBeLessThanOrEqual(300);
+    expect(detail).toBe("Coverage threshold lowered from 80 to 70.");
   });
 });

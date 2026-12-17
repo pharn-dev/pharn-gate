@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { checkDependencies } from "../src/dependencies/check.js";
+import { resolveDependencySettings } from "../src/dependencies/settings.js";
+import { parseUnifiedDiff } from "../src/diff/unified.js";
 import type { Report } from "../src/report.js";
+import type { TestSources } from "../src/testSources.js";
 import { dependencyCaseUnder, run } from "./dependencies-helpers.js";
 import { withoutFix } from "./without-fix.js";
 
@@ -95,5 +99,23 @@ describe("CORE-1257: D04 details under a long directory path stay within 300 cha
       `dependencies changed but the lockfile …/${"subproject/".repeat(20)}packages/app/package-lock.json did not`,
     );
     expect(above.verdict).toBe("fail");
+  });
+
+  it("checkDependencies itself bounds the AC-1 detail and keeps the lockfile's directory, file name and full path", () => {
+    const input = dependencyCaseUnder("d04-long-path-lock-untouched", DIR);
+    const result = checkDependencies({
+      diff: parseUnifiedDiff((input.diff as { text: string }).text),
+      sources: input.dependencySources as TestSources,
+      repoFiles: input.repoFiles,
+      settings: resolveDependencySettings(),
+    });
+    const signals = result?.report.signals ?? [];
+    expect(signals.map((s) => [s.id, s.severity, s.path, s.line])).toEqual([
+      ["D04", "block", `${DIR}/package.json`, 6],
+    ]);
+    const detail = signals[0]?.detail ?? "";
+    expect(codePoints(detail)).toBeLessThanOrEqual(300);
+    // The kept end is the lockfile's own directory (`subproject/`) and its file name; the cut start is in `path`.
+    expect(detail).toBe(`dependencies changed but the lockfile …/${"subproject/".repeat(21)}package-lock.json did not`);
   });
 });

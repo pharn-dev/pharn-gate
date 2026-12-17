@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, isAbsolute, join, relative } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { addSwapTree, removeSwapTree, type SwapTree } from "../src/swapTree.js";
 
@@ -178,11 +178,98 @@ describe("removeSwapTree never prunes", { timeout: 60_000 }, () => {
     // What a base run could do: add a worktree of its own inside the base tree.
     const nested = join(tree.path, "nested");
     git(repo, "worktree", "add", "-q", "--detach", nested, "HEAD");
+    // A worktree beside the tree's directory whose name starts with that directory's name, moved away: not inside it.
+    const sibling = `${tree.parent}x`;
+    git(repo, "worktree", "add", "-q", "--detach", sibling, "HEAD");
+    renameSync(sibling, join(outside, "sibling-away"));
     const ids = [recordId(tree.path), recordId(nested)];
     const realParent = realpathSync(tree.parent);
     rmSync(tree.parent, { recursive: true, force: true });
     await removeSwapTree(repo, tree);
     for (const id of ids) expectTreeGone(repo, tree, id, realParent);
+    expect([...listed(repo)].sort()).toEqual([repo, parked.path, sibling].sort());
+    expectParkedKept(repo, parked);
+  });
+
+  it("removes its own record first and at most 20 records in all", async () => {
+    const { repo, outside } = repository();
+    const parked = park(repo, outside);
+    const temp = scratch("runner-temp");
+    const tree = await inRunnerTemp(temp, () => addSwapTree(repo, "HEAD"));
+    const id = recordId(tree.path);
+    // Beside the tree in its directory, where git, which lists worktrees by path, lists them ahead of the tree.
+    for (let i = 0; i < 25; i += 1) git(repo, "worktree", "add", "-q", "--detach", join(tree.parent, `a${i}`), "HEAD");
+    const realParent = realpathSync(tree.parent);
+    await removeSwapTree(repo, tree);
+    expect(existsSync(join(repo, ".git", "worktrees", id))).toBe(false);
+    const left = listed(repo).filter((path) => path.startsWith(`${realParent}/`));
+    expect(left).toHaveLength(25 + 1 - 20);
+    expect(listed(repo)).toContain(parked.path);
+    expectParkedKept(repo, parked);
+  });
+
+  it("never follows a link the base run leaves at the tree, its directory or $RUNNER_TEMP to another worktree", async () => {
+    // git finds a worktree by its real path when the path it is given is not the one it recorded, so a link where the
+    // tree was could lead `worktree remove --force --force` to a user's worktree. With a link at the tree or its
+    // directory, git's own record of the tree resolves there too and which one git takes depends on directory order;
+    // with $RUNNER_TEMP pointed elsewhere, only the user's worktree matches.
+    for (const at of ["tree", "directory", "runner-temp"] as const) {
+      const { repo, outside } = repository();
+      const parked = park(repo, outside);
+      // $RUNNER_TEMP through a link, so `tree.path` is not the spelling git recorded.
+      const real = scratch("runner-temp-real");
+      const link = join(scratch("runner-temp-link"), "temp");
+      symlinkSync(real, link);
+      const tree = await inRunnerTemp(link, () => addSwapTree(repo, "HEAD"));
+      const id = recordId(tree.path);
+      const realParent = realpathSync(tree.parent);
+      // A user's whole worktree, with uncommitted work in it, where the link will lead.
+      const elsewhere = join(outside, "elsewhere");
+      const user =
+        at === "tree"
+          ? join(elsewhere, "mine")
+          : join(elsewhere, ...(at === "runner-temp" ? [basename(tree.parent)] : []), "base");
+      git(repo, "worktree", "add", "-q", "--detach", user, "HEAD");
+      writeFileSync(join(user, "work.txt"), "uncommitted\n");
+      writeFileSync(join(user, "staged.txt"), "staged\n");
+      git(user, "add", "staged.txt");
+      const userId = recordId(user);
+      if (at === "tree") {
+        rmSync(tree.path, { recursive: true, force: true });
+        symlinkSync(user, tree.path);
+      } else if (at === "directory") {
+        rmSync(tree.parent, { recursive: true, force: true });
+        symlinkSync(elsewhere, tree.parent);
+      } else {
+        rmSync(tree.parent, { recursive: true, force: true });
+        rmSync(link);
+        symlinkSync(elsewhere, link);
+      }
+      await removeSwapTree(repo, tree);
+      expect(readFileSync(join(user, "work.txt"), "utf8"), at).toBe("uncommitted\n");
+      expect(git(user, "diff", "--cached", "--name-only")).toBe("staged.txt\n");
+      expect(existsSync(join(repo, ".git", "worktrees", userId, "index"))).toBe(true);
+      expect([...listed(repo)].sort(), at).toEqual([repo, parked.path, user].sort());
+      expect(existsSync(join(repo, ".git", "worktrees", id)), at).toBe(false);
+      expect(existsSync(realParent), at).toBe(false);
+      expectParkedKept(repo, parked);
+    }
+  });
+
+  it("makes the tree at an absolute path when $RUNNER_TEMP is relative", async () => {
+    const { repo, outside } = repository();
+    const parked = park(repo, outside);
+    const temp = scratch("runner-temp");
+    // mkdtemp reads a relative path from this process's directory, git from the repository's.
+    const tree = await inRunnerTemp(relative(process.cwd(), temp), () => addSwapTree(repo, "HEAD"));
+    expect(isAbsolute(tree.parent)).toBe(true);
+    expect(tree.parent.startsWith(`${temp}/`)).toBe(true);
+    const id = recordId(tree.path);
+    const realParent = realpathSync(tree.parent);
+    expect(listed(repo)).toContain(join(realParent, "base"));
+    await removeSwapTree(repo, tree);
+    expectTreeGone(repo, tree, id, realParent);
+    expect(readdirSync(temp)).toEqual([]);
     expect(listed(repo)).toEqual([repo, parked.path]);
     expectParkedKept(repo, parked);
   });

@@ -48,10 +48,14 @@ export function runGitWorktree(repoRoot: string, call: WorktreeCall): Promise<st
   });
 }
 
-/** A temporary base tree: `path` is the worktree, inside `parent`, the directory made for it. */
+/**
+ * A temporary base tree: `path` is the worktree, inside `parent`, the directory made for it. `realParent` is `parent`
+ * with its symbolic links resolved as it was made, before any pull request code ran: git records the tree there.
+ */
 export interface SwapTree {
   parent: string;
   path: string;
+  realParent: string;
 }
 
 /**
@@ -59,8 +63,10 @@ export interface SwapTree {
  * of `commit` in it. On failure the directory is removed again and the error rethrown.
  */
 export async function addSwapTree(repoRoot: string, commit: string): Promise<SwapTree> {
-  const parent = await mkdtemp(join(process.env.RUNNER_TEMP || tmpdir(), "pharn-guard-swap-"));
-  const tree = { parent, path: join(parent, "base") };
+  // Absolute: mkdtemp reads a relative path from this process's directory, git from the repository's.
+  const parent = await mkdtemp(join(resolve(process.env.RUNNER_TEMP || tmpdir()), "pharn-guard-swap-"));
+  const realParent = await realpath(parent).catch(() => parent);
+  const tree = { parent, path: join(parent, "base"), realParent };
   try {
     await runGitWorktree(repoRoot, ["add", tree.path, commit]);
     return tree;
@@ -70,19 +76,21 @@ export async function addSwapTree(repoRoot: string, commit: string): Promise<Swa
   }
 }
 
+/** The most worktree records `removeSwapTree` removes: its own tree's, then any the base run added inside it. */
+const MAX_RECORDS_REMOVED = 20;
+
 /**
- * Removes the base tree, its directory and git's record of it, and no other worktree's record; never rejects. Each step
- * runs whether the one before it worked: `worktree remove` of the tree (which works while the tree is whole), then the
- * directory, then `worktree remove` of each record git still keeps of a worktree at or inside that directory, given the
- * path exactly as git recorded it: git removes only the record of a worktree whose directory is gone, and finds it only
- * by that path. Records are matched with the symbolic links of the directories above them resolved, since git may
- * record another spelling than `tree.path` (on macOS the system temp directory is under `/var`, a link to
- * `/private/var`). Nothing is pruned (see `WorktreeCall`).
+ * Removes the base tree, its directory and git's record of it, and no other worktree; never rejects. First the directory
+ * made for the tree, at the real path it had when it was made; a symbolic link in it is removed, never followed. Then
+ * git's record of each worktree at or inside that directory, the tree's own first and at most 20, with `worktree remove
+ * --force --force` given the path exactly as git recorded it: git finds the record by that path itself (by its real path
+ * only when the path it is given is not one it recorded, which could follow a link the base run left to another
+ * worktree), and removes only the record of a worktree whose directory is gone. Records are matched with the symbolic
+ * links of the directories above them resolved, as git records them (on macOS the system temp directory is under
+ * `/var`, a link to `/private/var`). Nothing is pruned (see `WorktreeCall`).
  */
 export async function removeSwapTree(repoRoot: string, tree: SwapTree): Promise<void> {
-  const parent = await placeOf(tree.parent);
-  await runGitWorktree(repoRoot, ["remove", tree.path]).catch(() => {});
-  await rm(tree.parent, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+  await rm(tree.realParent, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
   let recorded: string[];
   try {
     recorded = recordedPaths(await runGitWorktree(repoRoot, ["list", "nul"]), "\0");
@@ -94,9 +102,15 @@ export async function removeSwapTree(repoRoot: string, tree: SwapTree): Promise<
       return;
     }
   }
+  const own = join(tree.realParent, basename(tree.path));
+  const inside: Array<{ path: string; own: boolean }> = [];
   for (const path of recorded) {
     const place = await placeOf(path);
-    if (place !== parent && !place.startsWith(`${parent}${sep}`)) continue;
+    if (place !== tree.realParent && !place.startsWith(`${tree.realParent}${sep}`)) continue;
+    inside.push({ path, own: place === own });
+  }
+  inside.sort((a, b) => Number(b.own) - Number(a.own));
+  for (const { path } of inside.slice(0, MAX_RECORDS_REMOVED)) {
     await runGitWorktree(repoRoot, ["remove", path]).catch(() => {});
   }
 }

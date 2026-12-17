@@ -137,8 +137,12 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   away or on a disk that is not mounted. The check now removes git's record of its own base tree only (and of any
   worktree added inside the directory made for it), by the path exactly as git recorded it, matched with the symbolic
   links above it resolved, so the record also goes when its directory is already gone or `$RUNNER_TEMP` runs through a
-  link. pharn-loop (CORE-685), which sets `$RUNNER_TEMP` and cleans its own worktrees without pruning, needs this
-  (`docs/cli.md`, `docs/THREAT-MODEL.md` C13).
+  link. The check removes the tree's directory itself, at the real path it had when it was made, and never asks git to
+  remove the tree by another spelling: with `$RUNNER_TEMP` through a link (or the macOS temp directory), git found a
+  link the base run left at the tree's path by its target and deleted that worktree, a user's included. A relative
+  `$RUNNER_TEMP` is resolved from the current directory before the tree is made, as `mkdtemp` reads it; git read it
+  from the repository root. pharn-loop (CORE-685), which sets `$RUNNER_TEMP` and cleans its own worktrees without
+  pruning, needs this (`docs/cli.md`, `docs/THREAT-MODEL.md` C13).
 
 ### Security
 

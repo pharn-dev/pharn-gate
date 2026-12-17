@@ -9,7 +9,8 @@ export const GIT_TIMEOUT_MS = 120_000;
  * The only git subcommands the shared runners run. All are local and read-only: none contacts a remote, so none
  * takes `--upload-pack` or `--receive-pack`. Pharn Guard runs `cat-file` (without `--textconv` or `--filters`, which can
  * run a configured program), `diff`, `ls-files`, `ls-tree`, `merge-base` and `rev-parse`; `log` and `hash-object`
- * (without `-w`, it writes nothing) are what the tests of these runners use.
+ * (without `-w`, it writes nothing) are what the tests of these runners use. Each runs with the environment without
+ * `GIT_ENV_REMOVED` (`gitEnv`).
  */
 export const LOCAL_GIT_SUBCOMMANDS = [
   "cat-file",
@@ -21,6 +22,36 @@ export const LOCAL_GIT_SUBCOMMANDS = [
   "merge-base",
   "rev-parse",
 ] as const;
+
+/**
+ * Environment variables git's children never get: `GIT_DIFF_OPTS` wins over `--unified=0` on the command line, and the
+ * pathspec variables change what a pathspec such as `:/` matches (with `GIT_LITERAL_PATHSPECS=1`,
+ * `git ls-files -- :/` lists nothing).
+ */
+export const GIT_ENV_REMOVED: readonly string[] = [
+  "GIT_DIFF_OPTS",
+  "GIT_GLOB_PATHSPECS",
+  "GIT_ICASE_PATHSPECS",
+  "GIT_LITERAL_PATHSPECS",
+  "GIT_NOGLOB_PATHSPECS",
+];
+
+/**
+ * The environment for a git child: `source` (`process.env`, read on each call) without `GIT_ENV_REMOVED`, with `extra`
+ * set over it. Names are compared upper-cased, because Windows reads environment names case-insensitively; every other
+ * variable keeps its own spelling (`PATH` or `Path`, `HOME`, `GIT_DIR`, `GIT_CONFIG_*`, proxies, locale).
+ */
+export function gitEnv(
+  extra: Readonly<Record<string, string>> = {},
+  source: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const drop = new Set([...GIT_ENV_REMOVED, ...Object.keys(extra).map((name) => name.toUpperCase())]);
+  const env: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(source)) {
+    if (value !== undefined && !drop.has(name.toUpperCase())) env[name] = value;
+  }
+  return Object.assign(env, extra);
+}
 
 /** Options that make git run another program or write a file. Refused before `--end-of-options` or `--`. */
 const REFUSED_OPTION_PREFIXES = ["--upload-pack", "--receive-pack", "--exec", "--output", "--ext-diff"];
@@ -58,7 +89,8 @@ export function localGitArgs(args: readonly string[]): string[] {
 /**
  * git's stdout as UTF-8 text chunks, with no buffer limit. Iteration throws git's stderr when git fails, and says
  * that git timed out when the timer killed it. Stdin stays an open pipe, as with `execFile`. Only a call
- * `localGitArgs` allows is run; any other throws on the first iteration, before git starts.
+ * `localGitArgs` allows is run; any other throws on the first iteration, before git starts. git gets the environment
+ * without `GIT_ENV_REMOVED` (`gitEnv`).
  */
 export async function* streamGit(
   cwd: string,
@@ -66,7 +98,7 @@ export async function* streamGit(
   timeoutMs: number = GIT_TIMEOUT_MS,
 ): AsyncGenerator<string> {
   const args = localGitArgs(gitArgs);
-  const child = spawn("git", args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+  const child = spawn("git", args, { cwd, stdio: ["pipe", "pipe", "pipe"], env: gitEnv() });
   let stderr = "";
   let timedOut = false;
   // Nothing is written to stdin; a broken pipe on it must not become an uncaught error.
@@ -99,7 +131,8 @@ export async function* streamGit(
 
 /**
  * git's whole stdout as one text. Rejects with git's stderr when git fails, and says when git timed out. Only a call
- * `localGitArgs` allows is run; any other rejects before git starts.
+ * `localGitArgs` allows is run; any other rejects before git starts. git gets the environment without
+ * `GIT_ENV_REMOVED` (`gitEnv`).
  */
 export function runGit(cwd: string, gitArgs: string[], timeoutMs: number = GIT_TIMEOUT_MS): Promise<string> {
   let args: string[];
@@ -112,7 +145,7 @@ export function runGit(cwd: string, gitArgs: string[], timeoutMs: number = GIT_T
     execFile(
       "git",
       args,
-      { cwd, maxBuffer: 256 * 1024 * 1024, encoding: "utf8", timeout: timeoutMs },
+      { cwd, maxBuffer: 256 * 1024 * 1024, encoding: "utf8", timeout: timeoutMs, env: gitEnv() },
       (err, stdout, stderr) => {
         if (err?.killed) fail(new Error(`git ${args[0] ?? ""} timed out after ${timeoutMs / 1000} s`));
         else if (err) fail(new Error(stderr || err.message));
@@ -128,8 +161,9 @@ const GIT_BATCH_MAX_BUFFER = 64 * 1024 * 1024;
 /**
  * Runs git with `input` written to its stdin and resolves its whole stdout as bytes (for `cat-file --batch`, whose
  * output is not text). Rejects with git's stderr when git fails, and says when git timed out. Only a call
- * `localGitArgs` allows is run; any other rejects before git starts. `GIT_NO_LAZY_FETCH=1` keeps a partial clone from
- * fetching a missing object from its remote: the call stays local.
+ * `localGitArgs` allows is run; any other rejects before git starts. git gets the environment without
+ * `GIT_ENV_REMOVED` (`gitEnv`), and `GIT_NO_LAZY_FETCH=1` keeps a partial clone from fetching a missing object from its
+ * remote: the call stays local.
  */
 export function runGitBatch(
   cwd: string,
@@ -152,7 +186,7 @@ export function runGitBatch(
         maxBuffer: GIT_BATCH_MAX_BUFFER,
         encoding: "buffer",
         timeout: timeoutMs,
-        env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
+        env: gitEnv({ GIT_NO_LAZY_FETCH: "1" }),
       },
       (err, stdout, stderr) => {
         if (err?.killed) fail(new Error(`git ${args[0] ?? ""} timed out after ${timeoutMs / 1000} s`));

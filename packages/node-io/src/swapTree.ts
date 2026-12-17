@@ -3,7 +3,7 @@ import { lstat, mkdir, mkdtemp, open, readdir, realpath, rename, rm, stat, symli
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, relative, sep } from "node:path";
 import { batchRead } from "./gitBlobs.js";
-import { GIT_TIMEOUT_MS, runGit, runGitBatch } from "./io.js";
+import { GIT_TIMEOUT_MS, gitEnv, runGit, runGitBatch } from "./io.js";
 
 /**
  * The I/O of the swap check (`pharn-guard test --swap-check`, CLI only): a temporary git worktree at the merge base,
@@ -18,7 +18,8 @@ type WorktreeCall = ["add", string, string] | ["remove", string] | ["prune"];
 /**
  * Runs one `git worktree` call in `repoRoot`: `add --detach <path> <commit>`, `remove --force --force <path>` or
  * `prune`. Hooks are off for the call (`core.hooksPath=/dev/null`), so a checkout hook does not run in the new tree.
- * Rejects with git's stderr when git fails.
+ * git gets the environment without `GIT_ENV_REMOVED` (`gitEnv`) and with `GIT_NO_LAZY_FETCH=1`. Rejects with git's
+ * stderr when git fails.
  */
 export function runGitWorktree(repoRoot: string, call: WorktreeCall): Promise<void> {
   const args =
@@ -31,7 +32,7 @@ export function runGitWorktree(repoRoot: string, call: WorktreeCall): Promise<vo
     execFile(
       "git",
       ["-c", "core.hooksPath=/dev/null", ...args],
-      { cwd: repoRoot, encoding: "utf8", timeout: GIT_TIMEOUT_MS, env: { ...process.env, GIT_NO_LAZY_FETCH: "1" } },
+      { cwd: repoRoot, encoding: "utf8", timeout: GIT_TIMEOUT_MS, env: gitEnv({ GIT_NO_LAZY_FETCH: "1" }) },
       (err, _stdout, stderr) => (err ? fail(new Error(stderr.trim() || err.message)) : ok()),
     );
   });

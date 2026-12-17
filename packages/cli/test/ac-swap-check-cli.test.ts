@@ -412,6 +412,53 @@ describe("pharn-guard test --swap-check", { timeout: 180_000 }, () => {
     expect(err).toContain("--swap-base");
     expect(runs).toEqual([]);
   });
+
+  it("from a subdirectory with diff.relative=true in the repository's git config, the change is read from the root and the result is proof (CORE-1249)", async () => {
+    const dir = repository(
+      {
+        "pkg/src/calc.mjs": "export function add(a, b) {\n  return a - b;\n}\n",
+        "pkg/test/calc.test.mjs":
+          'import assert from "node:assert/strict";\nimport { add } from "../src/calc.mjs";\nit("adds zero", () => assert.equal(add(0, 0), 0));\n',
+      },
+      {
+        "pkg/src/calc.mjs": "export function add(a, b) {\n  return a + b;\n}\n",
+        "pkg/test/calc.test.mjs": [
+          'import assert from "node:assert/strict";',
+          'import { add } from "../src/calc.mjs";',
+          'it("adds zero", () => assert.equal(add(0, 0), 0));',
+          'it("adds", () => assert.equal(add(1, 2), 3));',
+          "",
+        ].join("\n"),
+        "README.md": "outside the subdirectory\n",
+      },
+    );
+    // Set in this repository's own config only: git then lists only pkg/'s files, named from pkg/, unless told not to.
+    git(dir, "config", "--local", "diff.relative", "true");
+    const pkg = join(dir, "pkg");
+    const [{ code, err }, runs] = await logged(dir, {}, () =>
+      cli(pkg, [
+        "test",
+        ...SWAP,
+        "--swap-report",
+        "swap.json",
+        "--",
+        process.execPath,
+        VITEST,
+        "--out",
+        "out/junit.xml",
+      ]),
+    );
+    expect(code, err).toBe(0);
+    expect(runs).toHaveLength(2);
+    expect(runs[0]).toBe(pkg);
+    expect(runs[1]).not.toBe(pkg);
+    expect(runs[1]?.endsWith("/pkg")).toBe(true);
+    const check = swap(pkg);
+    expect(check, err).toMatchObject({ result: "proof", mode: "two-run", runner: "vitest" });
+    const outcome = (id: string) => check.cases.find((c: { id: string }) => c.id === id)?.outcome;
+    expect(outcome("test/calc.test.mjs::adds")).toBe("assertion-failed");
+    expect(worktrees(dir)).toHaveLength(1);
+  });
 });
 
 // Review of PR #409 (second reviewer): a report the run did not write, a head JUnit file the base run rewrote, and a

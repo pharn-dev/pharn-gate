@@ -82,15 +82,30 @@ describe("action run", () => {
     await run(h.deps);
     expect(h.gitCalls.find((a) => a[0] === "diff")).toEqual([
       "diff",
+      "--no-relative",
+      "-O/dev/null",
       "--unified=0",
+      "--inter-hunk-context=0",
       "--no-color",
       "--no-ext-diff",
+      "--no-textconv",
+      "--submodule=short",
+      "--ignore-submodules=none",
+      "--diff-algorithm=myers",
+      "--indent-heuristic",
       "--find-renames",
+      "-l1000",
       "--src-prefix=a/",
       "--dst-prefix=b/",
       "--end-of-options",
       `${"a".repeat(40)}...HEAD`,
     ]);
+  });
+
+  it("lists the tracked files from the repository root, as the CLI does (CORE-1249)", async () => {
+    const h = harness();
+    await run(h.deps);
+    expect(h.gitCalls.find((a) => a[0] === "ls-files")).toEqual(["ls-files", "-z", "--full-name", "--", ":/"]);
   });
 
   it("lets the require-agent-setup input turn setup.require on but not off, and empty fall back to it", async () => {

@@ -131,9 +131,36 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   on P08 named no rule and gave no hint, and with 20 blocking P08 findings a P09 warning past them was only counted and
   `POLICY_P09` was hidden. A rule's message is now left out only while the Policy section lists at least one finding
   of that rule. `report.json`, the verdict and the message codes are unchanged (`docs/policy.md`).
+- The CLI run from a subdirectory with `diff.relative=true` in the git config now measures the whole change
+  (CORE-1249). git listed only that directory's files, named from it (`src/report.ts`), so nothing matched the
+  coverage report's repository paths (`packages/core/src/report.ts`) and an uncovered change passed with
+  `NO_COVERABLE_CHANGES`; the test-integrity checks, the choice of the config copy and the swap check saw only that
+  directory too. The diff of the change and the swap check's `git diff --raw` now pass `--no-relative`, so every
+  changed file is named from the repository root wherever the command runs. Pharn Guard needs git 2.30 or later: it
+  resolves the base with `git rev-parse --end-of-options`, which git 2.30 added (`docs/LIMITS.md` §1 says what an
+  older git does).
+- The diff of the change and the list of tracked files no longer change with the git config or the environment of
+  the machine (review of CORE-1249). The diff now passes `-O/dev/null`, `--inter-hunk-context=0`, `--no-textconv`,
+  `--submodule=short`, `--ignore-submodules=none`, `--diff-algorithm=myers`, `--indent-heuristic` and `-l1000`, and
+  git runs without `GIT_DIFF_OPTS`, `GIT_GLOB_PATHSPECS`, `GIT_ICASE_PATHSPECS`, `GIT_LITERAL_PATHSPECS` and
+  `GIT_NOGLOB_PATHSPECS`. Before, `diff.interHunkContext` or `GIT_DIFF_OPTS` with `diff.suppressBlankEmpty` put an
+  empty line in a hunk, and the added lines after it were dropped. `diff.algorithm`, a driver's algorithm that
+  `.gitattributes` picks, or `diff.indentHeuristic=false` moved the added lines. `diff.submodule=diff` listed a
+  submodule's files as the repository's. `diff.ignoreSubmodules` or `ignore = all` in `.gitmodules` hid a submodule
+  change. `diff.orderFile` reordered the files, and the prompt-injection scan spends its added-text budgets in diff
+  order, so it chose which file `INJECTION_TEXT_TRUNCATED` named. A `diff.renameLimit` below the change's edited
+  renames turned each into a delete and an add: every line of the file counted as added, so an uncovered edit could
+  pass, and TI01 and TI14 judged a deleted and an added file instead of a rename. With `GIT_LITERAL_PATHSPECS=1`,
+  `git ls-files -- :/` listed nothing, so an agent config secret, the agent setup files and a tracked coverage file
+  went unreported. The swap check's `git diff --raw` also passes `--ignore-submodules=none`, so a submodule change
+  still counts as a source change. An attribute that makes git show a file as binary still hides its lines
+  (`docs/LIMITS.md` §1).
 
 ### Security
 
+- `git diff` passes `--no-textconv`, so a `textconv` program from the machine's git config no longer runs on the
+  change's files and the gate no longer measures its output. A `.gitattributes` line in the change could pick such a
+  driver; one that dropped the added lines made an uncovered change pass with `NO_COVERABLE_CHANGES`.
 - `pharn-guard@0.16.0` on npm carries a provenance attestation: the release workflow's `Release npm publish`
   published it on 2026-12-16 through the Trusted Publisher of `pharn-guard` (`pharn-dev/pharn-guard`, `release.yml`,
   environment `npm-publish`), the first release version it published. `docs/RELEASING.md`, `SECURITY.md` and

@@ -44,5 +44,7 @@ every other file, so a large generated file cannot use up the budget that guards
 signal and file and 200 in all (the messages count the rest), and matches at most 100 policy phrases. A file it could
 not read in full is named in `INJECTION_TEXT_TRUNCATED`: an `error` (verdict `fail`) when an instruction or Markdown
 file was cut, a `warn` when only other files were (a 9 MB bundle). What it misses
-(encodings, homoglyphs, instructions split across lines, images, unchanged lines) is in
-[docs/LIMITS.md](../LIMITS.md#prompt-injection-scan).
+(encodings, homoglyphs, instructions split across lines, images, a file the diff shows as binary, unchanged lines) is
+in [docs/LIMITS.md](../LIMITS.md#prompt-injection-scan). A `-diff` or `binary` attribute makes git show a file as
+binary, and a line the change adds to `.gitattributes` can set one on `AGENTS.md`: its added lines are then not
+scanned, and no message says so.

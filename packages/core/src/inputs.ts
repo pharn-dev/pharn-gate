@@ -243,17 +243,41 @@ export function resolveInputs(
 }
 
 /**
- * Arguments for `git diff` of the change under review: `base...head`, zero context lines, no color
- * or external diff driver, fixed `a/` and `b/` prefixes whatever the user's git config says. The
- * revision range is the only user-influenced argument and comes after `--end-of-options`.
+ * Arguments for `git diff` of the change under review, `base...head`. The revision range is the only user-influenced
+ * argument and comes after `--end-of-options`. The options fix what git reports, whatever its config, the change's
+ * `.gitattributes` or `.gitmodules`, or the directory git runs in say:
+ * - `--no-relative`, `-O/dev/null`: the whole repository, its files named from the root (CORE-1249), as the coverage
+ *   report and `git ls-files` name them, in git's own order whatever `diff.orderFile` says. The diff reader spends its
+ *   added-text budgets in diff order, and `changes` lists files in it;
+ * - `--unified=0`, `--inter-hunk-context=0`: no context lines and no fused hunks;
+ * - `--no-ext-diff`, `--no-textconv`: no external diff and no textconv program, so nothing configured runs on the
+ *   change's blobs (as THREAT-MODEL C2 refuses `cat-file --textconv`);
+ * - `--submodule=short`, `--ignore-submodules=none`: a submodule is shown as its own path and never hidden;
+ * - `--diff-algorithm=myers`, `--indent-heuristic`: git's default line placement, whatever `diff.algorithm`, a
+ *   driver's algorithm or `diff.indentHeuristic` says;
+ * - `--find-renames`, `-l1000`: git's default similarity and its default rename limit since 2.33, whatever
+ *   `diff.renames` or `diff.renameLimit` say. A missed rename is a delete and an add: every line counts as added, and
+ *   TI01 and TI14 judge it apart from a rename;
+ * - `--no-color`, `--src-prefix=a/`, `--dst-prefix=b/`: the plain text and prefixes the diff reader expects.
+ * An attribute that shows a file as binary (`-diff`, `binary`) still hides its lines (docs/LIMITS.md §1).
+ * `GIT_DIFF_OPTS` in the environment wins over `--unified`, so the git runners remove it from git's environment.
  */
 export function gitDiffArgs(base: string, head = "HEAD"): string[] {
   return [
     "diff",
+    "--no-relative",
+    "-O/dev/null",
     "--unified=0",
+    "--inter-hunk-context=0",
     "--no-color",
     "--no-ext-diff",
+    "--no-textconv",
+    "--submodule=short",
+    "--ignore-submodules=none",
+    "--diff-algorithm=myers",
+    "--indent-heuristic",
     "--find-renames",
+    "-l1000",
     "--src-prefix=a/",
     "--dst-prefix=b/",
     "--end-of-options",

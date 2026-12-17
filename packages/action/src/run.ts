@@ -690,7 +690,8 @@ async function trackedFiles(target: PrNumberTarget | undefined, deps: ActionDeps
   if (!target) {
     let out: string;
     try {
-      out = await deps.git(["ls-files", "-z"]);
+      // `--full-name -- :/` names the whole repository from its root, as the CLI's call does (CORE-1249).
+      out = await deps.git(["ls-files", "-z", "--full-name", "--", ":/"]);
     } catch (err) {
       throw new Error(
         `git ls-files failed (${String(err)}), so the files of the repository are unknown and the agent setup, ` +

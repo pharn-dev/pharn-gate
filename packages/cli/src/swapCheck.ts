@@ -50,6 +50,30 @@ export interface SwapCheckOptions {
   log(line: string): void;
 }
 
+/**
+ * The `git diff --raw` of the committed change the swap check plans from: every changed path from the merge base to HEAD,
+ * named from the repository root. `--no-relative` keeps it so when the command runs in a subdirectory with
+ * `diff.relative=true` set, which would otherwise list only the files under that directory, named from it (CORE-1249).
+ * `--ignore-submodules=none` keeps a submodule change listed whatever `diff.ignoreSubmodules` or a `.gitmodules`
+ * `ignore` says, so it still counts as a source change and the plan does not skip the base run (review of #413).
+ * `diff.orderFile` and `diff.renameLimit` need no option here: a rename and a delete plus an add select the same files,
+ * and the plan sorts its lists.
+ */
+export function swapDiffArgs(mergeBase: string): string[] {
+  return [
+    "diff",
+    "--no-relative",
+    "--ignore-submodules=none",
+    "--raw",
+    "-z",
+    "-M",
+    "--no-abbrev",
+    mergeBase,
+    "HEAD",
+    "--",
+  ];
+}
+
 /** The repository root, the command's directory below it and the merge base of `base` and HEAD, for the swap check. */
 export interface SwapBase {
   repoRoot: string;
@@ -101,7 +125,7 @@ export async function runSwapCheck(deps: CliDeps, options: SwapCheckOptions): Pr
     mode: options.mode,
     base: mergeBase,
     command: options.command,
-    changes: parseRawDiffZ(await deps.git(["diff", "--raw", "-z", "-M", "--no-abbrev", mergeBase, "HEAD", "--"])) ?? [],
+    changes: parseRawDiffZ(await deps.git(swapDiffArgs(mergeBase))) ?? [],
     headCases: options.headCases,
     roots: { base: [], head: headRoots, prefix },
   });

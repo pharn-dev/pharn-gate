@@ -8,7 +8,8 @@ npx pharn-guard@<version> check --coverage coverage/lcov.info --threshold 80
 ```
 
 `<version>` is a version published to npm (from the first release published to npm as `pharn-guard`, 0.15.0; the npm
-package is `pharn-guard`). The CLI needs Node 24 or later. `npx` fetches the package from the npm registry, which is
+package is `pharn-guard`). The CLI needs Node 24 or later and git 2.30 or later (it resolves the base with
+`git rev-parse --end-of-options`, which git 2.30 added). `npx` fetches the package from the npm registry, which is
 npm's request, not the CLI's: the CLI itself makes no network call. `npm audit signatures` checks only the packages
 installed in the project it runs in, so to verify a copy, install the same version in a project
 (`npm install --save-dev pharn-guard@<version>`) and run `npm audit signatures` there
@@ -56,7 +57,9 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
 - `--coverage-format` defaults to `coverage.format` from the config, then `auto`, which reads lcov
   or Cobertura XML from the start of the file. The chosen format is printed on stderr, for example
   `coverage: cobertura (auto-detected)`.
-- `--base` defaults to `origin/main`; the diff is `git diff --unified=0 <base>...HEAD`. Without `--base`, when
+- `--base` defaults to `origin/main`; the diff is `git diff --unified=0 <base>...HEAD` with fixed options
+  ([`docs/LIMITS.md`](LIMITS.md) section 1 lists them) that keep it the whole repository's, named from its root,
+  wherever in the repository you run the CLI and whatever your git config says. Without `--base`, when
   `origin/main` does not resolve, the CLI asks for `origin/master`, then `main`, then `master`, and takes the first that
   resolves in the local repository (it never fetches). It then prints `base: <ref> (origin/main not found)` on stderr.
   When none of the four resolves, the run exits `2` with a message that names `--base <branch>`. A `--base` you name

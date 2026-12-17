@@ -52396,10 +52396,19 @@ function resolveInputs(config, raw, text, options = {}) {
 function gitDiffArgs(base, head = "HEAD") {
   return [
     "diff",
+    "--no-relative",
+    "-O/dev/null",
     "--unified=0",
+    "--inter-hunk-context=0",
     "--no-color",
     "--no-ext-diff",
+    "--no-textconv",
+    "--submodule=short",
+    "--ignore-submodules=none",
+    "--diff-algorithm=myers",
+    "--indent-heuristic",
     "--find-renames",
+    "-l1000",
     "--src-prefix=a/",
     "--dst-prefix=b/",
     "--end-of-options",
@@ -57389,6 +57398,21 @@ var LOCAL_GIT_SUBCOMMANDS = [
   "merge-base",
   "rev-parse"
 ];
+var GIT_ENV_REMOVED = [
+  "GIT_DIFF_OPTS",
+  "GIT_GLOB_PATHSPECS",
+  "GIT_ICASE_PATHSPECS",
+  "GIT_LITERAL_PATHSPECS",
+  "GIT_NOGLOB_PATHSPECS"
+];
+function gitEnv(extra = {}, source = process.env) {
+  const drop = /* @__PURE__ */ new Set([...GIT_ENV_REMOVED, ...Object.keys(extra).map((name) => name.toUpperCase())]);
+  const env = {};
+  for (const [name, value] of Object.entries(source)) {
+    if (value !== void 0 && !drop.has(name.toUpperCase())) env[name] = value;
+  }
+  return Object.assign(env, extra);
+}
 var REFUSED_OPTION_PREFIXES = ["--upload-pack", "--receive-pack", "--exec", "--output", "--ext-diff"];
 function localGitArgs(args) {
   const subcommand = LOCAL_GIT_SUBCOMMANDS.find((name) => name === args[0]);
@@ -57411,7 +57435,7 @@ function localGitArgs(args) {
 }
 async function* streamGit(cwd, gitArgs, timeoutMs = GIT_TIMEOUT_MS) {
   const args = localGitArgs(gitArgs);
-  const child = spawn("git", args, { cwd, stdio: ["pipe", "pipe", "pipe"] });
+  const child = spawn("git", args, { cwd, stdio: ["pipe", "pipe", "pipe"], env: gitEnv() });
   let stderr = "";
   let timedOut = false;
   child.stdin.on("error", () => {
@@ -57451,7 +57475,7 @@ function runGit(cwd, gitArgs, timeoutMs = GIT_TIMEOUT_MS) {
     execFile2(
       "git",
       args,
-      { cwd, maxBuffer: 256 * 1024 * 1024, encoding: "utf8", timeout: timeoutMs },
+      { cwd, maxBuffer: 256 * 1024 * 1024, encoding: "utf8", timeout: timeoutMs, env: gitEnv() },
       (err, stdout, stderr) => {
         if (err?.killed) fail2(new Error(`git ${args[0] ?? ""} timed out after ${timeoutMs / 1e3} s`));
         else if (err) fail2(new Error(stderr || err.message));
@@ -57477,7 +57501,7 @@ function runGitBatch(cwd, gitArgs, input, timeoutMs = GIT_TIMEOUT_MS) {
         maxBuffer: GIT_BATCH_MAX_BUFFER,
         encoding: "buffer",
         timeout: timeoutMs,
-        env: { ...process.env, GIT_NO_LAZY_FETCH: "1" }
+        env: gitEnv({ GIT_NO_LAZY_FETCH: "1" })
       },
       (err, stdout, stderr) => {
         if (err?.killed) fail2(new Error(`git ${args[0] ?? ""} timed out after ${timeoutMs / 1e3} s`));
@@ -58927,7 +58951,7 @@ async function trackedFiles(target, deps) {
   if (!target) {
     let out;
     try {
-      out = await deps.git(["ls-files", "-z"]);
+      out = await deps.git(["ls-files", "-z", "--full-name", "--", ":/"]);
     } catch (err) {
       throw new Error(
         `git ls-files failed (${String(err)}), so the files of the repository are unknown and the agent setup, secret and coverage path checks cannot run; check that the workspace is a git checkout (actions/checkout)`

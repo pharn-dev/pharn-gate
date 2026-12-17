@@ -399,7 +399,9 @@ base run fails, hangs (timeout) or leaves processes behind. L3.5's THREAT-MODEL 
    Read them before the base run and stamp them as the wrapper stamps `--junit` files today. The CLI documents that
    this mode trusts the caller, and the Action does not offer it.
 7. **Cleanup and limits.** Create the worktree under the runner's temp directory, remove it in a `finally`, run `git
-   worktree prune`, and give the base run a timeout (the head run's time times a factor). A command that cannot start is
+   worktree prune` (the shipped check does not: a prune drops the record and index of every worktree whose directory is
+   missing, a user's own included, so it removes its own tree's record only; `docs/THREAT-MODEL.md` C13), and give the
+   base run a timeout (the head run's time times a factor). A command that cannot start is
    `no-proof` with a reason, never a wrapper crash.
 8. **Cost to expect.** Worktree creation and cleanup are fixed costs: medians of 0.5 s for click's 179 files and 6.5 to
    7.2 s for 6,000 to 7,000 files, under heavy load,

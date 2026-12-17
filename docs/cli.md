@@ -106,7 +106,8 @@ pharn-guard test [--junit <file|glob>]... [--quarantine-file <path>] [--dry-run]
   `node_modules` linked in (a workspace package resolves to the base tree's copy) and, for pytest, the base tree first
   on `PYTHONPATH`. Only the changed test files run there, appended to the same command, which must run vitest, jest or
   pytest. The result goes to `--swap-report <path>` as JSON and one summary line goes to stderr; `--junit` is required.
-  The worktree is removed and `git worktree prune` runs afterwards, also when the command fails, cannot start or runs
+  The worktree and git's record of it are removed afterwards (never `git worktree prune`, so your other worktrees keep
+  their records and indexes, also one whose directory is missing), also when the command fails, cannot start or runs
   past `--swap-timeout <seconds>` (default 900, or twice the head run when that is longer). The exit code stays the
   command's own. `--swap-head-junit <glob>` is the base-only mode: it names the JUnit files of a head run you made
   yourself, the command runs once (on the base), and `pharn-guard test` exits `0` once the report is written. It trusts

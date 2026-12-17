@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { lstat, mkdir, mkdtemp, open, readdir, realpath, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join, relative, sep } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { batchRead } from "./gitBlobs.js";
 import { GIT_TIMEOUT_MS, runGit, runGitBatch } from "./io.js";
 
@@ -12,35 +12,50 @@ import { GIT_TIMEOUT_MS, runGit, runGitBatch } from "./io.js";
  * everything else (`planSwapCheck`, `finishSwapCheck`).
  */
 
-/** The `git worktree` calls the swap check makes; nothing else runs through `runGitWorktree`. */
-type WorktreeCall = ["add", string, string] | ["remove", string] | ["prune"];
+/**
+ * The `git worktree` calls the swap check makes; nothing else runs through `runGitWorktree`. Never `prune`: it acts on
+ * the whole repository and drops the record and the index (with what was staged in it) of every worktree whose
+ * directory is missing at that moment, such as a user's worktree that was moved away or sits on a disk that is not
+ * mounted.
+ */
+type WorktreeCall = ["add", string, string] | ["remove", string] | ["list", "nul" | "newline"];
 
 /**
  * Runs one `git worktree` call in `repoRoot`: `add --detach <path> <commit>`, `remove --force --force <path>` or
- * `prune`. Hooks are off for the call (`core.hooksPath=/dev/null`), so a checkout hook does not run in the new tree.
- * Rejects with git's stderr when git fails.
+ * `list --porcelain` (with `-z` for `nul`), and resolves git's stdout. Hooks are off for the call
+ * (`core.hooksPath=/dev/null`), so a checkout hook does not run in the new tree. Rejects with git's stderr when git fails.
  */
-export function runGitWorktree(repoRoot: string, call: WorktreeCall): Promise<void> {
+export function runGitWorktree(repoRoot: string, call: WorktreeCall): Promise<string> {
   const args =
     call[0] === "add"
       ? ["worktree", "add", "--detach", "--quiet", "--", call[1], call[2]]
       : call[0] === "remove"
         ? ["worktree", "remove", "--force", "--force", "--", call[1]]
-        : ["worktree", "prune"];
+        : ["worktree", "list", "--porcelain", ...(call[1] === "nul" ? ["-z"] : [])];
   return new Promise((ok, fail) => {
     execFile(
       "git",
       ["-c", "core.hooksPath=/dev/null", ...args],
-      { cwd: repoRoot, encoding: "utf8", timeout: GIT_TIMEOUT_MS, env: { ...process.env, GIT_NO_LAZY_FETCH: "1" } },
-      (err, _stdout, stderr) => (err ? fail(new Error(stderr.trim() || err.message)) : ok()),
+      {
+        cwd: repoRoot,
+        encoding: "utf8",
+        timeout: GIT_TIMEOUT_MS,
+        maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
+      },
+      (err, stdout, stderr) => (err ? fail(new Error(stderr.trim() || err.message)) : ok(stdout)),
     );
   });
 }
 
-/** A temporary base tree: `path` is the worktree, inside `parent`, the directory made for it. */
+/**
+ * A temporary base tree: `path` is the worktree, inside `parent`, the directory made for it. `realParent` is `parent`
+ * with its symbolic links resolved as it was made, before any pull request code ran: git records the tree there.
+ */
 export interface SwapTree {
   parent: string;
   path: string;
+  realParent: string;
 }
 
 /**
@@ -48,8 +63,10 @@ export interface SwapTree {
  * of `commit` in it. On failure the directory is removed again and the error rethrown.
  */
 export async function addSwapTree(repoRoot: string, commit: string): Promise<SwapTree> {
-  const parent = await mkdtemp(join(process.env.RUNNER_TEMP || tmpdir(), "pharn-guard-swap-"));
-  const tree = { parent, path: join(parent, "base") };
+  // Absolute: mkdtemp reads a relative path from this process's directory, git from the repository's.
+  const parent = await mkdtemp(join(resolve(process.env.RUNNER_TEMP || tmpdir()), "pharn-guard-swap-"));
+  const realParent = await realpath(parent).catch(() => parent);
+  const tree = { parent, path: join(parent, "base"), realParent };
   try {
     await runGitWorktree(repoRoot, ["add", tree.path, commit]);
     return tree;
@@ -59,15 +76,74 @@ export async function addSwapTree(repoRoot: string, commit: string): Promise<Swa
   }
 }
 
+/** The most worktree records `removeSwapTree` removes: its own tree's, then any the base run added inside it. */
+const MAX_RECORDS_REMOVED = 20;
+
 /**
- * Removes the base tree and its directory and prunes the worktree list; never rejects. Each step runs whether the one
- * before it worked: `worktree remove`, then the directory, then `worktree prune` (which drops the entry of a tree whose
- * directory is gone).
+ * Removes the base tree, its directory and git's record of it, and no other worktree; never rejects. First the directory
+ * made for the tree, at the real path it had when it was made; a symbolic link in it is removed, never followed. Then
+ * git's record of each worktree at or inside that directory, the tree's own first and at most 20, with `worktree remove
+ * --force --force` given the path exactly as git recorded it: git finds the record by that path itself (by its real path
+ * only when the path it is given is not one it recorded, which could follow a link the base run left to another
+ * worktree), and removes only the record of a worktree whose directory is gone. Records are matched with the symbolic
+ * links of the directories above them resolved, as git records them (on macOS the system temp directory is under
+ * `/var`, a link to `/private/var`). Nothing is pruned (see `WorktreeCall`).
  */
 export async function removeSwapTree(repoRoot: string, tree: SwapTree): Promise<void> {
-  await runGitWorktree(repoRoot, ["remove", tree.path]).catch(() => {});
-  await rm(tree.parent, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
-  await runGitWorktree(repoRoot, ["prune"]).catch(() => {});
+  await rm(tree.realParent, { recursive: true, force: true, maxRetries: 3 }).catch(() => {});
+  let recorded: string[];
+  try {
+    recorded = recordedPaths(await runGitWorktree(repoRoot, ["list", "nul"]), "\0");
+  } catch {
+    // git before 2.36 has no `-z`; it prints each path as it is, one line per field.
+    try {
+      recorded = recordedPaths(await runGitWorktree(repoRoot, ["list", "newline"]), "\n");
+    } catch {
+      return;
+    }
+  }
+  const own = join(tree.realParent, basename(tree.path));
+  const inside: Array<{ path: string; own: boolean }> = [];
+  for (const path of recorded) {
+    const place = await placeOf(path);
+    if (place !== tree.realParent && !place.startsWith(`${tree.realParent}${sep}`)) continue;
+    inside.push({ path, own: place === own });
+  }
+  inside.sort((a, b) => Number(b.own) - Number(a.own));
+  for (const { path } of inside.slice(0, MAX_RECORDS_REMOVED)) {
+    await runGitWorktree(repoRoot, ["remove", path]).catch(() => {});
+  }
+}
+
+/** The worktree paths of `git worktree list --porcelain` output whose fields end with `separator`, the main one's too. */
+function recordedPaths(listing: string, separator: string): string[] {
+  return listing
+    .split(separator)
+    .filter((field) => field.startsWith("worktree "))
+    .map((field) => field.slice("worktree ".length))
+    .filter((path) => isAbsolute(path));
+}
+
+/**
+ * Where `path` is: the symbolic links of the directories above it resolved, as far up as those directories exist, and
+ * the components below kept as they are, its last one included, so a link at `path` itself is never followed. git
+ * records a worktree's path this way, so a record is found whether its directory, and the directories above it, are
+ * still there or not.
+ */
+async function placeOf(path: string): Promise<string> {
+  const absolute = resolve(path);
+  const below = [basename(absolute)];
+  let dir = dirname(absolute);
+  for (;;) {
+    try {
+      return join(await realpath(dir), ...below);
+    } catch {
+      const up = dirname(dir);
+      if (up === dir) return absolute;
+      below.unshift(basename(dir));
+      dir = up;
+    }
+  }
 }
 
 /**

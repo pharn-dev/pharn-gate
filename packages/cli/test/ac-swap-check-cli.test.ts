@@ -4,8 +4,10 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -189,6 +191,47 @@ describe("pharn-guard test --swap-check", { timeout: 180_000 }, () => {
     expect(existsSync(runs[1] as string)).toBe(false);
     expect(worktrees(dir)).toHaveLength(1);
     expect(git(dir, "status", "--porcelain")).toBe("");
+  });
+
+  it("removes only its own base tree's record: a parked worktree keeps its record and its staged index", async () => {
+    const dir = jsRepository();
+    // A user's worktree with a file staged in its index, moved away, so git lists it as prunable: what
+    // `git worktree prune` would drop. $RUNNER_TEMP goes through a symbolic link, so git records another spelling of
+    // the base tree's path than the one the swap check made.
+    const outside = realpathSync(mkdtempSync(join(tmpdir(), "pharn-guard-swap-parked-")));
+    dirs.push(outside);
+    const parked = join(outside, "parked");
+    git(dir, "worktree", "add", "-q", "--detach", parked, "HEAD");
+    writeFileSync(join(parked, "staged.txt"), "kept in the index\n");
+    git(parked, "add", "staged.txt");
+    const id = readFileSync(join(parked, ".git"), "utf8").trim().split("/").at(-1) as string;
+    renameSync(parked, join(outside, "moved-away"));
+    expect(git(dir, "worktree", "list", "--porcelain")).toContain("prunable");
+    mkdirSync(join(outside, "runner-temp"));
+    symlinkSync(join(outside, "runner-temp"), join(outside, "temp-link"));
+    const [{ code, err }, runs] = await logged(dir, { RUNNER_TEMP: join(outside, "temp-link") }, () =>
+      cli(dir, [
+        "test",
+        ...SWAP,
+        "--swap-report",
+        "swap.json",
+        "--",
+        process.execPath,
+        VITEST,
+        "--out",
+        "out/junit.xml",
+      ]),
+    );
+    expect(code, err).toBe(0);
+    expect(runs).toHaveLength(2);
+    expect(runs[1]?.startsWith(join(outside, "runner-temp"))).toBe(true);
+    expect(swap(dir).result).toBe("proof");
+    expect(worktrees(dir)).toEqual([`worktree ${dir}`, `worktree ${parked}`]);
+    expect(readdirSync(join(outside, "runner-temp"))).toEqual([]);
+    expect(existsSync(join(dir, ".git", "worktrees", id, "index"))).toBe(true);
+    renameSync(join(outside, "moved-away"), parked);
+    expect(git(parked, "diff", "--cached", "--name-only")).toBe("staged.txt\n");
+    expect(git(parked, "show", ":staged.txt")).toBe("kept in the index\n");
   });
 
   it("base-only: the command runs once, on the base, and gives the same result code as two-run", async () => {

@@ -53928,7 +53928,8 @@ function renderMarkdown(report, options = {}) {
   out.push(...flaky2);
   const listedIds = new Set(listedSignals(report).map((s) => `TEST_INTEGRITY_${s.id}`));
   const listedViolations = new Set(hasPolicy(report) ? listedPolicyViolations(report, maxRows) : []);
-  const inPolicySection = (m) => hasPolicy(report) && (POLICY_RULE_MESSAGE_CODE.test(m.code) || m.code === "POLICY_UNAVAILABLE" || m.code === "POLICY_OVERRIDE_IGNORED" || m.code === "POLICY_SETTINGS_INVALID" || p01MessageListed(m, report, listedViolations));
+  const listedRuleCodes = new Set([...listedViolations].map((v) => `POLICY_${String(v.id)}`));
+  const inPolicySection = (m) => hasPolicy(report) && (POLICY_RULE_MESSAGE_CODE.test(m.code) && listedRuleCodes.has(m.code) || m.code === "POLICY_UNAVAILABLE" || m.code === "POLICY_OVERRIDE_IGNORED" || m.code === "POLICY_SETTINGS_INVALID" || p01MessageListed(m, report, listedViolations));
   const listedInjectionIds = new Set(listedInjection(report).map((s) => `INJECTION_${s.id}`));
   const listedDependencyCodes = new Set(
     dependencySection ? listedDependencySignals(report, maxRows).map((s) => `DEPENDENCY_${String(s.id)}`) : []

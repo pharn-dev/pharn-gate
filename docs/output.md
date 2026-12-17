@@ -154,8 +154,8 @@ finding has no `rule` on any message and is unchanged.
 In the PR comment and the job summary the Policy section lists each P01 finding with its hint, and the Messages section
 leaves out a message marked `rule: "P01"` only when the Policy section lists every P01 finding of its kind (the no-files
 finding for `NO_AGENT_SETUP_FILES`, the expected-tool findings for `AGENT_SETUP_EXPECTED_MISSING`) at the message's
-level. A message with no `rule` is always shown, and so is a P01 message whose finding was cut to fit the comment, so the
-error that fails a run is never hidden behind a P01 warning (CORE-1253). `report.json` keeps every message.
+level. A setup message with no `rule` is always shown, and so is a P01 message whose finding was cut to fit the comment,
+so the error that fails a run is never hidden behind a P01 warning (CORE-1253). `report.json` keeps every message.
 
 ## Changed files
 

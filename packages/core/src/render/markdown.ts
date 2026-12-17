@@ -346,7 +346,11 @@ const POLICY_RULE_MESSAGE_CODE = /^POLICY_P\d\d$/;
 /** Most violations listed in the Policy section; the rest are counted. */
 const MAX_POLICY_VIOLATIONS = 20;
 
-/** The violations the Policy section lists: blocks first, cut at MAX_POLICY_VIOLATIONS or `maxRows`. */
+/**
+ * The violations the Policy section lists: blocks first, cut at MAX_POLICY_VIOLATIONS or `maxRows`. The 💬 Messages
+ * filter reads the same list, so a rule whose findings are all cut keeps its `POLICY_<id>` message there, and a P01
+ * message whose findings are cut is shown too (`p01MessageListed`).
+ */
 function listedPolicyViolations(report: Report, maxRows: number): ReportPolicyViolation[] {
   return bySeverity(policyViolationsOf(report)).slice(0, Math.min(MAX_POLICY_VIOLATIONS, maxRows));
 }
@@ -826,14 +830,18 @@ export function renderMarkdown(report: Report, options: RenderMarkdownOptions = 
   // section lists that signal id; report.json and the job's verdict still carry it. Only the listed signals count: an
   // id whose findings were all cut keeps its message.
   const listedIds = new Set(listedSignals(report).map((s) => `TEST_INTEGRITY_${s.id}`));
-  // With a policy, the Policy section lists its findings, so the policy messages are left out here the same way. Of the
-  // agent setup messages only those marked `rule: "P01"` whose P01 findings the section lists at the same level are left
-  // out: the run's own setup messages always show, so the error that fails a run is never hidden behind a P01 warning
-  // (CORE-1253).
+  // With a policy, the Policy section prints the unavailable, settings and ignored lines whatever `maxRows`, so those
+  // messages are left out here. A rule message (`POLICY_P08`, ...) is left out only when the section lists a finding of
+  // its rule, as for the signals above: a rule whose findings were all cut (past the 20 the section lists, or to fit
+  // the comment) keeps its message. The section lists blocks first, so a rule with a finding listed has its strongest
+  // one listed, the one whose level check() gives the message. Of the agent setup messages only those marked
+  // `rule: "P01"` whose P01 findings the section lists at the same level are left out: the run's own setup messages
+  // always show, so the error that fails a run is never hidden behind a P01 warning (CORE-1253).
   const listedViolations = new Set(hasPolicy(report) ? listedPolicyViolations(report, maxRows) : []);
+  const listedRuleCodes = new Set([...listedViolations].map((v) => `POLICY_${String(v.id)}`));
   const inPolicySection = (m: Message): boolean =>
     hasPolicy(report) &&
-    (POLICY_RULE_MESSAGE_CODE.test(m.code) ||
+    ((POLICY_RULE_MESSAGE_CODE.test(m.code) && listedRuleCodes.has(m.code)) ||
       m.code === "POLICY_UNAVAILABLE" ||
       m.code === "POLICY_OVERRIDE_IGNORED" ||
       m.code === "POLICY_SETTINGS_INVALID" ||

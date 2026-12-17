@@ -1,0 +1,4 @@
+AGENTS.md
+README.md
+gen/f00.tmp
+src/a.ts

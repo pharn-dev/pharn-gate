@@ -124,6 +124,13 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   findings the Policy section lists at the same level; the run's own setup messages always show, and so does a P01
   message whose finding is cut to fit the comment. `report.json`, the verdict and the message codes are unchanged
   (`docs/output.md` Setup messages per source).
+- The PR comment and the job summary no longer hide an org policy rule's message when the Policy section lists none of
+  that rule's findings (CORE-1253). The Messages section left out every rule message (`POLICY_P02` to `POLICY_P15`)
+  whenever the report had a policy, but the Policy section lists at most 20 findings, blocks first, and fewer when the
+  Action shrinks a comment that is too large: at the smallest size it lists none, so the comment of a run that failed
+  on P08 named no rule and gave no hint, and with 20 blocking P08 findings a P09 warning past them was only counted and
+  `POLICY_P09` was hidden. A rule's message is now left out only while the Policy section lists at least one finding
+  of that rule. `report.json`, the verdict and the message codes are unchanged (`docs/policy.md`).
 
 ### Security
 

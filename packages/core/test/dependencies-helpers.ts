@@ -47,6 +47,31 @@ export function dependencyCase(name: string, extra: Partial<CheckInput> = {}): C
   };
 }
 
+/**
+ * The check input of a dependency case whose fixture paths hold the placeholder `LONGDIR`, with every `LONGDIR` (in the
+ * diff, the tracked files and the side files' paths) replaced by `dir`. Keeps deep directory trees out of the
+ * checkout (CORE-1257).
+ */
+export function dependencyCaseUnder(name: string, dir: string, extra: Partial<CheckInput> = {}): CheckInput {
+  const input = dependencyCase(name, extra);
+  const under = (path: string) => path.replaceAll("LONGDIR", dir);
+  const side = (files: Array<{ path: string; text: string }>) =>
+    files.map((file) => ({ ...file, path: under(file.path) }));
+  const sources = input.dependencySources as {
+    base: { files: Array<{ path: string; text: string }>; dropped: [] };
+    head: { files: Array<{ path: string; text: string }>; dropped: [] };
+  };
+  return {
+    ...input,
+    diff: { text: under((input.diff as { text: string }).text) },
+    repoFiles: input.repoFiles.map(under),
+    dependencySources: {
+      base: { files: side(sources.base.files), dropped: [] },
+      head: { files: side(sources.head.files), dropped: [] },
+    },
+  };
+}
+
 /** check() on the input, with the report validated against the schema. */
 export function run(input: CheckInput): Report {
   const report = check(input);

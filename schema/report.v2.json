@@ -572,7 +572,7 @@
               },
               "line": { "description": "1-based line at HEAD, or null.", "type": ["integer", "null"], "minimum": 1 },
               "detail": {
-                "description": "Fixed words, counts, thresholds and repo paths; never file text.",
+                "description": "Fixed words, counts, thresholds and repo paths; never file text. A repo path that would take the detail past 300 characters is shortened from its start to …/ and its last whole segments, keeping its file name and the directories nearest it.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 300

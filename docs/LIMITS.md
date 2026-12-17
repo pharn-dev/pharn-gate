@@ -186,7 +186,11 @@ where one says otherwise.
   padded past the 400-character kept-line cap, a padded threshold line) is a finding too: TI14 fails closed rather than
   guess what the config read. When the committed copies decide, the copies are compared as numbers, so a padded value
   that went up gives no finding, and an emptied `threshold:` (no value, so no threshold) is a removed threshold,
-  reported on the line it had at the merge base.
+  reported on the line it had at the merge base. The detail quotes a threshold as written up to 40 characters; a longer
+  one (`70.` and hundreds of zeros) is shown as the number the config reads, in plain decimal form (`70`). When that
+  form is longer than 40 characters too (`0.`, 45 zeros and `1`), or the value is too large to read as a finite number
+  (`1` and 309 zeros), the value as written is cut to 40 characters with `…`. Either way the detail stays within the
+  report's 300 characters (CORE-1257).
 - **A binary config.** A config that git shows as binary (a `-diff` or `binary` attribute in `.gitattributes`, or
   non-text content) and that the change modifies, renames or deletes is one finding with a fixed sentence and no line
   number, because the diff shows no line to read. An added binary config gives nothing; a text diff of an added config
@@ -2680,6 +2684,14 @@ What the check does read, and how it judges it:
   change fires D04 only when an entry keeps its key and version but its hash of the same algorithm changes (a
   Dependabot-style refresh changes versions and passes); a direct dependency moved to a version outside its declared
   range is not detected (no semver resolution). Python lockfile hashes are not compared.
+- **A D04 detail under a deep directory.** A D04 detail names the lockfile by its repo path. When the path would take
+  the detail past the report's 300 characters (counted as code points, as the schema counts them), the detail shows
+  `…/`, then the lockfile's last directories, as many as fit and each whole, and its file name; the start it drops is
+  the start of the manifest's path, which the finding's `path` shows in full. It does not say how many directories it
+  dropped, so where directory names repeat the reader matches the ones shown against the manifest path; a single
+  directory name too long to fit beside the file name is dropped as well (`…/package-lock.json`); and because no
+  directory is cut in half the detail can stop a few characters short of 300. The finding's `path` (the manifest), its
+  line, name, version and severity, and the `DEPENDENCY_D04` message are whole (CORE-1257).
 - **Requirements files.** Environment variables in a line are not expanded; a
   local directory (`-e .`, `./pkg`) is not a dependency, only a local archive (`.whl`, `.tar.gz`, `.zip`) is. Options
   are read as pip 20.3 to 26.3 read them (a long option by any unique prefix, a value attached to `-i`, `-f` or `-e`,

@@ -119,3 +119,76 @@ export function utf8ByteLength(text: string): number {
   }
   return bytes;
 }
+
+/** The `maxLength` of every finding `detail` in schema/report.v2.json, in the schema's characters (code points). */
+export const MAX_DETAIL_CHARS = 300;
+
+/**
+ * The number of characters the schema's `maxLength` counts: Unicode code points, so a surrogate pair is one and a lone
+ * surrogate is one (as Ajv's `ucs2length` counts them).
+ */
+export function codePointCount(text: string): number {
+  let count = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (isHighSurrogate(code) && i + 1 < text.length) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) i++;
+    }
+    count++;
+  }
+  return count;
+}
+
+/**
+ * Like `cutCodeUnits`, but counting code points as the schema's `maxLength` does: the text cut to at most `limit` code
+ * points, never inside a surrogate pair. By default a cut text ends with `…`, counted inside the limit; with
+ * `{ marker: false }` there is none. Text that fits comes back as it is. A limit of 0 or less keeps nothing: the cut
+ * text is `…` with the marker, the empty string without it.
+ */
+export function cutCodePoints(text: string, limit: number, options: { marker?: boolean } = {}): string {
+  const max = Math.max(0, limit);
+  if (text.length <= max || codePointCount(text) <= max) return text;
+  const marker = options.marker ?? true;
+  const keep = marker ? Math.max(0, max - 1) : max;
+  const kept = Array.from(text).slice(0, keep).join("");
+  return marker ? `${kept}…` : kept;
+}
+
+/**
+ * A repo path shown in at most `limit` code points, counted as the schema's `maxLength` counts them. A path that fits
+ * comes back as it is. A longer one keeps its end: `…`, then as many of its last segments as fit, each whole with the
+ * `/` before it (`…/a/b/package-lock.json`), so it names the file and the directories nearest it and never shows half a
+ * directory name; it can be a few code points short of the limit. For a D04 lockfile the start it drops is the start of
+ * the manifest path the finding shows in full. When not even `…/` and the last segment fit, or the path has no `/`, it
+ * keeps half the room from each end around a `…`, exactly `limit` code points. Never splits a surrogate pair; empty for
+ * a limit below 1.
+ */
+export function elidePath(path: string, limit: number): string {
+  if (limit < 1) return "";
+  const chars = Array.from(path);
+  if (chars.length <= limit) return path;
+  const segments = path.split("/");
+  let tail = "";
+  let size = 1; // the `…`
+  for (let i = segments.length - 1; i > 0; i--) {
+    const segment = segments[i] as string;
+    const next = size + 1 + codePointCount(segment);
+    if (next > limit) break;
+    size = next;
+    tail = `/${segment}${tail}`;
+  }
+  if (tail !== "") return `…${tail}`;
+  const room = limit - 1;
+  const end = Math.floor(room / 2);
+  return `${chars.slice(0, room - end).join("")}…${end === 0 ? "" : chars.slice(chars.length - end).join("")}`;
+}
+
+/**
+ * A finding detail made of fixed words around one repo path, within `max` code points (300 by default, the schema's
+ * limit): the words are always kept whole and the path is shortened to the room they leave by `elidePath`, which drops
+ * its start and keeps its last whole segments.
+ */
+export function detailWithPath(before: string, path: string, after: string, max: number = MAX_DETAIL_CHARS): string {
+  return `${before}${elidePath(path, max - codePointCount(before) - codePointCount(after))}${after}`;
+}

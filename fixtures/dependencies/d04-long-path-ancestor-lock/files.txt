@@ -1,0 +1,4 @@
+LONGDIR/package-lock.json
+LONGDIR/package.json
+LONGDIR/packages/app/package.json
+LONGDIR/packages/app/src/index.ts

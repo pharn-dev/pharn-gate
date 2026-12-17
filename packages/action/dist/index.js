@@ -26268,6 +26268,49 @@ function utf8ByteLength(text) {
   }
   return bytes;
 }
+var MAX_DETAIL_CHARS = 300;
+function codePointCount(text) {
+  let count2 = 0;
+  for (let i = 0; i < text.length; i++) {
+    const code2 = text.charCodeAt(i);
+    if (isHighSurrogate(code2) && i + 1 < text.length) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 56320 && next <= 57343) i++;
+    }
+    count2++;
+  }
+  return count2;
+}
+function cutCodePoints(text, limit, options = {}) {
+  const max = Math.max(0, limit);
+  if (text.length <= max || codePointCount(text) <= max) return text;
+  const marker = options.marker ?? true;
+  const keep = marker ? Math.max(0, max - 1) : max;
+  const kept = Array.from(text).slice(0, keep).join("");
+  return marker ? `${kept}\u2026` : kept;
+}
+function elidePath(path, limit) {
+  if (limit < 1) return "";
+  const chars = Array.from(path);
+  if (chars.length <= limit) return path;
+  const segments = path.split("/");
+  let tail = "";
+  let size2 = 1;
+  for (let i = segments.length - 1; i > 0; i--) {
+    const segment = segments[i];
+    const next = size2 + 1 + codePointCount(segment);
+    if (next > limit) break;
+    size2 = next;
+    tail = `/${segment}${tail}`;
+  }
+  if (tail !== "") return `\u2026${tail}`;
+  const room = limit - 1;
+  const end = Math.floor(room / 2);
+  return `${chars.slice(0, room - end).join("")}\u2026${end === 0 ? "" : chars.slice(chars.length - end).join("")}`;
+}
+function detailWithPath(before, path, after, max = MAX_DETAIL_CHARS) {
+  return `${before}${elidePath(path, max - codePointCount(before) - codePointCount(after))}${after}`;
+}
 
 // ../core/src/coverageDiscovery.ts
 var COVERAGE_DISCOVERY_CANDIDATES = Object.freeze([
@@ -35594,7 +35637,15 @@ function nameFields(ecosystem, name, version2) {
   };
 }
 function signal(id, ecosystem, path, line, detail, names = {}) {
-  return { id, severity: SEVERITY[id], ecosystem, ...names, path, line, detail };
+  return {
+    id,
+    severity: SEVERITY[id],
+    ecosystem,
+    ...names,
+    path,
+    line,
+    detail: cutCodePoints(detail, MAX_DETAIL_CHARS)
+  };
 }
 function manifestNames(ecosystem, dep) {
   return nameFields(ecosystem, dep.named ? dep.name : null, dep.spec);
@@ -35695,7 +35746,13 @@ function analyze(diff, sources, repoFiles, allowedHosts) {
       const first = governing[0];
       const line = declared.length === 0 ? null : Math.min(...declared.map((dep) => dep.line));
       analysis.signals.push(
-        signal("D04", eco, path, line, `dependencies changed but the lockfile ${first.path} did not`)
+        signal(
+          "D04",
+          eco,
+          path,
+          line,
+          detailWithPath("dependencies changed but the lockfile ", first.path, " did not")
+        )
       );
       return;
     }
@@ -35711,7 +35768,7 @@ function analyze(diff, sources, repoFiles, allowedHosts) {
             eco,
             path,
             dep.line,
-            `the lockfile ${lockName} does not record this dependency as declared`,
+            detailWithPath("the lockfile ", lockName, " does not record this dependency as declared"),
             manifestNames(eco, dep)
           )
         );
@@ -50567,6 +50624,13 @@ function parsedCopy(text) {
     return null;
   }
 }
+var MAX_SHOWN_THRESHOLD = 40;
+function shownThreshold(written) {
+  if (written.length <= MAX_SHOWN_THRESHOLD) return written;
+  const n = Number(written);
+  const plain2 = Number.isFinite(n) ? plainDecimal(n) : "";
+  return plain2 !== "" && plain2.length <= MAX_SHOWN_THRESHOLD ? plain2 : cutCodeUnits(written, MAX_SHOWN_THRESHOLD);
+}
 function plainDecimal(n) {
   const text = String(n);
   const match = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(text);
@@ -50712,7 +50776,7 @@ function detectTI14(diff, options) {
           severity: options.mode,
           path,
           line: after.line,
-          detail: `Coverage threshold lowered from ${before.value} to ${after.value}.`
+          detail: `Coverage threshold lowered from ${shownThreshold(before.value)} to ${shownThreshold(after.value)}.`
         }
       };
     } else if (before !== void 0 && lastAdded !== void 0 && lastAdded.value === "") {
@@ -50723,7 +50787,7 @@ function detectTI14(diff, options) {
           severity: options.mode,
           path,
           line: lastAdded.line,
-          detail: `Coverage threshold changed from ${before.value} to a value this check cannot compare.`
+          detail: `Coverage threshold changed from ${shownThreshold(before.value)} to a value this check cannot compare.`
         }
       };
     } else if (before !== void 0 && !addedThresholdLine) {
@@ -50734,7 +50798,7 @@ function detectTI14(diff, options) {
           severity: options.mode,
           path,
           line: before.line,
-          detail: `Coverage threshold removed (it was ${before.value}).`
+          detail: `Coverage threshold removed (it was ${shownThreshold(before.value)}).`
         }
       };
     }
@@ -50759,7 +50823,7 @@ function detectTI14(diff, options) {
     const thresholdStart = signals.length;
     const base = copies.base.threshold;
     const head = copies.head.threshold;
-    const read2 = (entry, n) => entry !== void 0 && Number(entry.value) === n ? entry.value : plainDecimal(n);
+    const read2 = (entry, n) => shownThreshold(entry !== void 0 && Number(entry.value) === n ? entry.value : plainDecimal(n));
     if (base !== void 0 && head !== void 0 && head < base) {
       if (lineFinding?.rule === "lowered" && before !== void 0 && after !== void 0 && Number(before.value) === base && Number(after.value) === head) {
         signals.push(lineFinding.signal);

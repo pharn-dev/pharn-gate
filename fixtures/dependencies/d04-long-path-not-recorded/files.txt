@@ -1,0 +1,3 @@
+LONGDIR/package-lock.json
+LONGDIR/package.json
+LONGDIR/src/index.js

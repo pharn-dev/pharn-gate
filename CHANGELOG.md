@@ -132,6 +132,18 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `POLICY_P09` was hidden. A rule's message is now left out only while the Policy section lists at least one finding
   of that rule. `report.json`, the verdict and the message codes are unchanged (`docs/policy.md`).
 
+- A D04 lockfile-drift finding whose lockfile sits under a long directory path no longer writes a `detail` over the 300
+  characters `schema/report.v2.json` allows, which made the report fail validation at
+  `/dependencies/signals/<n>/detail`. When the detail would pass 300 characters (counted as code points, as the schema
+  counts them), the lockfile path in it drops its start, which repeats the start of the finding's `path`, and shows
+  `…/`, then as many of its last directories as fit, each whole, and its file name, so the detail still says which
+  directory holds the lockfile (beside the manifest or a workspace root above it). The fixed words, the severity, the
+  finding's `path` (the manifest, in full), the name, the version and the `DEPENDENCY_D04` message are unchanged, and a
+  detail that fits is unchanged. Every dependency signal's detail is also cut to 300 characters as a last guard. The
+  same failure mode in TI14: a threshold written with more than 40 characters (`70.` and hundreds of zeros) is shown in
+  the detail as the number the config reads, or, when that number does not fit in 40 characters either, cut to 40
+  characters with `…` (CORE-1257).
+
 ### Security
 
 - `pharn-guard@0.16.0` on npm carries a provenance attestation: the release workflow's `Release npm publish`

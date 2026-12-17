@@ -1,7 +1,7 @@
 import type { DiffFile } from "../diff/unified.js";
 import type { Message } from "../report.js";
 import type { TestSourceDropReason, TestSourceSide, TestSources } from "../testSources.js";
-import { byCodeUnit } from "../text.js";
+import { byCodeUnit, cutCodePoints, detailWithPath, MAX_DETAIL_CHARS } from "../text.js";
 import { governs, lockChanges, manifestChanges, recordsDependency, relativeDir } from "./compare.js";
 import { type DependencyLookups, lookupName, type PlannedLookup, planLookups } from "./lookup.js";
 import { checkIncompleteMessage, dependencySignalMessages, lookupUnavailableMessage } from "./messages.js";
@@ -134,7 +134,17 @@ function signal(
   detail: string,
   names: { name?: string; version?: string } = {},
 ): DependencySignal {
-  return { id, severity: SEVERITY[id], ecosystem, ...names, path, line, detail };
+  // The schema's 300-character bound, as a last guard: every detail today is fixed words, numbers and at most one path the
+  // caller has already shortened with `detailWithPath`, so nothing reaches this cut (CORE-1257).
+  return {
+    id,
+    severity: SEVERITY[id],
+    ecosystem,
+    ...names,
+    path,
+    line,
+    detail: cutCodePoints(detail, MAX_DETAIL_CHARS),
+  };
 }
 
 function manifestNames(ecosystem: DependencyEcosystem, dep: ManifestDependency) {
@@ -257,7 +267,13 @@ function analyze(
       const first = governing[0] as { path: string };
       const line = declared.length === 0 ? null : Math.min(...declared.map((dep) => dep.line));
       analysis.signals.push(
-        signal("D04", eco, path, line, `dependencies changed but the lockfile ${first.path} did not`),
+        signal(
+          "D04",
+          eco,
+          path,
+          line,
+          detailWithPath("dependencies changed but the lockfile ", first.path, " did not"),
+        ),
       );
       return;
     }
@@ -274,7 +290,7 @@ function analyze(
             eco,
             path,
             dep.line,
-            `the lockfile ${lockName} does not record this dependency as declared`,
+            detailWithPath("the lockfile ", lockName, " does not record this dependency as declared"),
             manifestNames(eco, dep),
           ),
         );

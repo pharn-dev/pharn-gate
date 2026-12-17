@@ -84,9 +84,6 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   pull requests (6.3 % before) and none of the Python ones (5.2 % before), so P15 still applies `block` as `warn`. No
   test-integrity signal changed in any of the 1,200 pull requests (`docs/PRECISION.md` "P15 after the resolution
   fixes", `docs/precision/core-470-rerun/`).
-- `pharn-guard check --base ""` and `--base=` (what `--base "$BASE"` gives when the variable is unset), and a `--base`
-  of only spaces, exit `2` with `--base must not be empty` before any git call (CORE-1250). An empty base made git diff
-
 - `pharn-guard check --base ""` (what `--base "$BASE"` gives when `BASE` is unset), `--base=` and a `--base` of only
   spaces exit `2` with `--base must not be empty` before any git call (CORE-1250). An empty base made git diff
   `...HEAD`, which it reads as `HEAD...HEAD`: an empty diff that passed as `NO_COVERABLE_CHANGES` with exit `0` whatever

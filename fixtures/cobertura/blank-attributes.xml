@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<coverage line-rate="1" branch-rate="0" version="7.4" timestamp="1">
+  <packages>
+    <package name="src">
+      <classes>
+        <class name="a.py" filename="src/a.py">
+          <lines>
+            <line number="1" hits="1"/>
+            <line number="2" hits="0"/>
+            <line number="3" hits=" "/>
+            <line number="4" hits="&#9;"/>
+            <line number="" hits="1"/>
+            <line number=" " hits="1"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>

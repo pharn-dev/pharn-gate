@@ -28,7 +28,8 @@ export function parseLcovLines(lines: Iterable<string>, options: ParseCoverageOp
  * An lcov tracefile read one line at a time: `push` each line (without its line end), then `finish` for the map.
  * Memory holds the coverage map, never the text. `skipped` is the number of `DA` records dropped so far: one read
  * while no `SF` is open, and one under an open `SF` whose line number is not an integer >= 1 or whose hit count is
- * not a finite number >= 0 (a missing hit count included). Each dropped record counts once.
+ * not a finite number >= 0. A missing, empty or whitespace-only field is not a number (`numberField`), so `DA:2`,
+ * `DA:2,` and `DA:2, ,<checksum>` are dropped while `DA:2,0` is an uncovered line. Each dropped record counts once.
  */
 export function createLcovReader(options: ParseCoverageOptions = {}): {
   push(line: string): void;
@@ -61,8 +62,8 @@ export function createLcovReader(options: ParseCoverageOptions = {}): {
           return;
         }
         const [lineNo, hits] = line.slice(3).split(",");
-        const n = Number(lineNo);
-        const h = Number(hits);
+        const n = numberField(lineNo);
+        const h = numberField(hits);
         if (!Number.isInteger(n) || n < 1 || !Number.isFinite(h) || h < 0) {
           skipped++;
           return;
@@ -82,4 +83,13 @@ export function createLcovReader(options: ParseCoverageOptions = {}): {
       return map;
     },
   };
+}
+
+/**
+ * A numeric `DA` field: NaN when it is missing, empty or only whitespace, else `Number(field)`. `Number` reads a blank
+ * string as 0, which made `DA:2,` an uncovered line instead of a malformed record (CORE-1255). `trim` removes the same
+ * whitespace `Number` skips, so every other field reads as before.
+ */
+function numberField(field: string | undefined): number {
+  return field === undefined || field.trim() === "" ? Number.NaN : Number(field);
 }

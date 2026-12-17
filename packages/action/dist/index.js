@@ -51886,8 +51886,8 @@ function createLcovReader(options = {}) {
           return;
         }
         const [lineNo, hits] = line.slice(3).split(",");
-        const n = Number(lineNo);
-        const h = Number(hits);
+        const n = numberField(lineNo);
+        const h = numberField(hits);
         if (!Number.isInteger(n) || n < 1 || !Number.isFinite(h) || h < 0) {
           skipped++;
           return;
@@ -51907,6 +51907,9 @@ function createLcovReader(options = {}) {
       return map;
     }
   };
+}
+function numberField(field) {
+  return field === void 0 || field.trim() === "" ? Number.NaN : Number(field);
 }
 
 // ../core/src/coverage/index.ts

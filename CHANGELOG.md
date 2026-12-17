@@ -94,6 +94,14 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   `NO_COVERABLE_CHANGES`; against an older commit the change was measured, but the test and test-config files were not
   read from git, so `TESTS_NOT_EXERCISING_CHANGES` and the other test-integrity signals that read them were lost.
   Without `--base` the fallback (`origin/main`, `origin/master`, `main`, `master`) is unchanged.
+- An lcov `DA` record with an empty or whitespace-only hit count (`DA:2,`, `DA:2,,<checksum>`, `DA:2, ,<checksum>`)
+  is now skipped, as `DA:2` without the comma already was, and counted in the `COVERAGE_LINES_SKIPPED` message of a
+  report where diff coverage was computed. It was read as 0 hits, so the line counted as uncovered: a diff that adds
+  lines 1 and 2 with `DA:1,1` and `DA:2,` reported 50% and failed a threshold of 80, and now reports 100% on one
+  coverable line and one skipped record. A report whose `DA` records all have an empty count is `COVERAGE_FILE_EMPTY`,
+  with no `COVERAGE_LINES_SKIPPED` message. An explicit `DA:2,0` is still an uncovered line, also next to a `DA:2,` for
+  the same line. Cobertura already dropped a blank `hits`. No new message code (`docs/LIMITS.md`, "Malformed lcov
+  lines are skipped and counted") (CORE-1255).
 
 ### Security
 

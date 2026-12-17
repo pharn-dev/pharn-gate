@@ -2815,7 +2815,8 @@ applied once per run. What it does not do:
   document. The same requirement from the `require-agent-setup` input or `.pharn/ci.yml` is checked by the setup scan,
   not by P01, and keeps its own level: P01 at `warn` or `info` does not lower it (CORE-1251). A requirement both make is
   reported twice when the settings' level is higher, once in the run's own message and once in the message marked
-  `rule: "P01"`.
+  `rule: "P01"`; the comment shows the first in Messages and the second as the P01 line of the Policy section
+  (CORE-1253).
 - **The policy's `setup.require` still joins the run's settings.** `applyPolicy` folds it into the requirement, so a
   tool the inputs or `.pharn/ci.yml` expect is an `error` while the policy requires setup, whatever P01's level; and
   with P01 `off` the policy's requirement and expected tools are reported by the setup scan at the settings' levels,

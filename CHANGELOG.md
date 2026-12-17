@@ -116,6 +116,14 @@ Releases are cut by a maintainer; see [`docs/RELEASING.md`](./docs/RELEASING.md)
   a run now fails. `applyPolicy` returns the requirement before the policy as `agentSetupBeforePolicy`, and the Action
   and the CLI pass it to `check()`. A report with no P01 finding is unchanged (`docs/output.md` Setup messages per
   source, `docs/policy.md`, `docs/LIMITS.md` "What P01 misses", `docs/THREAT-MODEL.md` residual 8).
+- The PR comment and the job summary no longer hide the error that fails a run when org policy rule P01 also warns
+  (CORE-1253). With no agent setup file, `require-agent-setup: true` in the workflow and an app policy that expects
+  cursor with `policy.rules.P01: warn`, `report.json` failed with `NO_AGENT_SETUP_FILES`, but the Messages section left
+  out every `NO_AGENT_SETUP_FILES` and `AGENT_SETUP_EXPECTED_MISSING` message whenever the Policy section had any P01
+  finding, so only the P01 warning was shown. Messages now leaves out only a message marked `rule: "P01"` whose P01
+  findings the Policy section lists at the same level; the run's own setup messages always show, and so does a P01
+  message whose finding is cut to fit the comment. `report.json`, the verdict and the message codes are unchanged
+  (`docs/output.md` Setup messages per source).
 
 ### Security
 

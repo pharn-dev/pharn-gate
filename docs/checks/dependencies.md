@@ -62,7 +62,10 @@ and the verdict is `fail`, `warn` a warning. The test-integrity mode and the acc
 optional `dependencies` object (present only when the change touched a manifest or lockfile) holds `checked` (how many
 dependencies and lockfile entries were added or changed), `lookups` (`off`, `done` or `unavailable`) and `signals`
 (id, severity, ecosystem, path, line, detail, and the package name and version spec only when they pass a strict
-allow-list; at most 200, `truncated` counts the rest). A manifest or lockfile that could not be read is listed in
+allow-list; at most 200, `truncated` counts the rest). A detail is at most 300 characters: a D04 detail that names a
+lockfile under a deep directory drops the start of the lockfile path, which repeats the finding's `path`, and keeps
+`…/`, its last whole directories and its file name, so it still shows which directory holds the lockfile; the fixed
+words stay whole and the finding's `path` stays complete. A manifest or lockfile that could not be read is listed in
 `dependencies.unread` with one `DEPENDENCY_CHECK_INCOMPLETE` message. It is an `error`, and the verdict is `fail`, when
 the pull request can be the cause: a file that is not valid, over 32 MiB (the cap for one file, the same as the cap for
 one side), past 100 files or 32 MiB a side, binary, or missing at its revision. The message names each file, its reason

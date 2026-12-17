@@ -3,7 +3,7 @@ import { parseConfig, parseExcludePattern } from "../config.js";
 import type { DiffFile, DiffLineText } from "../diff/unified.js";
 import { configRepoPath } from "../gateInputs.js";
 import type { TestIntegritySignal } from "../report.js";
-import { byCodeUnit } from "../text.js";
+import { byCodeUnit, cutCodeUnits } from "../text.js";
 import { flowItems, indentOf, keyValue, listItem, scalarText } from "./yamlLines.js";
 
 export interface TI14Options {
@@ -42,6 +42,21 @@ function parsedCopy(text: string | null): ParsedCopy | null {
   } catch {
     return null;
   }
+}
+
+/** The longest threshold a TI14 detail quotes as written. */
+const MAX_SHOWN_THRESHOLD = 40;
+
+/**
+ * A threshold as a TI14 detail shows it: as written when it is at most 40 characters; otherwise the number the config
+ * reads, in plain decimal form, when that fits; otherwise the written value cut to 40 with `…`. A plain number can be
+ * written with hundreds of digits (`70.000…0`), which would take the detail past the schema's 300 characters (CORE-1257).
+ */
+function shownThreshold(written: string): string {
+  if (written.length <= MAX_SHOWN_THRESHOLD) return written;
+  const n = Number(written);
+  const plain = Number.isFinite(n) ? plainDecimal(n) : "";
+  return plain !== "" && plain.length <= MAX_SHOWN_THRESHOLD ? plain : cutCodeUnits(written, MAX_SHOWN_THRESHOLD);
 }
 
 /**
@@ -274,7 +289,7 @@ export function detectTI14(diff: readonly DiffFile[], options: TI14Options): Tes
           severity: options.mode,
           path,
           line: after.line,
-          detail: `Coverage threshold lowered from ${before.value} to ${after.value}.`,
+          detail: `Coverage threshold lowered from ${shownThreshold(before.value)} to ${shownThreshold(after.value)}.`,
         },
       };
     } else if (before !== undefined && lastAdded !== undefined && lastAdded.value === "") {
@@ -287,7 +302,7 @@ export function detectTI14(diff: readonly DiffFile[], options: TI14Options): Tes
           severity: options.mode,
           path,
           line: lastAdded.line,
-          detail: `Coverage threshold changed from ${before.value} to a value this check cannot compare.`,
+          detail: `Coverage threshold changed from ${shownThreshold(before.value)} to a value this check cannot compare.`,
         },
       };
     } else if (before !== undefined && !addedThresholdLine) {
@@ -298,7 +313,7 @@ export function detectTI14(diff: readonly DiffFile[], options: TI14Options): Tes
           severity: options.mode,
           path,
           line: before.line,
-          detail: `Coverage threshold removed (it was ${before.value}).`,
+          detail: `Coverage threshold removed (it was ${shownThreshold(before.value)}).`,
         },
       };
     }
@@ -336,7 +351,7 @@ export function detectTI14(diff: readonly DiffFile[], options: TI14Options): Tes
     const base = copies.base.threshold;
     const head = copies.head.threshold;
     const read = (entry: { value: string } | undefined, n: number): string =>
-      entry !== undefined && Number(entry.value) === n ? entry.value : plainDecimal(n);
+      shownThreshold(entry !== undefined && Number(entry.value) === n ? entry.value : plainDecimal(n));
     if (base !== undefined && head !== undefined && head < base) {
       if (
         lineFinding?.rule === "lowered" &&

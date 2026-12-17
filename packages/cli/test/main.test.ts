@@ -113,6 +113,9 @@ describe("cli main", () => {
     ],
     // `--base=-x`: parseArgs refuses the two-token `--base -x` as an ambiguous option argument.
     [["check", "--coverage", "x", "--base=-x"], '--base "-x" must not start with "-"'],
+    // CORE-1250: a blank --swap-report was read as no swap report at all, a silent no-op, unlike pharn-guard test.
+    [["check", "--coverage", "x", "--swap-report", ""], "--swap-report must not be empty"],
+    [["check", "--coverage", "x", "--swap-report=  "], "--swap-report must not be empty"],
   ])("exits 2 for %j", async (argv, message) => {
     const deps = fakeDeps({});
     expect(await main(argv, deps)).toBe(EXIT_ERROR);

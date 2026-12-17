@@ -80,7 +80,7 @@ see [`THREAT-MODEL.md`](./THREAT-MODEL.md).
   or with its whole package, and a test file deleted or renamed away under a `-diff` or `binary` attribute the
   repository already carried. A binary test file in another language, an image, a `.bin`, a `.json` or a `.snap` file
   is not counted.
-- **Only lines the coverage report knows count.** An added line with no `DA` entry in the lcov file
+- **Only lines the coverage report knows count.** An added line with no valid `DA` entry in the lcov file
   or no class-level `<line>` record in a Cobertura file (a comment, a type, a blank line, a
   declaration the tool does not instrument) is left out of the denominator. What is "coverable" is
   decided by your coverage tool, not by Pharn Guard.
@@ -2184,13 +2184,17 @@ run), an error the accept label never lowers. A head the index read, with a base
   JaCoCo native XML, any other text) is `COVERAGE_FORMAT_UNSUPPORTED`, an error with a
   threshold. An empty file is `COVERAGE_FILE_EMPTY`. Naming a format skips detection: `cobertura`
   on a Clover or JaCoCo native file reads no records and is `COVERAGE_FILE_EMPTY`.
-- **Malformed lcov lines are skipped and counted.** Invalid or orphan `DA` records are left out of
-  diff coverage, and the report carries one `COVERAGE_LINES_SKIPPED` message (`info`, so the verdict
-  does not change) that gives how many were skipped, never their line numbers or file names. The
-  message is only on reports where diff coverage was computed, not on the ones that end early (a
-  missing or empty file, an unmatched path, no diff). A file (`SF`) with no valid `DA` line is
-  absent from the map, as in Cobertura, and a report with no valid `DA` line at all (a crashed or
-  truncated reporter) is `COVERAGE_FILE_EMPTY`.
+- **Malformed lcov lines are skipped and counted.** A `DA` record is invalid when its line number is not
+  an integer >= 1 or its hit count is not a finite number >= 0. A missing, empty or whitespace-only hit
+  count (`DA:2`, `DA:2,`, `DA:2,,<checksum>`) makes the record invalid; it is never read as 0 hits, so
+  only an explicit count such as `DA:2,0` makes a line uncovered. Invalid or orphan `DA` records are left
+  out of diff coverage: a line listed only by invalid records is not coverable, so it leaves the
+  denominator instead of counting as uncovered. The report carries one `COVERAGE_LINES_SKIPPED` message
+  (`info`, so the message itself does not change the verdict) that gives how many were skipped, never their
+  line numbers or file names. The message is only on reports where diff coverage was computed, not on the
+  ones that end early (a missing or empty file, an unmatched path, no diff). A file (`SF`) with no valid
+  `DA` line is absent from the map, as in Cobertura, and a report with no valid `DA` line at all (a crashed
+  or truncated reporter, or one that wrote only empty hit counts) is `COVERAGE_FILE_EMPTY`.
 - **Malformed Cobertura lines are skipped and counted too.** A `<line>` whose `number` is not an
   integer >= 1, or whose `hits` is present but not a finite number >= 0, is dropped (a missing
   `hits` counts as 0) and counted in the same `COVERAGE_LINES_SKIPPED` message. A file with no valid

@@ -42,6 +42,12 @@ const LCOV_CASES: ReadonlyArray<[string, number]> = [
   ["lcov/merge-and-malformed.info", 4],
   ["lcov/some-without-lines.info", 1],
   ["lcov/relative.info", 0],
+  // CORE-1255: an empty or blank hit count is a malformed record, never 0 hits.
+  ["lcov/empty-hits-mixed.info", 1],
+  ["lcov/empty-hits-only.info", 2],
+  ["lcov/empty-hits-explicit-zero.info", 0],
+  ["lcov/empty-hits-beside-zero.info", 1],
+  ["lcov/empty-hits-forms.info", 8],
 ];
 
 const COBERTURA_CASES: ReadonlyArray<[string, number]> = [
@@ -49,6 +55,8 @@ const COBERTURA_CASES: ReadonlyArray<[string, number]> = [
   ["cobertura/partial-valid.xml", 3],
   ["cobertura/methods-branches.xml", 0],
   ["cobertura/coveragepy.xml", 0],
+  // CORE-1255: a blank `hits` or `number` is dropped, never read as 0.
+  ["cobertura/blank-attributes.xml", 4],
 ];
 
 describe("counted parsers", () => {

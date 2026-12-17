@@ -51,6 +51,13 @@ describe("parseLcov", () => {
       "src/math.ts": { 3: 1, 4: 0 },
     });
   });
+
+  it("skips DA records with an empty or blank hit count, keeping an explicit 0 (CORE-1255)", () => {
+    expect(toObject(parseLcov(fixture("lcov/empty-hits-forms.info")))).toEqual({
+      "src/math.ts": { 1: 1, 2: 0, 7: 0, 8: 0 },
+    });
+    expect(parseLcov(fixture("lcov/empty-hits-only.info")).size).toBe(0);
+  });
 });
 
 describe("parseCoverage", () => {

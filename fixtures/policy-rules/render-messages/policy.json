@@ -1,0 +1,1 @@
+{ "version": 1, "setup": { "forbidden_files": ["gen/*.tmp"], "forbidden_permissions": ["Bash(rm:*)"] } }

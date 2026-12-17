@@ -53573,6 +53573,21 @@ var UNAVAILABLE_REASONS = /* @__PURE__ */ new Set([
 ]);
 var POLICY_RULE_MESSAGE_CODE = /^POLICY_P\d\d$/;
 var MAX_POLICY_VIOLATIONS = 20;
+function listedPolicyViolations(report, maxRows) {
+  return bySeverity2(policyViolationsOf(report)).slice(0, Math.min(MAX_POLICY_VIOLATIONS, maxRows));
+}
+var VIOLATION_LEVEL = { block: "error", warn: "warn", info: "info" };
+function p01MessageListed(m, report, listed2) {
+  if (m.rule !== "P01") return false;
+  const noFiles = m.code === "NO_AGENT_SETUP_FILES";
+  if (!noFiles && m.code !== "AGENT_SETUP_EXPECTED_MISSING") return false;
+  const findings = policyViolationsOf(report).filter(
+    (v) => v.id === "P01" && v.detail === NO_SETUP_DETAIL === noFiles
+  );
+  return findings.length > 0 && findings.every(
+    (v) => listed2.has(v) && Object.hasOwn(VIOLATION_LEVEL, v.severity) && VIOLATION_LEVEL[v.severity] === m.level
+  );
+}
 var hasPolicy = (report) => typeof report.policy === "object" && report.policy !== null;
 function policyViolationsOf(report) {
   const violations = report.policy?.violations;
@@ -53600,7 +53615,7 @@ function policyViolationHint(violation, label) {
   const id = String(violation.id);
   if (id === "P01") {
     return hintFor(
-      violation.detail === "no agent setup files found" ? "NO_AGENT_SETUP_FILES" : "AGENT_SETUP_EXPECTED_MISSING",
+      violation.detail === NO_SETUP_DETAIL ? "NO_AGENT_SETUP_FILES" : "AGENT_SETUP_EXPECTED_MISSING",
       label
     );
   }
@@ -53617,7 +53632,7 @@ function policyLines(report, maxRows) {
   if (violations.length === 0) {
     if (report.policy?.source !== "none") lines.push("No policy violations.", "");
   } else {
-    const listed2 = bySeverity2(violations).slice(0, Math.min(MAX_POLICY_VIOLATIONS, maxRows));
+    const listed2 = listedPolicyViolations(report, maxRows);
     const violationLines = (violation) => {
       const icon = SEVERITY_ICON[violation.severity] ?? LEVEL_ICON.info;
       const id = inlineText(String(violation.id));
@@ -53912,15 +53927,16 @@ function renderMarkdown(report, options = {}) {
   const flaky2 = flakyLines(report, maxRows);
   out.push(...flaky2);
   const listedIds = new Set(listedSignals(report).map((s) => `TEST_INTEGRITY_${s.id}`));
-  const policyListsP01 = hasPolicy(report) && policyViolationsOf(report).some((v) => v.id === "P01");
-  const inPolicySection = (code2) => hasPolicy(report) && (POLICY_RULE_MESSAGE_CODE.test(code2) || code2 === "POLICY_UNAVAILABLE" || code2 === "POLICY_OVERRIDE_IGNORED" || code2 === "POLICY_SETTINGS_INVALID" || policyListsP01 && (code2 === "NO_AGENT_SETUP_FILES" || code2 === "AGENT_SETUP_EXPECTED_MISSING"));
+  const listedViolations = new Set(hasPolicy(report) ? listedPolicyViolations(report, maxRows) : []);
+  const listedRuleCodes = new Set([...listedViolations].map((v) => `POLICY_${String(v.id)}`));
+  const inPolicySection = (m) => hasPolicy(report) && (POLICY_RULE_MESSAGE_CODE.test(m.code) && listedRuleCodes.has(m.code) || m.code === "POLICY_UNAVAILABLE" || m.code === "POLICY_OVERRIDE_IGNORED" || m.code === "POLICY_SETTINGS_INVALID" || p01MessageListed(m, report, listedViolations));
   const listedInjectionIds = new Set(listedInjection(report).map((s) => `INJECTION_${s.id}`));
   const listedDependencyCodes = new Set(
     dependencySection ? listedDependencySignals(report, maxRows).map((s) => `DEPENDENCY_${String(s.id)}`) : []
   );
   const inDependencySection = (code2) => dependencySection && (DEPENDENCY_MESSAGE_CODE.test(code2) && listedDependencyCodes.has(code2) || code2 === "DEPENDENCY_LOOKUP_UNAVAILABLE" || code2 === "DEPENDENCY_CHECK_INCOMPLETE");
   const messages = report.messages.filter(
-    (m) => !(SIGNAL_MESSAGE_CODE.test(m.code) && listedIds.has(m.code)) && !(INJECTION_MESSAGE_CODE.test(m.code) && listedInjectionIds.has(m.code)) && !inDependencySection(m.code) && !inPolicySection(m.code) && !(stale.length > 0 && m.code.startsWith("SETUP_STALE_")) && !(flaky2.length > 0 && m.code === "FLAKY_QUARANTINED_FAILURES") && !(m.code === "TEST_INTEGRITY_ACCEPTED" && acceptedShown(report)) && !(m.code === "TESTS_NOT_EXERCISING_CHANGES" && exercisePaths(report) !== null)
+    (m) => !(SIGNAL_MESSAGE_CODE.test(m.code) && listedIds.has(m.code)) && !(INJECTION_MESSAGE_CODE.test(m.code) && listedInjectionIds.has(m.code)) && !inDependencySection(m.code) && !inPolicySection(m) && !(stale.length > 0 && m.code.startsWith("SETUP_STALE_")) && !(flaky2.length > 0 && m.code === "FLAKY_QUARANTINED_FAILURES") && !(m.code === "TEST_INTEGRITY_ACCEPTED" && acceptedShown(report)) && !(m.code === "TESTS_NOT_EXERCISING_CHANGES" && exercisePaths(report) !== null)
   );
   if (messages.length > 0) {
     out.push(`### \u{1F4AC} Messages (${messages.length})`, "");

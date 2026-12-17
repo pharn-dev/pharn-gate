@@ -146,7 +146,11 @@ settings and MCP files, P07 reads the inline code and shell blocks of the agent 
 agent settings, MCP, workflow and CODEOWNERS files an agent pull request touches, at the merge base and at HEAD, only in
 [policy mode](#policy-mode): the agent setup inventory never reads a setup file. Each finding is in the report's
 `policy.violations` and in the comment's Policy section. `policy.rules` sets a rule's severity (`block`, `warn`,
-`info` or `off`); a `file:` policy can only raise it.
+`info` or `off`); a `file:` policy can only raise it. In the PR comment and the job summary the Policy section lists
+at most 20 findings, blocks first (fewer when the Action shrinks a comment or summary that is too large), and counts
+the rest. The Messages section leaves out a rule's message (`POLICY_P08` and the like) while the Policy section lists
+at least one finding of that rule; when every finding of the rule was cut, the message and its hint are shown there.
+`report.json` keeps every message.
 
 - **P01**, required agent setup: `setup.require` or `setup.expect` set by the policy and not met; it reports the policy's own requirement in `NO_AGENT_SETUP_FILES` and `AGENT_SETUP_EXPECTED_MISSING` messages marked `rule: "P01"`, at the rule's severity (`error` by default). The requirement of the `require-agent-setup` and `expect-agent-setup` inputs and of `.pharn/ci.yml` keeps its own message and level, so P01 at `warn` or `info` lowers only the policy's requirement, never the workflow's (CORE-1251; [Setup messages per source](output.md#setup-messages-per-source)).
 - **P02**, forbidden permission allowed: an `allow` rule of a settings file is equal to, broader than or inside a `setup.forbidden_permissions` entry, `permissions.defaultMode` is `bypassPermissions` or `auto`, or `permissions.additionalDirectories` is not empty (`POLICY_P02`, `error`; `warn` for `additionalDirectories`).

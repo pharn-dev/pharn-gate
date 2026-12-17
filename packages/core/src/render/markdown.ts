@@ -3,9 +3,11 @@ import { isBinaryDetail } from "../binaryDetails.js";
 import type { CoverageFormat } from "../coverage/types.js";
 import { messageFix } from "../fix/attach.js";
 import type { PolicyUnavailableReason } from "../policy/resolved.js";
+import { NO_SETUP_DETAIL } from "../policy/rules/p01.js";
 import {
   formatNumber,
   type Message,
+  type MessageLevel,
   type Report,
   type ReportFlaky,
   type ReportInjectionSignal,
@@ -344,6 +346,40 @@ const POLICY_RULE_MESSAGE_CODE = /^POLICY_P\d\d$/;
 /** Most violations listed in the Policy section; the rest are counted. */
 const MAX_POLICY_VIOLATIONS = 20;
 
+/**
+ * The violations the Policy section lists: blocks first, cut at MAX_POLICY_VIOLATIONS or `maxRows`. The 💬 Messages
+ * filter reads the same list, so a rule whose findings are all cut keeps its `POLICY_<id>` message there, and a P01
+ * message whose findings are cut is shown too (`p01MessageListed`).
+ */
+function listedPolicyViolations(report: Report, maxRows: number): ReportPolicyViolation[] {
+  return bySeverity(policyViolationsOf(report)).slice(0, Math.min(MAX_POLICY_VIOLATIONS, maxRows));
+}
+
+/** The message level of a policy violation's severity; `pending` and anything else have none. */
+const VIOLATION_LEVEL: Readonly<Record<string, MessageLevel>> = { block: "error", warn: "warn", info: "info" };
+
+/**
+ * Whether the Policy section already shows a setup message: one marked `rule: "P01"` (the org policy's own
+ * requirement), when the section lists every P01 finding of its kind at the message's level. The no-files finding
+ * stands for `NO_AGENT_SETUP_FILES`, the expected-tool findings for `AGENT_SETUP_EXPECTED_MISSING`, the split check()
+ * makes. An unmarked message reports the run's own settings and is never shown by the Policy section (CORE-1253); a
+ * P01 message whose finding is cut, or does not match it, is shown too.
+ */
+function p01MessageListed(m: Message, report: Report, listed: ReadonlySet<ReportPolicyViolation>): boolean {
+  if (m.rule !== "P01") return false;
+  const noFiles = m.code === "NO_AGENT_SETUP_FILES";
+  if (!noFiles && m.code !== "AGENT_SETUP_EXPECTED_MISSING") return false;
+  const findings = policyViolationsOf(report).filter(
+    (v) => v.id === "P01" && (v.detail === NO_SETUP_DETAIL) === noFiles,
+  );
+  return (
+    findings.length > 0 &&
+    findings.every(
+      (v) => listed.has(v) && Object.hasOwn(VIOLATION_LEVEL, v.severity) && VIOLATION_LEVEL[v.severity] === m.level,
+    )
+  );
+}
+
 const hasPolicy = (report: Report): boolean => typeof report.policy === "object" && report.policy !== null;
 
 /** The violations of a report's policy object; a hand-built report is untrusted, so anything but an array is none. */
@@ -384,7 +420,7 @@ function policyViolationHint(violation: ReportPolicyViolation, label: string): s
   const id = String(violation.id);
   if (id === "P01") {
     return hintFor(
-      violation.detail === "no agent setup files found" ? "NO_AGENT_SETUP_FILES" : "AGENT_SETUP_EXPECTED_MISSING",
+      violation.detail === NO_SETUP_DETAIL ? "NO_AGENT_SETUP_FILES" : "AGENT_SETUP_EXPECTED_MISSING",
       label,
     );
   }
@@ -406,7 +442,7 @@ function policyLines(report: Report, maxRows: number): string[] {
   if (violations.length === 0) {
     if (report.policy?.source !== "none") lines.push("No policy violations.", "");
   } else {
-    const listed = bySeverity(violations).slice(0, Math.min(MAX_POLICY_VIOLATIONS, maxRows));
+    const listed = listedPolicyViolations(report, maxRows);
     const violationLines = (violation: ReportPolicyViolation) => {
       const icon = SEVERITY_ICON[violation.severity as keyof typeof SEVERITY_ICON] ?? LEVEL_ICON.info;
       const id = inlineText(String(violation.id));
@@ -794,16 +830,22 @@ export function renderMarkdown(report: Report, options: RenderMarkdownOptions = 
   // section lists that signal id; report.json and the job's verdict still carry it. Only the listed signals count: an
   // id whose findings were all cut keeps its message.
   const listedIds = new Set(listedSignals(report).map((s) => `TEST_INTEGRITY_${s.id}`));
-  // With a policy, the Policy section lists its findings, so the policy messages are left out here the same way (and
-  // the agent setup messages P01 raised, when the section lists a P01 finding).
-  const policyListsP01 = hasPolicy(report) && policyViolationsOf(report).some((v) => v.id === "P01");
-  const inPolicySection = (code: string): boolean =>
+  // With a policy, the Policy section prints the unavailable, settings and ignored lines whatever `maxRows`, so those
+  // messages are left out here. A rule message (`POLICY_P08`, ...) is left out only when the section lists a finding of
+  // its rule, as for the signals above: a rule whose findings were all cut (past the 20 the section lists, or to fit
+  // the comment) keeps its message. The section lists blocks first, so a rule with a finding listed has its strongest
+  // one listed, the one whose level check() gives the message. Of the agent setup messages only those marked
+  // `rule: "P01"` whose P01 findings the section lists at the same level are left out: the run's own setup messages
+  // always show, so the error that fails a run is never hidden behind a P01 warning (CORE-1253).
+  const listedViolations = new Set(hasPolicy(report) ? listedPolicyViolations(report, maxRows) : []);
+  const listedRuleCodes = new Set([...listedViolations].map((v) => `POLICY_${String(v.id)}`));
+  const inPolicySection = (m: Message): boolean =>
     hasPolicy(report) &&
-    (POLICY_RULE_MESSAGE_CODE.test(code) ||
-      code === "POLICY_UNAVAILABLE" ||
-      code === "POLICY_OVERRIDE_IGNORED" ||
-      code === "POLICY_SETTINGS_INVALID" ||
-      (policyListsP01 && (code === "NO_AGENT_SETUP_FILES" || code === "AGENT_SETUP_EXPECTED_MISSING")));
+    ((POLICY_RULE_MESSAGE_CODE.test(m.code) && listedRuleCodes.has(m.code)) ||
+      m.code === "POLICY_UNAVAILABLE" ||
+      m.code === "POLICY_OVERRIDE_IGNORED" ||
+      m.code === "POLICY_SETTINGS_INVALID" ||
+      p01MessageListed(m, report, listedViolations));
   // The same for the prompt-injection signals the Content section lists.
   const listedInjectionIds = new Set(listedInjection(report).map((s) => `INJECTION_${s.id}`));
   // The Dependencies section lists its findings and its lookup and unread lines the same way.
@@ -820,7 +862,7 @@ export function renderMarkdown(report: Report, options: RenderMarkdownOptions = 
       !(SIGNAL_MESSAGE_CODE.test(m.code) && listedIds.has(m.code)) &&
       !(INJECTION_MESSAGE_CODE.test(m.code) && listedInjectionIds.has(m.code)) &&
       !inDependencySection(m.code) &&
-      !inPolicySection(m.code) &&
+      !inPolicySection(m) &&
       !(stale.length > 0 && m.code.startsWith("SETUP_STALE_")) &&
       !(flaky.length > 0 && m.code === "FLAKY_QUARANTINED_FAILURES") &&
       !(m.code === "TEST_INTEGRITY_ACCEPTED" && acceptedShown(report)) &&

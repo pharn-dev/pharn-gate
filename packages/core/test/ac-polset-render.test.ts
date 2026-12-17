@@ -135,7 +135,8 @@ describe("the Policy section with P02–P06 and the Settings line", { timeout: 6
     const ignoredAt = lines.findIndex((l) => l.startsWith("- ⚠️ Ignored: "));
     expect(ignoredAt).toBeGreaterThan(at + 1);
 
-    // The Messages section leaves the six codes out.
+    // The Messages section leaves out the settings text and each rule message whose findings the section lists (P02, P04,
+    // P05, P06). V has no P03 finding, so the section shows nothing of POLICY_P03 and Messages keeps it (CORE-1253).
     const outside = markdown.replace(section, "");
     expect(
       outside.includes("could not fully use these agent settings files"),
@@ -152,11 +153,14 @@ describe("the Policy section with P02–P06 and the Settings line", { timeout: 6
         })),
       ],
     });
-    for (const id of ["P02", "P03", "P04", "P05", "P06"]) {
+    for (const id of ["P02", "P04", "P05", "P06"]) {
       expect(withRuleMessages.includes(`${id} rule message marker text`), `POLICY_${id} is not in Messages`).toBe(
         false,
       );
     }
+    expect(withRuleMessages.split("\n"), "POLICY_P03 is in Messages").toContain(
+      "- ❌ `POLICY_P03` P03 rule message marker text.",
+    );
 
     // The golden.
     expect(section).toBe(fixture("policy-settings/render/policy-section.md"));
